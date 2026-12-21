@@ -1,0 +1,245 @@
+import Phaser from 'phaser';
+import { sfx } from '../audio';
+import { DEPTH, PIZZA, PLAYER } from '../config';
+import { popText, spray } from '../fx';
+import { animateCharacter, depthByY, flash } from './animation';
+import type { Body, GameContext } from './GameContext';
+import { recycle, takeFrom } from './pool';
+
+type MoveKeys = Record<
+  'up' | 'down' | 'left' | 'right' | 'arrowUp' | 'arrowDown' | 'arrowLeft' | 'arrowRight' | 'fire',
+  Phaser.Input.Keyboard.Key
+>;
+
+/** Luigi's own hit box (sprite is 32×40): the body, not the hat. */
+const BODY_BOX = { w: 20, h: 30, x: 6, y: 8 };
+
+/**
+ * Luigi: moves with WASD / arrows, aims with the mouse (or where he walks, with the arrows),
+ * throws pizzas with the left button / Space, has PLAYER.lives hearts.
+ */
+export class Player {
+  readonly sprite: Body;
+  /** Luigi's projectiles (pizzas, or chili / garlic during a power-up). */
+  readonly pizzas: Phaser.Physics.Arcade.Group;
+  lives = PLAYER.lives;
+
+  private readonly keys: MoveKeys;
+  /** The mouse aims while it's being used; the arrow keys switch to aiming where Luigi walks. */
+  private aimMode: 'mouse' | 'keys' = 'mouse';
+  /** Direction Luigi aims and throws (radians). */
+  private aimAngle = Math.PI / 2;
+  private invulnerableUntil = 0;
+  /** Being knocked back: no steering until then. */
+  private knockUntil = 0;
+  private lastShot = 0;
+  private shotId = 0;
+  private lastThrowSfx = 0;
+
+  constructor(private readonly game: GameContext) {
+    const { scene } = game;
+    this.sprite = scene.physics.add.sprite(PLAYER.spawn.x, PLAYER.spawn.y, 'luigi-down-0');
+    this.sprite.setCollideWorldBounds(true);
+    this.fitBody();
+    this.pizzas = scene.physics.add.group({ defaultKey: 'pizza', maxSize: 30 });
+
+    const kb = scene.input.keyboard!;
+    const K = Phaser.Input.Keyboard.KeyCodes;
+    this.keys = kb.addKeys({
+      up: K.W,
+      down: K.S,
+      left: K.A,
+      right: K.D,
+      arrowUp: K.UP,
+      arrowDown: K.DOWN,
+      arrowLeft: K.LEFT,
+      arrowRight: K.RIGHT,
+      fire: K.SPACE,
+    }) as MoveKeys;
+    kb.addCapture('UP,DOWN,LEFT,RIGHT,SPACE'); // don't scroll the page
+    scene.input.on('pointermove', () => (this.aimMode = 'mouse'));
+
+    // Props are solid; pizzas splat on them
+    scene.physics.add.collider(this.sprite, game.city.obstacles);
+    scene.physics.add.overlap(this.pizzas, game.city.obstacles, (pizza) => {
+      const p = pizza as Body;
+      if (!p.active) return;
+      spray(scene, p.x, p.y, ['fx-tomato', 'fx-cheese'], { count: 4, speed: 20, duration: 300 });
+      recycle(p);
+    });
+  }
+
+  get x(): number {
+    return this.sprite.x;
+  }
+
+  get y(): number {
+    return this.sprite.y;
+  }
+
+  /** Where Luigi's feet touch the ground. */
+  get feet(): { x: number; y: number } {
+    return { x: this.sprite.x, y: this.sprite.y + 18 };
+  }
+
+  get moving(): boolean {
+    return this.sprite.body.velocity.lengthSq() > 1;
+  }
+
+  get isInvulnerable(): boolean {
+    return this.game.scene.time.now < this.invulnerableUntil;
+  }
+
+  update(time: number): void {
+    this.move(time);
+    this.aim();
+    this.fire(time);
+
+    const { vehicles } = this.game;
+    if (vehicles.riding) {
+      animateCharacter(this.sprite, 'luigi', vehicles.facingRight ? 0 : Math.PI, false); // seated, side view
+    } else {
+      animateCharacter(this.sprite, 'luigi', this.aimAngle, this.moving);
+    }
+    depthByY(this.sprite);
+  }
+
+  // ---------- Moving, aiming, throwing ----------
+
+  private move(time: number): void {
+    if (time < this.knockUntil) return; // being knocked back: no steering
+    const k = this.keys;
+    const arrows = new Phaser.Math.Vector2(
+      Number(k.arrowRight.isDown) - Number(k.arrowLeft.isDown),
+      Number(k.arrowDown.isDown) - Number(k.arrowUp.isDown),
+    );
+    if (arrows.lengthSq() > 0) this.aimMode = 'keys';
+
+    const dir = new Phaser.Math.Vector2(
+      Number(k.right.isDown || k.arrowRight.isDown) - Number(k.left.isDown || k.arrowLeft.isDown),
+      Number(k.down.isDown || k.arrowDown.isDown) - Number(k.up.isDown || k.arrowUp.isDown),
+    ).normalize(); // diagonal isn't faster
+
+    const speed = PLAYER.speed * this.game.vehicles.speedMul;
+    this.sprite.setVelocity(dir.x * speed, dir.y * speed);
+
+    // Keyboard aim: face the direction of movement (keep the last facing when standing still)
+    if (this.aimMode === 'keys' && dir.lengthSq() > 0) this.aimAngle = dir.angle();
+  }
+
+  private aim(): void {
+    if (this.aimMode !== 'mouse') return;
+    const p = this.game.scene.input.activePointer;
+    this.aimAngle = Phaser.Math.Angle.Between(this.sprite.x, this.sprite.y, p.worldX, p.worldY);
+  }
+
+  private fire(time: number): void {
+    const pointer = this.game.scene.input.activePointer;
+    const firing = (pointer.isDown && pointer.leftButtonDown()) || this.keys.fire.isDown;
+    const weapon = this.game.powerUps.weapon(time);
+    if (firing && time - this.lastShot > weapon.cooldownMs) this.throwPizza(time, weapon.texture);
+  }
+
+  private throwPizza(time: number, texture: string): void {
+    const { scene } = this.game;
+    // Thrown from Luigi's hands, not his feet
+    const pizza = takeFrom<Body>(this.pizzas, this.sprite.x, this.sprite.y + 4);
+    if (!pizza) return; // pool exhausted
+
+    this.lastShot = time;
+    const id = ++this.shotId;
+    pizza.setData('shot', id).setTexture(texture).setDepth(DEPTH.fx - 1); // above characters
+    scene.physics.velocityFromRotation(this.aimAngle, PIZZA.speed, pizza.body.velocity);
+    pizza.setAngularVelocity(720); // the spin
+
+    if (time - this.lastThrowSfx > 110) {
+      sfx.throw(); // not on every rapid-fire shot
+      this.lastThrowSfx = time;
+    }
+    scene.tweens.add({ targets: this.sprite, scaleX: 1.12, scaleY: 0.9, duration: 50, yoyo: true }); // throw squash
+
+    // Only recycle if this sprite hasn't been reused for a newer shot meanwhile
+    scene.time.delayedCall(PIZZA.lifetimeMs, () => {
+      if (pizza.getData('shot') === id) recycle(pizza);
+    });
+  }
+
+  // ---------- Getting hurt ----------
+
+  /** Takes a life unless Luigi is invulnerable. Riding, the vehicle takes the hit. Returns true if hit. */
+  hurt(from?: { x: number; y: number }): boolean {
+    const { game } = this;
+    if (game.isOver || this.isInvulnerable) return false;
+    if (game.vehicles.riding) {
+      game.vehicles.takeHit(from);
+      return true;
+    }
+
+    this.lives--;
+    game.combo.reset(); // getting hurt ends the combo
+    game.hud.loseHeart(this.lives);
+    game.scene.cameras.main.shake(150, 0.01);
+    sfx.hurt();
+    flash(game.scene, this.sprite, 0xff3b3b, 100);
+    spray(game.scene, this.sprite.x, this.sprite.y, ['fx-cheese', 'fx-dust'], { count: 10, speed: 35 }); // flour puff
+    this.knockBack(from);
+    game.hitStop(60);
+
+    if (this.lives <= 0) game.endGame(false);
+    else this.startInvulnerable();
+    return true;
+  }
+
+  /** +1 life (up to the maximum). Returns false if already full. */
+  heal(): boolean {
+    if (this.lives >= PLAYER.lives) return false;
+    this.lives++;
+    this.game.hud.restoreHeart(this.lives - 1);
+    popText(this.game.scene, this.sprite.x, this.sprite.y - 36, '+1 ♥', '#ff4d6d', 22);
+    return true;
+  }
+
+  /** Shove away from whatever hit him; no steering for a moment. */
+  knockBack(from?: { x: number; y: number }): void {
+    if (!from) return;
+    const away = new Phaser.Math.Vector2(this.sprite.x - from.x, this.sprite.y - from.y).normalize();
+    this.sprite.setVelocity(away.x * PLAYER.hurtKnockback, away.y * PLAYER.hurtKnockback);
+    this.knockUntil = this.game.scene.time.now + PLAYER.hurtKnockMs;
+  }
+
+  /** Short invulnerability after a hit, shown by blinking. */
+  startInvulnerable(): void {
+    this.invulnerableUntil = this.game.scene.time.now + PLAYER.invulnerableMs;
+    this.game.scene.tweens.add({
+      targets: this.sprite,
+      alpha: 0.2,
+      duration: 100,
+      yoyo: true,
+      repeat: Math.floor(PLAYER.invulnerableMs / 200) - 1,
+      onComplete: () => this.sprite.setAlpha(1),
+    });
+  }
+
+  /** Safe for `ms` (no blinking): e.g. while Nonna runs. */
+  protectFor(ms: number): void {
+    this.invulnerableUntil = Math.max(this.invulnerableUntil, this.game.scene.time.now + ms);
+  }
+
+  /**
+   * Hit box: his own on foot or on a scooter. In a car it covers the whole car (lower half),
+   * so the car can't poke into props. `car.offsetX` = car centre relative to Luigi.
+   */
+  fitBody(car?: { width: number; offsetX: number }): void {
+    if (car) {
+      // The sprite is 32 px wide: centre the box under the car
+      this.sprite.body.setSize(car.width, 26).setOffset(16 + car.offsetX - car.width / 2, 12);
+    } else {
+      this.sprite.body.setSize(BODY_BOX.w, BODY_BOX.h).setOffset(BODY_BOX.x, BODY_BOX.y);
+    }
+  }
+
+  /** Game lost: Luigi goes grey. */
+  dim(): void {
+    this.sprite.setTint(0x555555);
+  }
+}

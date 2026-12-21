@@ -1,0 +1,135 @@
+import type Phaser from 'phaser';
+import { music, sfx } from '../audio';
+import { ENEMY_KINDS, GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { popText } from '../fx';
+import type { LevelDef } from '../levels';
+import { BossFight } from './BossFight';
+import { City, STREET_TOP } from './City';
+import { Combo } from './Combo';
+import { Enemies } from './enemies/Enemies';
+import type { Body, GameContext, KillSource } from './GameContext';
+import { HeartPickup } from './HeartPickup';
+import { Hud } from './Hud';
+import { Nonna } from './Nonna';
+import { Player } from './Player';
+import { PowerUps } from './PowerUps';
+import { Shadows } from './Shadows';
+import { Vehicles } from './Vehicles';
+import { Waves } from './Waves';
+
+export interface GameResult {
+  won: boolean;
+  score: number;
+  wave: number;
+}
+
+/**
+ * One play of a level: builds every system, runs them each frame, and handles the flows that
+ * involve several of them (scoring a kill, game over). Systems reach each other through it
+ * (it is their GameContext).
+ */
+export class Game implements GameContext {
+  readonly city: City;
+  readonly hud: Hud;
+  readonly player: Player;
+  readonly vehicles: Vehicles;
+  readonly powerUps: PowerUps;
+  readonly combo: Combo;
+  readonly nonna: Nonna;
+  readonly enemies: Enemies;
+  readonly waves: Waves;
+  readonly bossFight: BossFight;
+  readonly heart: HeartPickup;
+  private readonly shadows: Shadows;
+  private score: number;
+  private over = false;
+
+  constructor(
+    readonly scene: Phaser.Scene,
+    readonly level: LevelDef,
+    startScore: number,
+    private readonly onEnd: (result: GameResult) => void,
+  ) {
+    this.score = startScore;
+    scene.physics.world.setBounds(0, STREET_TOP - 30, GAME_WIDTH, GAME_HEIGHT - STREET_TOP + 30);
+
+    // Order matters: each system may use the ones built before it
+    this.city = new City(scene, level);
+    this.hud = new Hud(scene, level.name);
+    this.player = new Player(this);
+    this.vehicles = new Vehicles(this);
+    this.powerUps = new PowerUps(this);
+    this.combo = new Combo(this);
+    this.nonna = new Nonna(this);
+    this.enemies = new Enemies(this);
+    this.waves = new Waves(this);
+    this.bossFight = new BossFight(this);
+    this.heart = new HeartPickup(this);
+    this.shadows = new Shadows(this);
+    this.hud.setScore(this.score);
+  }
+
+  get isOver(): boolean {
+    return this.over;
+  }
+
+  /** Wave 1, or straight to the boss. */
+  begin(skipToBoss: boolean): void {
+    music.play('level');
+    if (skipToBoss) this.waves.skipToBoss();
+    else this.waves.start(1);
+  }
+
+  update(time: number): void {
+    if (this.over) return;
+    this.player.update(time);
+    this.vehicles.update(time);
+    this.enemies.update(time);
+    this.heart.update();
+    this.powerUps.update(time);
+    this.combo.update(time);
+    this.nonna.update(time);
+    this.bossFight.update(time);
+    this.shadows.draw();
+  }
+
+  hitStop(ms: number): void {
+    if (this.over) return;
+    this.scene.physics.pause();
+    this.scene.time.delayedCall(ms, () => !this.over && this.scene.physics.resume());
+  }
+
+  addScore(points: number): void {
+    this.score += points;
+    this.hud.setScore(this.score);
+  }
+
+  killEnemy(enemy: Body, source: KillSource): void {
+    if (!enemy.active) return;
+    const kind = this.enemies.kindOf(enemy);
+    const { x, y } = enemy;
+    sfx.defeat();
+    this.enemies.defeat(enemy);
+    this.combo.add();
+    const points = ENEMY_KINDS[kind].score * this.combo.multiplier;
+    this.addScore(points);
+    popText(this.scene, x, y - 20, `+${points}`, points >= 30 ? '#ff9f1c' : '#ffd166', points >= 20 ? 20 : 16);
+    if (source === 'pizza') this.powerUps.maybeDrop(x, y, kind); // only pizza kills drop items
+    if (source !== 'nonna') this.nonna.addCharge(); // Nonna's own kills don't refill her
+  }
+
+  endGame(won: boolean): void {
+    if (this.over) return;
+    this.over = true;
+    this.scene.physics.pause();
+    music.stop();
+    if (won) {
+      sfx.victory();
+    } else {
+      this.player.dim();
+      sfx.gameOver();
+    }
+    this.scene.cameras.main.fadeOut(800, 0, 0, 0);
+    this.scene.time.delayedCall(900, () => this.onEnd({ won, score: this.score, wave: this.waves.wave }));
+  }
+}

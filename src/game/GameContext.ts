@@ -1,0 +1,60 @@
+import type Phaser from 'phaser';
+import type { LevelDef } from '../levels/types';
+import type { BossFight } from './BossFight';
+import type { City } from './City';
+import type { Combo } from './Combo';
+import type { Enemies } from './enemies/Enemies';
+import type { HeartPickup } from './HeartPickup';
+import type { Hud } from './Hud';
+import type { Nonna } from './Nonna';
+import type { Player } from './Player';
+import type { PowerUps } from './PowerUps';
+import type { Vehicles } from './Vehicles';
+import type { Waves } from './Waves';
+
+/** Physics sprite / image with a dynamic body (characters, projectiles). */
+export type Body = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
+export type Projectile = Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
+
+/** What killed an enemy: decides who gets the credit (power-up drops, Nonna's meter). */
+export type KillSource = 'pizza' | 'moka' | 'nonna';
+
+/**
+ * Everything a game system can reach. GameScene implements it and hands itself to each system,
+ * so systems talk to each other through this one door instead of importing the scene.
+ *
+ * Systems:
+ *   city        background, props, solid obstacles, colour coming back
+ *   player      Luigi: moving, aiming, throwing, lives
+ *   vehicles    scooters and the auto blu
+ *   enemies     racists: spawning, behaviours, insults
+ *   waves       wave order, then the boss
+ *   bossFight   the level's final boss
+ *   combo, nonna, powerUps, heart    bonus mechanics
+ *   hud         score, hearts, banners
+ */
+export interface GameContext {
+  readonly scene: Phaser.Scene;
+  readonly level: LevelDef;
+
+  readonly city: City;
+  readonly player: Player;
+  readonly vehicles: Vehicles;
+  readonly enemies: Enemies;
+  readonly waves: Waves;
+  readonly bossFight: BossFight;
+  readonly combo: Combo;
+  readonly nonna: Nonna;
+  readonly powerUps: PowerUps;
+  readonly heart: HeartPickup;
+  readonly hud: Hud;
+
+  /** True once the level is won or lost: systems stop reacting. */
+  readonly isOver: boolean;
+  /** Freeze the action for a few ms: makes big hits feel heavy. */
+  hitStop(ms: number): void;
+  addScore(points: number): void;
+  /** An enemy is defeated: points × combo, maybe a power-up, Nonna's meter. Caller checks the wave. */
+  killEnemy(enemy: Body, source: KillSource): void;
+  endGame(won: boolean): void;
+}

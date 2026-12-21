@@ -1,73 +1,72 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import type { GameResult } from '../game/Game';
 import { t } from '../i18n';
+import { advanceTo, currentLevel, LEVELS, startNewGame } from '../levels';
 import { getBestScore, submitScore } from '../storage';
-import { addMenu, addText, onConfirm } from '../ui';
-import { carriedScore, currentLevel, FIRST_LEVEL, LEVELS, startLevel } from '../levels';
+import { addMenu, addText, onConfirm, type MenuItem } from '../ui';
 
-export interface GameOverData {
-  score: number;
-  wave: number;
-  won: boolean;
-}
+export type GameOverData = GameResult;
 
+/**
+ * End of a level. Won: "Next: <city>" (score carried over) or, after the last city, game complete.
+ * Lost: retry the same level (with the score it started with) or back to the menu.
+ */
 export class GameOverScene extends Phaser.Scene {
   constructor() {
     super('GameOver');
   }
 
-  create({ score, wave, won }: GameOverData): void {
+  create(result: GameOverData): void {
+    const isRecord = submitScore(result.score);
+    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d1d1d).setOrigin(0);
+    if (result.won) this.showWin(result, isRecord);
+    else this.showLoss(result, isRecord);
+  }
+
+  private showWin({ score }: GameOverData, isRecord: boolean): void {
     const cx = GAME_WIDTH / 2;
-    const isRecord = submitScore(score);
     const level = currentLevel();
     const next = level.next ? LEVELS[level.next] : undefined;
-    const retry = () => {
-      startLevel(level.id, carriedScore()); // same level, same starting score
-      this.scene.start('Game');
-    };
 
-    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d1d1d).setOrigin(0);
+    addText(this, cx, 100, t(next ? 'win.title' : 'win.gameTitle'), 56, '#80ed99').setOrigin(0.5);
+    addText(this, cx, 160, t(level.winSubtitle), 24).setOrigin(0.5);
+    addText(this, cx, 220, t('gameover.score', { score }), 26).setOrigin(0.5);
+    this.showBest(265, isRecord);
 
-    if (won) {
-      addText(this, cx, 100, t(next ? 'win.title' : 'win.gameTitle'), 56, '#80ed99').setOrigin(0.5);
-      addText(this, cx, 160, t(level.winSubtitle), 24).setOrigin(0.5);
-      addText(this, cx, 220, t('gameover.score', { score }), 26).setOrigin(0.5);
-    } else {
-      addText(this, cx, 130, t('gameover.title'), 56, '#e63946').setOrigin(0.5);
-      addText(this, cx, 210, t('gameover.score', { score }), 26).setOrigin(0.5);
-      addText(this, cx, 250, t('gameover.wave', { n: wave }), 20).setOrigin(0.5);
-    }
+    const items: MenuItem[] = next
+      ? [{ label: t('win.next', { city: t(next.name) }), action: () => this.play(() => advanceTo(next.id, score)) }]
+      : [{ label: t('win.restart'), action: () => this.play(startNewGame) }];
+    items.push({ label: t('win.end'), action: () => this.scene.start('Menu') });
+    addMenu(this, cx, 370, items);
+  }
 
-    const recY = won ? 265 : 295;
-    if (isRecord) {
-      const rec = addText(this, cx, recY, t('gameover.newBest'), 22, '#ffd166').setOrigin(0.5);
-      this.tweens.add({ targets: rec, scale: 1.15, duration: 400, yoyo: true, repeat: -1 });
-    } else {
-      addText(this, cx, recY, t('gameover.best', { score: getBestScore() }), 18, '#ffd166').setOrigin(0.5);
-    }
-
-    if (won) {
-      // Level finished: on to the next city (keeping the score), or the game is complete
-      const items = next
-        ? [{ label: t('win.next', { city: t(next.nameKey) }), action: () => { startLevel(next.id, score); this.scene.start('Game'); } }]
-        : [
-            {
-              label: t('win.restart'),
-              action: () => {
-                startLevel(FIRST_LEVEL);
-                this.scene.start('Game');
-              },
-            },
-          ];
-      items.push({ label: t('win.end'), action: () => this.scene.start('Menu') });
-      addMenu(this, cx, 370, items);
-      return;
-    }
+  private showLoss({ score, wave }: GameOverData, isRecord: boolean): void {
+    const cx = GAME_WIDTH / 2;
+    addText(this, cx, 130, t('gameover.title'), 56, '#e63946').setOrigin(0.5);
+    addText(this, cx, 210, t('gameover.score', { score }), 26).setOrigin(0.5);
+    addText(this, cx, 250, t('gameover.wave', { n: wave }), 20).setOrigin(0.5);
+    this.showBest(295, isRecord);
 
     addText(this, cx, 380, t('gameover.retry'), 18).setOrigin(0.5);
     addText(this, cx, 410, t('gameover.menu'), 16, '#bbbbbb').setOrigin(0.5);
-
-    onConfirm(this, retry, 600);
+    onConfirm(this, () => this.play(), 600); // same level, same starting score
     this.input.keyboard!.once('keydown-ESC', () => this.scene.start('Menu'));
+  }
+
+  private showBest(y: number, isRecord: boolean): void {
+    const cx = GAME_WIDTH / 2;
+    if (isRecord) {
+      const rec = addText(this, cx, y, t('gameover.newBest'), 22, '#ffd166').setOrigin(0.5);
+      this.tweens.add({ targets: rec, scale: 1.15, duration: 400, yoyo: true, repeat: -1 });
+    } else {
+      addText(this, cx, y, t('gameover.best', { score: getBestScore() }), 18, '#ffd166').setOrigin(0.5);
+    }
+  }
+
+  /** Update the progress (if needed) and start playing. */
+  private play(prepare?: () => void): void {
+    prepare?.();
+    this.scene.start('Game');
   }
 }

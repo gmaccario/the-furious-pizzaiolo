@@ -1,0 +1,114 @@
+import { sfx } from '../audio';
+import { BOSS, ENEMY_KINDS, WAVE_CURVE, WAVES, type EnemyKind } from '../config';
+import { t } from '../i18n';
+import type { GameContext } from './GameContext';
+
+/** A wave's numbers, from the difficulty curve in config. */
+export interface WaveSpec {
+  count: number;
+  spawnMs: number;
+  speedMin: number;
+  speedMax: number;
+}
+
+export function waveSpec(n: number): WaveSpec {
+  return {
+    count: WAVE_CURVE.count(n),
+    spawnMs: WAVE_CURVE.spawnMs(n),
+    speedMin: WAVE_CURVE.speedMin(n),
+    speedMax: WAVE_CURVE.speedMax(n),
+  };
+}
+
+/**
+ * Level flow: wave 1 … WAVES.beforeBoss, each cleared wave brings back some colour, then the boss.
+ */
+export class Waves {
+  /** Current wave number (0 before the first). */
+  wave = 0;
+  /** Enemies of the current wave not spawned yet (-1 once the wave is cleared). */
+  private toSpawn = 0;
+
+  constructor(private readonly game: GameContext) {}
+
+  start(n: number): void {
+    const { scene, hud, enemies } = this.game;
+    const spec = waveSpec(n);
+    this.wave = n;
+    this.toSpawn = spec.count;
+    enemies.setPace(spec);
+    const queue = waveComposition(spec.count);
+    hud.setWave(n);
+    hud.banner(t('hud.wave', { n }), WAVES.bannerMs, '#ffd166');
+    sfx.waveStart();
+
+    scene.time.delayedCall(WAVES.bannerMs, () => {
+      scene.time.addEvent({
+        delay: spec.spawnMs,
+        repeat: spec.count - 1,
+        startAt: spec.spawnMs, // first enemy right away
+        callback: () => {
+          if (this.game.isOver) return;
+          enemies.spawn(queue.pop() ?? randomKind());
+          this.toSpawn--;
+        },
+      });
+    });
+  }
+
+  /** Straight to the boss (?boss in the address): the city already looks almost free. */
+  skipToBoss(): void {
+    this.wave = WAVES.beforeBoss;
+    this.game.city.setColourNow(this.wave / (WAVES.beforeBoss + 1));
+    this.startBoss();
+  }
+
+  /** Call after any enemy is removed: the wave ends when all have spawned and none are left. */
+  checkCleared(): void {
+    const { game } = this;
+    if (game.isOver || game.bossFight.started || this.toSpawn > 0 || game.enemies.count > 0) return;
+
+    this.toSpawn = -1; // don't clear the same wave twice
+    const bonus = WAVES.clearBonus * this.wave;
+    game.city.setColour(this.wave / (WAVES.beforeBoss + 1));
+    game.addScore(bonus);
+    game.hud.banner(t('wave.cleared', { bonus }), WAVES.breakMs - 200, '#80ed99');
+    sfx.waveClear();
+
+    game.scene.time.delayedCall(WAVES.breakMs, () => {
+      if (game.isOver) return;
+      if (this.wave >= WAVES.beforeBoss) this.startBoss();
+      else this.start(this.wave + 1);
+    });
+  }
+
+  private startBoss(): void {
+    this.game.enemies.setPace(waveSpec(BOSS.minionWave)); // how fast the minions it calls walk
+    this.game.bossFight.start();
+  }
+}
+
+/** Exact mix for a wave of `count` enemies, shuffled. E.g. 10 → 1 cop, 3 hoodies, 3 black shirts, 3 tattooed. */
+export function waveComposition(count: number): EnemyKind[] {
+  const kinds = Object.keys(ENEMY_KINDS) as EnemyKind[];
+  const list: EnemyKind[] = [];
+  kinds.forEach((kind, i) => {
+    const n = i === kinds.length - 1 ? count - list.length : Math.round(count * ENEMY_KINDS[kind].share);
+    for (let j = 0; j < n; j++) list.push(kind);
+  });
+  // Fisher-Yates shuffle so the types arrive mixed
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+/** Random kind weighted by share (for boss minions). */
+export function randomKind(): EnemyKind {
+  let r = Math.random();
+  for (const [kind, { share }] of Object.entries(ENEMY_KINDS) as [EnemyKind, { share: number }][]) {
+    if ((r -= share) < 0) return kind;
+  }
+  return 'tattoo';
+}

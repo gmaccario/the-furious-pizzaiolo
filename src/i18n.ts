@@ -1,5 +1,6 @@
 import en from './locales/en.json';
 import it from './locales/it.json';
+import { URL_OPTIONS } from './urlOptions';
 
 const locales = { en, it } as const;
 export type Lang = keyof typeof locales;
@@ -11,8 +12,7 @@ const STORAGE_KEY = 'lang';
 let current: Lang = detect();
 
 function detect(): Lang {
-  const fromUrl = new URLSearchParams(location.search).get('lang');
-  const saved = fromUrl ?? localStorage.getItem(STORAGE_KEY);
+  const saved = URL_OPTIONS.lang ?? localStorage.getItem(STORAGE_KEY);
   return saved && saved in locales ? (saved as Lang) : 'en';
 }
 

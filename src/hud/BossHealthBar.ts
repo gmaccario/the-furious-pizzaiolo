@@ -1,11 +1,11 @@
 import Phaser from 'phaser';
-import { GAME_WIDTH } from '../config';
+import { DEPTH, GAME_WIDTH } from '../config';
 import { addText } from '../ui';
 
 export interface BossHealthBarOptions {
   name: string;
   maxHp: number;
-  /** Optional armour row (e.g. the Golem's posters). Omit for bosses without armour. */
+  /** Optional armour row (e.g. Lady Bufala's posters). Omit for bosses without armour. */
   maxArmor?: number;
   armorTexture?: string;
 }
@@ -13,7 +13,6 @@ export interface BossHealthBarOptions {
 const BAR_W = 320;
 const BAR_H = 14;
 const TOP = 8;
-const DEPTH = 5000; // same as DEPTH_HUD in GameScene
 
 /**
  * Top-centre HUD for any big enemy: name, segmented life bar with a
@@ -40,7 +39,7 @@ export class BossHealthBar {
     this.bar = scene.add.graphics();
     this.hpText = addText(scene, cx + BAR_W / 2 + 10, TOP + 24, '', 14).setOrigin(0, 0);
 
-    this.container = scene.add.container(0, 0, [name, this.bar, this.hpText]).setDepth(DEPTH);
+    this.container = scene.add.container(0, 0, [name, this.bar, this.hpText]).setDepth(DEPTH.hud);
 
     if (opts.maxArmor && opts.armorTexture) {
       const gap = 18;

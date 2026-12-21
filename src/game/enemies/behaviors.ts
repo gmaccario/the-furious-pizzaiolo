@@ -1,0 +1,156 @@
+import Phaser from 'phaser';
+import { sfx } from '../../audio';
+import { COP_CHARGE, COP_SPRAY, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, type EnemyBehavior } from '../../config';
+import { popText, spray } from '../../fx';
+import { STREET_TOP } from '../City';
+import type { Body, GameContext } from '../GameContext';
+import type { EnemyState } from './EnemyState';
+import { avoidObstacles, walkToward } from './steering';
+
+/** One frame of an enemy's behaviour. */
+export type Behavior = (game: GameContext, e: Body, s: EnemyState, time: number) => void;
+
+/** Each enemy kind's behaviour (see ENEMY_KINDS in config). */
+export const BEHAVIORS: Record<EnemyBehavior, Behavior> = {
+  walker: (game, e, s) => walkToward(e, game.city.obstacles, game.player.x, game.player.y, s.speed),
+  charger: updateCharger,
+  shouter: updateShouter,
+};
+
+// ---------- Cop ----------
+
+/**
+ * Cop: walk → close up: shake the can, pepper-spray a cone → walk.
+ *            farther: "!" wind-up → charge in a straight line → dazed → walk.
+ * Both are aimed where Luigi WAS at the end of the wind-up: sidestep them.
+ */
+function updateCharger(game: GameContext, e: Body, s: EnemyState, time: number): void {
+  const { scene, player } = game;
+  const dist = Phaser.Math.Distance.Between(e.x, e.y, player.x, player.y);
+  const aimAtLuigi = () => Phaser.Math.Angle.Between(e.x, e.y, player.x, player.y);
+  const onStreet = e.y > STREET_TOP;
+
+  switch (s.mode) {
+    case 'walk':
+      walkToward(e, game.city.obstacles, player.x, player.y, s.speed);
+      if (onStreet && dist < COP_SPRAY.range && time >= s.nextSpray) {
+        enter(s, 'sprayWindup', time + COP_SPRAY.windupMs);
+        e.body.stop();
+        sfx.sprayShake();
+        scene.tweens.add({ targets: e, angle: { from: -6, to: 6 }, duration: 60, yoyo: true, repeat: 3, onComplete: () => e.setAngle(0) });
+      } else if (onStreet && dist < COP_CHARGE.range && time >= s.nextAction) {
+        enter(s, 'windup', time + COP_CHARGE.windupMs);
+        e.body.stop();
+        popText(scene, e.x, e.y - 34, '!', '#ff006e', 26);
+        sfx.chargeWarn();
+        scene.tweens.add({ targets: e, scaleX: 1.15, scaleY: 0.88, duration: 70, yoyo: true, repeat: 3 });
+      }
+      break;
+
+    case 'windup':
+      e.body.stop();
+      if (time >= s.modeUntil) {
+        s.angle = aimAtLuigi();
+        enter(s, 'charge', time + COP_CHARGE.durationMs);
+        sfx.charge();
+      }
+      break;
+
+    case 'charge':
+      scene.physics.velocityFromRotation(s.angle, COP_CHARGE.speed, e.body.velocity);
+      if (time % 60 < 17) spray(scene, e.x, e.y + 18, ['fx-dust'], { count: 1, speed: 10, duration: 300 });
+      if (time >= s.modeUntil) enter(s, 'recover', time + COP_CHARGE.recoverMs);
+      break;
+
+    case 'sprayWindup':
+      e.body.stop();
+      if (time >= s.modeUntil) {
+        s.angle = aimAtLuigi();
+        enter(s, 'spray', time + COP_SPRAY.durationMs);
+        sfx.spray();
+      }
+      break;
+
+    case 'spray':
+      e.body.stop();
+      sprayPepper(game, e, s.angle, time);
+      if (time >= s.modeUntil) {
+        enter(s, 'walk', 0);
+        s.nextSpray = time + COP_SPRAY.cooldownMs;
+        s.nextAction = Math.max(s.nextAction, time + 800);
+      }
+      break;
+
+    case 'recover':
+      e.body.velocity.scale(0.85); // skid to a stop
+      if (time >= s.modeUntil) {
+        enter(s, 'walk', 0);
+        s.nextAction = time + COP_CHARGE.cooldownMs;
+      }
+      break;
+  }
+}
+
+/** A charging cop ran into a prop: crashes and is dazed for a while. */
+export function crashIntoProp(game: GameContext, e: Body, s: EnemyState): void {
+  if (s.mode !== 'charge') return;
+  enter(s, 'recover', game.scene.time.now + COP_CHARGE.recoverMs * 1.6);
+  e.body.stop();
+  game.scene.cameras.main.shake(100, 0.006);
+  spray(game.scene, e.x, e.y - 10, ['fx-spark', 'fx-dust'], { count: 8, speed: 40, duration: 400 });
+  popText(game.scene, e.x, e.y - 34, '★', '#ffd166', 22);
+  sfx.hit();
+}
+
+/** One frame of pepper spray: an orange cloud in a cone; Luigi inside it gets hurt. */
+function sprayPepper(game: GameContext, e: Body, angle: number, time: number): void {
+  const { scene, player } = game;
+  const nx = e.x + Math.cos(angle) * 14;
+  const ny = e.y - 6 + Math.sin(angle) * 14;
+  const cone = Phaser.Math.DegToRad(COP_SPRAY.coneDeg);
+  if (time % 34 < 17) {
+    // speed = how far the bits travel: matches the damage area
+    spray(scene, nx, ny, ['fx-pepper', 'fx-pepper2', 'fx-pepper'], { count: 3, speed: COP_SPRAY.reach, angle, spread: cone, duration: 450 });
+  }
+  const dist = Phaser.Math.Distance.Between(nx, ny, player.x, player.y);
+  const off = Math.abs(Phaser.Math.Angle.Wrap(Phaser.Math.Angle.Between(nx, ny, player.x, player.y) - angle));
+  if (dist < COP_SPRAY.reach && off < cone) player.hurt(e);
+}
+
+function enter(s: EnemyState, mode: EnemyState['mode'], until: number): void {
+  s.mode = mode;
+  s.modeUntil = until;
+}
+
+// ---------- Hoodie ----------
+
+/** Hoodie: hold a distance from Luigi, circle him, and shout insults (bubbles) at him. */
+function updateShouter(game: GameContext, e: Body, s: EnemyState, time: number): void {
+  const { player } = game;
+  const dx = player.x - e.x;
+  const dy = player.y - e.y;
+  const dist = Math.hypot(dx, dy);
+  const inArena = (x: number, y: number) => x > 20 && x < GAME_WIDTH - 20 && y > STREET_TOP && y < GAME_HEIGHT - 20;
+  const onScreen = inArena(e.x, e.y);
+  const toward = new Phaser.Math.Vector2(dx, dy).normalize();
+  const sideways = new Phaser.Math.Vector2(-toward.y, toward.x).scale(s.strafe);
+  const keep = HOODIE_SHOUT.keepDistance;
+
+  let dir: Phaser.Math.Vector2;
+  if (!onScreen || dist > keep + 40) {
+    dir = toward; // get into range (and onto the screen)
+  } else if (dist < keep - 40) {
+    dir = toward.clone().negate(); // too close: back off…
+    if (!inArena(e.x + dir.x * 20, e.y + dir.y * 20)) dir = sideways; // …unless cornered: sidestep
+  } else {
+    dir = sideways.scale(0.6); // in range: circle around Luigi
+  }
+  dir = avoidObstacles(e, game.city.obstacles, dir);
+  e.body.velocity.set(dir.x * s.speed, dir.y * s.speed);
+
+  if (onScreen && dist < HOODIE_SHOUT.range && time >= s.nextAction) {
+    game.enemies.shoutInsult(e);
+    s.nextAction = time + HOODIE_SHOUT.everyMs + Phaser.Math.Between(0, 800);
+    if (Math.random() < 0.3) s.strafe = -s.strafe; // change direction sometimes
+  }
+}

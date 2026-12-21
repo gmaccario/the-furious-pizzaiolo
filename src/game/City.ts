@@ -1,0 +1,126 @@
+import Phaser from 'phaser';
+import { FACADE_H } from '../art/city/piazza';
+import { ART_SCALE, GAME_HEIGHT, GAME_WIDTH, START_COLOUR } from '../config';
+import type { LevelDef, PropPlacement, SolidBox } from '../levels';
+
+/** Screen y where the skyline + sidewalk end: characters walk below this. */
+export const STREET_TOP = FACADE_H * ART_SCALE;
+
+/** Keeps a point inside the walkable street. */
+export function clampToStreet(x: number, y: number, margin = 30): { x: number; y: number } {
+  return {
+    x: Phaser.Math.Clamp(x, margin, GAME_WIDTH - margin),
+    y: Phaser.Math.Clamp(y, STREET_TOP + 20, GAME_HEIGHT - margin),
+  };
+}
+
+/** A ground shadow ellipse under a prop: centre and width. */
+export interface Shadow {
+  x: number;
+  y: number;
+  w: number;
+}
+
+/** A prop in the square: grey picture + colour picture on top, solid boxes, a shadow. */
+export interface Prop {
+  grey: Phaser.GameObjects.Image;
+  colour: Phaser.GameObjects.Image;
+  zones: Phaser.GameObjects.Zone[];
+  shadow: Shadow;
+}
+
+interface PropOptions {
+  shadowW: number;
+  solids: SolidBox[];
+  flip?: boolean;
+}
+
+/**
+ * The city square: background picture, props (from the level definition) and what makes them solid.
+ *
+ * "Colour comes back": everything is drawn twice, a grey version underneath and a colour version
+ * on top whose transparency goes from START_COLOUR (almost grey) to 1 as the city is freed.
+ */
+export class City {
+  /** Solid footprints of the props: nothing walks or flies through them. */
+  readonly obstacles: Phaser.Physics.Arcade.StaticGroup;
+  /** Ground shadows of the props (drawn by Shadows). */
+  readonly shadows: Shadow[] = [];
+  /** Screen rects of the fixed props (the boss steers around them). */
+  readonly propBounds: Phaser.Geom.Rectangle[] = [];
+  private colourLayers: Phaser.GameObjects.Image[] = [];
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    level: LevelDef,
+  ) {
+    scene.add.image(0, 0, `${level.background}-grey`).setOrigin(0);
+    this.colourLayers.push(scene.add.image(0, 0, level.background).setOrigin(0).setAlpha(START_COLOUR));
+    this.obstacles = scene.physics.add.staticGroup();
+    for (const placement of level.props) this.placeFixed(placement);
+  }
+
+  /** Current alpha of the colour layer. */
+  get colourAlpha(): number {
+    return this.colourLayers[0].alpha;
+  }
+
+  /** Puts a prop in the square. Depth = its base y, so characters walk in front of / behind it. */
+  addProp(key: string, x: number, y: number, { shadowW, solids, flip = false }: PropOptions): Prop {
+    const grey = this.scene.add.image(x, y, `${key}-grey`).setOrigin(0.5, 1).setDepth(y).setFlipX(flip);
+    const colour = this.scene.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y + 0.1).setFlipX(flip);
+    colour.setAlpha(this.colourAlpha);
+    this.colourLayers.push(colour);
+    const shadow = { x, y: y - 2, w: shadowW };
+    this.shadows.push(shadow);
+    const zones = solids.map((box) => this.addSolid(x, y, box));
+    return { grey, colour, zones, shadow };
+  }
+
+  removeProp(prop: Prop): void {
+    prop.grey.destroy();
+    prop.colour.destroy();
+    this.colourLayers = this.colourLayers.filter((layer) => layer !== prop.colour);
+    this.shadows.splice(this.shadows.indexOf(prop.shadow), 1);
+    for (const zone of prop.zones) this.obstacles.remove(zone, true, true);
+  }
+
+  /** Fade the colour towards `amount` (0 = grey, 1 = full colour). */
+  setColour(amount: number, durationMs = 1500): void {
+    this.scene.tweens.add({ targets: this.colourLayers, alpha: colourAlpha(amount), duration: durationMs, ease: 'Sine.easeInOut' });
+  }
+
+  setColourNow(amount: number): void {
+    for (const layer of this.colourLayers) layer.setAlpha(colourAlpha(amount));
+  }
+
+  /** Solid box at the base of a prop: centred on x, bottom at (y - lift). */
+  private addSolid(x: number, y: number, { w, h, lift = 0 }: SolidBox): Phaser.GameObjects.Zone {
+    const zone = this.scene.add.zone(x, y - h / 2 - lift, w, h);
+    this.scene.physics.add.existing(zone, true);
+    this.obstacles.add(zone);
+    return zone;
+  }
+
+  /** A prop from the level definition (stays for the whole level; may be animated). */
+  private placeFixed(p: PropPlacement): void {
+    const prop = this.addProp(p.key, p.x, p.y, { shadowW: p.shadowW, solids: p.solids });
+    this.propBounds.push(prop.grey.getBounds());
+    const frames = p.frames;
+    if (!frames || frames.length < 2) return;
+    let frame = 0;
+    this.scene.time.addEvent({
+      delay: p.frameMs ?? 250,
+      loop: true,
+      callback: () => {
+        frame = (frame + 1) % frames.length;
+        prop.grey.setTexture(`${frames[frame]}-grey`);
+        prop.colour.setTexture(frames[frame]);
+      },
+    });
+  }
+}
+
+function colourAlpha(amount: number): number {
+  return START_COLOUR + (1 - START_COLOUR) * amount;
+}

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { registerArt } from '../art/render';
+import { registerArt } from '../art/textures';
 import { registerFxTextures } from '../fx';
 
 /** Builds every texture in code: pixel art from src/art (no image files). */

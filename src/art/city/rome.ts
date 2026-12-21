@@ -1,279 +1,221 @@
-// .ts extension: the art preview tools run these files directly in Node
-import { drawMilanSkyline } from './milan.ts';
+import { hex, mix, shade, type RGB } from '../pixels.ts';
+import { PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, STONE, type CityArt, type PiazzaPainter } from './piazza.ts';
+
 /**
- * Procedural Roman piazza: Rome's skyline as the backdrop (Colosseum, rooftops, bell tower,
- * baroque dome), a travertine sidewalk, "sampietrini" cobblestones and an SPQR inlay. Milan has its
- * own skyline (milan.ts), granite slabs and a MILANO inlay. Pure pixel buffer (no Phaser), so it can be
- * previewed outside the game. Rendered at logical resolution, scaled up in-game.
+ * Rome (level 1): sampietrini cobblestones, an SPQR inlay, a skyline with a small Colosseum,
+ * rooftops, pines and a baroque dome, and the Trevi-style fountain in the middle of the square.
  */
 
-export const PIAZZA_W = 480;
-export const PIAZZA_H = 270;
-/** Logical pixels covered by facades + sidewalk: characters walk below this. */
-export const FACADE_H = 72;
+export const ROME_ART: CityArt = {
+  pavement: drawCobbles,
+  skyline: drawRomeSkyline,
+  inlay: 'SPQR',
+  manholes: [
+    [118, 172],
+    [392, 204],
+    [96, 246],
+  ],
+};
 
-type RGB = [number, number, number];
-
-const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
-
-const C = {
-  outline: hex('#2a2320'),
-  cornice: hex('#efe3cf'),
-  window: hex('#2b2b35'),
-  windowLit: hex('#43435a'),
-  shutter: hex('#4f772d'),
-  shutterDark: hex('#3a5a20'),
-  door: hex('#4a2e1d'),
-  travertine: hex('#ddd3c0'),
-  travertineDark: hex('#bfb39c'),
-  curb: hex('#9c917e'),
-  mortar: hex('#3d3935'),
+const COBBLE = {
   stones: ['#7a6a5c', '#6b5d52', '#857464', '#5f544b', '#8a7868'].map(hex),
-  ring: hex('#cfc4ae'),
   weed: hex('#5a8f3a'),
-  awningA: hex('#d62828'),
-  awningB: hex('#f6f3ea'),
 };
 
-const COLOSSEUM = {
-  stone: hex('#d9c7a3'), // travertine
-  light: hex('#eadcbd'),
-  shadow: hex('#b39d78'),
-  dark: hex('#8c7656'),
-  arch: hex('#4a3b2c'), // arch interior
-  deep: hex('#2e251c'),
-  brick: hex('#a86c4c'), // exposed inner ring
-  brickDark: hex('#7a4a33'),
-  skyTop: hex('#8fc9e8'),
-  skyBottom: hex('#d3ecf6'),
-  cloud: hex('#ffffff'),
-};
-
-/** Small deterministic RNG so the piazza looks the same every time. */
-function rng(seed: number): () => number {
-  return () => {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+/** Sampietrini: small dark cobbles in staggered rows, with a weed here and there. */
+function drawCobbles({ set, rect, rand, pick }: PiazzaPainter): void {
+  const FACADE_H = SKYLINE_BOTTOM + 9;
+    const SIZE = 6; // cobble size
+  for (let row = 0; (row - 1) * SIZE < PIAZZA_H; row++) {
+    const offset = row % 2 ? SIZE / 2 : 0;
+    for (let col = -1; col * SIZE < PIAZZA_W; col++) {
+      const x0 = col * SIZE + offset;
+      const y0 = FACADE_H + row * SIZE;
+      const base = pick(COBBLE.stones);
+      rect(x0, y0, SIZE, SIZE, STONE.mortar);
+      rect(x0, y0, SIZE - 1, SIZE - 1, base);
+      set(x0, y0, shade(base, 1.18)); // top-left highlight
+      set(x0 + SIZE - 2, y0 + SIZE - 2, shade(base, 0.85));
+      if (rand() < 0.015) set(x0 + SIZE - 1, y0 + SIZE - 1, COBBLE.weed);
+    }
+  }
 }
 
-/** Returns RGBA pixels (PIAZZA_W x PIAZZA_H). */
-export type City = 'rome' | 'milan';
+// ---------------- Fountain (procedural) ----------------
 
-export function generatePiazza(seed = 7, city: City = 'rome'): Uint8ClampedArray {
-  const W = PIAZZA_W;
-  const H = PIAZZA_H;
-  const out = new Uint8ClampedArray(W * H * 4);
-  const rand = rng(seed);
-  const pick = <T>(a: T[]): T => a[Math.floor(rand() * a.length)];
-  const shade = ([r, g, b]: RGB, f: number): RGB => [r * f, g * f, b * f];
+export const FOUNTAIN_W = 72;
+export const FOUNTAIN_H = 61;
 
+const P = {
+  outline: hex('#1b1b1f'),
+  stone: hex('#ddd3c0'),
+  stoneLight: hex('#efe7d6'),
+  stoneShadow: hex('#b3a68e'),
+  stoneDeep: hex('#8f8470'),
+  niche: hex('#7d7262'),
+  nicheDeep: hex('#5f5649'),
+  statue: hex('#f7f2e6'),
+  statueShade: hex('#cfc6b2'),
+  water: hex('#4f9fcf'),
+  waterDeep: hex('#3a7fae'),
+  waterLight: hex('#9fd3f0'),
+  foam: hex('#e8f6fd'),
+};
+
+/**
+ * Trevi-style fountain, free-standing: a Baroque façade piece (columns, central niche with a
+ * statue on a shell, two side niches), rocks with waterfalls, and a wide basin in front.
+ * `frame` (0/1) animates the water.
+ */
+export function generateFountain(frame: number): Uint8ClampedArray {
+  const W = FOUNTAIN_W;
+  const H = FOUNTAIN_H;
+  const px = new Uint8ClampedArray(W * H * 4);
   const set = (x: number, y: number, c: RGB): void => {
+    x = Math.round(x);
+    y = Math.round(y);
     if (x < 0 || y < 0 || x >= W || y >= H) return;
     const o = (y * W + x) * 4;
-    out[o] = c[0];
-    out[o + 1] = c[1];
-    out[o + 2] = c[2];
-    out[o + 3] = 255;
+    px[o] = c[0];
+    px[o + 1] = c[1];
+    px[o + 2] = c[2];
+    px[o + 3] = 255;
   };
-  const rect = (x: number, y: number, w: number, h: number, c: RGB): void => {
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, c);
+  const rect = (x0: number, y0: number, x1: number, y1: number, c: RGB) => {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c);
   };
+  const inEllipse = (x: number, y: number, cx: number, cy: number, rx: number, ry: number) =>
+    ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1;
+  const hash = (x: number, y: number) => {
+    let h = (x * 374761393 + y * 668265263) | 0;
+    h = (h ^ (h >>> 13)) * 1274126177;
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+  };
+  const cx = 36;
 
-  if (city === 'milan') {
-    // ---- Milan: large granite slabs, grey and pinkish, laid in staggered rows ----
-    const SW = 14;
-    const SH = 7;
-    const slabs = ['#b9b2a8', '#a8a097', '#c4b5a8', '#9e968d', '#b3a79d'].map(hex);
-    for (let row = 0; FACADE_H + row * SH < H; row++) {
-      const offset = row % 2 ? SW / 2 : 0;
-      for (let col = -1; col * SW < W; col++) {
-        const x0 = col * SW + offset;
-        const y0 = FACADE_H + row * SH;
-        const base = pick(slabs);
-        rect(x0, y0, SW, SH, C.mortar);
-        rect(x0, y0, SW - 1, SH - 1, base);
-        rect(x0, y0, SW - 1, 1, shade(base, 1.1));
-        if (rand() < 0.3) set(x0 + 2 + Math.floor(rand() * (SW - 4)), y0 + 2 + Math.floor(rand() * 3), shade(base, 0.9));
-      }
-    }
-    // Piazza del Duomo style: pale stone bands drawing big panels, a dark lozenge in each one
-    const band = hex('#e9dccf');
-    const lozenge = hex('#7d746d');
-    const lozengeIn = hex('#c98f7a');
-    const PW = 96;
-    const PH = 66;
-    for (let py = FACADE_H + 8; py < H; py += PH) {
-      rect(0, py, W, 2, band);
-      for (let px = 0; px <= W; px += PW) {
-        rect(px, py, 2, Math.min(PH, H - py), band);
-        const cx = px + PW / 2;
-        const cy = py + PH / 2;
-        for (let d = -12; d <= 12; d++) {
-          const w = Math.round((12 - Math.abs(d)) * 1.6);
-          for (let k = -w; k <= w; k++) {
-            const inner = Math.abs(d) < 8 && Math.abs(k) < (8 - Math.abs(d)) * 1.6;
-            set(cx + k, cy + d, inner ? lozengeIn : lozenge);
-          }
-        }
-      }
+  // ---- Façade ----
+  rect(12, 6, 59, 30, P.stone); // wall
+  rect(10, 2, 61, 5, P.stoneLight); // entablature
+  for (let x = 10; x <= 61; x++) set(x, 5, P.stoneShadow);
+  rect(22, 0, 49, 1, P.stone); // attic
+  rect(33, 0, 38, 0, P.stoneLight); // crest
+  // Columns: lit left edge, shaded right edge, capital on top
+  for (const x0 of [13, 22, 46, 55]) {
+    rect(x0, 6, x0 + 3, 30, P.stoneLight);
+    rect(x0 + 2, 6, x0 + 3, 30, P.stoneShadow);
+    set(x0 + 1, 6, P.stone);
+    rect(x0 - 1, 6, x0 + 4, 7, P.stoneLight);
+    rect(x0 - 1, 7, x0 + 4, 7, P.stoneShadow);
+  }
+  // Central arched niche
+  for (let y = 9; y <= 30; y++) {
+    for (let x = 27; x <= 44; x++) {
+      const inArch = y >= 15 || (x - 35.5) ** 2 + (y - 15) ** 2 <= 8.5 ** 2;
+      if (!inArch) continue;
+      set(x, y, x > 40 || y < 12 ? P.nicheDeep : P.niche);
     }
   }
-
-  // ---- Cobblestones (sampietrini) ----
-  const STONE = 6;
-  for (let row = 0; city === 'rome' && (row - 1) * STONE < H; row++) {
-    const offset = row % 2 ? STONE / 2 : 0;
-    for (let col = -1; col * STONE < W; col++) {
-      const x0 = col * STONE + offset;
-      const y0 = FACADE_H + row * STONE;
-      const base = pick(C.stones);
-      rect(x0, y0, STONE, STONE, C.mortar);
-      rect(x0, y0, STONE - 1, STONE - 1, base);
-      set(x0, y0, shade(base, 1.18)); // top-left highlight
-      set(x0 + STONE - 2, y0 + STONE - 2, shade(base, 0.85));
-      if (rand() < 0.015) set(x0 + STONE - 1, y0 + STONE - 1, C.weed);
+  // Side niches with small statues
+  for (const nx of [18, 52]) {
+    for (let y = 11; y <= 24; y++) for (let x = nx - 2; x <= nx + 2; x++) {
+      if (y >= 13 || (x - nx) ** 2 + (y - 13) ** 2 <= 5) set(x, y, P.niche);
     }
+    set(nx, 14, P.statue);
+    rect(nx - 1, 15, nx, 21, P.statue);
+    set(nx + 1, 16, P.statueShade);
+    rect(nx - 1, 22, nx + 1, 23, P.statueShade); // pedestal
+  }
+  // Central statue: a sea god with arms open, on a big shell
+  rect(34, 12, 37, 14, P.statue); // head
+  set(37, 13, P.statueShade);
+  rect(33, 15, 38, 21, P.statue); // torso
+  rect(37, 15, 38, 21, P.statueShade);
+  rect(29, 16, 32, 17, P.statue); // left arm, raised
+  set(29, 15, P.statue);
+  rect(39, 16, 42, 17, P.statueShade); // right arm
+  set(42, 15, P.statueShade);
+  for (let y = 22; y <= 26; y++) rect(33 - (y - 22) / 2, y, 38 + (y - 22) / 2, y, y % 2 ? P.statueShade : P.statue); // robe
+  // Shell (scalloped)
+  for (let x = 28; x <= 43; x++) {
+    const top = 27 - Math.round(1.5 * Math.sin(((x - 28) / 15) * Math.PI));
+    for (let y = top; y <= 29; y++) set(x, y, (x % 3 === 0) ? P.statueShade : P.statue);
   }
 
-  // ---- Cast-iron manhole covers (ground decoration only) ----
-  drawManhole(set, 118, 172);
-  drawManhole(set, 392, 204);
-  drawManhole(set, 96, 246);
-
-  // ---- City name inlaid in travertine, just below the central monument ----
-  drawInlay(set, rect, city === 'rome' ? 'SPQR' : 'MILANO', W / 2, 222);
-
-  // ---- Sidewalk ----
-  rect(0, FACADE_H - 9, W, 7, C.travertine);
-  for (let x = 0; x < W; x += 16) rect(x, FACADE_H - 9, 1, 7, C.travertineDark);
-  rect(0, FACADE_H - 2, W, 2, C.curb);
-
-  // ---- Backdrop: Roman palazzi on the left, a smaller Colosseum on the right ----
-  const bottom = FACADE_H - 9;
-  if (city === 'rome') drawSkyline(set, rect, rand, bottom);
-  else drawMilanSkyline(set, rect, rand, bottom);
-
-
-  return out;
-}
-
-/**
- * Round cast-iron manhole cover seen in ¾ view (an ellipse): dark rim, a ring of studs,
- * a cross-hatched middle with an inner ring, and a few rust spots.
- */
-function drawManhole(set: SetPixel, cx: number, cy: number): void {
-  const rx = 13;
-  const ry = 8;
-  const iron = hex('#55555e');
-  const ironLight = hex('#7a7a85');
-  const ironDark = hex('#34343b');
-  const rust = hex('#7a5a44');
-  for (let y = Math.floor(cy - ry - 1); y <= cy + ry + 1; y++) {
-    for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
-      const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
-      if (d > 1.08) continue;
-      let c: RGB;
-      if (d > 0.92) c = ironDark; // gap between cover and frame
-      else if (d > 0.78) c = y < cy ? ironLight : iron; // raised rim, lit from above
-      else if (d > 0.68) c = (Math.round(Math.atan2((y - cy) * rx / ry, x - cx) * 3) % 2 === 0) ? ironLight : ironDark; // studs
-      else if (d > 0.3 && d < 0.4) c = ironLight; // inner ring
-      else c = (x + y) % 3 === 0 || (x - y) % 3 === 0 ? ironDark : iron; // cross-hatch
-      if ((x * 7 + y * 13) % 17 === 0 && d < 0.9) c = rust;
+  // ---- Basin (behind the rocks' front, in front of the façade) ----
+  const bcy = 47;
+  const brx = 34;
+  const bry = 7;
+  const wall = 5;
+  for (let x = 0; x < W; x++) {
+    const dx = (x + 0.5 - cx) / brx;
+    if (Math.abs(dx) > 1) continue;
+    const yb = bcy + bry * Math.sqrt(1 - dx * dx);
+    for (let y = Math.floor(yb); y < yb + wall; y++) {
+      set(x, y, dx < -0.6 ? P.stoneLight : dx > 0.55 ? P.stoneShadow : P.stone);
+    }
+    set(x, Math.floor(yb + wall), P.stoneDeep);
+  }
+  for (let y = bcy - bry; y <= bcy + bry; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!inEllipse(x + 0.5, y + 0.5, cx, bcy, brx, bry)) continue;
+      const inner = inEllipse(x + 0.5, y + 0.5, cx, bcy + 0.5, brx - 3, bry - 2);
+      if (!inner) {
+        set(x, y, y < bcy ? P.stoneLight : P.stone);
+        continue;
+      }
+      let c = y - bcy > 1 ? P.waterDeep : P.water;
+      if ((x + y * 3 + frame * 3) % 9 === 0 && (y + frame) % 2 === 0) c = P.waterLight;
       set(x, y, c);
     }
   }
-}
 
-/** 5×7 letters for the inlays (SPQR, MILANO). */
-const LETTERS: Record<string, string[]> = {
-  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
-  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
-  Q: ['.###.', '#...#', '#...#', '#...#', '#.#.#', '#..#.', '.##.#'],
-  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
-  M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
-  I: ['.###.', '..#..', '..#..', '..#..', '..#..', '..#..', '.###.'],
-  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
-  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
-  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
-  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
-};
-
-/**
- * A word (SPQR, MILANO) set into the pavement in travertine blocks, inside a travertine frame.
- * (cx, cy) is the centre of the plaque in logical pixels.
- */
-function drawInlay(set: SetPixel, rect: FillRect, word: string, cx: number, cy: number): void {
-  const BLOCK = word.length > 4 ? 4 : 5; // logical px per letter pixel (smaller for long words)
-  const GAP = 2; // letter pixels between letters
-  const textW = (word.length * 5 + (word.length - 1) * GAP) * BLOCK;
-  const textH = 7 * BLOCK;
-  const x0 = Math.round(cx - textW / 2);
-  const y0 = Math.round(cy - textH / 2);
-  const stone = C.travertine;
-  const stoneDark = C.travertineDark;
-  const mortar = C.mortar;
-
-  // Frame: a travertine border (cobbles stay visible inside)
-  const pad = 8;
-  const fx = x0 - pad;
-  const fy = y0 - pad;
-  const fw = textW + pad * 2;
-  const fh = textH + pad * 2;
-  const border = (x: number, y: number, w: number, h: number, c: RGB) => {
-    rect(x - 1, y - 1, w + 2, h + 2, mortar);
-    rect(x, y, w, h, c);
-  };
-  border(fx, fy, fw, 3, stone);
-  border(fx, fy + fh - 3, fw, 3, stoneDark);
-  border(fx, fy, 3, fh, stone);
-  border(fx + fw - 3, fy, 3, fh, stoneDark);
-  rect(fx, fy, fw, 3, stone); // re-draw corners over the joints
-  rect(fx, fy, 3, fh, stone);
-
-  // Letters: solid travertine with a mortar outline and a lit top edge
-  const mask = new Set<string>();
-  [...word].forEach((ch, i) => {
-    const lx = x0 + i * (5 + GAP) * BLOCK;
-    LETTERS[ch].forEach((row, ry) =>
-      [...row].forEach((px, rx) => {
-        if (px !== '#') return;
-        for (let y = 0; y < BLOCK; y++)
-          for (let x = 0; x < BLOCK; x++) mask.add(`${lx + rx * BLOCK + x},${y0 + ry * BLOCK + y}`);
-      }),
-    );
-  });
-  const inLetter = (x: number, y: number) => mask.has(`${x},${y}`);
-  for (let y = y0 - 1; y <= y0 + textH; y++) {
-    for (let x = x0 - 1; x <= x0 + textW; x++) {
-      if (inLetter(x, y)) {
-        const lit = !inLetter(x, y - 1);
-        const shaded = !inLetter(x, y + 1) || !inLetter(x + 1, y);
-        set(x, y, lit ? C.cornice : shaded ? stoneDark : stone);
-      } else if (inLetter(x + 1, y) || inLetter(x - 1, y) || inLetter(x, y + 1) || inLetter(x, y - 1)) {
-        set(x, y, mortar);
-      }
+  // ---- Rocks (scogliera) between the façade and the water ----
+  for (let y = 28; y <= 44; y++) {
+    const half = Math.min(31, 22 + (y - 28) * 0.8);
+    for (let x = Math.ceil(cx - half); x <= cx + half; x++) {
+      const edge = 28 + Math.round(hash(x, 7) * 3);
+      if (y < edge) continue;
+      // Bottom edge is ragged too
+      if (y > 41 + Math.round(hash(x, 3) * 3)) continue;
+      const blob = hash(Math.floor(x / 4), Math.floor(y / 3));
+      let c = blob < 0.3 ? P.stoneShadow : blob < 0.85 ? P.stone : P.stoneLight;
+      if (hash(x, y) < 0.12) c = P.stoneDeep;
+      set(x, y, c);
     }
   }
-}
 
-/** Desaturated copy: how Rome looks while La Rete controls it. */
-export function toGrey(src: Uint8ClampedArray, amount = 1): Uint8ClampedArray {
-  const out = new Uint8ClampedArray(src.length);
-  for (let i = 0; i < src.length; i += 4) {
-    const l = 0.299 * src[i] + 0.587 * src[i + 1] + 0.114 * src[i + 2];
-    const grey = l * 0.85 + 10; // a bit darker & flatter: gloomier
-    for (let c = 0; c < 3; c++) out[i + c] = src[i + c] + (grey - src[i + c]) * amount;
-    out[i + 3] = src[i + 3];
+  // ---- Outline ----
+  const opaque = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && px[(y * W + x) * 4 + 3] > 0;
+  const edges: [number, number][] = [];
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (!opaque(x, y) && (opaque(x + 1, y) || opaque(x - 1, y) || opaque(x, y + 1) || opaque(x, y - 1)))
+        edges.push([x, y]);
+  for (const [x, y] of edges) set(x, y, P.outline);
+
+  // ---- Moving water on top, without outlines ----
+  // Central sheet falling from the shell over the rocks
+  for (let y = 30; y <= 42; y++) {
+    for (let x = 31; x <= 40; x++) {
+      const streak = (x * 2 + y + frame * 2) % 5 === 0;
+      set(x, y, streak ? P.foam : (x + frame) % 3 === 0 ? P.waterLight : P.water);
+    }
   }
-  return out;
+  // Side streams over the rocks
+  for (const sx of [17, 24, 47, 54]) {
+    for (let y = 31; y <= 42; y++) {
+      if ((y + frame + sx) % 4 === 0) continue;
+      set(sx, y, P.waterLight);
+      if (y > 36) set(sx + 1, y, P.water);
+    }
+  }
+  // Foam where it lands
+  for (let x = 14; x <= 58; x++) {
+    if ((x + frame) % 3 === 0) set(x, 43 + ((x + frame) % 2), P.foam);
+  }
+  for (let x = 30; x <= 41; x++) if ((x + frame) % 2 === 0) set(x, 43, P.foam);
+  return px;
 }
-
-type SetPixel = (x: number, y: number, c: RGB) => void;
-type FillRect = (x: number, y: number, w: number, h: number, c: RGB) => void;
 
 const SKY = {
   top: hex('#3f9ad8'),
@@ -314,11 +256,10 @@ const SKY = {
  * with brick ruins, a bell tower, cypresses and umbrella pines, terracotta rooftops, a big
  * baroque dome on the right, and treetops along the bottom.
  */
-function drawSkyline(set: SetPixel, rect: FillRect, rand: () => number, bottom: number): void {
+function drawRomeSkyline({ set, rect, rand }: PiazzaPainter): void {
+  const bottom = SKYLINE_BOTTOM;
   const W = PIAZZA_W;
   const K = SKY;
-  const mix = (a: RGB, b: RGB, t: number): RGB => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t) as RGB;
-  const shade = ([r, g, b]: RGB, f: number): RGB => [r * f, g * f, b * f];
   const ellipse = (cx: number, cy: number, rx: number, ry: number, c: (x: number, y: number) => RGB | null) => {
     for (let y = Math.floor(cy - ry); y <= cy + ry; y++)
       for (let x = Math.floor(cx - rx); x <= cx + rx; x++)

@@ -1,0 +1,226 @@
+import Phaser from 'phaser';
+import { ART_SCALE } from '../config';
+import { BOSS_MOODS, CORE_SIZE, generateCore } from './bosses/common';
+import {
+  BALLOON_COLOURS,
+  BALLOON_H,
+  BALLOON_W,
+  BUFFONE_H,
+  BUFFONE_W,
+  GADGET_PALETTE,
+  generateBalloon,
+  generateBuffone,
+  GLOVE,
+  PIE,
+  PIE_PALETTE,
+  SPRING,
+} from './bosses/ilBuffone';
+import {
+  BODY_H,
+  BODY_W,
+  FLYER_H,
+  FLYER_W,
+  generateBufalaBody,
+  generateBufalaHead,
+  generateFlyer,
+  generatePoster,
+  generateTentacleSegment,
+  HEAD_H,
+  HEAD_W,
+  POSTER_H,
+  POSTER_VARIANTS,
+  POSTER_W,
+  TENTACLE_RADII,
+} from './bosses/ladyBufala';
+import { generateFlowerPot, generateMonument, MILAN_ART, MONUMENT_H, MONUMENT_W, POT_H, POT_VARIANTS, POT_W } from './city/milan';
+import { generatePiazza, PIAZZA_H, PIAZZA_W, type CityArt } from './city/piazza';
+import { FOUNTAIN_H, FOUNTAIN_W, generateFountain, ROME_ART } from './city/rome';
+import { NONNA_FRAMES, NONNA_PALETTE, SLIPPER } from './nonna';
+import { gridToBuffer, toGrey } from './pixels';
+import { CHILI, GARLIC, MOKA, POWERUP_PALETTE } from './powerups';
+import { AUTO_BLU, CAFE_TABLE, CAR_COLOURS, carGrid, PROP_PALETTE, SCOOTER, SCOOTER_COLOURS, scooterGrid } from './props';
+import {
+  BLACKSHIRT,
+  BUBBLE,
+  characterFrame,
+  COP_BLACK,
+  COP_BLUE,
+  HEART,
+  HOODIE,
+  LUIGI,
+  PALETTE,
+  PIGEON,
+  PIZZA,
+  TATTOO,
+  type Facing,
+} from './sprites';
+
+/**
+ * Turns all the art data of src/art into Phaser textures and animations. Called once, by BootScene.
+ *
+ * Texture names used by the game:
+ *   characters  luigi-down-0, hoodie-side-2, ...   (+ animations luigi-walk-down, ...)
+ *   cities      piazza-rome, piazza-milan          (+ "-grey" versions)
+ *   props       fountain-0/1, monument, pot-0..2, cafe-table, scooter-<colour>, car-<colour>[-ride]
+ *               (+ "-grey" versions: colour fades in as the city is freed)
+ *   items       pizza, heart, bubble, pigeon, nonna-0/1, nonna-slipper, pu-moka, pu-chili, pu-garlic
+ *   bosses      bufala-<mood>-<cracks>, bufala-body, tentacle-<r>, poster-<n>, flyer,
+ *               buffone-<mood>-<frame>, balloon-<n>, pie, spring, glove, core (weak spot)
+ */
+export function registerArt(scene: Phaser.Scene): void {
+  registerCharacters(scene);
+  registerItems(scene);
+  registerCities(scene);
+  registerProps(scene);
+  registerLadyBufala(scene);
+  registerIlBuffone(scene);
+  bufferTexture(scene, 'core', generateCore(), CORE_SIZE, CORE_SIZE);
+}
+
+// ---------- Low-level helpers ----------
+
+/** Draw a text grid (sprites.ts palette) into a new texture. */
+function gridTexture(scene: Phaser.Scene, key: string, rows: string[]): void {
+  const tex = scene.textures.createCanvas(key, rows[0].length * ART_SCALE, rows.length * ART_SCALE)!;
+  const ctx = tex.getContext();
+  rows.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      if (ch === '.') return;
+      ctx.fillStyle = PALETTE[ch];
+      ctx.fillRect(x * ART_SCALE, y * ART_SCALE, ART_SCALE, ART_SCALE);
+    }),
+  );
+  tex.refresh();
+}
+
+/** Put an art-resolution RGBA buffer into a texture, scaled up with hard pixels. */
+function bufferTexture(scene: Phaser.Scene, key: string, data: Uint8ClampedArray, w: number, h: number): void {
+  const small = document.createElement('canvas');
+  small.width = w;
+  small.height = h;
+  small.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(data), w, h), 0, 0);
+
+  const tex = scene.textures.createCanvas(key, w * ART_SCALE, h * ART_SCALE)!;
+  const ctx = tex.getContext();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(small, 0, 0, w * ART_SCALE, h * ART_SCALE);
+  tex.refresh();
+}
+
+/** A text grid with its own palette, as a buffer texture. */
+function paletteTexture(scene: Phaser.Scene, key: string, grid: string[], palette: Record<string, string>): void {
+  bufferTexture(scene, key, gridToBuffer(grid, palette), grid[0].length, grid.length);
+}
+
+/** Colour + grey versions ("key" and "key-grey"), for things that regain colour. */
+function colourAndGrey(scene: Phaser.Scene, key: string, data: Uint8ClampedArray, w: number, h: number): void {
+  bufferTexture(scene, key, data, w, h);
+  bufferTexture(scene, `${key}-grey`, toGrey(data), w, h);
+}
+
+function loopAnim(scene: Phaser.Scene, key: string, frames: string[], frameRate: number): void {
+  scene.anims.create({ key, frames: frames.map((f) => ({ key: f })), frameRate, repeat: -1 });
+}
+
+// ---------- Groups ----------
+
+const FACINGS: Facing[] = ['down', 'up', 'side'];
+
+/** Luigi and the racists: 3 facings × 3 frames, plus a walk animation per facing. */
+function registerCharacters(scene: Phaser.Scene): void {
+  const characters = [
+    ['luigi', LUIGI],
+    ['hoodie', HOODIE],
+    ['blackshirt', BLACKSHIRT],
+    ['tattoo', TATTOO],
+    ['cop-blue', COP_BLUE],
+    ['cop-black', COP_BLACK],
+  ] as const;
+  for (const [name, art] of characters) {
+    for (const facing of FACINGS) {
+      for (const frame of [0, 1, 2] as const) {
+        gridTexture(scene, `${name}-${facing}-${frame}`, characterFrame(art, facing, frame));
+      }
+      loopAnim(scene, `${name}-walk-${facing}`, [1, 0, 2, 0].map((f) => `${name}-${facing}-${f}`), 8);
+    }
+  }
+}
+
+function registerItems(scene: Phaser.Scene): void {
+  gridTexture(scene, 'pizza', PIZZA);
+  gridTexture(scene, 'heart', HEART);
+  gridTexture(scene, 'bubble', BUBBLE);
+
+  // Defeated racists turn into pigeons
+  gridTexture(scene, 'pigeon', PIGEON[0]);
+  gridTexture(scene, 'pigeon-1', PIGEON[1]);
+  loopAnim(scene, 'pigeon-fly', ['pigeon', 'pigeon-1'], 10);
+
+  // Nonna (special attack): two running frames + her slipper
+  NONNA_FRAMES.forEach((f, i) => paletteTexture(scene, `nonna-${i}`, f, NONNA_PALETTE));
+  paletteTexture(scene, 'nonna-slipper', SLIPPER, NONNA_PALETTE);
+  loopAnim(scene, 'nonna-run', ['nonna-0', 'nonna-1'], 12);
+
+  // Power-ups (the chili and garlic are also projectiles)
+  paletteTexture(scene, 'pu-moka', MOKA, POWERUP_PALETTE);
+  paletteTexture(scene, 'pu-chili', CHILI, POWERUP_PALETTE);
+  paletteTexture(scene, 'pu-garlic', GARLIC, POWERUP_PALETTE);
+}
+
+/** City backgrounds, by texture key. */
+export const CITY_BACKGROUNDS: Record<string, CityArt> = {
+  'piazza-rome': ROME_ART,
+  'piazza-milan': MILAN_ART,
+};
+
+function registerCities(scene: Phaser.Scene): void {
+  for (const [key, art] of Object.entries(CITY_BACKGROUNDS)) {
+    colourAndGrey(scene, key, generatePiazza(art), PIAZZA_W, PIAZZA_H);
+  }
+}
+
+function registerProps(scene: Phaser.Scene): void {
+  colourAndGrey(scene, 'fountain-0', generateFountain(0), FOUNTAIN_W, FOUNTAIN_H);
+  colourAndGrey(scene, 'fountain-1', generateFountain(1), FOUNTAIN_W, FOUNTAIN_H);
+  colourAndGrey(scene, 'monument', generateMonument(), MONUMENT_W, MONUMENT_H);
+  for (let v = 0; v < POT_VARIANTS; v++) colourAndGrey(scene, `pot-${v}`, generateFlowerPot(v), POT_W, POT_H);
+  colourAndGrey(scene, 'cafe-table', gridToBuffer(CAFE_TABLE, PROP_PALETTE), CAFE_TABLE[0].length, CAFE_TABLE.length);
+
+  for (const c of Object.keys(SCOOTER_COLOURS)) {
+    colourAndGrey(scene, `scooter-${c}`, gridToBuffer(scooterGrid(c), PROP_PALETTE), SCOOTER[0].length, SCOOTER.length);
+  }
+  const [cw, ch] = [AUTO_BLU[0].length, AUTO_BLU.length];
+  for (const c of Object.keys(CAR_COLOURS)) {
+    colourAndGrey(scene, `car-${c}`, gridToBuffer(carGrid(c), PROP_PALETTE), cw, ch);
+    colourAndGrey(scene, `car-${c}-ride`, gridToBuffer(carGrid(c, true), PROP_PALETTE), cw, ch); // see-through windows
+  }
+}
+
+/** Rome's boss: every expression × crack level ('bufala-shout-2', ...), body, tentacles, posters, leaflets. */
+function registerLadyBufala(scene: Phaser.Scene): void {
+  for (const mood of BOSS_MOODS) {
+    for (let cracks = 0; cracks <= 3; cracks++) {
+      bufferTexture(scene, `bufala-${mood}-${cracks}`, generateBufalaHead(mood, cracks), HEAD_W, HEAD_H);
+    }
+  }
+  bufferTexture(scene, 'bufala-body', generateBufalaBody(), BODY_W, BODY_H);
+  for (const r of new Set(TENTACLE_RADII)) {
+    const { px, size } = generateTentacleSegment(r);
+    bufferTexture(scene, `tentacle-${r}`, px, size, size);
+  }
+  for (let v = 0; v < POSTER_VARIANTS; v++) bufferTexture(scene, `poster-${v}`, generatePoster(v), POSTER_W, POSTER_H);
+  bufferTexture(scene, 'flyer', generateFlyer(), FLYER_W, FLYER_H);
+}
+
+/** Milan's boss: every expression × tail frame ('buffone-idle-1', ...), balloons, pie, spring glove. */
+function registerIlBuffone(scene: Phaser.Scene): void {
+  for (const mood of BOSS_MOODS) {
+    for (const frame of [0, 1]) {
+      bufferTexture(scene, `buffone-${mood}-${frame}`, generateBuffone(mood, frame), BUFFONE_W, BUFFONE_H);
+    }
+  }
+  for (let v = 0; v < BALLOON_COLOURS.length; v++) bufferTexture(scene, `balloon-${v}`, generateBalloon(v), BALLOON_W, BALLOON_H);
+  paletteTexture(scene, 'pie', PIE, PIE_PALETTE);
+  paletteTexture(scene, 'spring', SPRING, GADGET_PALETTE);
+  paletteTexture(scene, 'glove', GLOVE, GADGET_PALETTE);
+}

@@ -1,3 +1,5 @@
+import { canvas, hex, outlineBuffer, type RGB } from '../pixels.ts';
+import type { BossMood } from './common.ts';
 /**
  * Lady Bufala (the Rome boss) as a giant floating concrete head with hair made of torn
  * propaganda posters. Original character: grotesque, furious, screaming.
@@ -9,10 +11,7 @@ export const HEAD_H = 58;
 /** Mouth centre in logical pixels (the weak spot shows here). */
 export const MOUTH = { x: 28, y: 42 };
 
-export type HeadState = 'idle' | 'shout' | 'hurt';
 
-type RGB = [number, number, number];
-const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as RGB;
 
 const P = {
   outline: hex('#1b1b1f'),
@@ -39,7 +38,7 @@ const EMPTY = 0;
 const HAIR = 1;
 const FACE = 2;
 
-export function generateGolemHead(state: HeadState, cracks: number): Uint8ClampedArray {
+export function generateBufalaHead(state: BossMood, cracks: number): Uint8ClampedArray {
   const W = HEAD_W;
   const H = HEAD_H;
   const color: (RGB | null)[] = new Array(W * H).fill(null);
@@ -256,18 +255,8 @@ const fill = (out: Uint8ClampedArray, W: number, x: number, y: number, c: RGB): 
   out[o + 3] = 255;
 };
 
-/** Outline every transparent pixel that touches an opaque one. */
-function outline(px: Uint8ClampedArray, W: number, H: number): void {
-  const opaque = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && px[(y * W + x) * 4 + 3] > 0;
-  const edge: [number, number][] = [];
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++)
-      if (!opaque(x, y) && (opaque(x + 1, y) || opaque(x - 1, y) || opaque(x, y + 1) || opaque(x, y - 1))) edge.push([x, y]);
-  for (const [x, y] of edge) fill(px, W, x, y, P.outline);
-}
-
 /** Small hunched torso the tentacles sprout from, with a couple of poster scraps glued on. */
-export function generateGolemBody(): Uint8ClampedArray {
+export function generateBufalaBody(): Uint8ClampedArray {
   const W = BODY_W;
   const H = BODY_H;
   const px = new Uint8ClampedArray(W * H * 4);
@@ -291,7 +280,7 @@ export function generateGolemBody(): Uint8ClampedArray {
     fill(px, W, x0 + 1, y0 + 2, P.ink);
     fill(px, W, x0 + 2, y0 + 3, P.ink);
   }
-  outline(px, W, H);
+  outlineBuffer(px, W, H, P.outline);
   return px;
 }
 
@@ -317,7 +306,7 @@ export function generateTentacleSegment(r: number): { px: Uint8ClampedArray; siz
     fill(px, size, Math.floor(c), Math.floor(c + r * 0.4), P.paper[2]);
     fill(px, size, Math.floor(c) - 1, Math.floor(c + r * 0.4), P.stoneDeep);
   }
-  outline(px, size, size);
+  outlineBuffer(px, size, size, P.outline);
   return { px, size };
 }
 
@@ -363,4 +352,98 @@ export function tentaclePose(t: number, agitation = 1): Segment[][] {
     });
     return segs;
   });
+}
+
+// =====================================================================
+// Her armour (campaign posters) and projectiles (leaflets)
+// =====================================================================
+
+const C = {
+  outline: hex('#1b1b1f'),
+  paper: hex('#f4ecd8'),
+  paperShade: hex('#d9ccae'),
+  paperDeep: hex('#b8a988'),
+  ink: hex('#5a5a66'),
+  tape: hex('#e9dfa8'),
+  red: hex('#d62839'),
+  blue: hex('#2b59c3'),
+  gold: hex('#e0a526'),
+  lip: hex('#c9184a'),
+  white: hex('#ffffff'),
+};
+
+// ---------------- Posters ----------------
+
+export const POSTER_W = 11;
+export const POSTER_H = 14;
+export const POSTER_VARIANTS = 3;
+
+/**
+ * Campaign poster with a torn bottom edge and tape on the top corners.
+ * 0: red band + big "!"   1: blue band + her lipstick smile   2: gold band + star and slogan lines
+ */
+export function generatePoster(variant: number): Uint8ClampedArray {
+  const cv = canvas(POSTER_W, POSTER_H);
+  const torn = [13, 13, 12, 13, 13, 13, 12, 12, 13, 13, 13]; // last paper row per column
+  // Paper (inside a 1px border left for the outline)
+  for (let x = 1; x < POSTER_W - 1; x++) {
+    for (let y = 1; y <= torn[x] - 1; y++) {
+      cv.set(x, y, x === POSTER_W - 2 || y === torn[x] - 1 ? C.paperShade : C.paper);
+    }
+  }
+  const band = [C.red, C.blue, C.gold][variant % 3];
+  for (let x = 1; x < POSTER_W - 1; x++) for (let y = 1; y <= 3; y++) cv.set(x, y, band);
+  // Unreadable headline in the band
+  for (const x of [3, 4, 6, 7]) cv.set(x, 2, C.white);
+
+  if (variant % 3 === 0) {
+    // Big exclamation mark
+    for (let y = 5; y <= 8; y++) {
+      cv.set(4, y, C.red);
+      cv.set(5, y, C.red);
+    }
+    cv.set(4, 10, C.red);
+    cv.set(5, 10, C.red);
+    cv.set(7, 6, C.ink);
+    cv.set(7, 8, C.ink); // small print
+  } else if (variant % 3 === 1) {
+    // Her lipstick smile: a "trust me" grin
+    for (const [x, y] of [[2, 6], [3, 7], [4, 8], [5, 8], [6, 8], [7, 7], [8, 6]]) cv.set(x, y, C.lip);
+    for (const [x, y] of [[4, 7], [5, 7], [6, 7]]) cv.set(x, y, C.white);
+    for (const x of [2, 3, 4, 6, 7]) cv.set(x, 10, C.ink);
+  } else {
+    // Star + slogan lines
+    const star = ['....#....', '...###...', '#########', '.#######.', '..##.##..', '.##...##.'];
+    star.forEach((row, y) => [...row].forEach((ch, x) => ch === '#' && cv.set(x + 1, y + 4, C.gold)));
+    for (const x of [2, 3, 4, 5, 6, 7, 8]) cv.set(x, 10, C.ink);
+  }
+  // A wrinkle
+  cv.set(8, 5, C.paperShade);
+  cv.set(8, 9, C.paperShade);
+  cv.outline(C.outline);
+  // Tape over the top corners (on top of the outline)
+  for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1], [9, 0], [10, 0], [9, 1], [10, 1]]) cv.set(x, y, C.tape, 230);
+  return cv.px;
+}
+
+// ---------------- Flyers ----------------
+
+export const FLYER_W = 7;
+export const FLYER_H = 7;
+
+/** A small leaflet with a dog-eared corner (it spins and flips in flight). */
+export function generateFlyer(): Uint8ClampedArray {
+  const cv = canvas(FLYER_W, FLYER_H);
+  for (let y = 1; y < 6; y++) for (let x = 1; x < 6; x++) cv.set(x, y, C.paper);
+  for (let x = 1; x < 6; x++) cv.set(x, 1, C.red);
+  cv.set(2, 3, C.ink);
+  cv.set(3, 3, C.ink);
+  cv.set(4, 3, C.ink);
+  cv.set(2, 4, C.ink);
+  cv.set(3, 4, C.ink);
+  cv.set(5, 5, C.paperDeep); // folded corner
+  cv.set(4, 5, C.paperShade);
+  cv.set(5, 4, C.paperShade);
+  cv.outline(C.outline);
+  return cv.px;
 }

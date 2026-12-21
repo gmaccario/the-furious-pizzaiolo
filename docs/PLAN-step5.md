@@ -6,14 +6,14 @@
 ## 5.1 Game feel ("juice") — no assets needed
 - [ ] Pause menu: `Esc`/`P` → Resume / Restart / Main menu
 - [ ] Hit-stop: freeze 40–60 ms on boss hits and on losing a heart
-- [ ] Particles: tomato splat on pizza hit, paper shreds on poster tear, dust on golem stomp
+- [ ] Particles: tomato splat on pizza hit, paper shreds on poster tear, dust on boss slam
 - [ ] Floating score numbers (`+10`, `+5`, `+1000`)
 - [ ] Enemy knockback + white flash on hit
 - [ ] Luigi bobbing while walking, squash when throwing
 - [ ] Decide boss HP granularity (3 HP vs 12 HP with poster damage) — see open question
 
 ## 5.2 Audio
-- [ ] Sound effects: throw, hit/poof, pigeon flap, poster rip, Luigi hurt, golem stomp, core hit, victory, game over
+- [ ] Sound effects: throw, hit/poof, pigeon flap, poster rip, Luigi hurt, boss slam, core hit, victory, game over
   - Generate quickly with jsfxr / ChipTone, or CC0 packs (Kenney)
 - [ ] Music: menu loop, Rome level loop, boss theme (CC0 / OpenGameArt, or commission later)
 - [ ] `AudioManager`: mute toggle (`M`), music & SFX volume, saved in localStorage
@@ -24,7 +24,7 @@
 - [ ] Source: free packs first (Kenney CC0, itch.io), keep `docs/CREDITS.md` with licences
 - [ ] Luigi spritesheet: idle, walk (4 dirs or rotate), throw, hurt
 - [ ] Racist spritesheet: walk, shout; defeat → pigeon animation
-- [ ] Poster Golem: body, poster pieces, core, stomp/throw frames
+- [ ] Lady Bufala (final boss): body, poster pieces, core, stomp/throw frames
 - [ ] Rome piazza map built in **Tiled** (cobblestones, fountain, columns, Vespas)
 - [ ] Pixel font for all text (replace `monospace` in `src/ui.ts`)
 - [ ] Boot scene loads real assets with a progress bar; placeholders stay as fallback
@@ -34,7 +34,7 @@
   - **Runner** — fast, low HP
   - **Bruiser** — slow, takes 3 pizzas
   - **Shouter** — keeps distance, throws slogan bubbles
-- [ ] Waves mix enemy types (`getWave` returns a composition, not just a count)
+- [ ] Waves mix enemy types (`waveComposition` in `game/Waves.ts`)
 - [ ] Power-up drops:
   - **Moka** — grenade, area damage after a hiss
   - **Peperoncino** — 5 s flamethrower / rapid fire

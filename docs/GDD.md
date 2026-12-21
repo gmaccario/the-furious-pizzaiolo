@@ -125,6 +125,8 @@ the boss restores it fully.
 - Tuning: `ENEMY_KINDS`, `COP_CHARGE`, `COP_SPRAY`, `HOODIE_SHOUT` in `src/config.ts`.
 
 ### 6.6 Boss: Lady Bufala ✅
+*Code: `entities/bosses/LadyBufala.ts`, a `FinalBoss` (the shared boss rules every level's boss builds on).*
+
 **Who she is:** a liar who has been selling false promises for years. *Bufala* is Italian for a
 hoax or fake news (and the buffalo mozzarella of a pizzaiolo's trade). Original character.
 
@@ -138,7 +140,7 @@ the face as it takes damage; expressions switch between snarling, screaming and 
 
 **Rules**
 1. Six posters are glued on its hair. Tear them off with pizzas (+5 each).
-2. When a set is gone it glues on **a second set** (`BOSS_POSTER_ROUNDS = 2`).
+2. When a set is gone it glues on **a second set** (`BOSS.armorRounds = 2`).
 3. Then the **mouth opens** and the weak spot glows inside for 3.5 s.
 4. **One hit in the mouth defeats it** and completes the level (+1000). Miss the window and one set
    of posters grows back.
@@ -168,7 +170,7 @@ and Nonna. The score made in Rome carries over. Winning Rome offers **Next: Mila
 ends the game (**GAME COMPLETE!**). Retrying after a game over replays the same level, with the
 score it started with.
 
-- **Skyline** (`art/milan.ts`): sunset sky; skyscrapers on the horizon (a spire tower, two
+- **Skyline** (`art/city/milan.ts`): sunset sky; skyscrapers on the horizon (a spire tower, two
   green "vertical forest" towers, a twisted tower, a curved crown); warm rooftops; the Galleria's
   triumphal arch with its glass dome on the left; the Duomo's marble façade with a forest of spires
   and the golden statue on top on the right; an orange tram under its overhead wire in front of the houses.
@@ -178,13 +180,13 @@ score it started with.
   spread around the monument, clear of the vehicle parking spots.
 - **Centrepiece:** the equestrian monument to Vittorio Emanuele II on its pedestal (bronze relief
   band, stone lion at the base). It is solid, like the fountain.
-- **Boss: Il Buffone** (`entities/Clown.ts`): an original grotesque clown head (rolled-up eyes
+- **Boss: Il Buffone** (`entities/bosses/IlBuffone.ts`): an original grotesque clown head (rolled-up eyes
   under heavy lids, wild bushy brows, waxed curly strongman moustache, big pouting lipstick mouth,
   sagging jowls, a wart, gap teeth and sweat when he shouts, red nose, frizzy orange hair, tiny hat)
   on a fat spotted fish body with a flapping tail. Same fight as Lady Bufala:
   - **Balloons** (6, 2 rounds) are the armour: pizzas pop them.
   - Then the **red nose** is the weak spot (3 hits).
-  - He throws **cream pies** and shouts **endless absurd lists** (`clown.shout.1..15`).
+  - He throws **cream pies** and shouts **endless absurd lists** (`buffone.shout.1..15`).
   - Punches the ground with a **boxing glove on a spring** out of his mouth (red warning circle).
   - Calls racists in, and rises over the monument instead of passing through it.
   - Like every boss, he is fictional: no real face, name, catchphrase or quote.

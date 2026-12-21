@@ -1,8 +1,8 @@
 import Phaser from 'phaser';
+import { DEPTH } from './config';
 import { addText } from './ui';
 
-/** Effects sit above characters (depth = y, 0..540) and below the HUD (5000). */
-export const DEPTH_FX = 2000;
+/** Effects sit above characters (depth = y, 0..540) and below the HUD (see DEPTH in config). */
 
 const BITS: Record<string, { color: string; w: number; h: number }> = {
   'fx-tomato': { color: '#e63946', w: 4, h: 4 },
@@ -48,7 +48,7 @@ export function spray(scene: Phaser.Scene, x: number, y: number, bits: Bit[], op
   for (let i = 0; i < count; i++) {
     const a = angle === undefined ? Phaser.Math.FloatBetween(0, Math.PI * 2) : angle + Phaser.Math.FloatBetween(-spread, spread);
     const d = Phaser.Math.FloatBetween(speed * 0.4, speed);
-    const bit = scene.add.image(x, y, bits[i % bits.length]).setDepth(DEPTH_FX);
+    const bit = scene.add.image(x, y, bits[i % bits.length]).setDepth(DEPTH.fx);
     scene.tweens.add({
       targets: bit,
       x: x + Math.cos(a) * d,
@@ -65,7 +65,7 @@ export function spray(scene: Phaser.Scene, x: number, y: number, bits: Bit[], op
 
 /** "+10" style text that floats up and fades. */
 export function popText(scene: Phaser.Scene, x: number, y: number, text: string, color = '#ffd166', size = 16): void {
-  const t = addText(scene, x, y - 10, text, size, color).setOrigin(0.5).setDepth(DEPTH_FX + 1).setScale(0.6);
+  const t = addText(scene, x, y - 10, text, size, color).setOrigin(0.5).setDepth(DEPTH.fx + 1).setScale(0.6);
   scene.tweens.chain({
     targets: t,
     tweens: [

@@ -30,28 +30,52 @@ asset is the pixel font, *Press Start 2P* by CodeMan38, licensed under the
 
 ## Run it
 
-Requires Node.js 22.6+ (the art preview scripts run TypeScript directly).
+Requires Node.js 22.6+ (the art preview script runs TypeScript directly).
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm run dev        # then open http://localhost:5173
 ```
 
 | Script | What it does |
 |---|---|
-| `npm run dev` | Dev server with hot reload |
-| `npm run build` | Type-check and build to `dist/` |
-| `npm run preview` | Serve the production build |
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Type-check, then build the final game into `dist/` |
+| `npm run preview` | Serve the `dist/` build locally, to test it before uploading |
 | `npm run typecheck` | Type-check only |
-| `npm run art:preview` | Render all sprites, the piazza, the props and the boss to PNGs in `art-preview/` |
+| `npm run art:preview` | Render all the pixel art to PNG sheets in `art-preview/` and check the sprite grids |
+
+### What is Vite?
+
+Browsers can't run TypeScript, and they would be slow loading a game split across 60 small files.
+[Vite](https://vite.dev/) is the tool between the code and the browser:
+
+- **`npm run dev`** starts a small local web server. When the browser asks for a `.ts` file, Vite
+  turns it into JavaScript on the fly. When you save a file, the page reloads by itself
+  (*hot reload*). Nothing is written to disk.
+- **`npm run build`** first runs `tsc` (the TypeScript compiler) to check every type, then Vite
+  *bundles* everything: it follows the `import`s from `src/main.ts`, joins all the code and
+  Phaser into one minified `.js` file, and writes it with `index.html` and `public/` into `dist/`.
+  That folder is the whole game: upload it to any static web host.
+
+There is no Vite configuration file: the defaults are enough. `index.html` is the entry page and
+loads `src/main.ts`; files in `public/` (the font) are copied as they are.
 
 ### URL options
 
+Add these to the address (e.g. `http://localhost:5173/?boss=2`), handy for testing:
+
 | URL | Effect |
 |---|---|
-| `?boss` | Skip the waves and go straight to the boss fight |
-| `?level=milan` | Start in Milan (level 2) instead of Rome |
+| `?level=1` | Start level 1 (Rome), from wave 1 |
+| `?level=2` | Start level 2 (Milan), from wave 1 |
+| `?boss=1` | Skip the waves: straight to the Rome boss (Lady Bufala) |
+| `?boss=2` | Skip the waves: straight to the Milan boss (Il Buffone) |
+| `?level=2&boss` | Same as `?boss=2` |
 | `?lang=it` | Start in Italian (`?lang=en` for English) |
+
+Levels can also be named: `?level=milan`, `?boss=rome`. Every new game from the menu starts where the
+address says; after that boss, the game goes on to the next level normally.
 
 ## Controls
 
@@ -67,12 +91,45 @@ npm run dev        # http://localhost:5173
 | Mute | M | M |
 | Language (menu) | L | L |
 
+## How the code is organised
+
+The code is split by job, and each part only talks to the others through small, typed interfaces:
+
+```
+ scenes/      what's on screen: menu, game, pause, game over (Phaser scenes)
+   │
+ game/        the rules: Luigi, enemies, waves, boss fight, power-ups, combo, Nonna, HUD
+   │  uses
+ levels/      the data of each city: background, props, which boss, its texts
+ entities/    the bosses (one class each, on a shared FinalBoss base)
+ art/         the pixel art, drawn in code, turned into textures once at boot
+ config.ts    every gameplay number
+```
+
+**One play of a level** is a `Game` (`src/game/Game.ts`). It builds the *systems* (`Player`,
+`Enemies`, `Waves`, `BossFight`, `PowerUps`, …) and runs them every frame. A system receives the
+`GameContext` (the list of the others) and asks them for what it needs, for example
+`game.player.hurt()` or `game.waves.checkCleared()`. `GameScene` is tiny: it starts a `Game`,
+binds the keys, and moves to the game over screen at the end.
+
+**Levels are data.** `src/levels/rome.ts` and `milan.ts` say which background, props and boss a
+city has. The rules (waves, colour coming back, boss fight) are the same for every level, so a
+new city is a new art file plus a new level file, with no change to the game code.
+
+**Bosses share their rules.** `FinalBoss` (`src/entities/bosses/FinalBoss.ts`) is the abstract
+base class for every level's final boss. It holds the whole fight: hovering, armour that breaks and
+grows back, the weak spot that opens, projectile volleys, the ground slam, summoning, the
+health bar's events and the defeat. Each boss only says what is different: how it looks and
+animates (`LadyBufala`: posters, tentacles, flyers; `IlBuffone`: balloons, spring glove, pies).
+
 ## Project structure
 
 ```
+index.html              The page Vite serves; it loads src/main.ts
 src/
   main.ts               Phaser game config, scene list
-  config.ts             All gameplay numbers: speeds, enemies, waves, boss
+  config.ts             All gameplay numbers: Luigi, pizzas, enemies, waves, boss, power-ups, vehicles
+  urlOptions.ts         Reads ?level= ?boss= ?lang= from the address
   i18n.ts               t('key', { vars }) translation helper
   locales/en.json       English text
   locales/it.json       Italian text
@@ -80,31 +137,62 @@ src/
   fx.ts                 Particles (spray), floating score text (popText)
   ui.ts                 Shared text style, menus, confirm / mute helpers
   storage.ts            Best score (localStorage)
-  levels.ts             Level list (Rome → Milan), current level, score carried between levels
+  levels/
+    types.ts            What a level is (LevelDef): background, props, boss, texts
+    rome.ts             Level 1: Trevi-style fountain, café tables, Lady Bufala
+    milan.ts            Level 2: Vittorio Emanuele II monument, flower pots, Il Buffone
+    index.ts            The level list and the run's progress (current level, carried score)
+  game/
+    Game.ts             One play of a level: builds and runs the systems, scoring, game over
+    GameContext.ts      What every system can reach (the other systems + a few actions)
+    City.ts             Background, props and their solid parts, colour coming back
+    Hud.ts              Score, wave, hearts, banners
+    Player.ts           Luigi: move, aim, throw, get hurt
+    Vehicles.ts         Scooters and the auto blu: parking, riding, crashing
+    enemies/
+      Enemies.ts        Spawning, hits, insults, the pigeon poof
+      behaviors.ts      How each kind moves: walker, charging cop, shouting hoodie
+      steering.ts       Walking around props
+      EnemyState.ts     Typed per-enemy state
+    Waves.ts            Wave flow, wave mix, then the boss
+    BossFight.ts        Creates the level's boss and wires its fight
+    PowerUps.ts         Moka bomb, chili / garlic rapid fire
+    Combo.ts            Kill streak multiplier
+    Nonna.ts            Nonna special attack and her meter
+    HeartPickup.ts      Extra life now and then
+    GroundItem.ts       An item lying on the ground (blinks, expires, picked up)
+    Shadows.ts          Ground shadows
+    animation.ts        Facing / walk animation, depth by y, hit flash
+    pool.ts             Reusing sprites from Phaser groups
+  entities/bosses/
+    FinalBoss.ts        Abstract base: the rules every final boss shares
+    LadyBufala.ts       Rome's boss: posters, mouth, flyers, tentacle slam
+    IlBuffone.ts        Milan's boss: balloons, red nose, cream pies, spring glove
   art/
-    sprites.ts          Characters and props as text pixel grids + palette
-    piazza.ts           Procedural Rome skyline (Colosseum, rooftops, dome) and piazza with SPQR (+ grey)
-    milan.ts            Milan skyline + tram, Vittorio Emanuele II monument, flower pots, Il Buffone, balloons, pies, spring glove
-    props.ts            Piazza props: Trevi-style fountain, scooters, auto blu, café tables
-    powerups.ts         Power-ups: moka, chili, garlic
-    bossProps.ts        Lady Bufala's posters, leaflets and weak spot
-    nonna.ts            Nonna (special attack) and her slipper
-    golemHead.ts        Procedural boss head, body, tentacles and their motion
-    render.ts           Turns art data into textures and animations
-  entities/
-    Boss.ts             What a level boss must offer GameScene
-    PosterGolem.ts      The Rome boss: posters, weak spot, volleys, tentacle slam
-    Clown.ts            The Milan boss Il Buffone: balloons, red nose, cream pies, spring punch
+    pixels.ts           Shared pixel helpers: colours, canvas, outline, grey
+    sprites.ts          Characters and items as text pixel grids + palette
+    nonna.ts            Nonna and her slipper
+    powerups.ts         Moka, chili, garlic
+    props.ts            Scooters, auto blu, café table
+    city/piazza.ts      The square every city shares (façade line, manholes, inlaid name)
+    city/rome.ts        Rome skyline + sampietrini, the fountain
+    city/milan.ts       Milan skyline + tram, granite slabs, monument, flower pots
+    bosses/common.ts    Boss moods, glowing weak spot
+    bosses/ladyBufala.ts  Head, body, tentacles, posters, flyers
+    bosses/ilBuffone.ts   Clown-fish, balloons, pie, spring glove
+    textures.ts         Turns all the art into Phaser textures and animations (at boot)
   hud/
-    BossHealthBar.ts    Reusable boss health bar
+    BossHealthBar.ts    Boss name, HP and armour icons
   scenes/
     BootScene.ts        Builds all textures
     MenuScene.ts        Title screen
-    GameScene.ts        Waves, enemies, boss fight, HUD, effects
+    GameScene.ts        Starts a Game, keys, pause
     PauseScene.ts       Pause overlay
     GameOverScene.ts    Game over / level complete / next level
 public/fonts/           Press Start 2P pixel font + its licence (OFL.txt)
-tools/                  Art preview scripts (used by npm run art:preview)
+tools/
+  preview-art.mts       npm run art:preview
+  png.mts               Tiny PNG writer it uses
 docs/
   GDD.md                Game design document
   PLAN-step5.md         Polish roadmap
@@ -112,12 +200,18 @@ docs/
 
 ## Tweaking the game
 
-- **Balance** — everything lives in `src/config.ts`: enemy HP, points and share per wave
-  (`ENEMY_KINDS`), the difficulty curve (`getWave`), and all boss timings (`BOSS_*`).
-- **Art** — edit the character grids in `src/art/sprites.ts` (one letter = one pixel, colours in
+- **Balance**: everything lives in `src/config.ts`: Luigi (`PLAYER`), enemy HP, points and share
+  per wave (`ENEMY_KINDS`), the difficulty curve (`WAVE_CURVE`), the boss (`BOSS`), power-ups,
+  combo, Nonna, vehicles.
+- **A new city**: draw its pavement and skyline in `src/art/city/`, register the background in
+  `src/art/textures.ts`, write a level file in `src/levels/` and link it with `next`.
+- **A new boss**: extend `FinalBoss` (see `LadyBufala.ts` or `IlBuffone.ts`), draw it in
+  `src/art/bosses/`, and point the level's `boss.create` to it.
+- **Art**: edit the character grids in `src/art/sprites.ts` (one letter = one pixel, colours in
   `PALETTE`), then run `npm run art:preview` to check them without starting the game.
-- **Text** — add or change keys in both `src/locales/en.json` and `src/locales/it.json`.
-- **Sound** — each effect is a small recipe in `sfx` in `src/audio.ts`; the tune is in the
+- **Text**: add or change keys in both `src/locales/en.json` and `src/locales/it.json`
+  (a misspelled key is a type error).
+- **Sound**: each effect is a small recipe in `sfx` in `src/audio.ts`; the tune is in the
   `MELODY` and `BASS` arrays. Volumes: `MUSIC_VOL`, `SFX_VOL`.
 
 ## Design
