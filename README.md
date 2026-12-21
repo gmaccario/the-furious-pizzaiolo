@@ -150,6 +150,7 @@ src/
     Player.ts           Luigi: move, aim, throw, get hurt
     Vehicles.ts         Scooters and the auto blu: parking, riding, crashing
     Crossing.ts         Traffic racing along the bottom lane: Rome's motorcade, Milan's tram
+    Fog.ts              Milan's nebbia: only a circle around Luigi stays clear
     enemies/
       Enemies.ts        Spawning, hits, insults, the pigeon poof
       behaviors.ts      How each kind moves: walker, charging cop, shouting hoodie

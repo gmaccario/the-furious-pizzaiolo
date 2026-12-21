@@ -5,6 +5,7 @@ import type { City } from './City';
 import type { Combo } from './Combo';
 import type { Crossing } from './Crossing';
 import type { Enemies } from './enemies/Enemies';
+import type { Fog } from './Fog';
 import type { HeartPickup } from './HeartPickup';
 import type { Hud } from './Hud';
 import type { Nonna } from './Nonna';
@@ -41,6 +42,7 @@ export interface GameContext {
 
   readonly city: City;
   readonly crossing: Crossing;
+  readonly fog: Fog;
   readonly player: Player;
   readonly vehicles: Vehicles;
   readonly enemies: Enemies;

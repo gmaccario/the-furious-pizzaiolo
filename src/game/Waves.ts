@@ -38,6 +38,7 @@ export class Waves {
     this.wave = n;
     this.toSpawn = spec.count;
     enemies.setPace(spec);
+    this.game.fog.onWaveStart(n);
     const mix = this.game.level.enemyMix;
     const queue = waveComposition(spec.count, mix);
     hud.setWave(n);
@@ -71,6 +72,7 @@ export class Waves {
     if (game.isOver || game.bossFight.started || this.toSpawn > 0 || game.enemies.count > 0) return;
 
     this.toSpawn = -1; // don't clear the same wave twice
+    game.fog.lift();
     const bonus = WAVES.clearBonus * this.wave;
     game.city.setColour(this.wave / (WAVES.beforeBoss + 1));
     game.addScore(bonus);

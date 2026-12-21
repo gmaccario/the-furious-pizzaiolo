@@ -391,65 +391,96 @@ export function generateMonument(): Uint8ClampedArray {
 // The tram that crosses the square (side view, faces right; it looks the same both ways)
 // =====================================================================
 
-export const TRAM_W = 104;
+export const TRAM_W = 150;
 export const TRAM_H = 44;
 
-/** A long orange Milan tram: cream band, big windows, two doors, a pantograph on the roof. */
+/**
+ * Milan's articulated orange tram (after the "Jumbo" trams in Piazza del Duomo): three sections
+ * joined by dark bellows, grey roof, dark grey skirt, wide grey-framed windows, a sloped cab with
+ * a big windscreen at both ends, and a single-arm pantograph up to the wire.
+ */
 export function generateTram(): Uint8ClampedArray {
   const cv = canvas(TRAM_W, TRAM_H);
   const { rect, set } = cv;
   const T = {
-    body: hex('#f2a541'),
-    light: hex('#ffc56b'),
-    dark: hex('#b86f1c'),
-    cream: hex('#f7e7c6'),
-    glass: hex('#4a5560'),
-    glassLight: hex('#8fa3b5'),
-    roof: hex('#8d8f94'),
-    iron: hex('#2e2f35'),
+    body: hex('#f39a2b'),
+    light: hex('#ffb85a'),
+    dark: hex('#c0701a'),
+    roof: hex('#9a9da3'),
+    roofDark: hex('#6f7379'),
+    frame: hex('#70747a'),
+    glass: hex('#3d4650'),
+    glassLight: hex('#93a6b8'),
+    skirt: hex('#4a4d53'),
+    iron: hex('#2b2c31'),
+    bellows: hex('#33353a'),
+    plate: hex('#f4efe2'),
   };
-  // Pantograph on the roof, up to the wire
-  for (let i = 0; i < 9; i++) {
-    set(46 + i, 9 - i, T.iron);
-    set(62 - i, 9 - i, T.iron);
+  const ROOF = 10;
+  const TOP = 13; // top of the orange body
+  const SKIRT = 31;
+  const BOTTOM = 37;
+
+  /** One car body from x0 to x1; `cab` slopes the left and/or right end like a windscreen. */
+  const section = (x0: number, x1: number, cabLeft: boolean, cabRight: boolean) => {
+    for (let y = ROOF; y < BOTTOM; y++) {
+      // The cab ends lean back at the top (sloped windscreen)
+      const lean = y < TOP + 10 ? Math.ceil((TOP + 10 - y) / 3) : 0;
+      const a = x0 + (cabLeft ? lean : 0);
+      const b = x1 - (cabRight ? lean : 0);
+      const c = y < TOP ? (y === ROOF ? T.roofDark : T.roof) : y >= SKIRT ? T.skirt : y === TOP ? T.light : T.body;
+      rect(a, y, b - a, 1, c);
+    }
+    // Window band: grey frames around dark glass
+    const winTop = TOP + 3;
+    const winH = 9;
+    rect(x0 + 2, winTop - 1, x1 - x0 - 4, winH + 2, T.frame);
+    for (let x = x0 + 4; x + 8 <= x1 - 3; x += 10) {
+      rect(x, winTop, 8, winH, T.glass);
+      rect(x, winTop, 8, 1, T.glassLight); // sky reflection
+      set(x, winTop + 1, T.glassLight);
+    }
+    rect(x0, SKIRT - 1, x1 - x0, 1, T.dark); // crease above the skirt
+    // Bogie and wheels under the middle of the section
+    const mid = Math.round((x0 + x1) / 2);
+    rect(mid - 9, BOTTOM, 18, 2, T.iron);
+    for (const wx of [mid - 5, mid + 5]) {
+      rect(wx - 2, BOTTOM + 1, 5, 5, T.iron);
+      set(wx, BOTTOM + 3, T.roof);
+    }
+  };
+
+  // Sections: long – short – long, joined by bellows
+  section(0, 58, true, false);
+  section(62, 90, false, false);
+  section(94, TRAM_W, false, true);
+  for (const bx of [58, 90]) {
+    rect(bx, TOP + 1, 4, BOTTOM - TOP - 2, T.bellows);
+    for (let y = TOP + 2; y < BOTTOM - 1; y += 2) rect(bx, y, 4, 1, T.iron); // folds
   }
-  rect(48, 0, 13, 1, T.iron);
-  // Roof
-  rect(4, 10, TRAM_W - 8, 3, T.roof);
-  rect(6, 9, TRAM_W - 12, 1, T.roof);
-  // Body
-  rect(2, 13, TRAM_W - 4, 22, T.body);
-  rect(2, 13, TRAM_W - 4, 1, T.light);
-  rect(1, 15, 1, 18, T.body); // rounded ends
-  rect(TRAM_W - 2, 15, 1, 18, T.body);
-  // Windows (dark glass with a sky reflection)
-  for (let x = 6; x < TRAM_W - 10; x += 9) {
-    if (x > 30 && x < 40) continue; // door
-    if (x > 66 && x < 76) continue; // door
-    rect(x, 16, 7, 8, T.glass);
-    rect(x, 16, 7, 1, T.glassLight);
-    set(x, 17, T.glassLight);
-  }
-  // Doors
-  for (const dx of [32, 68]) {
-    rect(dx, 15, 8, 20, T.dark);
-    rect(dx + 1, 16, 3, 10, T.glass);
-    rect(dx + 4, 16, 3, 10, T.glass);
-  }
-  // Cream band and number plate
-  rect(2, 26, TRAM_W - 4, 2, T.cream);
-  rect(2, 33, TRAM_W - 4, 2, T.dark);
-  rect(TRAM_W - 12, 29, 6, 3, T.cream); // headlight panel
-  set(TRAM_W - 4, 30, hex('#fff6cf')); // headlight
-  set(3, 30, hex('#e63946')); // tail light
-  // Bogies: two wheels each
-  for (const bx of [12, TRAM_W - 28]) {
-    rect(bx, 35, 16, 3, T.iron);
-    for (const wx of [bx + 3, bx + 11]) {
-      rect(wx - 2, 37, 5, 5, T.iron);
-      set(wx, 39, T.roof);
+
+  // Big windscreens at both cab ends
+  for (const [x, dir] of [[2, 1], [TRAM_W - 12, -1]] as const) {
+    for (let y = TOP + 2; y < TOP + 13; y++) {
+      const lean = y < TOP + 10 ? Math.ceil((TOP + 10 - y) / 3) : 0;
+      const from = dir > 0 ? x + lean : x;
+      const to = dir > 0 ? x + 10 : x + 10 - lean;
+      rect(from, y, to - from, 1, y === TOP + 2 ? T.glassLight : T.glass);
     }
   }
+  // Number plates, headlights (front, right) and tail lights (left)
+  rect(20, 27, 8, 3, T.plate);
+  rect(TRAM_W - 26, 27, 8, 3, T.plate);
+  set(TRAM_W - 3, 28, hex('#fff6cf'));
+  set(TRAM_W - 3, 29, hex('#fff6cf'));
+  set(2, 28, hex('#e63946'));
+
+  // Roof equipment and the single-arm pantograph on the front section
+  rect(100, ROOF - 2, 14, 2, T.roofDark); // pantograph base
+  rect(20, ROOF - 2, 14, 2, T.roofDark);
+  for (let i = 0; i <= 6; i++) set(104 + i, 8 - Math.round(i * 0.67), T.iron); // lower arm, knee forward
+  for (let i = 0; i <= 4; i++) set(110 - i, 4 - Math.round(i * 0.75), T.iron); // upper arm, back up
+  rect(102, 0, 9, 1, T.iron); // collector bar on the wire
   cv.outline();
   return cv.px;
 }

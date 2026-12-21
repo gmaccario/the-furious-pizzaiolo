@@ -7,6 +7,7 @@ import { BossFight } from './BossFight';
 import { City, STREET_TOP } from './City';
 import { Combo } from './Combo';
 import { Crossing } from './Crossing';
+import { Fog } from './Fog';
 import { Enemies } from './enemies/Enemies';
 import type { Body, GameContext, KillSource } from './GameContext';
 import { HeartPickup } from './HeartPickup';
@@ -33,6 +34,7 @@ export class Game implements GameContext {
   readonly city: City;
   readonly hud: Hud;
   readonly crossing: Crossing;
+  readonly fog: Fog;
   readonly player: Player;
   readonly vehicles: Vehicles;
   readonly powerUps: PowerUps;
@@ -69,6 +71,7 @@ export class Game implements GameContext {
     this.bossFight = new BossFight(this);
     this.heart = new HeartPickup(this);
     this.shadows = new Shadows(this);
+    this.fog = new Fog(this);
     this.hud.setScore(this.score);
   }
 
@@ -95,6 +98,7 @@ export class Game implements GameContext {
     this.nonna.update(time);
     this.bossFight.update(time);
     this.shadows.draw();
+    this.fog.update();
   }
 
   hitStop(ms: number): void {

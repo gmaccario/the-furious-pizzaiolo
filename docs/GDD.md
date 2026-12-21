@@ -190,9 +190,12 @@ score it started with.
 - **Vedovelle** instead of the café tables: 5 of Milan's green cast-iron drinking fountains
   (dragon-head tap, water always running into a grate), solid, clear of the vehicle parking spots.
 - **The tram:** rails run along the bottom of the square. Every 16–22 s the bell rings ("ding
-  ding"), the line flashes and a "!" sign blinks; 2 s later a long orange tram rolls through,
+  ding"), the line flashes and a "!" sign blinks; 2 s later a long articulated orange tram (three sections, like the Jumbo trams in Piazza del Duomo) rolls through,
   slower than Rome's motorcade but much longer, alternating direction. Same rules: it runs over
   racists and Luigi alike.
+- **Nebbia (fog), waves 3–5:** a milky fog rolls in ("NEBBIA!") and Luigi only sees clearly in
+  a circle around himself (racists' insults still show through). It lifts when each wave is
+  cleared, and never covers the boss fight.
 - **Metro entrance:** stairs going down behind a granite parapet with iron railings, under a red
   "M" sign. It is solid, and about 30% of the racists come **up the metro stairs** instead of
   walking in from the edges (not while Luigi stands right in front of it). Rome has no such entrance.

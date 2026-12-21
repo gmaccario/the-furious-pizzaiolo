@@ -28,6 +28,15 @@ export interface PropPlacement {
 /** Exact fraction of every wave for each kind of racist (adds up to 1). Kinds left out never come. */
 export type EnemyMix = Partial<Record<EnemyKind, number>>;
 
+export interface FogDef {
+  /** First wave with fog (it lifts after each wave and for the boss). */
+  fromWave: number;
+  /** Radius of the clear circle around Luigi (px). */
+  radius: number;
+  /** How thick the fog is outside the circle (0..1). */
+  density: number;
+}
+
 /** Spots inside the square where racists appear (e.g. coming up the metro stairs). */
 export interface Entrances {
   points: { x: number; y: number }[];
@@ -79,6 +88,8 @@ export interface LevelDef {
   enemyMix: EnemyMix;
   /** Traffic crossing the square along the bottom lane (see CROSSING_LANE). */
   crossing?: CrossingDef;
+  /** Fog that hides the square except around Luigi (Milan's nebbia). */
+  fog?: FogDef;
   /** Extra places racists come into the square from, besides the screen edges (Milan's metro). */
   entrances?: Entrances;
   boss: BossDef;

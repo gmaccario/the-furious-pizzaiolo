@@ -63,14 +63,21 @@ export function spray(scene: Phaser.Scene, x: number, y: number, bits: Bit[], op
   }
 }
 
-/** "+10" style text that floats up and fades. */
+/**
+ * Floating text that pops in, then rises and fades. Scores ("+10") are quick; everything else
+ * ("MAMMA MIA!", "+1 ♥", "SBAM!") first stays still long enough to be read, longer for longer text.
+ */
 export function popText(scene: Phaser.Scene, x: number, y: number, text: string, color = '#ffd166', size = 16): void {
   const t = addText(scene, x, y - 10, text, size, color).setOrigin(0.5).setDepth(DEPTH.fx + 1).setScale(0.6);
+  const isWords = !/^\+\d+$/.test(text); // anything but a score like "+10"
+  const holdMs = isWords ? 500 + 45 * text.length : 0;
   scene.tweens.chain({
     targets: t,
     tweens: [
       { scale: 1.1, duration: 120, ease: 'Back.easeOut' },
-      { y: y - 45, alpha: 0, scale: 0.9, duration: 650, ease: 'Quad.easeIn' },
+      // Words: a moment still and fully opaque, to be read
+      ...(isWords ? [{ scale: 1, y: y - 16, duration: holdMs, ease: 'Sine.easeOut' }] : []),
+      { y: y - 50, alpha: 0, scale: 0.9, duration: isWords ? 600 : 650, ease: 'Quad.easeIn' },
     ],
     onComplete: () => t.destroy(),
   });
