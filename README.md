@@ -77,7 +77,7 @@ src/
   storage.ts            Best score (localStorage)
   art/
     sprites.ts          Characters and props as text pixel grids + palette
-    piazza.ts           Procedural backdrop (palazzi, dome, pine, Colosseum) and piazza with SPQR (+ grey)
+    piazza.ts           Procedural Rome skyline (Colosseum, rooftops, dome) and piazza with SPQR (+ grey)
     props.ts            Piazza props: Trevi-style fountain, scooters, auto blu, café tables
     golemHead.ts        Procedural boss head, body, tentacles and their motion
     render.ts           Turns art data into textures and animations

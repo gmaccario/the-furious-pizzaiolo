@@ -1,6 +1,6 @@
 /**
- * Procedural Roman piazza: palazzi, a church dome, an umbrella pine, the Colosseum, travertine sidewalk and
- * "sampietrini" cobblestones. Pure pixel buffer (no Phaser), so it can be
+ * Procedural Roman piazza: Rome's skyline as the backdrop (Colosseum, rooftops, bell tower,
+ * baroque dome), a travertine sidewalk, "sampietrini" cobblestones and an SPQR inlay. Pure pixel buffer (no Phaser), so it can be
  * previewed outside the game. Rendered at logical resolution, scaled up in-game.
  */
 
@@ -94,6 +94,10 @@ export function generatePiazza(seed = 7): Uint8ClampedArray {
     }
   }
 
+  // ---- Two cast-iron manhole covers (ground decoration only) ----
+  drawManhole(set, 118, 172);
+  drawManhole(set, 392, 204);
+
   // ---- "SPQR" inlaid in travertine, just below the fountain ----
   drawSPQR(set, rect, W / 2, 222);
 
@@ -104,14 +108,37 @@ export function generatePiazza(seed = 7): Uint8ClampedArray {
 
   // ---- Backdrop: Roman palazzi on the left, a smaller Colosseum on the right ----
   const bottom = FACADE_H - 9;
-  drawSky(rect, bottom);
-  drawDome(set, rect, 112, bottom);
-  drawPalazzi(set, rect, rand, bottom, 0, COLOSSEUM_X0 + 6);
-  drawColosseum(set, rect, rand, bottom, COLOSSEUM_X0, W);
-  drawUmbrellaPine(set, rect, COLOSSEUM_X0 + 2, bottom);
+  drawSkyline(set, rect, rand, bottom);
 
 
   return out;
+}
+
+/**
+ * Round cast-iron manhole cover seen in ¾ view (an ellipse): dark rim, a ring of studs,
+ * a cross-hatched middle with an inner ring, and a few rust spots.
+ */
+function drawManhole(set: SetPixel, cx: number, cy: number): void {
+  const rx = 13;
+  const ry = 8;
+  const iron = hex('#55555e');
+  const ironLight = hex('#7a7a85');
+  const ironDark = hex('#34343b');
+  const rust = hex('#7a5a44');
+  for (let y = Math.floor(cy - ry - 1); y <= cy + ry + 1; y++) {
+    for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
+      const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
+      if (d > 1.08) continue;
+      let c: RGB;
+      if (d > 0.92) c = ironDark; // gap between cover and frame
+      else if (d > 0.78) c = y < cy ? ironLight : iron; // raised rim, lit from above
+      else if (d > 0.68) c = (Math.round(Math.atan2((y - cy) * rx / ry, x - cx) * 3) % 2 === 0) ? ironLight : ironDark; // studs
+      else if (d > 0.3 && d < 0.4) c = ironLight; // inner ring
+      else c = (x + y) % 3 === 0 || (x - y) % 3 === 0 ? ironDark : iron; // cross-hatch
+      if ((x * 7 + y * 13) % 17 === 0 && d < 0.9) c = rust;
+      set(x, y, c);
+    }
+  }
 }
 
 /** 5×7 letters for the SPQR inlay. */
@@ -196,269 +223,269 @@ export function toGrey(src: Uint8ClampedArray, amount = 1): Uint8ClampedArray {
 type SetPixel = (x: number, y: number, c: RGB) => void;
 type FillRect = (x: number, y: number, w: number, h: number, c: RGB) => void;
 
-/** Where the Colosseum starts: it takes the right half of the backdrop. */
-const COLOSSEUM_X0 = 236;
-
-const ROME = {
-  walls: ['#e3a857', '#c8643c', '#a8442e', '#efc46a', '#e8a598', '#d98e4a'].map(hex),
-  roof: hex('#b5532f'),
-  roofDark: hex('#7e3720'),
-  cornice: hex('#f3e9d6'),
-  window: hex('#2b2b35'),
-  shutter: hex('#4f772d'),
-  shutterDark: hex('#3a5a20'),
-  rail: hex('#2a2320'),
-  door: hex('#4a2e1d'),
-  awningA: hex('#d62828'),
-  awningB: hex('#f6f3ea'),
-  awningC: hex('#2a9d8f'),
-  dome: hex('#8d9aa5'),
-  domeLight: hex('#b3c0ca'),
-  domeDark: hex('#66727c'),
-  pine: hex('#2f5d34'),
-  pineLight: hex('#4a7f45'),
-  pineDark: hex('#1f3f24'),
+const SKY = {
+  top: hex('#3f9ad8'),
+  bottom: hex('#bfe3f5'),
+  cloud: hex('#ffffff'),
+  cloudShade: hex('#d8e6f1'),
+  cloudDeep: hex('#b9cde0'),
+  hillFar: hex('#9aa9c9'),
+  hillNear: hex('#7486ad'),
+  stone: hex('#d9c7a3'),
+  stoneLight: hex('#eadcbd'),
+  stoneShadow: hex('#b39d78'),
+  arch: hex('#4a3b2c'),
+  brick: hex('#b0704f'),
+  brickDark: hex('#7a4a33'),
+  brickLight: hex('#c98a63'),
+  roof: hex('#c0603a'),
+  roofLight: hex('#d9805a'),
+  roofDark: hex('#8a3f22'),
+  walls: ['#efe4cf', '#e3c08f', '#f6f1e6', '#d9a873', '#e8cfa9'].map(hex),
+  window: hex('#3a3440'),
+  green: hex('#3f7d3a'),
+  greenLight: hex('#6aa84f'),
+  greenDark: hex('#24502a'),
+  cypress: hex('#1f4a2c'),
   trunk: hex('#6b4a32'),
+  lead: hex('#9aa3ab'),
+  leadLight: hex('#c6ccd2'),
+  leadDark: hex('#6c757d'),
+  rib: hex('#e9dcc4'),
+  church: hex('#e2b48c'),
+  churchLight: hex('#efcaa6'),
+  churchDark: hex('#c08f68'),
 };
 
-function drawSky(rect: FillRect, bottom: number): void {
-  const K = COLOSSEUM;
-  const mix = (a: RGB, b: RGB, t: number): RGB => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t) as RGB;
-  for (let y = 0; y < bottom; y++) rect(0, y, PIAZZA_W, 1, mix(K.skyTop, K.skyBottom, y / bottom));
-  for (const [cx, cy, n] of [[40, 5, 5], [400, 4, 6], [180, 3, 3], [300, 2, 4]]) {
-    for (let i = 0; i < n; i++) rect(cx + i * 4 - (i % 2) * 2, cy - (i % 2), 8, 3, K.cloud);
-  }
-}
-
-/** A generic baroque church dome rising behind the palazzi. */
-function drawDome(set: SetPixel, rect: FillRect, cx: number, bottom: number): void {
-  const R = ROME;
-  const cy = 20;
-  const r = 15;
-  rect(cx - r - 1, cy, r * 2 + 3, bottom - cy, R.domeDark); // drum
-  for (let x = cx - r; x <= cx + r; x += 4) rect(x, cy + 2, 2, 6, R.window); // drum windows
-  for (let y = cy - r; y <= cy; y++) {
-    const half = Math.sqrt(r * r - (cy - y) ** 2);
-    for (let x = Math.round(cx - half); x <= Math.round(cx + half); x++) {
-      const t = (x - cx) / r;
-      set(x, y, t < -0.35 ? R.domeLight : t > 0.45 ? R.domeDark : R.dome);
-    }
-  }
-  for (const dx of [-9, -3, 3, 9]) for (let y = cy - 12; y < cy; y++) set(cx + dx, y, R.domeDark); // ribs
-  rect(cx - 2, cy - r - 5, 5, 5, R.cornice); // lantern
-  rect(cx - 1, cy - r - 4, 3, 3, R.window);
-  rect(cx, cy - r - 8, 1, 3, R.rail); // cross
-  rect(cx - 1, cy - r - 7, 3, 1, R.rail);
-}
-
-/** A row of Roman palazzi: warm plaster, green shutters, balconies, doors and shop awnings. */
-function drawPalazzi(set: SetPixel, rect: FillRect, rand: () => number, bottom: number, x0: number, x1: number): void {
-  const R = ROME;
-  const shade = ([r, g, b]: RGB, f: number): RGB => [r * f, g * f, b * f];
-  const awnings = [R.awningA, R.awningC];
-  let x = x0;
-  let i = 0;
-  while (x < x1) {
-    const w = Math.min(x1 - x, 34 + Math.floor(rand() * 18));
-    // Lower in front of the dome, so it shows
-    const nearDome = x < 128 && x + w > 96;
-    const top = nearDome ? 26 + Math.floor(rand() * 4) : 8 + Math.floor(rand() * 10);
-    const wall = R.walls[(i * 4 + Math.floor(rand() * 2)) % R.walls.length];
-
-    // Wall, darker right edge, terracotta roof and white cornice
-    rect(x, top, w, bottom - top, wall);
-    rect(x + w - 1, top, 1, bottom - top, shade(wall, 0.8));
-    rect(x - 1, top - 3, w + 2, 2, R.roof);
-    rect(x - 1, top - 1, w + 2, 1, R.roofDark);
-    rect(x, top, w, 1, R.cornice);
-    rect(x, bottom - 13, w, 1, shade(wall, 0.85)); // string course above the ground floor
-
-    // Upper floors: windows with green shutters, some with a balcony
-    const cols = Math.max(2, Math.floor((w - 6) / 9));
-    const gap = (w - cols * 5) / (cols + 1);
-    for (let fy = top + 4, floor = 0; fy + 7 < bottom - 14; fy += 11, floor++) {
-      for (let c = 0; c < cols; c++) {
-        const wx = Math.round(x + gap + c * (5 + gap));
-        const closed = rand() < 0.3;
-        rect(wx, fy, 1, 7, R.shutter);
-        rect(wx + 4, fy, 1, 7, R.shutterDark);
-        rect(wx + 1, fy, 3, 7, closed ? R.shutter : R.window);
-        if (closed) rect(wx + 2, fy, 1, 7, R.shutterDark);
-        rect(wx, fy - 1, 5, 1, R.cornice); // window head
-      }
-      if (floor === 0 && rand() < 0.6) {
-        // Iron balcony across the middle windows
-        const bx = x + Math.round(gap) - 1;
-        const bw = w - Math.round(gap) * 2 + 2;
-        rect(bx, fy + 7, bw, 1, R.cornice);
-        rect(bx, fy + 4, bw, 1, R.rail);
-        for (let k = bx; k < bx + bw; k += 2) set(k, fy + 5, R.rail);
-      }
-    }
-
-    // Ground floor: a door, and sometimes a shop with a striped awning
-    const doorX = x + Math.floor(w / 2) - 3;
-    for (let y = bottom - 10; y < bottom; y++) {
-      for (let k = 0; k < 6; k++) {
-        if (y === bottom - 10 && (k === 0 || k === 5)) continue; // rounded top
-        set(doorX + k, y, R.door);
-      }
-    }
-    if (w > 38 && rand() < 0.7) {
-      const sx = x + 3;
-      const awning = awnings[i % 2];
-      rect(sx, bottom - 8, 8, 8, R.window); // shop window
-      for (let k = 0; k < 10; k++) rect(sx - 1 + k, bottom - 11, 1, 3, k % 2 ? R.awningB : awning);
-    }
-    // A few stains
-    for (let n = 0; n < 3; n++) {
-      const sx = x + 2 + Math.floor(rand() * (w - 4));
-      const sy = top + 3 + Math.floor(rand() * (bottom - top - 16));
-      rect(sx, sy, 1, 2, shade(wall, 0.9));
-    }
-    x += w;
-    i++;
-  }
-}
-
-/** Roman umbrella pine: a tall bare trunk and a flat, wide canopy. */
-function drawUmbrellaPine(set: SetPixel, rect: FillRect, cx: number, bottom: number): void {
-  const R = ROME;
-  for (let y = 12; y < bottom; y++) {
-    const bend = Math.round(Math.sin((y - 12) / 10) * 3);
-    rect(cx + bend, y, 3, 1, R.trunk);
-  }
-  const top = 1;
-  for (let y = top; y < top + 14; y++) {
-    const t = (y - top) / 14;
-    const half = Math.round(26 * Math.sqrt(Math.sin(Math.PI * Math.min(1, t * 1.4 + 0.12))));
-    for (let x = cx - half; x <= cx + half; x++) {
-      const bump = (x * 7 + y * 3) % 11 === 0;
-      set(x, y, y < top + 4 ? (bump ? R.pine : R.pineLight) : y > top + 10 ? R.pineDark : bump ? R.pineLight : R.pine);
-    }
-  }
-}
-
 /**
- * A curved, partly ruined Colosseum on the right half of the backdrop.
- * Bays get narrower and darker towards the edges to fake the curve; on the
- * right the outer wall is broken and the brick inner ring shows behind it.
+ * Rome's skyline seen from a hill: blue sky and puffy clouds, distant hills, a small Colosseum
+ * with brick ruins, a bell tower, cypresses and umbrella pines, terracotta rooftops, a big
+ * baroque dome on the right, and treetops along the bottom.
  */
-function drawColosseum(
-  set: SetPixel,
-  rect: FillRect,
-  rand: () => number,
-  bottom: number,
-  X0: number,
-  X1: number,
-): void {
-  const CW = X1 - X0; // width it takes on screen
-  const K = COLOSSEUM;
+function drawSkyline(set: SetPixel, rect: FillRect, rand: () => number, bottom: number): void {
+  const W = PIAZZA_W;
+  const K = SKY;
+  const mix = (a: RGB, b: RGB, t: number): RGB => [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t) as RGB;
   const shade = ([r, g, b]: RGB, f: number): RGB => [r * f, g * f, b * f];
-
-  // Tiers, top to bottom: attic + three arcades. y ranges in logical pixels.
-  const tiers = [
-    { y0: 0, y1: 10, attic: true },
-    { y0: 10, y1: 25, attic: false },
-    { y0: 25, y1: 43, attic: false },
-    { y0: 43, y1: bottom, attic: false },
-  ];
-
-  // Ruin profile: top of the outer wall for each column
-  const ruinStart = X0 + Math.round(CW * 0.6);
-  const outerTop = (x: number): number => {
-    if (x < ruinStart) return 0;
-    if (x < ruinStart + 35) return Math.round(((x - ruinStart) / 35) * 25) + Math.floor(rand() * 3);
-    return 25 + Math.floor(rand() * 3);
+  const ellipse = (cx: number, cy: number, rx: number, ry: number, c: (x: number, y: number) => RGB | null) => {
+    for (let y = Math.floor(cy - ry); y <= cy + ry; y++)
+      for (let x = Math.floor(cx - rx); x <= cx + rx; x++)
+        if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) {
+          const col = c(x, y);
+          if (col) set(x, y, col);
+        }
   };
-  // The top edge dips towards the sides: reads as an oval seen from the piazza
-  const mid = X0 + CW / 2;
-  const curve = (x: number): number => Math.round(7 * ((x - mid) / (CW / 2)) ** 2);
-  const tops = Array.from({ length: X1 }, (_, x) => Math.max(outerTop(x), curve(x)));
 
-  // Inner ring (brick) visible above the broken outer wall
-  const innerFall = X0 + Math.round(CW * 0.85);
-  for (let x = ruinStart + 8; x < X1; x++) {
-    const innerTop = 12 + Math.floor(rand() * 2) + (x > innerFall ? Math.floor((x - innerFall) / 6) : 0);
-    for (let y = innerTop; y < tops[x]; y++) set(x, y, (x + y * 3) % 9 === 0 ? K.brickDark : K.brick);
-    if (x % 12 < 5 && tops[x] - innerTop > 6) {
-      for (let y = innerTop + 4; y < tops[x]; y++) set(x, y, K.deep); // inner arches
+  // ---- Sky ----
+  for (let y = 0; y < bottom; y++) rect(0, y, W, 1, mix(K.top, K.bottom, y / bottom));
+
+  // ---- Puffy clouds: clusters of round puffs, shaded underneath ----
+  const cloud = (cx: number, cy: number, size: number) => {
+    // A flat base of small puffs with a few big round ones on top (cumulus)
+    const n = 3 + size;
+    const puffs: [number, number, number][] = [];
+    for (let i = 0; i < n; i++) {
+      const f = i / (n - 1) - 0.5; // -0.5..0.5
+      const r = (3 + size * 1.2) * (1 - Math.abs(f) * 0.9) + rand() * 1.5;
+      puffs.push([cx + f * (10 + size * 7), cy - r * 0.55, Math.max(2.5, r)]);
+    }
+    const base = cy + 2;
+    for (const [px, py, r] of puffs) {
+      ellipse(px, py, r * 1.15, r, (x, y) =>
+        y >= base ? null : y >= base - 1 ? K.cloudDeep : y >= base - 3 || x > px + r * 0.6 ? K.cloudShade : K.cloud,
+      );
+    }
+  };
+  cloud(36, 10, 3);
+  cloud(150, 7, 2);
+  cloud(250, 12, 4);
+  cloud(330, 5, 2);
+  cloud(450, 14, 3);
+
+  // ---- Distant hills ----
+  for (let x = 0; x < W; x++) {
+    const far = 34 + Math.round(4 * Math.sin(x / 37) + 3 * Math.sin(x / 13 + 1) - 3 * Math.sin(x / 71));
+    for (let y = far; y < bottom; y++) set(x, y, K.hillFar);
+    const near = 40 + Math.round(3 * Math.sin(x / 29 + 2) + 2 * Math.sin(x / 11));
+    for (let y = near; y < bottom; y++) set(x, y, K.hillNear);
+  }
+
+  // ---- A small Colosseum on the left (full height on its left, lower ruined side on the right) ----
+  const cx0 = 22;
+  const cx1 = 160;
+  const ctop = 12;
+  const cbot = 58;
+  const mid = (cx0 + cx1) / 2;
+  const half = (cx1 - cx0) / 2;
+  const topAt = (x: number) =>
+    ctop + Math.round(3 * ((x - mid) / half) ** 2) + (x > cx0 + half * 1.35 ? Math.min(9, Math.round((x - cx0 - half * 1.35) / 3)) : 0);
+  const tiers = [ctop, ctop + 7, ctop + 19, ctop + 31, cbot];
+  for (let x = cx0; x < cx1; x++) {
+    const t = (x - mid) / half; // -1..1 across the curve
+    const light = 0.8 + 0.2 * Math.cos(t * 1.2);
+    for (let y = topAt(x); y < cbot; y++) set(x, y, shade(K.stone, light));
+  }
+  // Arches: narrower towards the edges (curved wall)
+  const bays = 18;
+  for (let b = 0; b < bays; b++) {
+    const a0 = -1.15 + (2.3 * b) / bays;
+    const a1 = -1.15 + (2.3 * (b + 1)) / bays;
+    const bx0 = Math.round(mid + half * Math.sin(a0) / Math.sin(1.15));
+    const bx1 = Math.round(mid + half * Math.sin(a1) / Math.sin(1.15));
+    const bw = bx1 - bx0;
+    for (let k = 1; k < tiers.length - 1; k++) {
+      const y0 = tiers[k] + 2;
+      const y1 = tiers[k + 1] - 1;
+      const aw = Math.max(1, Math.round(bw * 0.55));
+      const ax = bx0 + Math.round((bw - aw) / 2);
+      for (let y = y0; y < y1; y++)
+        for (let x = ax; x < ax + aw; x++) {
+          if (y === y0 && aw > 2 && (x === ax || x === ax + aw - 1)) continue; // rounded top
+          if (y >= topAt(x)) set(x, y, K.arch);
+        }
+    }
+    if (b % 2 === 0) for (let y = tiers[0] + 2; y < tiers[0] + 4; y++) if (y >= topAt(bx0 + 2)) set(bx0 + 2, y, K.arch); // attic windows
+  }
+  for (const ty of tiers.slice(1, -1)) for (let x = cx0; x < cx1; x++) if (ty >= topAt(x)) set(x, ty, K.stoneLight); // cornices
+  for (let x = cx0; x < cx1; x++) set(x, topAt(x), K.stoneShadow);
+  // Clear silhouette: dark edge on both ends
+  for (let y = topAt(cx0); y < cbot; y++) set(cx0 - 1, y, K.stoneShadow);
+  for (let y = topAt(cx1 - 1); y < cbot; y++) set(cx1, y, K.stoneShadow);
+  // Inner brick ring showing above the lower side: plain brick with its own row of arches
+  const innerTop = ctop + 5;
+  for (let x = Math.round(cx0 + half * 1.35); x < cx1 - 3; x++) {
+    for (let y = innerTop; y < topAt(x); y++) {
+      const archCol = (x - cx0) % 6;
+      const inArch = archCol >= 2 && archCol <= 4 && y >= innerTop + 3 && y < innerTop + 9;
+      set(x, y, inArch ? K.arch : y === innerTop ? K.brickLight : K.brick);
     }
   }
 
-  // Bays: project a cylinder so arches narrow towards the edges
-  const maxTheta = Phaser_DegToRad(72);
-  const R = CW / 2 / Math.sin(maxTheta);
-  const BAYS = 12;
-  const xs = Array.from({ length: BAYS + 1 }, (_, i) => {
-    const theta = -maxTheta + (2 * maxTheta * i) / BAYS;
-    return Math.round(mid + R * Math.sin(theta));
-  });
+  // ---- Brick ruins next to it ----
+  for (let x = 164; x < 200; x++) {
+    const top = 32 + Math.round(4 * Math.sin(x / 5) + rand() * 3) + (x > 186 ? (x - 186) : 0);
+    for (let y = top; y < bottom; y++) set(x, y, (x * 3 + y) % 7 === 0 ? K.brickDark : x % 9 < 2 ? K.brickLight : K.brick);
+  }
+  for (const [ax, ay] of [[168, 40], [178, 38], [189, 44]]) {
+    for (let y = ay; y < ay + 9; y++) for (let x = ax; x < ax + 5; x++) if (!(y === ay && (x === ax || x === ax + 4))) set(x, y, K.arch);
+  }
 
-  for (let b = 0; b < BAYS; b++) {
-    const x0 = xs[b];
-    const x1 = xs[b + 1];
-    const bw = x1 - x0;
-    const theta = -maxTheta + (2 * maxTheta * (b + 0.5)) / BAYS;
-    const light = 0.78 + 0.22 * Math.cos(theta); // edges turn away from the light
-    const stone = shade(K.stone, light);
+  // ---- Bell tower (Romanesque campanile) ----
+  const tx = 226;
+  rect(tx, 12, 10, bottom - 12, K.brick);
+  rect(tx + 8, 12, 2, bottom - 12, K.brickDark);
+  for (let y = 16; y < 46; y += 7) {
+    rect(tx - 1, y - 1, 12, 1, K.stoneLight); // string courses
+    rect(tx + 2, y + 1, 2, 4, K.window);
+    rect(tx + 6, y + 1, 2, 4, K.window);
+  }
+  for (let y = 6; y < 12; y++) {
+    const inset = Math.max(0, 11 - y);
+    rect(tx + inset, y, Math.max(2, 10 - inset * 2), 1, y === 11 ? K.roofDark : K.roof); // pyramid roof
+  }
 
-    for (const t of tiers) {
-      // Wall
-      for (let x = x0; x < x1; x++) {
-        for (let y = Math.max(t.y0, tops[x]); y < t.y1; y++) set(x, y, stone);
-      }
-      // Cornice at the top of the tier
-      for (let x = x0; x < x1; x++) {
-        if (tops[x] <= t.y0) {
-          set(x, t.y0, shade(K.light, light));
-          set(x, t.y0 + 1, shade(K.shadow, light));
+  // ---- Trees behind the roofs: round green clumps ----
+  for (let x = 196; x < 360; x += 9) {
+    const r = 6 + (x % 4);
+    ellipse(x + rand() * 4, 44 - (x % 3), r, r * 0.8, (_x, y) => (y < 41 ? K.greenLight : y > 46 ? K.greenDark : K.green));
+  }
+
+  // ---- Rooftops: buildings with terracotta roofs, in two rows ----
+  const rows: [number, number][] = [
+    [44, 0.92], // back row: top y, darker
+    [50, 1.0], // front row
+  ];
+  for (const [rowTop, light] of rows) {
+    let x = rowTop === 44 ? 162 : 0;
+    while (x < W) {
+      const w = 22 + Math.floor(rand() * 22);
+      const top = rowTop + Math.floor(rand() * 5) - 2;
+      const wall = shade(K.walls[Math.floor(rand() * K.walls.length)], light);
+      // Skip where the Colosseum stands in front of the back row
+      if (!(x + w > cx0 - 2 && x < cx1 + 2)) {
+        rect(x, top + 3, w, bottom - top - 3, wall);
+        rect(x + w - 1, top + 3, 1, bottom - top - 3, shade(wall, 0.85));
+        // Roof: tiled band with ridge lines
+        for (let y = top; y < top + 3; y++) {
+          const inset = top + 2 - y;
+          for (let k = x - 1 + inset; k < x + w + 1 - inset; k++)
+            set(k, y, y === top ? K.roofLight : (k + y) % 3 === 0 ? K.roofDark : shade(K.roof, light));
         }
+        // Windows
+        for (let wy = top + 5; wy < bottom - 2; wy += 5)
+          for (let wx = x + 3; wx < x + w - 3; wx += 5) rect(wx, wy, 2, 3, K.window);
       }
-      // Half-column between bays
-      for (let y = t.y0 + 2; y < t.y1; y++) {
-        if (tops[x0] <= y) set(x0, y, shade(K.light, light));
-        if (tops[x0 + 1] <= y) set(x0 + 1, y, shade(K.shadow, light));
-      }
-
-      if (t.attic) {
-        // Small square windows on every other bay
-        if (b % 2 === 0 && bw > 8) {
-          const wx = x0 + Math.floor(bw / 2) - 1;
-          for (let y = 4; y < 7; y++) for (let x = wx; x < wx + 3; x++) if (tops[x] <= y) set(x, y, K.arch);
-        }
-        continue;
-      }
-
-      // Arch opening with a round top
-      const inset = Math.max(2, Math.round(bw * 0.22));
-      const ox0 = x0 + inset;
-      const ow = bw - inset * 2;
-      if (ow < 3) continue;
-      const r = ow / 2;
-      const top = t.y0 + 3;
-      const floor = t === tiers[tiers.length - 1] ? t.y1 : t.y1 - 1;
-      for (let y = top; y < floor; y++) {
-        const dy = top + r - y;
-        const half = dy > 0 ? Math.sqrt(Math.max(0, r * r - dy * dy)) : r;
-        for (let x = Math.ceil(ox0 + r - half); x < ox0 + r + half; x++) {
-          if (tops[x] > y) continue;
-          set(x, y, x === Math.ceil(ox0 + r - half) ? K.deep : K.arch);
-        }
-      }
-      // Weathering stains
-      if (rand() < 0.35) {
-        const sx = x0 + 2 + Math.floor(rand() * Math.max(1, bw - 4));
-        for (let y = t.y0 + 2; y < t.y0 + 5; y++) if (tops[sx] <= y) set(sx, y, shade(K.dark, light));
-      }
+      x += w;
     }
   }
 
-  // Jagged broken edge
-  for (let x = ruinStart; x < X1; x++) set(x, tops[x], K.dark);
-  rect(0, bottom - 1, PIAZZA_W, 1, K.deep);
-}
+  // ---- Cypresses and umbrella pines in front of the roofs ----
+  for (const cxp of [262, 270, 206, 340]) {
+    for (let y = 30; y < 58; y++) {
+      const t = (y - 30) / 28;
+      const hw = Math.round(Math.sin(Math.PI * Math.min(1, t * 1.1 + 0.05)) * 3);
+      rect(cxp - hw, y, hw * 2 + 1, 1, y % 3 === 0 ? K.greenDark : K.cypress);
+    }
+  }
+  const umbrellaPine = (px: number, top: number, r: number) => {
+    for (let y = top + 4; y < bottom; y++) rect(px + Math.round(Math.sin(y / 4)), y, 2, 1, K.trunk);
+    ellipse(px, top, r, 4, (x, y) => (y < top - 1 ? K.greenLight : (x + y) % 5 === 0 ? K.greenDark : K.green));
+  };
+  umbrellaPine(8, 46, 10);
+  umbrellaPine(208, 38, 14);
+  umbrellaPine(300, 42, 11);
 
-function Phaser_DegToRad(d: number): number {
-  return (d * Math.PI) / 180;
+  // ---- Big baroque dome on the right ----
+  const dx = 408;
+  // Church body
+  rect(dx - 44, 40, 88, bottom - 40, K.church);
+  for (let px = dx - 40; px < dx + 44; px += 11) rect(px, 42, 2, bottom - 42, K.churchLight); // pilasters
+  rect(dx + 40, 40, 4, bottom - 40, K.churchDark);
+  for (let px = dx - 34; px < dx + 40; px += 22) rect(px, 47, 4, 7, K.window);
+  for (let y = 36; y < 40; y++) {
+    const inset = 40 - y;
+    for (let k = dx - 46 + inset; k < dx + 46 - inset; k++) set(k, y, y === 36 ? K.roofLight : (k + y) % 3 === 0 ? K.roofDark : K.roof);
+  }
+  // Drum with windows and scrolls
+  rect(dx - 24, 24, 48, 14, K.church);
+  rect(dx + 18, 24, 6, 14, K.churchDark);
+  rect(dx - 24, 24, 6, 14, K.churchLight);
+  for (let px = dx - 17; px < dx + 17; px += 9) {
+    rect(px, 28, 4, 7, K.window);
+    rect(px - 1, 27, 6, 1, K.rib);
+    set(px + 1, 27, K.rib);
+  }
+  for (const sx of [dx - 26, dx + 23]) rect(sx, 26, 3, 12, K.rib); // corner scrolls
+  rect(dx - 26, 23, 52, 2, K.rib); // cornice
+  // Dome: lead with stone ribs
+  const rx = 25;
+  const ry = 19;
+  const dcy = 24;
+  for (let y = dcy - ry; y <= dcy; y++) {
+    const hw = rx * Math.sqrt(1 - ((dcy - y) / ry) ** 2);
+    for (let x = Math.round(dx - hw); x <= Math.round(dx + hw); x++) {
+      const t = (x - dx) / Math.max(1, hw);
+      const ribPhase = Math.asin(Math.max(-1, Math.min(1, t))) / (Math.PI / 2); // -1..1 around the dome
+      const rib = Math.abs(((ribPhase + 1) * 3.5) % 1) < 0.16;
+      set(x, y, rib ? K.rib : t < -0.4 ? K.leadLight : t > 0.5 ? K.leadDark : K.lead);
+    }
+  }
+  // Lantern + ball + cross
+  rect(dx - 4, dcy - ry - 7, 8, 8, K.churchLight);
+  rect(dx + 2, dcy - ry - 7, 2, 8, K.churchDark);
+  rect(dx - 2, dcy - ry - 5, 2, 4, K.window);
+  rect(dx - 5, dcy - ry - 8, 10, 1, K.rib);
+  for (let y = dcy - ry - 12; y < dcy - ry - 8; y++) rect(dx - (y > dcy - ry - 10 ? 2 : 1), y, y > dcy - ry - 10 ? 4 : 2, 1, K.leadDark);
+  set(dx, dcy - ry - 14, K.trunk);
+  set(dx, dcy - ry - 13, K.trunk);
+
+  // ---- Treetops along the bottom (the hill we're looking from) ----
+  for (let x = 0; x < W; x++) {
+    const h = Math.round(3 + 2 * Math.sin(x / 6) + 1.5 * Math.sin(x / 2.3) + (x % 97 < 30 ? 2 : 0));
+    for (let y = bottom - h; y < bottom; y++) {
+      const c = y === bottom - h ? K.greenLight : (x * 5 + y * 3) % 7 === 0 ? K.greenDark : K.green;
+      set(x, y, c);
+    }
+  }
+  rect(0, bottom - 1, W, 1, K.greenDark);
 }

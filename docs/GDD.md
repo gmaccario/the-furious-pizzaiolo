@@ -47,10 +47,10 @@ source is online: the Algorithm that amplifies hate.
 Menu → 5 waves → boss → **Level complete** (Play again / End game) or **Game over** (retry / menu).
 
 ### 6.2 Setting
-A Roman piazza. Backdrop: on the left a row of **Roman palazzi** (ochre, terracotta, Pompeian red,
-yellow, pink; green shutters, balconies, shop awnings) with a **church dome** behind them, an
-**umbrella pine**, and on the right half a smaller **Colosseum** (curved arcades, the broken side with
-the brick inner ring). A travertine sidewalk and *sampietrini* cobblestones, with **SPQR** inlaid in
+A Roman piazza. Backdrop: **Rome's skyline seen from a hill** (inspired by the classic panorama):
+blue sky with puffy clouds, distant hills, a clear **Colosseum** on the left with brick ruins beside
+it, a Romanesque **bell tower**, cypresses and umbrella pines, layered terracotta rooftops, a big
+**baroque dome** on the right, and treetops along the bottom. A travertine sidewalk and *sampietrini* cobblestones, two cast-iron manhole covers (decoration only), and **SPQR** inlaid in
 travertine in front of the fountain. Props: a free-standing **Trevi-style fountain**
 (Baroque façade, sea god on a shell in the central niche, rocks with waterfalls, wide basin; animated
 water) in the middle of the square, café tables with striped parasols along the sidewalk, two
