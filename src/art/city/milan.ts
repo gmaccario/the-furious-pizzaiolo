@@ -59,6 +59,13 @@ function drawSlabs({ set, rect, rand, pick }: PiazzaPainter): void {
 // Skyline
 // =====================================================================
 
+/**
+ * "I colori di Milano": the coloured glass panels of a modern Milan façade —
+ * coral, red, burgundy, mustard, mint, sky blue, blush, pale pink, white.
+ */
+const MILAN_COLOURS = ['#f0604e', '#e3261f', '#7a0f16', '#d9b25e', '#a9dcc8', '#4f8fe0', '#e8a99a', '#f2d0cc', '#eef0f2'].map(hex);
+const SUNSET_LIGHT = hex('#f0cfa3');
+
 const M = {
   skyTop: hex('#5d6f9a'),
   skyMid: hex('#e9965a'),
@@ -72,7 +79,9 @@ const M = {
   green: hex('#4f7a3a'),
   roof: hex('#b4643d'),
   roofDark: hex('#7e3d22'),
-  wallsLit: ['#e7b98a', '#d9a36f', '#f0cfa3', '#c98f5e'].map(hex),
+  // House fronts in the same colours, warmed a little by the sunset
+  wallsLit: MILAN_COLOURS.map((c) => mix(c, SUNSET_LIGHT, 0.3)),
+  mullion: hex('#3a3a42'),
   window: hex('#4a3a3a'),
   windowLit: hex('#ffd98a'),
   stone: hex('#efd2a9'),
@@ -159,6 +168,9 @@ function drawMilanSkyline({ set, rect, rand }: PiazzaPainter): void {
       for (let wx = x + 2; wx < x + w - 2; wx += 4) set(wx, wy, rand() < 0.25 ? M.windowLit : M.window);
     x += w;
   }
+
+  // ---- A modern building clad in coloured glass panels ----
+  drawGlassPanels(rect, rand, 312, 27, 40, bottom);
 
   // ---- An orange tram running in front of the houses ----
   drawTram(set, rect, 196, bottom);
@@ -257,6 +269,32 @@ function drawTram(set: SetPixel, rect: FillRect, x: number, bottom: number): voi
     set(wx, bottom - 2, OUTLINE);
     set(wx + 1, bottom - 2, OUTLINE);
   }
+}
+
+/**
+ * A façade of coloured glass: panels in pairs of the same colour (a thin line between them),
+ * in bands separated by dark mullions, colours picked from MILAN_COLOURS.
+ */
+function drawGlassPanels(rect: FillRect, rand: () => number, x0: number, top: number, w: number, bottom: number): void {
+  const PAIR = 8; // two 4-px panels
+  const BAND = 9;
+  rect(x0 - 1, top - 2, w + 2, 2, M.mullion); // roof edge
+  for (let y = top; y < bottom; y += BAND) {
+    const h = Math.min(BAND - 1, bottom - y);
+    let prev = -1;
+    for (let x = x0; x < x0 + w; x += PAIR) {
+      let i = Math.floor(rand() * MILAN_COLOURS.length);
+      if (i === prev) i = (i + 1) % MILAN_COLOURS.length; // no two neighbours alike
+      prev = i;
+      const c = MILAN_COLOURS[i];
+      const pw = Math.min(PAIR, x0 + w - x);
+      rect(x, y, pw, h, c);
+      rect(x, y, pw, 1, mix(c, hex('#ffffff'), 0.25)); // sky reflected on the top edge
+      if (pw > 4) rect(x + 4, y, 1, h, shade(c, 0.85)); // line between the two panels
+    }
+    rect(x0, y + h, w, 1, M.mullion);
+  }
+  rect(x0 + w - 1, top, 1, bottom - top, shade(M.mullion, 0.8)); // shaded side
 }
 
 // =====================================================================

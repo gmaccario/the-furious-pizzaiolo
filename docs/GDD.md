@@ -175,7 +175,7 @@ ends the game (**GAME COMPLETE!**). Retrying after a game over replays the same 
 score it started with.
 
 - **Skyline** (`art/city/milan.ts`): sunset sky; skyscrapers on the horizon (a spire tower, two
-  green "vertical forest" towers, a twisted tower, a curved crown); warm rooftops; the Galleria's
+  green "vertical forest" towers, a twisted tower, a curved crown); rooftops over house fronts painted in *i colori di Milano* (coral, red, burgundy, mustard, mint, sky blue, blush, white); a modern building clad in coloured glass panels next to the Duomo; the Galleria's
   triumphal arch with its glass dome on the left; the Duomo's marble façade with a forest of spires
   and the golden statue on top on the right; an orange tram under its overhead wire in front of the houses.
 - **Pavement:** big granite slabs instead of sampietrini, crossed by pale stone bands that draw
