@@ -6,6 +6,9 @@ import {
   HIT_KNOCKBACK,
   HIT_STUN_MS,
   type EnemyKind,
+  type EnemyLook,
+  randomKind,
+  waveComposition,
   GAME_HEIGHT,
   GAME_WIDTH,
   INVULNERABLE_MS,
@@ -69,6 +72,7 @@ export class GameScene extends Phaser.Scene {
   private wave = 0;
   private waveSpec!: WaveSpec;
   private toSpawn = 0; // enemies of the current wave not spawned yet
+  private spawnQueue: EnemyKind[] = []; // exact mix for the current wave
   private invulnerableUntil = 0;
   private gameOver = false;
 
@@ -104,7 +108,7 @@ export class GameScene extends Phaser.Scene {
     this.luigi.body.setSize(20, 30).setOffset(6, 8);
 
     this.pizzas = this.physics.add.group({ defaultKey: 'pizza', maxSize: 30 });
-    this.enemies = this.physics.add.group({ defaultKey: 'racist-down-0', maxSize: 60 });
+    this.enemies = this.physics.add.group({ defaultKey: 'blackshirt-down-0', maxSize: 60 });
 
     this.physics.add.overlap(this.pizzas, this.enemies, (pizza, enemy) =>
       this.onPizzaHit(pizza as Body, enemy as Body),
@@ -158,7 +162,7 @@ export class GameScene extends Phaser.Scene {
       if (time >= (e.getData('stunUntil') as number)) {
         this.physics.moveToObject(e, this.luigi, e.getData('speed') as number);
       }
-      animateCharacter(e, e.getData('kind') as EnemyKind, e.body.velocity.angle(), true);
+      animateCharacter(e, e.getData('look') as EnemyLook, e.body.velocity.angle(), true);
       depthByY(e);
     }
 
@@ -263,6 +267,7 @@ export class GameScene extends Phaser.Scene {
     this.wave = n;
     this.waveSpec = getWave(n);
     this.toSpawn = this.waveSpec.count;
+    this.spawnQueue = waveComposition(this.waveSpec.count);
     this.waveText.setText(t('hud.wave', { n }));
     this.banner(t('hud.wave', { n }), WAVE_BANNER_MS, '#ffd166');
 
@@ -273,7 +278,7 @@ export class GameScene extends Phaser.Scene {
         startAt: this.waveSpec.spawnMs, // first enemy right away
         callback: () => {
           if (this.gameOver) return;
-          this.spawnEnemy();
+          this.spawnEnemy(this.spawnQueue.pop());
           this.toSpawn--;
         },
       });
@@ -296,14 +301,15 @@ export class GameScene extends Phaser.Scene {
     this.time.delayedCall(WAVE_BREAK_MS, () => !this.gameOver && next());
   }
 
-  private spawnEnemy(): void {
+  /** Spawns one enemy; without a kind (boss minions) it's picked by share. */
+  private spawnEnemy(kind: EnemyKind = randomKind()): void {
     const { x, y } = this.randomEdgePoint();
     const enemy = this.enemies.get(x, y) as Body | null;
     if (!enemy) return;
 
-    const kind: EnemyKind = Math.random() < this.waveSpec.hoodieChance ? 'hoodie' : 'racist';
-    enemy.setTexture(`${kind}-down-0`).clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
-    enemy.setData({ kind, hp: ENEMY_KINDS[kind].hp, stunUntil: 0 });
+    const look = Phaser.Utils.Array.GetRandom([...ENEMY_KINDS[kind].looks]) as EnemyLook;
+    enemy.setTexture(`${look}-down-0`).clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+    enemy.setData({ kind, look, hp: ENEMY_KINDS[kind].hp, stunUntil: 0 });
     enemy.setActive(true).setVisible(true).setAlpha(1).setScale(1);
     enemy.body.enable = true;
     enemy.body.setSize(20, 30).setOffset(6, 8);

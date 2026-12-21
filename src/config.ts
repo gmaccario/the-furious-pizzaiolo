@@ -9,11 +9,18 @@ export const PIZZA_LIFETIME_MS = 1200;
 export const PLAYER_LIVES = 3;
 export const INVULNERABLE_MS = 1000;
 
-/** Enemy kinds. Bomber = basic, Hoodie = tougher. All fictional. */
+/**
+ * Enemy kinds (all fictional). `share` = exact fraction of every wave.
+ * Shares must add up to 1; the last kind absorbs any rounding.
+ */
 export const ENEMY_KINDS = {
-  racist: { hp: 1, score: 10 },
-  hoodie: { hp: 2, score: 20 },
+  cop: { hp: 3, score: 30, share: 0.1, looks: ['cop-blue', 'cop-black'] },
+  hoodie: { hp: 2, score: 20, share: 0.3, looks: ['hoodie'] },
+  blackshirt: { hp: 1, score: 10, share: 0.3, looks: ['blackshirt'] },
+  tattoo: { hp: 1, score: 10, share: 0.3, looks: ['tattoo'] },
 } as const;
+/** Sprite set names (one per look). */
+export type EnemyLook = (typeof ENEMY_KINDS)[EnemyKind]['looks'][number];
 export type EnemyKind = keyof typeof ENEMY_KINDS;
 export const HIT_STUN_MS = 180; // a non-lethal hit pushes the enemy back for this long
 export const HIT_KNOCKBACK = 220;
@@ -29,7 +36,6 @@ export interface WaveSpec {
   spawnMs: number; // time between spawns
   speedMin: number;
   speedMax: number;
-  hoodieChance: number; // 0..1, share of hoodies in the wave
 }
 
 /** Difficulty curve. Tweak the numbers here to rebalance. */
@@ -40,12 +46,11 @@ export function getWave(n: number): WaveSpec {
     spawnMs: Math.max(350, 1300 - 150 * i),
     speedMin: 60 + 10 * i,
     speedMax: 110 + 12 * i,
-    hoodieChance: Math.min(0.5, 0.1 + 0.1 * i), // 10% in wave 1 → 50% by wave 5
   };
 }
 
 // ---------- Boss: The Poster Golem ----------
-export const BOSS_HP = 3; // core hits to win; each hit starts a harder phase
+export const BOSS_HP = 1; // core hits to win: one hit in the mouth ends the level
 export const BOSS_SPEED = [40, 55, 70]; // per phase
 export const BOSS_THROW_MS = [2000, 1600, 1200]; // time between volleys, per phase
 export const BOSS_VOLLEY = [3, 5, 7]; // flyers per volley, per phase
@@ -56,3 +61,28 @@ export const BOSS_SUMMON_COUNT = 2;
 export const BOSS_EXPOSED_MS = 3500; // weak spot window after all posters are torn off
 export const POSTER_SCORE = 5;
 export const BOSS_SCORE = 1000;
+
+/** Exact mix for a wave of `count` enemies, shuffled. E.g. 10 → 3 hoodies, 3 black shirts, 4 tattooed. */
+export function waveComposition(count: number): EnemyKind[] {
+  const kinds = Object.keys(ENEMY_KINDS) as EnemyKind[];
+  const list: EnemyKind[] = [];
+  kinds.forEach((kind, i) => {
+    const n = i === kinds.length - 1 ? count - list.length : Math.round(count * ENEMY_KINDS[kind].share);
+    for (let j = 0; j < n; j++) list.push(kind);
+  });
+  // Fisher-Yates shuffle so the types arrive mixed
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+/** Random kind weighted by share (for boss minions). */
+export function randomKind(): EnemyKind {
+  let r = Math.random();
+  for (const [kind, { share }] of Object.entries(ENEMY_KINDS) as [EnemyKind, { share: number }][]) {
+    if ((r -= share) < 0) return kind;
+  }
+  return 'tattoo';
+}

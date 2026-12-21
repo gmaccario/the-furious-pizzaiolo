@@ -1,6 +1,30 @@
 import Phaser from 'phaser';
+import {
+  BODY_H,
+  BODY_W,
+  generateGolemBody,
+  generateGolemHead,
+  generateTentacleSegment,
+  HEAD_H,
+  HEAD_W,
+  TENTACLE_RADII,
+  type HeadState,
+} from './golemHead';
 import { generatePiazza, PIAZZA_H, PIAZZA_W, toGrey } from './piazza';
-import { characterFrame, HEART, HOODIE, LUIGI, PALETTE, PIGEON, PIZZA, RACIST, type Facing } from './sprites';
+import {
+  BLACKSHIRT,
+  characterFrame,
+  COP_BLACK,
+  COP_BLUE,
+  HEART,
+  HOODIE,
+  LUIGI,
+  PALETTE,
+  PIGEON,
+  PIZZA,
+  TATTOO,
+  type Facing,
+} from './sprites';
 
 /** Every art pixel becomes ART_SCALE x ART_SCALE screen pixels (480x270 logical on a 960x540 screen). */
 export const ART_SCALE = 2;
@@ -39,7 +63,8 @@ function bufferTexture(scene: Phaser.Scene, key: string, data: Uint8ClampedArray
 
 /** Create all textures + animations. Call once from BootScene. */
 export function registerArt(scene: Phaser.Scene): void {
-  for (const [name, art] of [['luigi', LUIGI], ['racist', RACIST], ['hoodie', HOODIE]] as const) {
+  const characters = [['luigi', LUIGI], ['hoodie', HOODIE], ['blackshirt', BLACKSHIRT], ['tattoo', TATTOO], ['cop-blue', COP_BLUE], ['cop-black', COP_BLACK]] as const;
+  for (const [name, art] of characters) {
     for (const facing of FACINGS) {
       for (const frame of [0, 1, 2] as const) {
         gridTexture(scene, `${name}-${facing}-${frame}`, characterFrame(art, facing, frame));
@@ -65,6 +90,19 @@ export function registerArt(scene: Phaser.Scene): void {
   gridTexture(scene, 'pizza', PIZZA);
   gridTexture(scene, 'heart', HEART);
 
+  // Boss head: every expression x crack level ('golem-shout-2', ...)
+  for (const state of ['idle', 'shout', 'hurt'] as HeadState[]) {
+    for (let cracks = 0; cracks <= 3; cracks++) {
+      bufferTexture(scene, `golem-${state}-${cracks}`, generateGolemHead(state, cracks), HEAD_W, HEAD_H);
+    }
+  }
+
+  bufferTexture(scene, 'golem-body', generateGolemBody(), BODY_W, BODY_H);
+  for (const r of new Set(TENTACLE_RADII)) {
+    const { px, size } = generateTentacleSegment(r);
+    bufferTexture(scene, `tentacle-${r}`, px, size, size);
+  }
+
   const piazza = generatePiazza();
   bufferTexture(scene, 'piazza', piazza, PIAZZA_W, PIAZZA_H);
   bufferTexture(scene, 'piazza-grey', toGrey(piazza), PIAZZA_W, PIAZZA_H);
@@ -81,7 +119,7 @@ export function facingFromAngle(angle: number): { facing: Facing; flip: boolean 
 /** Walk animation while moving, idle frame when still. */
 export function animateCharacter(
   sprite: Phaser.GameObjects.Sprite,
-  name: 'luigi' | 'racist' | 'hoodie',
+  name: string, // 'luigi' or an EnemyLook
   angle: number,
   moving: boolean,
 ): void {

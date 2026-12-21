@@ -30,8 +30,18 @@ export const PALETTE: Record<string, string> = {
   O: '#1f1f1f', // boots
   M: '#e63946', // propaganda red (megaphone, armband, angry mouth)
   m: '#a4161a',
-  X: '#3d4148', // charcoal hoodie
-  x: '#2b2e33',
+  X: '#1e1f23', // black hoodie
+  x: '#0f1012',
+  N: '#2a2a30', // black shirt
+  n: '#16161a',
+  U: '#2d4a7a', // tattoo ink
+  Z: '#1f2a44', // riot helmet
+  z: '#141b2e',
+  V: '#7fa7c9', // raised visor
+  D: '#2f4f8f', // blue uniform
+  d: '#18203a',
+  E: '#1a1a1f', // black uniform / helmet
+  e: '#0d0d10',
   // Pigeon
   Q: '#6b7785',
   q: '#9aa5b1',
@@ -128,7 +138,7 @@ export const LUIGI: CharacterArt = {
 };
 
 // ---------------- Racists (fictional, generic) ----------------
-// All shaved heads. Two outfits: bomber jacket (1 hit) and hoodie (2 hits).
+// All shaved heads. Three outfits: black hoodie, black shirt, bare tattooed torso.
 
 const SHAVED_HEAD: Record<Facing, string[]> = {
   down: [
@@ -169,87 +179,229 @@ const SHAVED_HEAD: Record<Facing, string[]> = {
   ],
 };
 
-const BOMBER_TORSO: Record<Facing, string[]> = {
-  down: [
-    '...KKJJJJJJKK...',
-    '..KJJJJjjJJJJK..',
-    '..KJMJJjjJJJJK..', // red armband
-    '..KJJJJjjJJJJK..',
-    '..KPjjjjjjjjPK..',
-    '...KTTTTTTTTK...',
-    '...KTTTKKTTTK...',
-  ],
-  up: [
-    '...KKJJJJJJKK...',
-    '..KJJJJJJJJJJK..',
-    '..KJJJJJJJJJMK..',
-    '..KJJJJJJJJJJK..',
-    '..KPjjjjjjjjPK..',
-    '...KTTTTTTTTK...',
-    '...KTTTKKTTTK...',
-  ],
-  side: [
-    '....KJJJJJK.....',
-    '...KJJJJJJJKKK..',
-    '...KJJJJJPKMMMK.', // megaphone
-    '...KJJJJJJKMMMMK',
-    '...KjjjjjjjKKKK.',
-    '....KTTTTTK.....',
-    '....KTTTTTK.....',
-  ],
-};
-
+// Black hoodie: bulky, hood round the shoulders, white drawstrings. Tough (2 hits).
 const HOODIE_TORSO: Record<Facing, string[]> = {
   down: [
-    '..KXXXKKKKXXXK..', // hood bunched round the neck
-    '..KXXXXwXwXXXK..', // drawstrings
-    '..KXXXXwXwXXXK..',
-    '..KXXMMMMMMXXK..', // red slogan print
-    '..KPxxxxxxxxPK..',
+    '..KXXXKKKKXXXK..',
+    '.KXXXXWXXWXXXXK.',
+    '.KXXXXWXXWXXXXK.',
+    '.KXXXMMMMMMXXXK.', // red slogan print
+    '.KPKxxxxxxxxKPK.',
     '...KTTTTTTTTK...',
     '...KTTTKKTTTK...',
   ],
   up: [
     '..KXXXXXXXXXXK..',
-    '..KXxXXXXXXxXK..', // hood down on the back
-    '..KXXxxxxxxXXK..',
-    '..KXXXXXXXXXXK..',
-    '..KPxxxxxxxxPK..',
+    '.KXXxXXXXXXxXXK.', // hood down on the back
+    '.KXXXxxxxxxXXXK.',
+    '.KXXXXXXXXXXXXK.',
+    '.KPKxxxxxxxxKPK.',
     '...KTTTTTTTTK...',
     '...KTTTKKTTTK...',
   ],
   side: [
     '....KXXXXXK.....',
-    '...KXXXXXXXKKK..',
-    '..KxXXXXXPKMMMK.', // hood bump + megaphone
-    '..KxXXXXXXKMMMMK',
-    '...KxxxxxxxKKKK.',
+    '..KXXXXXXXXKKK..',
+    '.KxXXXXXXPKMMMK.', // hood bump + megaphone
+    '.KxXXXXXXXKMMMMK',
+    '..KxxxxxxxxKKKK.',
     '....KTTTTTK.....',
     '....KTTTTTK.....',
   ],
 };
 
-const RACIST_LEGS: CharacterArt['legs'] = {
-  down: FRONT_LEGS('T', 'O'),
-  up: FRONT_LEGS('T', 'O'),
+// Black shirt: slim, short sleeves, buttons and a belt.
+const BLACKSHIRT_TORSO: Record<Facing, string[]> = {
+  down: [
+    '...KKNNPPNNKK...',
+    '..KPNNNnNNNNPK..',
+    '..KPNNNlNNNNPK..',
+    '..KPNNNnNNNNPK..',
+    '..KPKKKYKKKKPK..', // belt buckle
+    '...KTTTTTTTTK...',
+    '...KTTTKKTTTK...',
+  ],
+  up: [
+    '...KKNNNNNNKK...',
+    '..KPNNNNNNNNPK..',
+    '..KPNNNNNNNNPK..',
+    '..KPNNNNNNNNPK..',
+    '..KPKKKKKKKKPK..',
+    '...KTTTTTTTTK...',
+    '...KTTTKKTTTK...',
+  ],
   side: [
-    ['.....KTTKTTK....', '.....KOOKOOOK...', '.....KKKKKKKK...'],
-    ['....KTTK.KTTK...', '...KOOK...KOOOK.', '...KKKK...KKKKK.'],
-    ['.....KTTKTTK....', '.....KOOKOOOK...', '.....KKKKKKKK...'],
+    '....KNNNNNK.....',
+    '...KNNNNNNNKKK..',
+    '...KNNNNNPKMMMK.',
+    '...KNNNNNNKMMMMK',
+    '...KKKKKKKKKKKK.',
+    '....KTTTTTK.....',
+    '....KTTTTTK.....',
   ],
 };
 
-const outfit = (torso: Record<Facing, string[]>): CharacterArt => ({
-  body: {
-    down: [...SHAVED_HEAD.down, ...torso.down],
-    up: [...SHAVED_HEAD.up, ...torso.up],
-    side: [...SHAVED_HEAD.side, ...torso.side],
-  },
-  legs: RACIST_LEGS,
+// Bare torso covered in (generic) tattoos.
+const TATTOO_TORSO: Record<Facing, string[]> = {
+  down: [
+    '...KKPPPPPPKK...',
+    '..KPPUUPPUUPPK..',
+    '..KUPPUUUUPPUK..',
+    '..KUPPPUUPPPUK..',
+    '..KPKKKKKKKKPK..',
+    '...KTTTTTTTTK...',
+    '...KTTTKKTTTK...',
+  ],
+  up: [
+    '...KKPPPPPPKK...',
+    '..KPPPPPPPPPPK..',
+    '..KPPUUUUUUPPK..',
+    '..KPPPPUUPPPPK..',
+    '..KPKKKKKKKKPK..',
+    '...KTTTTTTTTK...',
+    '...KTTTKKTTTK...',
+  ],
+  side: [
+    '....KPPPPPK.....',
+    '...KPPPPPPPKKK..',
+    '...KPUUPPPKMMMK.',
+    '...KPPUPPPKMMMMK',
+    '...KKKKKKKKKKKK.',
+    '....KTTTTTK.....',
+    '....KTTTTTK.....',
+  ],
+};
+
+/** Legs in trouser colour L with boots F. */
+const enemyLegs = (L: string, F: string): CharacterArt['legs'] => ({
+  down: FRONT_LEGS(L, F),
+  up: FRONT_LEGS(L, F),
+  side: [
+    [`.....K${L}${L}K${L}${L}K....`, `.....K${F}${F}K${F}${F}${F}K...`, '.....KKKKKKKK...'],
+    [`....K${L}${L}K.K${L}${L}K...`, `...K${F}${F}K...K${F}${F}${F}K.`, '...KKKK...KKKKK.'],
+    [`.....K${L}${L}K${L}${L}K....`, `.....K${F}${F}K${F}${F}${F}K...`, '.....KKKKKKKK...'],
+  ],
 });
 
-export const RACIST = outfit(BOMBER_TORSO);
+const outfit = (
+  torso: Record<Facing, string[]>,
+  head: Record<Facing, string[]> = SHAVED_HEAD,
+  legs: CharacterArt['legs'] = enemyLegs('T', 'O'),
+): CharacterArt => ({
+  body: {
+    down: [...head.down, ...torso.down],
+    up: [...head.up, ...torso.up],
+    side: [...head.side, ...torso.side],
+  },
+  legs,
+});
+
+// Riot cop (generic: colour schemes only, no real insignia or lettering).
+// Helmet with the visor up, baton. Toughest (3 hits). Two looks: blue/black and black/red.
+const RIOT_HELMET: Record<Facing, string[]> = {
+  down: [
+    '....KKKKKKKK....',
+    '...KZZZZZZZZK...',
+    '..KZZZZZZZZZZK..',
+    '..KZzzzzzzzzZK..',
+    '..KVVVVVVVVVVK..', // visor raised
+    '..KPKKPPPPKKPK..',
+    '..KPPKPPPPKPPK..',
+    '..KZPPPppPPPZK..', // chin straps
+    '..KZPKMMMMKPZK..',
+    '...KZPKKKKPZK...',
+  ],
+  up: [
+    '....KKKKKKKK....',
+    '...KZZZZZZZZK...',
+    '..KZZZZZZZZZZK..',
+    '..KZZZZZZZZZZK..',
+    '..KZZZZZZZZZZK..',
+    '..KzzzzzzzzzzK..',
+    '..KZZZZZZZZZZK..',
+    '..KZPPPPPPPPZK..',
+    '..KZPPPPPPPPZK..',
+    '...KPPPPPPPPK...',
+  ],
+  side: [
+    '.....KKKKKKK....',
+    '....KZZZZZZZK...',
+    '...KZZZZZZZZZK..',
+    '...KzzzzzzzzZK..',
+    '...KZZZVVVVVVK..',
+    '...KZPPPPKKPK...',
+    '...KZPPPPPKPPK..',
+    '...KZPPPPPPPK...',
+    '...KZPPPPKMMK...',
+    '....KZPPPPKK....',
+  ],
+};
+
+const COP_TORSO: Record<Facing, string[]> = {
+  down: [
+    '...KKDDDDDDKK...',
+    '..KDDDDcDDDDDK.K', // badge; baton tip
+    '..KDDDDDDDDDDKOK',
+    '..KDDDDDDDDDDPOK', // hand gripping the baton
+    '..KPKKKKKKKKKOK.',
+    '...KddddddddK...',
+    '...KdddKKdddK...',
+  ],
+  up: [
+    '...KKDDDDDDKK...',
+    '..KDDDDDDDDDDK..',
+    '..KDDDDDDDDDDK..',
+    '..KDDDDDDDDDDK..',
+    '..KPKKKKKKKKPK..',
+    '...KddddddddK...',
+    '...KdddKKdddK...',
+  ],
+  side: [
+    '....KDDDDDK..KK.',
+    '...KDDDDDDDKKOK.', // baton raised
+    '...KDDDDDDPOKK..',
+    '...KDDDDDDDK....',
+    '...KKKKKKKKK....',
+    '....KdddddK.....',
+    '....KdddddK.....',
+  ],
+};
+
+
 export const HOODIE = outfit(HOODIE_TORSO);
+export const BLACKSHIRT = outfit(BLACKSHIRT_TORSO);
+export const TATTOO = outfit(TATTOO_TORSO);
+/** Swap palette characters across every frame of a character. */
+function recolor(art: CharacterArt, map: Record<string, string>): CharacterArt {
+  const sw = (rows: string[]) => rows.map((r) => [...r].map((ch) => map[ch] ?? ch).join(''));
+  const facings: Facing[] = ['down', 'up', 'side'];
+  return {
+    body: Object.fromEntries(facings.map((f) => [f, sw(art.body[f])])) as CharacterArt['body'],
+    legs: Object.fromEntries(
+      facings.map((f) => [f, art.legs[f].map(sw) as [string[], string[], string[]]]),
+    ) as CharacterArt['legs'],
+  };
+}
+
+/** Red stripe down the outer edge of each trouser leg (rows from the hips down). */
+function trouserStripe(art: CharacterArt, cloth: string): CharacterArt {
+  const stripe = (r: string) => r.replace(new RegExp(`K${cloth}`, 'g'), 'KM');
+  const facings: Facing[] = ['down', 'up', 'side'];
+  return {
+    body: Object.fromEntries(
+      facings.map((f) => [f, art.body[f].map((r, i) => (i >= art.body[f].length - 2 ? stripe(r) : r))]),
+    ) as CharacterArt['body'],
+    legs: Object.fromEntries(
+      facings.map((f) => [f, art.legs[f].map((rows) => rows.map(stripe)) as [string[], string[], string[]]]),
+    ) as CharacterArt['legs'],
+  };
+}
+
+const COP_BASE = outfit(COP_TORSO, RIOT_HELMET, enemyLegs('d', 'O'));
+/** Blue jacket, black trousers, dark blue helmet. */
+export const COP_BLUE = recolor(COP_BASE, { d: 'T' });
+/** All black with red trouser stripes. */
+export const COP_BLACK = trouserStripe(recolor(COP_BASE, { Z: 'E', z: 'e', D: 'E', d: 'e' }), 'e');
 
 // ---------------- Props ----------------
 

@@ -2,10 +2,10 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 const mod = await import(process.argv[2]);
-const { PALETTE, LUIGI, RACIST, HOODIE, PIGEON, PIZZA, HEART, characterFrame } = mod;
+const { PALETTE, LUIGI, HOODIE, BLACKSHIRT, TATTOO, COP_BLUE, COP_BLACK, PIGEON, PIZZA, HEART, characterFrame } = mod;
 
 const items: [string, string[]][] = [];
-for (const [name, art] of [['luigi', LUIGI], ['racist', RACIST], ['hoodie', HOODIE]] as const)
+for (const [name, art] of [['luigi', LUIGI], ['hoodie', HOODIE], ['blackshirt', BLACKSHIRT], ['tattoo', TATTOO], ['cop-blue', COP_BLUE], ['cop-black', COP_BLACK]] as const)
   for (const f of ['down', 'up', 'side'] as const)
     for (const i of [0, 1, 2] as const) items.push([`${name}-${f}-${i}`, characterFrame(art, f, i)]);
 items.push(['pigeon0', PIGEON[0]], ['pigeon1', PIGEON[1]], ['pizza', PIZZA], ['heart', HEART]);

@@ -13,16 +13,8 @@ export class BootScene extends Phaser.Scene {
   create(): void {
     registerArt(this); // pixel art from src/art (characters, props, piazza)
 
-    // Still placeholder shapes: the boss (next art pass)
+    // Still placeholder shapes: the boss's posters, flyers and core (next art pass)
     const g = this.add.graphics();
-
-    // ---------- Boss: The Poster Golem ----------
-    // Body: a hulking pile of grey concrete with angry eyes
-    g.fillStyle(0x5a5a66).fillRoundedRect(0, 0, 72, 88, 10);
-    g.fillStyle(0x3d3d47).fillRect(0, 70, 72, 18); // shadowed legs
-    g.fillStyle(0xffd166).fillRect(16, 10, 12, 6).fillRect(44, 10, 12, 6); // glowing eyes
-    g.generateTexture('golem', 72, 88);
-    g.clear();
 
     // Poster: armour plate glued to the golem (also its projectile when scaled down)
     g.fillStyle(0xf1faee).fillRect(0, 0, 22, 28);

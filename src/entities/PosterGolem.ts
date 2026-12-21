@@ -1,4 +1,7 @@
 import Phaser from 'phaser';
+import { ART_SCALE } from '../art/render';
+import { MOUTH, HEAD_H, HEAD_W, tentaclePose, type HeadState } from '../art/golemHead';
+import { FACADE_H } from '../art/piazza';
 import {
   BOSS_EXPOSED_MS,
   BOSS_FLYER_SPEED,
@@ -24,12 +27,22 @@ export interface GolemCallbacks {
   onDefeated(x: number, y: number): void;
 }
 
-/** Where posters sit on the body, relative to its centre (2 columns x 3 rows). */
+/** Where posters are glued on the poster-hair, relative to the head's centre. */
 const POSTER_SLOTS = [
-  [-12, -22], [12, -22],
-  [-12, 6], [12, 6],
-  [-12, 34], [12, 34],
+  [-30, -42], [30, -42],
+  [-46, -6], [46, -6],
+  [-46, 30], [46, 30],
 ] as const;
+
+/** Mouth centre relative to the sprite centre, in screen pixels: the weak spot lives here. */
+const MOUTH_OFFSET = {
+  x: (MOUTH.x - HEAD_W / 2) * ART_SCALE,
+  y: (MOUTH.y - HEAD_H / 2) * ART_SCALE,
+};
+/** Body centre below the head centre (screen px). */
+const BODY_OFFSET_Y = 30 * ART_SCALE;
+const HOVER_MIN_Y = FACADE_H * ART_SCALE + 70;
+const HOVER_MAX_Y = 300;
 
 export const POSTER_COUNT = POSTER_SLOTS.length;
 
@@ -42,6 +55,9 @@ export class PosterGolem {
   readonly posters: Phaser.Physics.Arcade.Group;
   readonly flyers: Phaser.Physics.Arcade.Group;
   private readonly core: Phaser.GameObjects.Image;
+  private readonly body: Phaser.GameObjects.Image;
+  /** Tentacles: arrays of segment images, base first. */
+  private readonly tentacles: Phaser.GameObjects.Image[][];
 
   hp = BOSS_HP;
   exposed = false;
@@ -50,6 +66,8 @@ export class PosterGolem {
   private nextThrow = 0;
   private nextSummon = 0;
   private exposureId = 0;
+  private shoutUntil = 0;
+  private hurtUntil = 0;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -57,15 +75,21 @@ export class PosterGolem {
     private readonly cb: GolemCallbacks,
   ) {
     const x = GAME_WIDTH / 2;
-    this.sprite = scene.physics.add.sprite(x, -60, 'golem');
+    this.sprite = scene.physics.add.sprite(x, -80, 'golem-idle-0');
     this.sprite.setImmovable(true);
+    // Hitbox = the concrete face, not the hair (the hair holds the posters)
+    this.sprite.body.setSize(22 * ART_SCALE, 24 * ART_SCALE).setOffset(17 * ART_SCALE, 18 * ART_SCALE);
 
     this.core = scene.add.image(x, -60, 'core').setVisible(false);
+    this.body = scene.add.image(x, -60, 'golem-body');
+    this.tentacles = tentaclePose(0).map((tentacle) =>
+      tentacle.map((seg) => scene.add.image(x, -60, `tentacle-${seg.r}`)),
+    );
     this.posters = scene.physics.add.group();
     this.flyers = scene.physics.add.group({ defaultKey: 'flyer', maxSize: 60 });
     this.armUp();
 
-    // Entrance: stomp down from the top, then start fighting
+    // Entrance: drop down from the sky, then start fighting
     scene.tweens.add({
       targets: this.sprite,
       y: 220, // lands on the street, below the facades
@@ -86,12 +110,23 @@ export class PosterGolem {
   }
 
   update(time: number): void {
-    if (this.dead) return;
+    if (this.dead) {
+      if (this.sprite.active) this.followBody(); // tentacles keep flailing while it shakes apart
+      return;
+    }
     this.followBody();
     this.cullFlyers();
+    this.updateFace(time);
     if (this.entering) return;
 
-    this.scene.physics.moveToObject(this.sprite, this.target, BOSS_SPEED[this.phase]);
+    // Float above Luigi, bobbing, instead of walking into him
+    const tx = this.target.x;
+    const ty = Phaser.Math.Clamp(this.target.y - 160, HOVER_MIN_Y, HOVER_MAX_Y) + Math.sin(time / 300) * 18;
+    if (Phaser.Math.Distance.Between(this.sprite.x, this.sprite.y, tx, ty) > 6) {
+      this.scene.physics.moveTo(this.sprite, tx, ty, BOSS_SPEED[this.phase]);
+    } else {
+      this.sprite.body.stop();
+    }
 
     if (time >= this.nextThrow) {
       this.throwVolley();
@@ -141,6 +176,7 @@ export class PosterGolem {
     this.core.setVisible(false);
     this.scene.tweens.killTweensOf(this.core);
     this.flash(0xff0000, 150);
+    this.hurtUntil = this.scene.time.now + 600;
     this.scene.cameras.main.shake(200, 0.012);
     this.cb.onHpChanged(this.hp);
 
@@ -185,15 +221,19 @@ export class PosterGolem {
   private throwVolley(): void {
     const count = BOSS_VOLLEY[this.phase];
     const speed = BOSS_FLYER_SPEED[this.phase];
-    const aim = Phaser.Math.Angle.Between(this.sprite.x, this.sprite.y, this.target.x, this.target.y);
+    // Flyers are spat out of the mouth
+    const mx = this.sprite.x + MOUTH_OFFSET.x;
+    const my = this.sprite.y + MOUTH_OFFSET.y;
+    const aim = Phaser.Math.Angle.Between(mx, my, this.target.x, this.target.y);
     const spread = Phaser.Math.DegToRad(BOSS_SPREAD_DEG);
+    this.shoutUntil = this.scene.time.now + 450;
 
     for (let i = 0; i < count; i++) {
-      const f = this.flyers.get(this.sprite.x, this.sprite.y) as Image | null;
+      const f = this.flyers.get(mx, my) as Image | null;
       if (!f) return;
       f.setActive(true).setVisible(true).setDepth(1500); // above characters, below HUD
       f.body.enable = true;
-      f.body.reset(this.sprite.x, this.sprite.y);
+      f.body.reset(mx, my);
       const angle = aim + (i - (count - 1) / 2) * spread;
       this.scene.physics.velocityFromRotation(angle, speed, f.body.velocity);
       f.setAngularVelocity(400);
@@ -209,8 +249,31 @@ export class PosterGolem {
       const [dx, dy] = POSTER_SLOTS[p.getData('slot') as number];
       p.setPosition(x + dx, y + dy).setDepth(y + 1);
     }
-    this.core.setPosition(x, y + 6).setDepth(y + 2);
+    this.core.setPosition(x + MOUTH_OFFSET.x, y + MOUTH_OFFSET.y).setDepth(y + 2);
+
+    // Small body under the head, tentacles waving out of it (all drawn behind the head)
+    const bx = x;
+    const by = y + BODY_OFFSET_Y;
+    this.body.setPosition(bx, by).setDepth(y - 1);
+    const now = this.scene.time.now;
+    const agitation = now < this.hurtUntil ? 3 : now < this.shoutUntil || this.exposed ? 2 : 1;
+    const pose = tentaclePose(now, agitation);
+    this.tentacles.forEach((tentacle, t) =>
+      tentacle.forEach((img, i) => {
+        const seg = pose[t][i];
+        // Base segments drawn over the tip ones
+        img.setPosition(bx + seg.x * ART_SCALE, by + seg.y * ART_SCALE).setDepth(y - 2 - i * 0.01);
+      }),
+    );
     this.sprite.setDepth(y); // ¾ view depth sorting, like the characters
+  }
+
+  /** Pick the expression: hurt > shouting (attacking or weak spot open) > snarling. Cracks = HP lost. */
+  private updateFace(time: number): void {
+    const state: HeadState =
+      time < this.hurtUntil ? 'hurt' : time < this.shoutUntil || this.exposed ? 'shout' : 'idle';
+    const key = `golem-${state}-${Math.min(3, BOSS_HP - this.hp)}`;
+    if (this.sprite.texture.key !== key) this.sprite.setTexture(key);
   }
 
   private cullFlyers(): void {
@@ -229,6 +292,7 @@ export class PosterGolem {
 
   private die(): void {
     this.dead = true;
+    this.sprite.setTexture('golem-hurt-3'); // fully cracked
     this.sprite.body.stop();
     this.sprite.body.enable = false;
     for (const f of this.flyers.getMatching('active', true) as Image[]) disable(f);
@@ -244,6 +308,8 @@ export class PosterGolem {
         const { x, y } = this.sprite;
         this.sprite.destroy();
         this.core.destroy();
+        this.body.destroy();
+        this.tentacles.flat().forEach((img) => img.destroy());
         this.cb.onDefeated(x, y);
       },
     });

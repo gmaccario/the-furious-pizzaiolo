@@ -20,7 +20,7 @@ export class MenuScene extends Phaser.Scene {
     // Little "cast" preview
     this.add.image(cx - 70, 255, 'luigi-down-0').setScale(2);
     this.add.image(cx + 10, 260, 'pizza').setScale(2);
-    this.add.image(cx + 80, 255, 'racist-down-0').setScale(2);
+    this.add.image(cx + 80, 255, 'hoodie-down-0').setScale(2);
 
     const start = addText(this, cx, 340, t('menu.start'), 22).setOrigin(0.5);
     this.tweens.add({ targets: start, alpha: 0.3, duration: 600, yoyo: true, repeat: -1 });
