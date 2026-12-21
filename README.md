@@ -149,6 +149,7 @@ src/
     Hud.ts              Score, wave, hearts, banners
     Player.ts           Luigi: move, aim, throw, get hurt
     Vehicles.ts         Scooters and the auto blu: parking, riding, crashing
+    Crossing.ts         Traffic racing along the bottom lane: Rome's motorcade, Milan's tram
     enemies/
       Enemies.ts        Spawning, hits, insults, the pigeon poof
       behaviors.ts      How each kind moves: walker, charging cop, shouting hoodie

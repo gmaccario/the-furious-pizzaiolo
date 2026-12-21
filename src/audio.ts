@@ -276,6 +276,23 @@ export const sfx = {
       tone({ type: 'sawtooth', freq: 415, dur: 0.17, vol: 0.05, at, filter: 1400 });
     }
   },
+  /** Rome's motorcade is coming: a two-tone siren. */
+  siren(): void {
+    for (let i = 0; i < 4; i++) {
+      tone({ type: 'square', freq: i % 2 ? 740 : 990, dur: 0.24, vol: 0.05, at: i * 0.26, filter: 1800 });
+    }
+  },
+  /** Milan's tram is coming: "ding ding". */
+  tramBell(): void {
+    for (const at of [0, 0.32]) {
+      tone({ type: 'triangle', freq: 1320, dur: 0.5, vol: 0.12, at });
+      tone({ type: 'sine', freq: 1980, dur: 0.3, vol: 0.05, at });
+    }
+  },
+  /** Something big rolling past. */
+  rumbleBy(): void {
+    noise({ dur: 1.2, vol: 0.12, type: 'lowpass', freq: 400, to: 150 });
+  },
   /** Scooter breaks under Luigi. */
   crash(): void {
     noise({ dur: 0.35, vol: 0.22, type: 'lowpass', freq: 2500, to: 300 });

@@ -14,6 +14,12 @@ export const FACADE_H = 72;
 /** Bottom of the skyline (top of the sidewalk). */
 export const SKYLINE_BOTTOM = FACADE_H - 9;
 
+/**
+ * The lane along the bottom of the square where something crosses now and then
+ * (Rome: a motorcade of auto blu; Milan: the tram). Art px, top and bottom edges.
+ */
+export const CROSSING_LANE = { top: 243, bottom: 265 };
+
 /** Tools a city gets to draw its part of the square. */
 export interface PiazzaPainter {
   set: SetPixel;
@@ -58,7 +64,7 @@ export function generatePiazza(city: CityArt, seed = 7): Uint8ClampedArray {
   // Cast-iron manhole covers (ground decoration only)
   for (const [x, y] of city.manholes) drawManhole(cv.set, x, y);
 
-  drawInlay(cv.set, cv.rect, city.inlay, PIAZZA_W / 2, 222);
+  drawInlay(cv.set, cv.rect, city.inlay, PIAZZA_W / 2, 213); // clear of the crossing lane below
 
   // Sidewalk
   cv.rect(0, FACADE_H - 9, PIAZZA_W, 7, STONE.travertine);

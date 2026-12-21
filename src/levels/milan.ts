@@ -1,3 +1,4 @@
+import { sfx } from '../audio';
 import { IlBuffone } from '../entities/bosses/IlBuffone';
 import { numberedKeys, type LevelDef } from './types';
 
@@ -11,6 +12,17 @@ export const MILAN: LevelDef = {
   background: 'piazza-milan',
   // Milan's own racists are the camicie verdi, and they outnumber everyone (no tattooed: those are Rome's)
   enemyMix: { cop: 0.1, hoodie: 0.2, blackshirt: 0.3, greenshirt: 0.4 },
+  // The tram rolls along the rails at the bottom of the square: long, slow, unstoppable.
+  crossing: {
+    convoy: () => ['tram'],
+    speed: 300,
+    gap: 0,
+    everyMs: [16000, 22000],
+    warnMs: 2000,
+    warn: () => sfx.tramBell(),
+    pass: () => sfx.rumbleBy(),
+    direction: 'alternate',
+  },
   props: [
     // Vittorio Emanuele II on horseback in the middle (MILANO inlay below it)
     {
@@ -37,7 +49,7 @@ export const MILAN: LevelDef = {
       [900, 228],
       [190, 440],
       [720, 440],
-      [560, 515],
+      [600, 300], // (the bottom of the square is the tram line)
     ].map(([x, y]) => ({
       key: 'vedovella-0',
       x,

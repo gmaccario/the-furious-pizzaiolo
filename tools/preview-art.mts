@@ -75,6 +75,7 @@ const propPics: Picture[] = [
   pic('vedovella-0', milan.generateVedovella(0), milan.VEDOVELLA_W, milan.VEDOVELLA_H),
   pic('vedovella-1', milan.generateVedovella(1), milan.VEDOVELLA_W, milan.VEDOVELLA_H),
   pic('metro', milan.generateMetroEntrance(), milan.METRO_W, milan.METRO_H),
+  pic('tram', milan.generateTram(), milan.TRAM_W, milan.TRAM_H),
   grid('cafe-table', props.CAFE_TABLE, props.PROP_PALETTE),
   ...Object.keys(props.SCOOTER_COLOURS).map((c) => grid(`scooter-${c}`, props.scooterGrid(c), props.PROP_PALETTE)),
   ...Object.keys(props.CAR_COLOURS).flatMap((c) => [

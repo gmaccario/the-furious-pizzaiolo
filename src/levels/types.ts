@@ -35,6 +35,27 @@ export interface Entrances {
   share: number;
 }
 
+/**
+ * Something that races along the crossing lane now and then and runs over whoever is in it,
+ * racists and Luigi alike (Rome: a motorcade of auto blu; Milan: the tram).
+ */
+export interface CrossingDef {
+  /** Texture keys of one pass, front first (all face right). Called for each pass. */
+  convoy: () => string[];
+  speed: number;
+  /** Space between vehicles of a convoy (px). */
+  gap: number;
+  /** Time between passes, random in this range (ms). */
+  everyMs: [number, number];
+  /** The lane flashes and the warning sounds this long before it arrives (ms). */
+  warnMs: number;
+  warn: () => void;
+  /** Sound as it goes by. */
+  pass: () => void;
+  /** 'random' each pass, or 'alternate' left/right. */
+  direction: 'random' | 'alternate';
+}
+
 export interface BossDef {
   create(scene: Phaser.Scene, target: Phaser.GameObjects.Components.Transform, cb: BossCallbacks): FinalBoss;
   name: TextKey;
@@ -56,6 +77,8 @@ export interface LevelDef {
   props: PropPlacement[];
   /** Who the racists are in this city, and how many of each. */
   enemyMix: EnemyMix;
+  /** Traffic crossing the square along the bottom lane (see CROSSING_LANE). */
+  crossing?: CrossingDef;
   /** Extra places racists come into the square from, besides the screen edges (Milan's metro). */
   entrances?: Entrances;
   boss: BossDef;

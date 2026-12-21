@@ -35,12 +35,15 @@ import {
 import {
   generateMetroEntrance,
   generateMonument,
+  generateTram,
   generateVedovella,
   METRO_H,
   METRO_W,
   MILAN_ART,
   MONUMENT_H,
   MONUMENT_W,
+  TRAM_H,
+  TRAM_W,
   VEDOVELLA_FRAMES,
   VEDOVELLA_H,
   VEDOVELLA_W,
@@ -74,7 +77,7 @@ import {
  * Texture names used by the game:
  *   characters  luigi-down-0, hoodie-side-2, ...   (+ animations luigi-walk-down, ...)
  *   cities      piazza-rome, piazza-milan          (+ "-grey" versions)
- *   props       fountain-0/1, monument, vedovella-0/1, metro, cafe-table, scooter-<colour>, car-<colour>[-ride]
+ *   props       fountain-0/1, monument, vedovella-0/1, metro, tram, cafe-table, scooter-<colour>, car-<colour>[-ride]
  *               (+ "-grey" versions: colour fades in as the city is freed)
  *   items       pizza, heart, bubble, pigeon, nonna-0/1, nonna-slipper, pu-moka, pu-chili, pu-garlic
  *   bosses      bufala-<mood>-<cracks>, bufala-body, tentacle-<r>, poster-<n>, flyer,
@@ -199,6 +202,7 @@ function registerProps(scene: Phaser.Scene): void {
   colourAndGrey(scene, 'monument', generateMonument(), MONUMENT_W, MONUMENT_H);
   for (let f = 0; f < VEDOVELLA_FRAMES; f++) colourAndGrey(scene, `vedovella-${f}`, generateVedovella(f), VEDOVELLA_W, VEDOVELLA_H);
   colourAndGrey(scene, 'metro', generateMetroEntrance(), METRO_W, METRO_H);
+  colourAndGrey(scene, 'tram', generateTram(), TRAM_W, TRAM_H);
   colourAndGrey(scene, 'cafe-table', gridToBuffer(CAFE_TABLE, PROP_PALETTE), CAFE_TABLE[0].length, CAFE_TABLE.length);
 
   for (const c of Object.keys(SCOOTER_COLOURS)) {

@@ -6,6 +6,7 @@ import type { LevelDef } from '../levels';
 import { BossFight } from './BossFight';
 import { City, STREET_TOP } from './City';
 import { Combo } from './Combo';
+import { Crossing } from './Crossing';
 import { Enemies } from './enemies/Enemies';
 import type { Body, GameContext, KillSource } from './GameContext';
 import { HeartPickup } from './HeartPickup';
@@ -31,6 +32,7 @@ export interface GameResult {
 export class Game implements GameContext {
   readonly city: City;
   readonly hud: Hud;
+  readonly crossing: Crossing;
   readonly player: Player;
   readonly vehicles: Vehicles;
   readonly powerUps: PowerUps;
@@ -56,6 +58,7 @@ export class Game implements GameContext {
     // Order matters: each system may use the ones built before it
     this.city = new City(scene, level);
     this.hud = new Hud(scene, level.name);
+    this.crossing = new Crossing(this);
     this.player = new Player(this);
     this.vehicles = new Vehicles(this);
     this.powerUps = new PowerUps(this);
@@ -84,6 +87,7 @@ export class Game implements GameContext {
     if (this.over) return;
     this.player.update(time);
     this.vehicles.update(time);
+    this.crossing.update();
     this.enemies.update(time);
     this.heart.update();
     this.powerUps.update(time);

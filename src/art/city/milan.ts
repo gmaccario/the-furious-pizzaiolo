@@ -1,5 +1,5 @@
 import { canvas, hex, mix, OUTLINE, shade, type FillRect, type SetPixel } from '../pixels.ts';
-import { PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, STONE, type CityArt, type PiazzaPainter } from './piazza.ts';
+import { CROSSING_LANE, PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, STONE, type CityArt, type PiazzaPainter } from './piazza.ts';
 
 /**
  * Milan (level 2): granite slabs with Piazza del Duomo style panels, a MILANO inlay, a sunset
@@ -8,11 +8,29 @@ import { PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, STONE, type CityArt, type PiazzaPai
  */
 
 export const MILAN_ART: CityArt = {
-  pavement: drawSlabs,
+  pavement: (p) => {
+    drawSlabs(p);
+    drawTramTracks(p);
+  },
   skyline: drawMilanSkyline,
   inlay: 'MILANO',
   manholes: [], // clean granite: nothing to break the lozenge panels
 };
+
+/** Two tram rails set into the granite along the crossing lane: steel head + dark groove. */
+function drawTramTracks({ rect }: PiazzaPainter): void {
+  const steel = hex('#9aa0a8');
+  const steelLight = hex('#d5d9de');
+  const groove = hex('#2e2e34');
+  const bed = hex('#7d766d');
+  rect(0, CROSSING_LANE.top + 2, PIAZZA_W, CROSSING_LANE.bottom - CROSSING_LANE.top - 4, bed); // asphalt bed
+  for (const y of [CROSSING_LANE.top + 6, CROSSING_LANE.bottom - 8]) {
+    rect(0, y, PIAZZA_W, 1, steelLight);
+    rect(0, y + 1, PIAZZA_W, 1, steel);
+    rect(0, y + 2, PIAZZA_W, 1, groove);
+  }
+  for (const y of [CROSSING_LANE.top + 1, CROSSING_LANE.bottom - 2]) rect(0, y, PIAZZA_W, 1, STONE.curb); // granite kerbs
+}
 
 /** Large granite slabs in staggered rows, crossed by pale bands with a lozenge in each panel. */
 function drawSlabs({ set, rect, rand, pick }: PiazzaPainter): void {
@@ -365,6 +383,73 @@ export function generateMonument(): Uint8ClampedArray {
   ellipse(8, 55, 4, 4, (x) => (x < 7 ? B.marble : B.marbleShade)); // maned head
   rect(5, 57, 3, 2, B.marbleShade); // paws
   set(7, 54, OUTLINE); // eye
+  cv.outline();
+  return cv.px;
+}
+
+// =====================================================================
+// The tram that crosses the square (side view, faces right; it looks the same both ways)
+// =====================================================================
+
+export const TRAM_W = 104;
+export const TRAM_H = 44;
+
+/** A long orange Milan tram: cream band, big windows, two doors, a pantograph on the roof. */
+export function generateTram(): Uint8ClampedArray {
+  const cv = canvas(TRAM_W, TRAM_H);
+  const { rect, set } = cv;
+  const T = {
+    body: hex('#f2a541'),
+    light: hex('#ffc56b'),
+    dark: hex('#b86f1c'),
+    cream: hex('#f7e7c6'),
+    glass: hex('#4a5560'),
+    glassLight: hex('#8fa3b5'),
+    roof: hex('#8d8f94'),
+    iron: hex('#2e2f35'),
+  };
+  // Pantograph on the roof, up to the wire
+  for (let i = 0; i < 9; i++) {
+    set(46 + i, 9 - i, T.iron);
+    set(62 - i, 9 - i, T.iron);
+  }
+  rect(48, 0, 13, 1, T.iron);
+  // Roof
+  rect(4, 10, TRAM_W - 8, 3, T.roof);
+  rect(6, 9, TRAM_W - 12, 1, T.roof);
+  // Body
+  rect(2, 13, TRAM_W - 4, 22, T.body);
+  rect(2, 13, TRAM_W - 4, 1, T.light);
+  rect(1, 15, 1, 18, T.body); // rounded ends
+  rect(TRAM_W - 2, 15, 1, 18, T.body);
+  // Windows (dark glass with a sky reflection)
+  for (let x = 6; x < TRAM_W - 10; x += 9) {
+    if (x > 30 && x < 40) continue; // door
+    if (x > 66 && x < 76) continue; // door
+    rect(x, 16, 7, 8, T.glass);
+    rect(x, 16, 7, 1, T.glassLight);
+    set(x, 17, T.glassLight);
+  }
+  // Doors
+  for (const dx of [32, 68]) {
+    rect(dx, 15, 8, 20, T.dark);
+    rect(dx + 1, 16, 3, 10, T.glass);
+    rect(dx + 4, 16, 3, 10, T.glass);
+  }
+  // Cream band and number plate
+  rect(2, 26, TRAM_W - 4, 2, T.cream);
+  rect(2, 33, TRAM_W - 4, 2, T.dark);
+  rect(TRAM_W - 12, 29, 6, 3, T.cream); // headlight panel
+  set(TRAM_W - 4, 30, hex('#fff6cf')); // headlight
+  set(3, 30, hex('#e63946')); // tail light
+  // Bogies: two wheels each
+  for (const bx of [12, TRAM_W - 28]) {
+    rect(bx, 35, 16, 3, T.iron);
+    for (const wx of [bx + 3, bx + 11]) {
+      rect(wx - 2, 37, 5, 5, T.iron);
+      set(wx, 39, T.roof);
+    }
+  }
   cv.outline();
   return cv.px;
 }

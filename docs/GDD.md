@@ -158,6 +158,13 @@ the face as it takes damage; expressions switch between snarling, screaming and 
 
 The HUD shows a boss bar: name, HP and one icon per poster.
 
+### 6.6b Rome's motorcade ✅
+A road runs along the bottom of the square (white dashes, skid marks). Every 14–20 s a siren
+sounds, the road flashes red and a "!" sign blinks on the side it comes from; 2 s later a
+**motorcade of 3–4 auto blu** speeds through (very fast). It runs over everyone on the road:
+racists are defeated (points × combo, they fill Nonna's meter), Luigi loses a heart and is thrown
+off the road. Lure the racists onto the road just before it arrives. Vehicles don't park on it.
+
 ### 6.7 Game feel ✅
 Tomato splats on hits, paper shreds on poster rips, dust puffs, floating score numbers, short
 hit-stop on big hits and when Luigi is hurt, screen shake, soft shadows under characters, pause menu.
@@ -182,6 +189,10 @@ score it started with.
   big panels with a pink-and-grey lozenge in each (Piazza del Duomo style); **MILANO** inlaid in travertine.
 - **Vedovelle** instead of the café tables: 5 of Milan's green cast-iron drinking fountains
   (dragon-head tap, water always running into a grate), solid, clear of the vehicle parking spots.
+- **The tram:** rails run along the bottom of the square. Every 16–22 s the bell rings ("ding
+  ding"), the line flashes and a "!" sign blinks; 2 s later a long orange tram rolls through,
+  slower than Rome's motorcade but much longer, alternating direction. Same rules: it runs over
+  racists and Luigi alike.
 - **Metro entrance:** stairs going down behind a granite parapet with iron railings, under a red
   "M" sign. It is solid, and about 30% of the racists come **up the metro stairs** instead of
   walking in from the edges (not while Luigi stands right in front of it). Rome has no such entrance.

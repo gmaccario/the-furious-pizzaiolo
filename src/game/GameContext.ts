@@ -3,6 +3,7 @@ import type { LevelDef } from '../levels/types';
 import type { BossFight } from './BossFight';
 import type { City } from './City';
 import type { Combo } from './Combo';
+import type { Crossing } from './Crossing';
 import type { Enemies } from './enemies/Enemies';
 import type { HeartPickup } from './HeartPickup';
 import type { Hud } from './Hud';
@@ -17,7 +18,7 @@ export type Body = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
 export type Projectile = Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
 
 /** What killed an enemy: decides who gets the credit (power-up drops, Nonna's meter). */
-export type KillSource = 'pizza' | 'moka' | 'nonna';
+export type KillSource = 'pizza' | 'moka' | 'nonna' | 'traffic';
 
 /**
  * Everything a game system can reach. GameScene implements it and hands itself to each system,
@@ -26,6 +27,7 @@ export type KillSource = 'pizza' | 'moka' | 'nonna';
  * Systems:
  *   city        background, props, solid obstacles, colour coming back
  *   player      Luigi: moving, aiming, throwing, lives
+ *   crossing    traffic racing along the bottom lane (motorcade, tram)
  *   vehicles    scooters and the auto blu
  *   enemies     racists: spawning, behaviours, insults
  *   waves       wave order, then the boss
@@ -38,6 +40,7 @@ export interface GameContext {
   readonly level: LevelDef;
 
   readonly city: City;
+  readonly crossing: Crossing;
   readonly player: Player;
   readonly vehicles: Vehicles;
   readonly enemies: Enemies;

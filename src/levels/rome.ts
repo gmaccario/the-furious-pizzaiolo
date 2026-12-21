@@ -1,3 +1,5 @@
+import Phaser from 'phaser';
+import { sfx } from '../audio';
 import { LadyBufala } from '../entities/bosses/LadyBufala';
 import { numberedKeys, type LevelDef } from './types';
 
@@ -8,6 +10,18 @@ export const ROME: LevelDef = {
   background: 'piazza-rome',
   // Rome's own racists are the tattooed thugs (no camicie verdi: those are Milan's)
   enemyMix: { cop: 0.1, hoodie: 0.3, blackshirt: 0.3, tattoo: 0.3 },
+  // A motorcade of auto blu speeds along the bottom road now and then, sirens on: it runs over
+  // everyone in its way. Lure the racists onto the road!
+  crossing: {
+    convoy: () => Array.from({ length: Phaser.Math.Between(3, 4) }, (_, i) => (i % 2 ? 'car-midnight' : 'car-navy')),
+    speed: 560,
+    gap: 26,
+    everyMs: [14000, 20000],
+    warnMs: 2000,
+    warn: () => sfx.siren(),
+    pass: () => sfx.carHorn(),
+    direction: 'random',
+  },
   props: [
     // Trevi-style fountain in the middle (SPQR inlay just below it), water animated
     {

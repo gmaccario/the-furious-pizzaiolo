@@ -1,5 +1,5 @@
 import { hex, mix, shade, type RGB } from '../pixels.ts';
-import { PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, STONE, type CityArt, type PiazzaPainter } from './piazza.ts';
+import { CROSSING_LANE, PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, STONE, type CityArt, type PiazzaPainter } from './piazza.ts';
 
 /**
  * Rome (level 1): sampietrini cobblestones, an SPQR inlay, a skyline with a small Colosseum,
@@ -7,13 +7,16 @@ import { PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, STONE, type CityArt, type PiazzaPai
  */
 
 export const ROME_ART: CityArt = {
-  pavement: drawCobbles,
+  pavement: (p) => {
+    drawCobbles(p);
+    drawRoadMarks(p);
+  },
   skyline: drawRomeSkyline,
   inlay: 'SPQR',
   manholes: [
     [118, 172],
     [392, 204],
-    [96, 246],
+    [70, 232],
   ],
 };
 
@@ -23,6 +26,20 @@ const COBBLE = {
 };
 
 /** Sampietrini: small dark cobbles in staggered rows, with a weed here and there. */
+/** The road the motorcade races along: worn white dashes on its edges, and tyre marks. */
+function drawRoadMarks({ rect, rand }: PiazzaPainter): void {
+  const paint = hex('#e9e2d2');
+  for (const y of [CROSSING_LANE.top, CROSSING_LANE.bottom - 1]) {
+    for (let x = 4; x < PIAZZA_W; x += 14) rect(x, y, 8, 1, paint);
+  }
+  const tyre = hex('#3a3430');
+  for (let i = 0; i < 6; i++) {
+    const x = Math.floor(rand() * (PIAZZA_W - 40));
+    const y = CROSSING_LANE.top + 6 + Math.floor(rand() * 10);
+    rect(x, y, 20 + Math.floor(rand() * 20), 1, tyre); // skid marks
+  }
+}
+
 function drawCobbles({ set, rect, rand, pick }: PiazzaPainter): void {
   const FACADE_H = SKYLINE_BOTTOM + 9;
     const SIZE = 6; // cobble size

@@ -3,7 +3,7 @@ import { MILAN } from './milan';
 import { ROME } from './rome';
 import type { LevelDef, LevelId } from './types';
 
-export type { EnemyMix, LevelDef, LevelId, PropPlacement, SolidBox } from './types';
+export type { CrossingDef, EnemyMix, LevelDef, LevelId, PropPlacement, SolidBox } from './types';
 
 /** All levels, in play order. */
 export const LEVELS: Record<LevelId, LevelDef> = {
