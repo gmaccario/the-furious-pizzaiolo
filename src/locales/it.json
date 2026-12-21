@@ -2,7 +2,7 @@
   "game.title": "Kill a Racist",
   "lang.name": "Italiano",
   "level.rome": "Roma",
-  "hud.controls": "WASD/Frecce: muoviti  Mouse: mira  Click/Spazio: lancia  E/Click destro: moka  Esc/P: pausa  M: audio",
+  "hud.controls": "WASD/Frecce: muoviti  Mouse: mira  Click/Spazio: lancia  E/Click destro: moka  Q: Nonna  Esc/P: pausa  M: audio",
   "hud.score": "Punti",
   "hud.wave": "Ondata {n}",
   "wave.cleared": "Ondata superata! +{bonus}",
@@ -49,5 +49,12 @@
   "scooter.hint": "2× SPAZIO: in sella!",
   "power.moka": "MOKA! (E)",
   "power.chili": "PEPERONCINO!",
-  "power.garlic": "AGLIO!"
+  "power.garlic": "AGLIO!",
+  "combo.2": "BRAVO!",
+  "combo.3": "MAMMA MIA!",
+  "combo.4": "CHE SPETTACOLO!",
+  "combo.5": "LEGGENDARIO!",
+  "nonna.banner": "NONNA!",
+  "nonna.ready": "Q: NONNA!",
+  "hud.nonna": "NONNA"
 }

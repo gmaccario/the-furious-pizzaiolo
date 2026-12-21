@@ -209,6 +209,27 @@ export const sfx = {
       tone({ type: 'sawtooth', freq: f, to: f * 0.8, dur: 0.07, vol: 0.06, filter: 1600, at: i * 0.08, vibrato: { rate: 30, depth: 20 } });
     }
   },
+  /** Combo multiplier went up: a rising blip, higher for bigger combos. */
+  comboUp(mult: number): void {
+    const base = 440 * 2 ** ((mult - 2) * 4 / 12);
+    tone({ type: 'square', freq: base, dur: 0.07, vol: 0.06, filter: 3000 });
+    tone({ type: 'square', freq: base * 1.5, dur: 0.12, vol: 0.06, at: 0.07, filter: 3000 });
+  },
+  /** Nonna meter is full. */
+  nonnaReady(): void {
+    [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone({ type: 'triangle', freq: f, dur: 0.08, vol: 0.06, at: i * 0.06 }));
+  },
+  /** Nonna's call as she charges in: a shrill rising "eeeh!" and a whoosh. */
+  nonnaCall(): void {
+    tone({ type: 'sawtooth', freq: 500, to: 1100, dur: 0.35, vol: 0.06, filter: 2500, vibrato: { rate: 18, depth: 30 } });
+    tone({ type: 'sawtooth', freq: 1100, to: 800, dur: 0.25, vol: 0.05, at: 0.35, filter: 2500, vibrato: { rate: 18, depth: 30 } });
+    noise({ dur: 0.5, vol: 0.08, type: 'bandpass', freq: 800, to: 2500, q: 1 });
+  },
+  /** Slipper slap. */
+  slap(): void {
+    noise({ dur: 0.06, vol: 0.25, type: 'highpass', freq: 1500 });
+    tone({ type: 'sine', freq: 220, to: 90, dur: 0.08, vol: 0.12 });
+  },
   /** Power-up taken. */
   powerUp(): void {
     [392, 523, 659, 784].forEach((f, i) => tone({ type: 'square', freq: f, dur: 0.07, vol: 0.06, at: i * 0.045, filter: 3000 }));

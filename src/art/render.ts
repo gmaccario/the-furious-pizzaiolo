@@ -23,6 +23,7 @@ import {
 } from './bossProps';
 import { generatePiazza, PIAZZA_H, PIAZZA_W, toGrey } from './piazza';
 import { CHILI, GARLIC, MOKA, POWERUP_PALETTE } from './powerups';
+import { NONNA_FRAMES, NONNA_PALETTE, SLIPPER } from './nonna';
 import {
   CAFE_TABLE,
   FOUNTAIN_H,
@@ -111,6 +112,18 @@ export function registerArt(scene: Phaser.Scene): void {
     key: 'pigeon-fly',
     frames: [{ key: 'pigeon' }, { key: 'pigeon-1' }],
     frameRate: 10,
+    repeat: -1,
+  });
+
+  // Nonna (special attack): two running frames + her slipper
+  NONNA_FRAMES.forEach((f, i) =>
+    bufferTexture(scene, `nonna-${i}`, gridToBuffer(f, NONNA_PALETTE), f[0].length, f.length),
+  );
+  bufferTexture(scene, 'nonna-slipper', gridToBuffer(SLIPPER, NONNA_PALETTE), SLIPPER[0].length, SLIPPER.length);
+  scene.anims.create({
+    key: 'nonna-run',
+    frames: [{ key: 'nonna-0' }, { key: 'nonna-1' }],
+    frameRate: 12,
     repeat: -1,
   });
 

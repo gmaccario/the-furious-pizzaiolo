@@ -7,6 +7,8 @@ import {
   CAR,
   HEART_PICKUP,
   POWERUPS,
+  COMBO,
+  NONNA,
   type PowerUpType,
   HOODIE_SHOUT,
   BOSS_SCORE,
@@ -95,6 +97,17 @@ export class GameScene extends Phaser.Scene {
   private lastSpaceTap = 0;
   private scooterHint!: Phaser.GameObjects.Text;
   private hearts: Phaser.GameObjects.Image[] = [];
+  /** Combo: kills in a row, until when it lasts, current multiplier. */
+  private combo = 0;
+  private comboUntil = 0;
+  private comboMult = 1;
+  private comboText!: Phaser.GameObjects.Text;
+  private comboBar!: Phaser.GameObjects.Graphics;
+  /** Nonna meter (kills) and whether she's running right now. */
+  private nonnaCharge = 0;
+  private nonnaActive = false;
+  private nonnaBar!: Phaser.GameObjects.Graphics;
+  private nonnaLabel!: Phaser.GameObjects.Text;
   /** Power-up lying on the ground, if any (data 'type': PowerUpType). */
   private powerDrop?: Phaser.GameObjects.Image;
   /** Mokas carried (E / right-click to use). */
@@ -222,6 +235,7 @@ export class GameScene extends Phaser.Scene {
     kb.addCapture('UP,DOWN,LEFT,RIGHT,SPACE');
     kb.on('keydown-SPACE', (e: KeyboardEvent) => !e.repeat && this.onSpaceTap());
     kb.on('keydown-E', (e: KeyboardEvent) => !e.repeat && this.useMoka());
+    kb.on('keydown-Q', (e: KeyboardEvent) => !e.repeat && this.callNonna());
     this.input.mouse?.disableContextMenu();
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => p.rightButtonDown() && this.useMoka());
     this.input.on('pointermove', () => (this.aimMode = 'mouse'));
@@ -294,6 +308,8 @@ export class GameScene extends Phaser.Scene {
     this.checkHeartPickup();
     this.checkPowerPickup();
     this.drawRapidBar(time);
+    this.updateCombo(time);
+    this.drawNonnaBar(time);
 
     this.boss?.update(time);
     this.drawShadows();
@@ -651,6 +667,16 @@ export class GameScene extends Phaser.Scene {
     }
     this.mokaKeyText = addText(this, 14, 68, 'E', 14, '#c9ced6').setDepth(DEPTH_HUD).setVisible(false);
 
+    // Nonna meter (under the mokas) and combo counter (under the score)
+    this.nonnaCharge = 0;
+    this.nonnaActive = false;
+    this.nonnaLabel = addText(this, 12, 90, t('hud.nonna'), 14, '#dddddd').setDepth(DEPTH_HUD);
+    this.nonnaBar = this.add.graphics().setDepth(DEPTH_HUD);
+    this.combo = 0;
+    this.comboMult = 1;
+    this.comboText = addText(this, GAME_WIDTH - 12, 34, '', 24, '#ffd166').setOrigin(1, 0).setDepth(DEPTH_HUD).setVisible(false);
+    this.comboBar = this.add.graphics().setDepth(DEPTH_HUD);
+
     addText(this, 12, GAME_HEIGHT - 28, t('hud.controls'), 14).setDepth(DEPTH_HUD);
   }
 
@@ -990,22 +1016,148 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    this.killEnemy(enemy, true);
+    this.killEnemy(enemy, 'pizza');
     if (ENEMY_KINDS[enemy.getData('kind') as EnemyKind].hp > 1) this.hitStop(40); // tough ones go down with a thump
     this.checkWaveCleared();
   }
 
-  /** Defeat with points (and maybe a power-up drop). Caller checks the wave. */
-  private killEnemy(enemy: Body, canDrop: boolean): void {
+  /**
+   * Defeat with points × combo multiplier. Pizza kills may drop a power-up; every kill except
+   * Nonna's own fills her meter. Caller checks the wave.
+   */
+  private killEnemy(enemy: Body, source: 'pizza' | 'moka' | 'nonna'): void {
+    if (!enemy.active) return;
     const kind = enemy.getData('kind') as EnemyKind;
-    const points = ENEMY_KINDS[kind].score;
     const { x, y } = enemy;
     sfx.defeat();
     this.defeat(enemy);
+    this.addCombo();
+    const points = ENEMY_KINDS[kind].score * this.comboMult;
     this.score += points;
     this.updateScore();
     popText(this, x, y - 20, `+${points}`, points >= 30 ? '#ff9f1c' : '#ffd166', points >= 20 ? 20 : 16);
-    if (canDrop) this.maybeDropPowerUp(x, y, kind);
+    if (source === 'pizza') this.maybeDropPowerUp(x, y, kind);
+    if (source !== 'nonna') this.chargeNonna();
+  }
+
+  // ---------- Combo ----------
+
+  private multiplierFor(combo: number): number {
+    return 1 + COMBO.thresholds.filter((n) => combo >= n).length;
+  }
+
+  private addCombo(): void {
+    this.combo++;
+    this.comboUntil = this.time.now + COMBO.windowMs;
+    const mult = this.multiplierFor(this.combo);
+    if (mult > this.comboMult) {
+      // Level up: Italian callout over Luigi, a blip, and the HUD counter pops
+      this.comboMult = mult;
+      const colors = ['', '', '#80ed99', '#ffd166', '#ff9f1c', '#ff006e'];
+      popText(this, this.luigi.x, this.luigi.y - 62, t(`combo.${Math.min(mult, 5)}` as TextKey), colors[mult], 26);
+      sfx.comboUp(mult);
+      this.comboText.setScale(1.6);
+      this.tweens.add({ targets: this.comboText, scale: 1, duration: 250, ease: 'Back.easeOut' });
+    }
+    this.comboText.setText(`×${this.comboMult}  (${this.combo})`).setVisible(this.comboMult > 1);
+  }
+
+  private breakCombo(): void {
+    this.combo = 0;
+    this.comboMult = 1;
+    this.comboText.setVisible(false);
+    this.comboBar.clear();
+  }
+
+  /** Combo expires if no kill in time; the bar under the counter shows the time left. */
+  private updateCombo(time: number): void {
+    const g = this.comboBar.clear();
+    if (this.combo === 0) return;
+    if (time >= this.comboUntil) {
+      this.breakCombo();
+      return;
+    }
+    if (this.comboMult < 2) return;
+    const left = (this.comboUntil - time) / COMBO.windowMs;
+    const w = 120;
+    const x = GAME_WIDTH - 12 - w;
+    g.fillStyle(0x000000, 0.6).fillRect(x - 1, 63, w + 2, 6);
+    g.fillStyle(left < 0.3 ? 0xe63946 : 0xffd166).fillRect(x, 64, w * left, 4);
+  }
+
+  // ---------- Nonna special ----------
+
+  private chargeNonna(): void {
+    if (this.nonnaActive || this.nonnaCharge >= NONNA.killsToFill) return;
+    this.nonnaCharge++;
+    if (this.nonnaCharge === NONNA.killsToFill) {
+      sfx.nonnaReady();
+      popText(this, this.luigi.x, this.luigi.y - 44, t('nonna.ready'), '#ffd166', 22);
+    }
+  }
+
+  /** Meter under the mokas; when full it reads "Q: NONNA!" and blinks. */
+  private drawNonnaBar(time: number): void {
+    const g = this.nonnaBar.clear();
+    const full = this.nonnaCharge >= NONNA.killsToFill;
+    const x = 12;
+    const y = 104;
+    const w = 90;
+    g.fillStyle(0x000000, 0.6).fillRect(x - 1, y - 1, w + 2, 8);
+    g.fillStyle(full && Math.floor(time / 250) % 2 ? 0xffffff : 0xd62828).fillRect(x, y, (w * this.nonnaCharge) / NONNA.killsToFill, 6);
+    this.nonnaLabel.setText(full ? t('nonna.ready') : t('hud.nonna')).setColor(full ? '#ffd166' : '#dddddd');
+  }
+
+  /**
+   * Q: Nonna runs across the square swinging her slipper. Every racist is frozen in fear, and
+   * each one she passes gets slapped out of the game. Insults and flyers vanish. Luigi is safe
+   * meanwhile. Lady Bufala is not hurt (only a pizza in the mouth beats her).
+   */
+  private callNonna(): void {
+    if (this.nonnaCharge < NONNA.killsToFill || this.nonnaActive || this.gameOver) return;
+    this.nonnaActive = true;
+    this.nonnaCharge = 0;
+    const now = this.time.now;
+    this.banner(t('nonna.banner'), 900, '#ffd166');
+    sfx.nonnaCall();
+    this.invulnerableUntil = Math.max(this.invulnerableUntil, now + NONNA.runMs + 300);
+
+    for (const b of this.bubbles.getMatching('active', true) as Image[]) disable(b);
+    if (this.boss) for (const f of this.boss.flyers.getMatching('active', true) as Image[]) disable(f);
+    for (const e of this.enemies.getMatching('active', true) as Body[]) {
+      e.setData('stunUntil', now + NONNA.freezeMs);
+      e.body.stop();
+      this.tweens.add({ targets: e, x: e.x + 2, duration: 40, yoyo: true, repeat: 6 }); // shaking
+    }
+
+    // She runs left → right along the middle of the street
+    const y = Phaser.Math.Clamp(this.luigi.y, STREET_TOP + 60, GAME_HEIGHT - 60);
+    const nonna = this.add.sprite(-40, y, 'nonna-0').setScale(1.3).setDepth(DEPTH_FX + 2).play('nonna-run');
+    const slipper = this.add.image(-40, y, 'nonna-slipper').setScale(1.3).setDepth(DEPTH_FX + 3).setOrigin(0.1, 0.5);
+    this.tweens.add({ targets: slipper, angle: { from: -70, to: 50 }, duration: 110, yoyo: true, repeat: -1 });
+    this.tweens.add({
+      targets: nonna,
+      x: GAME_WIDTH + 40,
+      duration: NONNA.runMs,
+      onUpdate: () => {
+        slipper.setPosition(nonna.x + 14, nonna.y - 8);
+        if (this.time.now % 60 < 17) spray(this, nonna.x - 12, nonna.y + 24, ['fx-dust'], { count: 1, speed: 15 });
+        for (const e of this.enemies.getMatching('active', true) as Body[]) {
+          if (e.x > nonna.x + 12) continue;
+          const word = Phaser.Utils.Array.GetRandom(['PAF!', 'SBAM!', 'TAC!', 'PEM!']);
+          popText(this, e.x, e.y - 30, word, '#ffffff', 22);
+          spray(this, e.x, e.y, ['fx-spark', 'fx-dust'], { count: 8, speed: 50 });
+          sfx.slap();
+          this.killEnemy(e, 'nonna');
+        }
+      },
+      onComplete: () => {
+        nonna.destroy();
+        slipper.destroy();
+        this.nonnaActive = false;
+        this.checkWaveCleared();
+      },
+    });
   }
 
   // ---------- Power-ups: moka, chili, garlic ----------
@@ -1116,7 +1268,7 @@ export class GameScene extends Phaser.Scene {
 
     const inRange = (o: { x: number; y: number }) => Phaser.Math.Distance.Between(x, y, o.x, o.y) <= r;
     for (const e of this.enemies.getMatching('active', true) as Body[]) {
-      if (inRange(e)) this.killEnemy(e, false);
+      if (inRange(e)) this.killEnemy(e, 'moka');
     }
     // Insults and flyers are washed away too (Lady Bufala herself is not hurt)
     for (const b of this.bubbles.getMatching('active', true) as Image[]) if (inRange(b)) disable(b);
@@ -1330,6 +1482,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.lives--;
+    this.breakCombo(); // getting hurt ends the combo
     const heart = this.hearts[this.lives];
     if (heart) {
       // The lost heart pops and falls instead of just vanishing

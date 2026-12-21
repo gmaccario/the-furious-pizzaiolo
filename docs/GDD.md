@@ -86,6 +86,13 @@ the boss restores it fully.
   - **Peperoncino / garlic:** for 5 s Luigi throws chilies / garlic bulbs instead of pizzas, about
     3× faster (bar over his head). Same damage as a pizza.
   - Tuning: `POWERUPS`.
+- **Combo ✅:** kills less than 2.2 s apart chain into a combo: ×2 at 3 kills, ×3 at 6, ×4 at 10,
+  ×5 at 15, with callouts (BRAVO!, MAMMA MIA!, CHE SPETTACOLO!, LEGGENDARIO!). Score per kill is
+  multiplied. HUD counter + timer bar under the score; losing a heart ends it. Tuning: `COMBO`.
+- **Nonna special ✅:** a meter (under the mokas) filled by 20 kills (pizza or moka). When full, Q:
+  Nonna runs across the square swinging her slipper; racists freeze in fear and each one she passes
+  is slapped out (PAF! SBAM!), with combo points. Clears insults and flyers; Luigi is safe while she
+  runs; Lady Bufala is not hurt. Her own kills don't refill the meter. Tuning: `NONNA`.
 - **Heart pickup ✅:** while Luigi is missing a life, a heart appears now and then (every 15–25 s)
   in a free spot of the square. Walk over it: +1 life (max 3). It blinks and vanishes after 9 s.
   Tuning: `HEART_PICKUP`.
@@ -97,6 +104,7 @@ the boss restores it fully.
 | Aim | Mouse | Direction of movement |
 | Throw | Click | Space |
 | Use a moka (area bomb) | Right-click or E | E |
+| Nonna special (when the meter is full) | Q | Q |
 | Pause | Esc / P | Esc / P |
 | Ride a scooter / auto blu (next to it) | Space ×2 | Space ×2 |
 | Mute | M | M |
@@ -155,7 +163,7 @@ defeats, rips, the boss's scream, slam warning and impact, jingles. Mute with M 
 
 ## 7. Weapons & abilities (planned 🔜)
 **Luigi:** pizza peel (melee spin),
-"Ma che vuoi?!" gesture (stun), **Nonna** with slipper (screen clear, filled by kills).
+"Ma che vuoi?!" gesture (stun).
 
 **Allies:** djembe (sound waves), döner skewer (lance), more TBD.
 

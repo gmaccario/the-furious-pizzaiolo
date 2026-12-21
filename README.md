@@ -57,6 +57,7 @@ npm run dev        # http://localhost:5173
 | Aim | Mouse | Direction of movement |
 | Throw pizza | Click | Space |
 | Use a moka (area bomb) | Right-click or E | E |
+| Nonna special (when the meter is full) | Q | Q |
 | Pause | Esc / P | Esc / P |
 | Ride a scooter / auto blu (next to it) | Space ×2 | Space ×2 |
 | Mute | M | M |
@@ -79,6 +80,9 @@ src/
     sprites.ts          Characters and props as text pixel grids + palette
     piazza.ts           Procedural Rome skyline (Colosseum, rooftops, dome) and piazza with SPQR (+ grey)
     props.ts            Piazza props: Trevi-style fountain, scooters, auto blu, café tables
+    powerups.ts         Power-ups: moka, chili, garlic
+    bossProps.ts        Lady Bufala's posters, leaflets and weak spot
+    nonna.ts            Nonna (special attack) and her slipper
     golemHead.ts        Procedural boss head, body, tentacles and their motion
     render.ts           Turns art data into textures and animations
   entities/

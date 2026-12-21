@@ -42,6 +42,20 @@ export const POWERUPS = {
 };
 export type PowerUpType = keyof typeof POWERUPS.weights;
 
+/** Combo: kills close together raise a score multiplier. */
+export const COMBO = {
+  windowMs: 2200, // time allowed between kills to keep the combo
+  // Kills needed for ×2, ×3, ×4, ×5
+  thresholds: [3, 6, 10, 15],
+};
+
+/** Nonna special: a meter filled by kills; Q sends her across the square with her slipper. */
+export const NONNA = {
+  killsToFill: 20,
+  runMs: 1400, // time to cross the screen
+  freezeMs: 1900, // racists are frozen in fear while she runs
+};
+
 /** Heart pickup: now and then a heart appears in the square and gives back a life. */
 export const HEART_PICKUP = {
   everyMs: [15000, 25000], // time between appearances (only while Luigi has lost a life)
