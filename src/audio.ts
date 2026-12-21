@@ -1,0 +1,337 @@
+/**
+ * All sound is synthesised with the Web Audio API: no files, no licences.
+ * Effects are small jsfxr-style recipes; music is an original chiptune
+ * tarantella played by a tiny step sequencer.
+ *
+ * Browsers only allow audio after a user gesture, so nothing plays until the
+ * first click / key press (handled by unlock()).
+ */
+
+const MUTE_KEY = 'muted';
+
+let ctx: AudioContext | null = null;
+let master: GainNode;
+let sfxBus: GainNode;
+let musicBus: GainNode;
+let noiseBuf: AudioBuffer;
+let muted = localStorage.getItem(MUTE_KEY) === '1';
+
+const MUSIC_VOL = 0.55;
+const SFX_VOL = 0.9;
+
+function init(): void {
+  if (ctx) return;
+  ctx = new AudioContext();
+  master = ctx.createGain();
+  master.gain.value = muted ? 0 : 1;
+  master.connect(ctx.destination);
+  sfxBus = ctx.createGain();
+  sfxBus.gain.value = SFX_VOL;
+  sfxBus.connect(master);
+  musicBus = ctx.createGain();
+  musicBus.gain.value = MUSIC_VOL;
+  musicBus.connect(master);
+
+  noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const d = noiseBuf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+
+/** Call once at startup: audio starts on the first click or key press. */
+export function setupAudioUnlock(): void {
+  const unlock = () => {
+    init();
+    void ctx!.resume();
+    if (wantedTrack) music.play(wantedTrack);
+  };
+  window.addEventListener('pointerdown', unlock, { once: true });
+  window.addEventListener('keydown', unlock, { once: true });
+}
+
+export function isMuted(): boolean {
+  return muted;
+}
+
+export function toggleMute(): boolean {
+  muted = !muted;
+  localStorage.setItem(MUTE_KEY, muted ? '1' : '0');
+  if (ctx) master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.02);
+  return muted;
+}
+
+/** Lower the music (pause menu). */
+export function duckMusic(on: boolean): void {
+  if (ctx) musicBus.gain.setTargetAtTime(on ? MUSIC_VOL * 0.25 : MUSIC_VOL, ctx.currentTime, 0.05);
+}
+
+// ---------------- Building blocks ----------------
+
+const midi = (n: number) => 440 * 2 ** ((n - 69) / 12);
+
+interface ToneOpts {
+  type?: OscillatorType;
+  freq: number;
+  to?: number; // slide to this frequency
+  dur: number;
+  vol?: number;
+  attack?: number;
+  at?: number; // start delay (s)
+  vibrato?: { rate: number; depth: number };
+  bus?: GainNode;
+  filter?: number; // low-pass cutoff
+}
+
+function tone(o: ToneOpts): void {
+  if (!ctx) return;
+  const t0 = ctx.currentTime + (o.at ?? 0);
+  const osc = ctx.createOscillator();
+  osc.type = o.type ?? 'square';
+  osc.frequency.setValueAtTime(o.freq, t0);
+  if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(1, o.to), t0 + o.dur);
+
+  if (o.vibrato) {
+    const lfo = ctx.createOscillator();
+    const depth = ctx.createGain();
+    lfo.frequency.value = o.vibrato.rate;
+    depth.gain.value = o.vibrato.depth;
+    lfo.connect(depth).connect(osc.frequency);
+    lfo.start(t0);
+    lfo.stop(t0 + o.dur);
+  }
+
+  const g = envelope(t0, o.attack ?? 0.005, o.dur, o.vol ?? 0.2);
+  let node: AudioNode = osc;
+  if (o.filter) {
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = o.filter;
+    node = node.connect(f);
+  }
+  node.connect(g).connect(o.bus ?? sfxBus);
+  osc.start(t0);
+  osc.stop(t0 + o.dur + 0.02);
+}
+
+interface NoiseOpts {
+  dur: number;
+  vol?: number;
+  type?: BiquadFilterType;
+  freq?: number;
+  to?: number; // filter sweep
+  q?: number;
+  at?: number;
+  bus?: GainNode;
+}
+
+function noise(o: NoiseOpts): void {
+  if (!ctx) return;
+  const t0 = ctx.currentTime + (o.at ?? 0);
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuf;
+  const f = ctx.createBiquadFilter();
+  f.type = o.type ?? 'lowpass';
+  f.frequency.setValueAtTime(o.freq ?? 2000, t0);
+  if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t0 + o.dur);
+  f.Q.value = o.q ?? 1;
+  const g = envelope(t0, 0.003, o.dur, o.vol ?? 0.2);
+  src.connect(f).connect(g).connect(o.bus ?? sfxBus);
+  src.start(t0, Math.random() * 0.5);
+  src.stop(t0 + o.dur + 0.02);
+}
+
+function envelope(t0: number, attack: number, dur: number, vol: number): GainNode {
+  const g = ctx!.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  return g;
+}
+
+/** Quick arpeggio of MIDI notes. */
+function arp(notes: number[], step: number, type: OscillatorType = 'square', vol = 0.15, len = 0.12): void {
+  notes.forEach((n, i) => tone({ type, freq: midi(n), dur: len, vol, at: i * step }));
+}
+
+// ---------------- Sound effects ----------------
+
+export const sfx = {
+  /** Pizza whooshes out of Luigi's hand. */
+  throw(): void {
+    noise({ dur: 0.12, vol: 0.12, type: 'bandpass', freq: 1800, to: 500, q: 2 });
+    tone({ type: 'square', freq: 520, to: 780, dur: 0.05, vol: 0.05 });
+  },
+  /** Pizza lands on someone who survives. */
+  hit(): void {
+    noise({ dur: 0.09, vol: 0.25, freq: 900 });
+    tone({ type: 'sine', freq: 180, to: 70, dur: 0.12, vol: 0.35 });
+  },
+  /** Tomato splat + poof + pigeon flutter. */
+  defeat(): void {
+    noise({ dur: 0.1, vol: 0.28, freq: 1200, to: 300 });
+    tone({ type: 'square', freq: 500, to: 950, dur: 0.09, vol: 0.08, at: 0.03 });
+    for (let i = 0; i < 4; i++) noise({ dur: 0.04, vol: 0.08, type: 'bandpass', freq: 2500, q: 3, at: 0.1 + i * 0.05 });
+  },
+  /** Paper tearing: a crackle of tiny high bursts. */
+  posterRip(): void {
+    for (let i = 0; i < 7; i++) {
+      noise({ dur: 0.03, vol: 0.14, type: 'highpass', freq: 2500 + Math.random() * 2500, at: i * 0.022 });
+    }
+  },
+  /** Pizza bounces off the boss's armour. */
+  tink(): void {
+    tone({ type: 'triangle', freq: 1800, to: 1500, dur: 0.07, vol: 0.12 });
+  },
+  /** Luigi loses a heart. */
+  hurt(): void {
+    tone({ type: 'square', freq: 330, to: 110, dur: 0.28, vol: 0.18 });
+    noise({ dur: 0.15, vol: 0.18, freq: 700 });
+  },
+  /** The boss head screams (volleys, entrance, re-arming). */
+  scream(long = false): void {
+    const dur = long ? 1.0 : 0.45;
+    tone({ type: 'sawtooth', freq: 260, to: 140, dur, vol: 0.12, filter: 1400, vibrato: { rate: 18, depth: 25 } });
+    tone({ type: 'square', freq: 390, to: 200, dur, vol: 0.05, filter: 1200, vibrato: { rate: 21, depth: 30 } });
+    noise({ dur: dur * 0.9, vol: 0.06, type: 'bandpass', freq: 1200, q: 1.5 });
+  },
+  /** Tentacle rising: a tense whine before the slam. */
+  slamWarn(): void {
+    tone({ type: 'triangle', freq: 140, to: 420, dur: 0.85, vol: 0.08 });
+  },
+  /** Tentacle hits the ground. */
+  slam(): void {
+    tone({ type: 'sine', freq: 90, to: 35, dur: 0.4, vol: 0.5 });
+    noise({ dur: 0.35, vol: 0.3, freq: 500, to: 120 });
+  },
+  /** Weak spot hit: crunchy and big. */
+  bigHit(): void {
+    tone({ type: 'square', freq: 880, to: 110, dur: 0.35, vol: 0.18 });
+    tone({ type: 'sine', freq: 120, to: 40, dur: 0.45, vol: 0.45 });
+    noise({ dur: 0.3, vol: 0.3, freq: 2500, to: 200 });
+  },
+  /** Boss explodes. */
+  bossDeath(): void {
+    for (let i = 0; i < 5; i++) {
+      noise({ dur: 0.4, vol: 0.25, freq: 900, to: 100, at: i * 0.12 });
+      tone({ type: 'sine', freq: 100 - i * 10, to: 30, dur: 0.4, vol: 0.3, at: i * 0.12 });
+    }
+  },
+  /** Rumble before the boss appears. */
+  rumble(): void {
+    noise({ dur: 1.8, vol: 0.2, freq: 160, q: 0.7 });
+    tone({ type: 'sine', freq: 50, to: 40, dur: 1.8, vol: 0.25 });
+  },
+  waveStart(): void {
+    arp([69, 72, 76], 0.08);
+  },
+  waveClear(): void {
+    arp([72, 76, 79, 84], 0.07, 'square', 0.14, 0.16);
+  },
+  victory(): void {
+    arp([69, 72, 76, 81, 76, 81, 84, 88], 0.11, 'square', 0.16, 0.2);
+    arp([45, 52, 57], 0.3, 'triangle', 0.25, 0.4);
+  },
+  gameOver(): void {
+    arp([76, 72, 69, 64, 57], 0.16, 'triangle', 0.2, 0.3);
+  },
+  /** UI: menu move / confirm. */
+  select(): void {
+    tone({ type: 'square', freq: 660, dur: 0.05, vol: 0.08 });
+  },
+  confirm(): void {
+    arp([72, 79], 0.06, 'square', 0.1, 0.08);
+  },
+};
+
+// ---------------- Music: an original 6/8 tarantella in A minor ----------------
+
+type Track = 'level' | 'boss';
+
+/** 8 bars x 6 eighth notes (MIDI, 0 = rest). */
+const MELODY = [
+  [69, 72, 76, 81, 76, 72],
+  [71, 74, 76, 80, 76, 74],
+  [69, 72, 76, 81, 83, 84],
+  [83, 81, 80, 81, 0, 0],
+  [74, 77, 81, 86, 81, 77],
+  [72, 76, 81, 84, 81, 76],
+  [71, 74, 77, 76, 74, 71],
+  [69, 64, 69, 0, 0, 0],
+];
+/** Bass: two dotted quarters per bar (Am | E | Am | E | Dm | Am | E | Am). */
+const BASS = [
+  [45, 40], [40, 35], [45, 40], [40, 40],
+  [38, 45], [45, 40], [40, 44], [45, 45],
+];
+
+const TRACKS: Record<Track, { bpm: number; transpose: number; lead: OscillatorType; drivingBass: boolean; leadVol: number }> = {
+  level: { bpm: 150, transpose: 0, lead: 'square', drivingBass: false, leadVol: 0.05 },
+  boss: { bpm: 178, transpose: -5, lead: 'sawtooth', drivingBass: true, leadVol: 0.045 },
+};
+
+let wantedTrack: Track | null = null;
+
+class Sequencer {
+  private track: Track | null = null;
+  private step = 0;
+  private nextTime = 0;
+  private timer = 0;
+
+  play(track: Track): void {
+    wantedTrack = track;
+    if (!ctx || this.track === track) return;
+    this.stop();
+    this.track = track;
+    this.step = 0;
+    this.nextTime = ctx.currentTime + 0.1;
+    this.timer = window.setInterval(() => this.schedule(), 25);
+  }
+
+  stop(): void {
+    window.clearInterval(this.timer);
+    this.track = null;
+  }
+
+  /** Look-ahead scheduling: queue notes ~120ms ahead so timing stays tight. */
+  private schedule(): void {
+    if (!ctx || !this.track) return;
+    const cfg = TRACKS[this.track];
+    const eighth = 60 / cfg.bpm / 2;
+    while (this.nextTime < ctx.currentTime + 0.12) {
+      this.playStep(this.step, this.nextTime - ctx.currentTime, eighth, cfg);
+      this.nextTime += eighth;
+      this.step = (this.step + 1) % (MELODY.length * 6);
+    }
+  }
+
+  private playStep(step: number, at: number, eighth: number, cfg: (typeof TRACKS)[Track]): void {
+    const bar = Math.floor(step / 6);
+    const i = step % 6;
+    const bus = musicBus;
+    at = Math.max(0, at);
+
+    // Lead: each eighth played as two quick plucks = mandolin tremolo
+    const n = MELODY[bar][i];
+    if (n) {
+      const f = midi(n + cfg.transpose);
+      tone({ type: cfg.lead, freq: f, dur: eighth * 0.48, vol: cfg.leadVol, at, bus, filter: 3000 });
+      tone({ type: cfg.lead, freq: f, dur: eighth * 0.45, vol: cfg.leadVol * 0.8, at: at + eighth / 2, bus, filter: 3000 });
+    }
+
+    // Bass
+    const root = BASS[bar][i < 3 ? 0 : 1] + cfg.transpose;
+    if (cfg.drivingBass) {
+      tone({ type: 'triangle', freq: midi(root + (i % 2 ? 12 : 0)), dur: eighth * 0.9, vol: 0.16, at, bus });
+    } else if (i === 0 || i === 3) {
+      tone({ type: 'triangle', freq: midi(root), dur: eighth * 2.7, vol: 0.18, at, bus });
+    }
+
+    // Drums: kick on the beats, tambourine-ish hats in between
+    if (i === 0 || i === 3) {
+      tone({ type: 'sine', freq: 130, to: 45, dur: 0.12, vol: 0.3, at, bus });
+    } else {
+      noise({ dur: 0.04, vol: i === 5 ? 0.06 : 0.035, type: 'highpass', freq: 6000, at, bus });
+    }
+  }
+}
+
+export const music = new Sequencer();

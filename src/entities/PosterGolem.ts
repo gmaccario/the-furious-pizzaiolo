@@ -1,11 +1,16 @@
 import Phaser from 'phaser';
 import { ART_SCALE } from '../art/render';
+import { sfx } from '../audio';
 import { MOUTH, HEAD_H, HEAD_W, tentaclePose, type HeadState } from '../art/golemHead';
 import { FACADE_H } from '../art/piazza';
 import {
   BOSS_EXPOSED_MS,
   BOSS_FLYER_SPEED,
   BOSS_HP,
+  BOSS_POSTER_ROUNDS,
+  BOSS_SLAM_EVERY_MS,
+  BOSS_SLAM_RADIUS,
+  BOSS_SLAM_WARN_MS,
   BOSS_SPEED,
   BOSS_SPREAD_DEG,
   BOSS_SUMMON_COUNT,
@@ -25,6 +30,26 @@ export interface GolemCallbacks {
   onHpChanged(hp: number): void;
   onArmorChanged(remaining: number): void;
   onDefeated(x: number, y: number): void;
+  /** A fresh set of posters was glued on (round 2+). */
+  onRearm(round: number): void;
+  /** A tentacle hit the ground at (x, y). */
+  onSlam(x: number, y: number, radius: number): void;
+}
+
+/** Slam timing after the warning (ms). */
+const SLAM_STRIKE_MS = 140;
+const SLAM_HOLD_MS = 350;
+const SLAM_RETRACT_MS = 350;
+/** The slamming arm is thicker than the waving ones. */
+const SLAM_RADII = [5, 5, 4, 4, 4, 3, 3, 3];
+
+interface Slam {
+  tx: number;
+  ty: number;
+  start: number;
+  struck: boolean;
+  warn: Phaser.GameObjects.Graphics;
+  segs: Phaser.GameObjects.Image[];
 }
 
 /** Where posters are glued on the poster-hair, relative to the head's centre. */
@@ -47,8 +72,9 @@ const HOVER_MAX_Y = 300;
 export const POSTER_COUNT = POSTER_SLOTS.length;
 
 /**
- * Level 2 boss. Armoured by propaganda posters: tear them all off with pizzas
- * to expose the core, then hit the core. Each core hit starts a harder phase.
+ * Rome boss. Armoured by propaganda posters: tear off BOSS_POSTER_ROUNDS full sets
+ * to open the mouth, then hit the core inside it. Meanwhile it spits flyers,
+ * summons racists and slams tentacles where Luigi stands.
  */
 export class PosterGolem {
   readonly sprite: Sprite;
@@ -68,6 +94,10 @@ export class PosterGolem {
   private exposureId = 0;
   private shoutUntil = 0;
   private hurtUntil = 0;
+  private nextSlam = 0;
+  private slam?: Slam;
+  /** Which set of posters is on right now (1..BOSS_POSTER_ROUNDS). */
+  private round = 1;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -98,8 +128,10 @@ export class PosterGolem {
       onComplete: () => {
         this.entering = false;
         scene.cameras.main.shake(250, 0.015);
+        sfx.scream(true); // arrival roar
         this.nextThrow = scene.time.now + 800;
-        this.nextSummon = scene.time.now + BOSS_SUMMON_MS;
+        this.nextSummon = scene.time.now + BOSS_SUMMON_MS / 2; // racists join early
+        this.nextSlam = scene.time.now + 2500;
       },
     });
   }
@@ -112,6 +144,7 @@ export class PosterGolem {
   update(time: number): void {
     if (this.dead) {
       if (this.sprite.active) this.followBody(); // tentacles keep flailing while it shakes apart
+      this.endSlam();
       return;
     }
     this.followBody();
@@ -132,10 +165,12 @@ export class PosterGolem {
       this.throwVolley();
       this.nextThrow = time + BOSS_THROW_MS[this.phase];
     }
-    if (this.phase >= 1 && time >= this.nextSummon) {
+    if (time >= this.nextSummon) {
       this.cb.onSummon(BOSS_SUMMON_COUNT);
       this.nextSummon = time + BOSS_SUMMON_MS;
     }
+    if (!this.slam && time >= this.nextSlam) this.startSlam(time);
+    this.updateSlam(time);
   }
 
   // ---------- Called by GameScene on collisions ----------
@@ -160,7 +195,21 @@ export class PosterGolem {
 
     const left = this.posters.countActive(true);
     this.cb.onArmorChanged(left);
-    if (left === 0) this.expose();
+    if (left > 0) return;
+
+    if (this.round < BOSS_POSTER_ROUNDS) {
+      // Not yet! It angrily glues on a fresh set
+      this.round++;
+      this.shoutUntil = this.scene.time.now + 700;
+      this.scene.tweens.add({ targets: this.sprite, scale: 1.15, duration: 120, yoyo: true });
+      this.scene.time.delayedCall(450, () => {
+        if (this.dead) return;
+        this.armUp();
+        this.cb.onRearm(this.round);
+      });
+    } else {
+      this.expose();
+    }
   }
 
   /** A pizza hit the body. Returns true if it damaged the core. */
@@ -183,7 +232,8 @@ export class PosterGolem {
     if (this.hp <= 0) {
       this.die();
     } else {
-      // Angrier: roar, re-arm, next phase
+      // Angrier: roar, re-arm from round 1, next phase
+      this.round = 1;
       this.scene.tweens.add({ targets: this.sprite, scale: 1.2, duration: 150, yoyo: true });
       this.scene.time.delayedCall(500, () => !this.dead && this.armUp());
     }
@@ -207,15 +257,91 @@ export class PosterGolem {
     this.scene.tweens.add({ targets: this.core, scale: 1.3, duration: 250, yoyo: true, repeat: -1 });
     this.cb.onExposed();
 
-    // If the window is missed, the posters come back (same phase)
+    // If the window is missed, one set of posters comes back (same phase)
     const id = ++this.exposureId;
     this.scene.time.delayedCall(BOSS_EXPOSED_MS, () => {
       if (this.dead || !this.exposed || id !== this.exposureId) return;
       this.exposed = false;
       this.core.setVisible(false);
       this.scene.tweens.killTweensOf(this.core);
+      this.round = BOSS_POSTER_ROUNDS; // a single set to tear off this time
       this.armUp();
     });
+  }
+
+  // ---------- Tentacle slam ----------
+
+  private startSlam(time: number): void {
+    // Aim at Luigi's feet, where he stands right now: keep moving to dodge
+    const tx = this.target.x;
+    const ty = this.target.y + 16;
+    const warn = this.scene.add.graphics().setDepth(2);
+    const segs = SLAM_RADII.map((r) => this.scene.add.image(this.sprite.x, this.sprite.y, `tentacle-${r}`));
+    sfx.slamWarn();
+    this.slam = { tx, ty, start: time, struck: false, warn, segs };
+  }
+
+  private updateSlam(time: number): void {
+    const s = this.slam;
+    if (!s) return;
+    const t = time - s.start;
+    const bx = this.sprite.x;
+    const by = this.sprite.y + BODY_OFFSET_Y;
+    const raised = { x: s.tx, y: s.ty - 150 }; // wind-up point above the target
+
+    // Warning shadow: grows and pulses red until the strike
+    s.warn.clear();
+    if (t < BOSS_SLAM_WARN_MS + SLAM_STRIKE_MS) {
+      const k = Math.min(1, t / BOSS_SLAM_WARN_MS);
+      const pulse = 0.25 + 0.2 * Math.abs(Math.sin(t / 70));
+      s.warn.fillStyle(0xe63946, pulse * k + 0.1);
+      s.warn.fillEllipse(s.tx, s.ty, BOSS_SLAM_RADIUS * 2 * (0.4 + 0.6 * k), BOSS_SLAM_RADIUS * 0.8 * (0.4 + 0.6 * k));
+      s.warn.lineStyle(2, 0xe63946, 0.8).strokeEllipse(s.tx, s.ty, BOSS_SLAM_RADIUS * 2, BOSS_SLAM_RADIUS * 0.8);
+    }
+
+    // Where the tip of the arm is right now
+    let tip: { x: number; y: number };
+    const lerp = (a: { x: number; y: number }, b: { x: number; y: number }, k: number) => ({
+      x: a.x + (b.x - a.x) * k,
+      y: a.y + (b.y - a.y) * k,
+    });
+    const strikeEnd = BOSS_SLAM_WARN_MS + SLAM_STRIKE_MS;
+    const holdEnd = strikeEnd + SLAM_HOLD_MS;
+    const retractEnd = holdEnd + SLAM_RETRACT_MS;
+    if (t < BOSS_SLAM_WARN_MS) {
+      tip = lerp({ x: bx, y: by }, raised, Phaser.Math.Easing.Sine.Out(t / BOSS_SLAM_WARN_MS));
+      tip.y += Math.sin(t / 60) * 3; // trembling, about to strike
+    } else if (t < strikeEnd) {
+      tip = lerp(raised, { x: s.tx, y: s.ty }, Phaser.Math.Easing.Quadratic.In((t - BOSS_SLAM_WARN_MS) / SLAM_STRIKE_MS));
+    } else if (t < holdEnd) {
+      tip = { x: s.tx, y: s.ty };
+      if (!s.struck) {
+        s.struck = true;
+        this.cb.onSlam(s.tx, s.ty, BOSS_SLAM_RADIUS);
+      }
+    } else if (t < retractEnd) {
+      tip = lerp({ x: s.tx, y: s.ty }, { x: bx, y: by }, Phaser.Math.Easing.Sine.In((t - holdEnd) / SLAM_RETRACT_MS));
+    } else {
+      this.endSlam();
+      this.nextSlam = time + BOSS_SLAM_EVERY_MS;
+      return;
+    }
+
+    // Lay the segments on an arc from the body to the tip (bulging upwards)
+    const ctrl = { x: (bx + tip.x) / 2, y: Math.min(by, tip.y) - 60 };
+    s.segs.forEach((img, i) => {
+      const k = i / (s.segs.length - 1);
+      const x = (1 - k) * (1 - k) * bx + 2 * (1 - k) * k * ctrl.x + k * k * tip.x;
+      const y = (1 - k) * (1 - k) * by + 2 * (1 - k) * k * ctrl.y + k * k * tip.y;
+      img.setPosition(x, y).setDepth(1400 + i); // over the street, tip on top
+    });
+  }
+
+  private endSlam(): void {
+    if (!this.slam) return;
+    this.slam.warn.destroy();
+    this.slam.segs.forEach((img) => img.destroy());
+    this.slam = undefined;
   }
 
   private throwVolley(): void {
@@ -227,6 +353,7 @@ export class PosterGolem {
     const aim = Phaser.Math.Angle.Between(mx, my, this.target.x, this.target.y);
     const spread = Phaser.Math.DegToRad(BOSS_SPREAD_DEG);
     this.shoutUntil = this.scene.time.now + 450;
+    sfx.scream();
 
     for (let i = 0; i < count; i++) {
       const f = this.flyers.get(mx, my) as Image | null;

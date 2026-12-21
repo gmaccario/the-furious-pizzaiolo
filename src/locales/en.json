@@ -2,7 +2,7 @@
   "game.title": "Kill a Racist",
   "lang.name": "English",
   "level.rome": "Rome",
-  "hud.controls": "WASD/Arrows: move   Mouse: aim   Click/Space: throw   Esc/P: pause",
+  "hud.controls": "WASD/Arrows: move   Mouse: aim   Click/Space: throw   Esc/P: pause   M: sound",
   "hud.score": "Score",
   "hud.wave": "Wave {n}",
   "wave.cleared": "Wave cleared! +{bonus}",
@@ -19,7 +19,7 @@
   "boss.name": "The Poster Golem",
   "boss.warning": "Something big is coming…",
   "boss.exposed": "Weak spot! Hit it!",
-  "boss.hint": "Tear off the posters!",
+  "boss.hint": "Tear off the posters, then hit the mouth!",
   "win.title": "LEVEL COMPLETE!",
   "win.subtitle": "Rome is free!",
   "win.restart": "Play again",
@@ -27,5 +27,8 @@
   "pause.title": "PAUSED",
   "pause.resume": "Resume",
   "pause.restart": "Restart",
-  "pause.menu": "Main menu"
+  "pause.menu": "Main menu",
+  "boss.rearm": "More posters!",
+  "sound.on": "Sound: on",
+  "sound.off": "Sound: off"
 }

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import {
   BOSS_HP,
+  BOSS_MAX_MINIONS,
   BOSS_SCORE,
   ENEMY_KINDS,
   HIT_KNOCKBACK,
@@ -30,8 +31,9 @@ import { FACADE_H } from '../art/piazza';
 import { POSTER_COUNT, PosterGolem, disable } from '../entities/PosterGolem';
 import { BossHealthBar } from '../hud/BossHealthBar';
 import { t } from '../i18n';
+import { music, sfx } from '../audio';
 import { DEPTH_FX, popText, spray } from '../fx';
-import { addText } from '../ui';
+import { addText, bindMuteKey } from '../ui';
 import type { GameOverData } from './GameOverScene';
 
 type Keys = Record<
@@ -141,6 +143,8 @@ export class GameScene extends Phaser.Scene {
     this.input.on('pointermove', () => (this.aimMode = 'mouse'));
     kb.on('keydown-ESC', () => this.pauseGame());
     kb.on('keydown-P', () => this.pauseGame());
+    bindMuteKey(this);
+    music.play('level');
 
     this.createHud();
 
@@ -292,6 +296,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.velocityFromRotation(this.aimAngle, PIZZA_SPEED, pizza.body.velocity);
     pizza.setAngularVelocity(720); // the spin
 
+    sfx.throw();
     // Little throw squash
     this.tweens.add({ targets: this.luigi, scaleX: 1.12, scaleY: 0.9, duration: 50, yoyo: true });
 
@@ -312,6 +317,7 @@ export class GameScene extends Phaser.Scene {
     this.spawnQueue = waveComposition(this.waveSpec.count);
     this.waveText.setText(t('hud.wave', { n }));
     this.banner(t('hud.wave', { n }), WAVE_BANNER_MS, '#ffd166');
+    sfx.waveStart();
 
     this.time.delayedCall(WAVE_BANNER_MS, () => {
       this.time.addEvent({
@@ -338,6 +344,7 @@ export class GameScene extends Phaser.Scene {
     this.score += bonus;
     this.updateScore();
     this.banner(t('wave.cleared', { bonus }), WAVE_BREAK_MS - 200, '#80ed99');
+    sfx.waveClear();
 
     const next = () => (this.wave >= WAVES_BEFORE_BOSS ? this.startBoss() : this.startWave(this.wave + 1));
     this.time.delayedCall(WAVE_BREAK_MS, () => !this.gameOver && next());
@@ -396,11 +403,13 @@ export class GameScene extends Phaser.Scene {
       this.time.delayedCall(90, () => enemy.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
       enemy.setData('stunUntil', this.time.now + HIT_STUN_MS);
       enemy.body.velocity.copy(knock);
+      sfx.hit();
       return;
     }
 
     const kind = enemy.getData('kind') as EnemyKind;
     const points = ENEMY_KINDS[kind].score;
+    sfx.defeat();
     this.defeat(enemy);
     this.score += points;
     this.updateScore();
@@ -433,6 +442,8 @@ export class GameScene extends Phaser.Scene {
 
   private startBoss(): void {
     this.banner(t('boss.warning'), 2000, '#e63946');
+    sfx.rumble();
+    music.play('boss');
     this.cameras.main.shake(2000, 0.004);
     this.waveText.setVisible(false); // the boss bar takes over the top of the screen
     this.waveSpec = getWave(3); // speed of the minions it summons
@@ -441,12 +452,27 @@ export class GameScene extends Phaser.Scene {
       if (this.gameOver) return;
       const boss = new PosterGolem(this, this.luigi, {
         onSummon: (n) => {
-          for (let i = 0; i < n; i++) this.spawnEnemy();
+          // Only top up to the cap: the boss is the star of this fight
+          const room = BOSS_MAX_MINIONS - this.enemies.countActive(true);
+          for (let i = 0; i < Math.min(n, room); i++) this.spawnEnemy();
         },
         onExposed: () => this.banner(t('boss.exposed'), 1200, '#ff006e'),
         onHpChanged: (hp) => this.bossBar?.setHp(hp),
         onArmorChanged: (n) => this.bossBar?.setArmor(n),
         onDefeated: (x, y) => this.onBossDefeated(x, y),
+        onRearm: () => {
+          this.banner(t('boss.rearm'), 1200, '#ffd166');
+          sfx.scream();
+        },
+        onSlam: (x, y, radius) => {
+          sfx.slam();
+          this.cameras.main.shake(180, 0.012);
+          spray(this, x, y, ['fx-dust', 'fx-dust', 'fx-paper'], { count: 16, speed: 60, duration: 500 });
+          // Luigi's feet are ~16px below his centre
+          if (Phaser.Math.Distance.Between(this.luigi.x, this.luigi.y + 16, x, y) < radius) {
+            this.hurtLuigi({ x, y });
+          }
+        },
       });
       this.boss = boss;
 
@@ -457,6 +483,7 @@ export class GameScene extends Phaser.Scene {
         this.disable(pizza as Body);
         spray(this, p.x, p.y, ['fx-paper', 'fx-paper', 'fx-ink'], { count: 10, speed: 55, spin: true, duration: 600 });
         popText(this, p.x, p.y - 10, `+${POSTER_SCORE}`, '#f1faee', 14);
+        sfx.posterRip();
         boss.tearPoster(p);
         this.score += POSTER_SCORE;
         this.updateScore();
@@ -468,15 +495,18 @@ export class GameScene extends Phaser.Scene {
         if (boss.hitBody()) {
           // Weak spot! Big burst + a heavy freeze
           spray(this, pz.x, pz.y, ['fx-spark', 'fx-tomato', 'fx-dust'], { count: 24, speed: 90, duration: 700 });
+          sfx.bigHit();
           this.hitStop(120);
         } else {
           spray(this, pz.x, pz.y, ['fx-dust'], { count: 4, speed: 18, duration: 250 }); // "tink"
+          sfx.tink();
         }
       });
       this.physics.add.overlap(this.pizzas, boss.flyers, (pizza, flyer) => {
         if (!(pizza as Body).active || !(flyer as Image).active) return;
         this.disable(pizza as Body);
         spray(this, (flyer as Image).x, (flyer as Image).y, ['fx-paper'], { count: 5, speed: 25, spin: true });
+        sfx.posterRip();
         disable(flyer as Image); // pizzas can swat flyers out of the air
       });
       this.physics.add.overlap(this.luigi, boss.flyers, (_luigi, flyer) => {
@@ -507,6 +537,7 @@ export class GameScene extends Phaser.Scene {
     this.score += BOSS_SCORE;
     this.updateScore();
     popText(this, x, y - 40, `+${BOSS_SCORE}`, '#ff9f1c', 32);
+    sfx.bossDeath();
     spray(this, x, y, ['fx-dust', 'fx-paper', 'fx-spark'], { count: 40, speed: 160, spin: true, duration: 1000 });
     this.cameras.main.shake(400, 0.02);
     this.cameras.main.flash(300, 255, 255, 255);
@@ -554,6 +585,7 @@ export class GameScene extends Phaser.Scene {
       this.tweens.add({ targets: heart, y: heart.y + 30, alpha: 0, scale: 1.6, duration: 400, onComplete: () => heart.setVisible(false) });
     }
     this.cameras.main.shake(150, 0.01);
+    sfx.hurt();
 
     // Red flash, flour puff and a shove away from whatever hit him
     this.luigi.setTint(0xff3b3b).setTintMode(Phaser.TintModes.FILL);
@@ -588,6 +620,9 @@ export class GameScene extends Phaser.Scene {
     this.gameOver = true;
     this.physics.pause();
     if (!won) this.luigi.setTint(0x555555);
+    music.stop();
+    if (won) sfx.victory();
+    else sfx.gameOver();
     this.cameras.main.fadeOut(800, 0, 0, 0);
 
     const data: GameOverData = { score: this.score, wave: this.wave, won };

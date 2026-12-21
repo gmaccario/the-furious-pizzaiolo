@@ -56,9 +56,15 @@ export const BOSS_THROW_MS = [2000, 1600, 1200]; // time between volleys, per ph
 export const BOSS_VOLLEY = [3, 5, 7]; // flyers per volley, per phase
 export const BOSS_FLYER_SPEED = [200, 240, 280];
 export const BOSS_SPREAD_DEG = 14; // angle between flyers in a volley
-export const BOSS_SUMMON_MS = 5000; // from phase 2: spawns minions this often
+export const BOSS_SUMMON_MS = 5000; // spawns minions this often, from the start of the fight
 export const BOSS_SUMMON_COUNT = 2;
+export const BOSS_MAX_MINIONS = 3; // never more racists than this on screen during the boss fight
 export const BOSS_EXPOSED_MS = 3500; // weak spot window after all posters are torn off
+export const BOSS_POSTER_ROUNDS = 2; // full sets of posters to tear off before the mouth opens
+// Tentacle slam: a shadow marks the spot, then a tentacle smashes down on it
+export const BOSS_SLAM_EVERY_MS = 4500;
+export const BOSS_SLAM_WARN_MS = 900; // how long the warning shadow shows (time to dodge)
+export const BOSS_SLAM_RADIUS = 42; // hit radius on the ground (px)
 export const POSTER_SCORE = 5;
 export const BOSS_SCORE = 1000;
 

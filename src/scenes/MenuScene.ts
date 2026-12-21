@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { cycleLang, t } from '../i18n';
 import { getBestScore } from '../storage';
-import { addText, onConfirm } from '../ui';
+import { music } from '../audio';
+import { addText, bindMuteKey, onConfirm } from '../ui';
 
 export class MenuScene extends Phaser.Scene {
   constructor() {
@@ -36,6 +37,8 @@ export class MenuScene extends Phaser.Scene {
       this.scene.restart(); // redraw all text in the new language
     });
 
+    music.play('level');
+    bindMuteKey(this);
     onConfirm(this, () => this.scene.start('Game'), 150);
   }
 }

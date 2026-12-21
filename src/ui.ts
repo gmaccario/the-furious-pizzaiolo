@@ -1,4 +1,7 @@
 import Phaser from 'phaser';
+import { sfx, toggleMute } from './audio';
+import { GAME_WIDTH } from './config';
+import { t } from './i18n';
 
 /** Shared look for all on-screen text (swap for a pixel font later). */
 export function addText(
@@ -23,6 +26,7 @@ export function onConfirm(scene: Phaser.Scene, action: () => void, delayMs = 400
   const fire = () => {
     if (done) return;
     done = true;
+    sfx.confirm();
     action();
   };
   scene.time.delayedCall(delayMs, () => {
@@ -57,10 +61,12 @@ export function addMenu(scene: Phaser.Scene, x: number, y: number, items: MenuIt
   const choose = (i: number) => {
     if (!enabled || done) return;
     done = true;
+    sfx.confirm();
     items[i].action();
   };
   const move = (d: number) => {
     selected = (selected + d + items.length) % items.length;
+    sfx.select();
     refresh();
   };
 
@@ -80,4 +86,15 @@ export function addMenu(scene: Phaser.Scene, x: number, y: number, items: MenuIt
 
   refresh();
   scene.time.delayedCall(delayMs, () => (enabled = true));
+}
+
+/** M toggles sound in this scene, with a small "Sound: on/off" toast. */
+export function bindMuteKey(scene: Phaser.Scene): void {
+  scene.input.keyboard!.on('keydown-M', () => {
+    const muted = toggleMute();
+    const toast = addText(scene, GAME_WIDTH - 12, 40, t(muted ? 'sound.off' : 'sound.on'), 14)
+      .setOrigin(1, 0)
+      .setDepth(6000);
+    scene.tweens.add({ targets: toast, alpha: 0, delay: 700, duration: 400, onComplete: () => toast.destroy() });
+  });
 }

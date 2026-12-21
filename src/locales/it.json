@@ -2,7 +2,7 @@
   "game.title": "Kill a Racist",
   "lang.name": "Italiano",
   "level.rome": "Roma",
-  "hud.controls": "WASD/Frecce: muoviti   Mouse: mira   Click/Spazio: lancia   Esc/P: pausa",
+  "hud.controls": "WASD/Frecce: muoviti   Mouse: mira   Click/Spazio: lancia   Esc/P: pausa   M: audio",
   "hud.score": "Punti",
   "hud.wave": "Ondata {n}",
   "wave.cleared": "Ondata superata! +{bonus}",
@@ -19,7 +19,7 @@
   "boss.name": "Il Golem dei Manifesti",
   "boss.warning": "Sta arrivando qualcosa di grosso…",
   "boss.exposed": "Punto debole! Colpiscilo!",
-  "boss.hint": "Strappa i manifesti!",
+  "boss.hint": "Strappa i manifesti, poi colpisci la bocca!",
   "win.title": "LIVELLO COMPLETATO!",
   "win.subtitle": "Roma è libera!",
   "win.restart": "Gioca ancora",
@@ -27,5 +27,8 @@
   "pause.title": "PAUSA",
   "pause.resume": "Riprendi",
   "pause.restart": "Ricomincia",
-  "pause.menu": "Menu principale"
+  "pause.menu": "Menu principale",
+  "boss.rearm": "Altri manifesti!",
+  "sound.on": "Audio: attivo",
+  "sound.off": "Audio: disattivato"
 }

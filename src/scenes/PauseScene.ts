@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { t } from '../i18n';
+import { duckMusic } from '../audio';
 import { addMenu, addText } from '../ui';
 
 /** Overlay launched on top of the paused GameScene (Esc / P). */
@@ -13,6 +14,9 @@ export class PauseScene extends Phaser.Scene {
     const cx = GAME_WIDTH / 2;
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.6).setOrigin(0);
     addText(this, cx, 150, t('pause.title'), 48, '#ffd166').setOrigin(0.5);
+
+    duckMusic(true);
+    this.events.once('shutdown', () => duckMusic(false)); // however the pause ends
 
     const resume = () => {
       this.scene.resume('Game');
