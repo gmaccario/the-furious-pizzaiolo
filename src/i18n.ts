@@ -5,6 +5,8 @@ const locales = { en, it } as const;
 export type Lang = keyof typeof locales;
 export type TextKey = keyof typeof en;
 
+export const LANGS = Object.keys(locales) as Lang[];
+
 const STORAGE_KEY = 'lang';
 let current: Lang = detect();
 
@@ -23,8 +25,17 @@ export function getLang(): Lang {
   return current;
 }
 
-/** Translate a key; falls back to English, then to the key itself. */
-export function t(key: TextKey): string {
+/** Switch to the next available language. */
+export function cycleLang(): void {
+  setLang(LANGS[(LANGS.indexOf(current) + 1) % LANGS.length]);
+}
+
+/**
+ * Translate a key, filling {placeholders} from vars.
+ * Falls back to English, then to the key itself.
+ */
+export function t(key: TextKey, vars: Record<string, string | number> = {}): string {
   const table = locales[current] as Partial<Record<TextKey, string>>;
-  return table[key] ?? en[key] ?? key;
+  const text = table[key] ?? en[key] ?? key;
+  return text.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m));
 }

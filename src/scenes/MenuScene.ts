@@ -1,0 +1,41 @@
+import Phaser from 'phaser';
+import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { cycleLang, t } from '../i18n';
+import { getBestScore } from '../storage';
+import { addText, onConfirm } from '../ui';
+
+export class MenuScene extends Phaser.Scene {
+  constructor() {
+    super('Menu');
+  }
+
+  create(): void {
+    const cx = GAME_WIDTH / 2;
+    this.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, 'floor').setOrigin(0);
+    this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.45).setOrigin(0);
+
+    addText(this, cx, 120, t('game.title'), 56, '#ffd166').setOrigin(0.5);
+    addText(this, cx, 180, t('level.rome'), 24).setOrigin(0.5);
+
+    // Little "cast" preview
+    this.add.image(cx - 60, 260, 'luigi').setScale(2);
+    this.add.image(cx + 10, 260, 'pizza').setScale(2);
+    this.add.image(cx + 70, 260, 'racist').setScale(2);
+
+    const start = addText(this, cx, 340, t('menu.start'), 22).setOrigin(0.5);
+    this.tweens.add({ targets: start, alpha: 0.3, duration: 600, yoyo: true, repeat: -1 });
+
+    const best = getBestScore();
+    if (best > 0) addText(this, cx, 385, t('menu.best', { score: best }), 18, '#ffd166').setOrigin(0.5);
+
+    addText(this, cx, GAME_HEIGHT - 60, t('hud.controls'), 14).setOrigin(0.5);
+    addText(this, cx, GAME_HEIGHT - 32, t('menu.language', { lang: t('lang.name') }), 14).setOrigin(0.5);
+
+    this.input.keyboard!.on('keydown-L', () => {
+      cycleLang();
+      this.scene.restart(); // redraw all text in the new language
+    });
+
+    onConfirm(this, () => this.scene.start('Game'), 150);
+  }
+}

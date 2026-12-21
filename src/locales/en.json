@@ -1,5 +1,19 @@
 {
   "game.title": "Kill a Racist",
+  "lang.name": "English",
   "level.rome": "Rome",
-  "hud.controls": "WASD: move   Mouse: aim   Click: throw pizza"
+  "hud.controls": "WASD/Arrows: move   Mouse: aim   Click/Space: throw pizza",
+  "hud.score": "Score",
+  "hud.wave": "Wave {n}",
+  "wave.cleared": "Wave cleared! +{bonus}",
+  "menu.start": "Press Space or Click to start",
+  "menu.language": "L: language — {lang}",
+  "menu.best": "Best: {score}",
+  "gameover.title": "GAME OVER",
+  "gameover.score": "Score: {score}",
+  "gameover.wave": "Reached wave {n}",
+  "gameover.best": "Best: {score}",
+  "gameover.newBest": "New record!",
+  "gameover.retry": "Space / Click: try again",
+  "gameover.menu": "Esc: main menu"
 }
