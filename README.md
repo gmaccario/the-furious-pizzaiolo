@@ -56,6 +56,7 @@ npm run dev        # http://localhost:5173
 | Aim | Mouse | Direction of movement |
 | Throw pizza | Click | Space |
 | Pause | Esc / P | Esc / P |
+| Ride a scooter (next to it) | Space ×2 | Space ×2 |
 | Mute | M | M |
 | Language (menu) | L | L |
 

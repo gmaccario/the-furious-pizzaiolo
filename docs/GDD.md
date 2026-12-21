@@ -50,8 +50,14 @@ Menu → 5 waves → boss → **Level complete** (Play again / End game) or **Ga
 A Roman piazza in front of the **Colosseum** (curved arcades, the broken side with the brick inner
 ring), a travertine sidewalk and *sampietrini* cobblestones. Props: a fountain with animated water
 in the middle of the travertine rings, café tables with striped parasols along the sidewalk, two
-parked scooters (mint and red, no brands). Decoration only for now; 🔜 they could become cover
-(obstacles that block pizzas and insults). Enemies from the top step out of the
+parked scooters (mint and red, no brands). **Props are solid:** their footprint blocks Luigi,
+enemies, pizzas, insults and the boss's flyers, so they work as cover. Enemies steer around them;
+a charging cop that hits one crashes and is dazed longer.
+
+**Rideable scooters ✅:** next to a parked scooter, press Space twice quickly to get on. Luigi rides
+1.7× faster and can still throw pizzas. The first hit breaks the scooter instead of costing a heart,
+and Luigi is back on foot. A new scooter (random colour: mint, red, sky blue, yellow, orange, cream)
+appears in a free spot 15–25 s after one is used; at most 2 parked. Tuning: `SCOOTER` in config. Enemies from the top step out of the
 Colosseum arches.
 
 **Colour comes back:** the piazza starts at 10% colour; each cleared wave restores more; defeating
@@ -69,6 +75,7 @@ the boss restores it fully.
 | Aim | Mouse | Direction of movement |
 | Throw | Click | Space |
 | Pause | Esc / P | Esc / P |
+| Ride a scooter (next to it) | Space ×2 | Space ×2 |
 | Mute | M | M |
 | Language (menu) | L | L |
 

@@ -24,6 +24,24 @@ export const ENEMY_KINDS = {
   tattoo: { hp: 1, score: 10, share: 0.3, speedMul: 1.5, behavior: 'walker', looks: ['tattoo'] },
 } as const;
 
+/** Rideable scooters. */
+export const SCOOTER = {
+  speedMul: 1.7, // Luigi's speed on the scooter
+  mountRange: 60, // how close Luigi must be to get on (px)
+  doubleTapMs: 350, // two Space presses within this time = get on
+  respawnMs: [15000, 25000], // a new one appears this long after one is used
+  maxParked: 2,
+  // Free spots where a new scooter can appear [x, y (base)]
+  spots: [
+    [90, 520],
+    [880, 470],
+    [300, 515],
+    [690, 525],
+    [60, 330],
+    [910, 320],
+  ],
+};
+
 /** Cop charge tuning. */
 export const COP_CHARGE = {
   range: 280, // starts winding up when Luigi is this close (px)

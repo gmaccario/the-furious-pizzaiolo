@@ -209,6 +209,19 @@ export const sfx = {
       tone({ type: 'sawtooth', freq: f, to: f * 0.8, dur: 0.07, vol: 0.06, filter: 1600, at: i * 0.08, vibrato: { rate: 30, depth: 20 } });
     }
   },
+  /** Scooter horn: "beep-beep". */
+  horn(): void {
+    for (const at of [0, 0.16]) {
+      tone({ type: 'square', freq: 520, dur: 0.11, vol: 0.08, at, filter: 2200 });
+      tone({ type: 'square', freq: 655, dur: 0.11, vol: 0.06, at, filter: 2200 });
+    }
+  },
+  /** Scooter breaks under Luigi. */
+  crash(): void {
+    noise({ dur: 0.35, vol: 0.22, type: 'lowpass', freq: 2500, to: 300 });
+    tone({ type: 'square', freq: 300, to: 60, dur: 0.3, vol: 0.08 });
+    tone({ type: 'triangle', freq: 1800, to: 1200, dur: 0.12, vol: 0.05, at: 0.05 }); // tinkle
+  },
   /** Speech bubble popped by a pizza. */
   pop(): void {
     tone({ type: 'sine', freq: 700, to: 1400, dur: 0.06, vol: 0.12 });

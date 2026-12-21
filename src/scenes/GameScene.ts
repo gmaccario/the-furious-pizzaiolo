@@ -3,6 +3,7 @@ import {
   BOSS_HP,
   BOSS_MAX_MINIONS,
   COP_CHARGE,
+  SCOOTER,
   HOODIE_SHOUT,
   BOSS_SCORE,
   ENEMY_KINDS,
@@ -30,6 +31,7 @@ import {
 } from '../config';
 import { animateCharacter, ART_SCALE } from '../art/render';
 import { FACADE_H } from '../art/piazza';
+import { SCOOTER_COLOURS } from '../art/props';
 import { POSTER_COUNT, PosterGolem, disable } from '../entities/PosterGolem';
 import { BossHealthBar } from '../hud/BossHealthBar';
 import { t, type TextKey } from '../i18n';
@@ -73,6 +75,15 @@ export class GameScene extends Phaser.Scene {
   private colourLayers: Phaser.GameObjects.Image[] = [];
   /** Ground shadows of the props: [x, y, width]. */
   private propShadows: [number, number, number][] = [];
+  /** Solid footprints of the props: nothing walks or flies through them. */
+  private obstacles!: Phaser.Physics.Arcade.StaticGroup;
+  /** Parked scooters Luigi can ride. */
+  private scooters: ParkedScooter[] = [];
+  /** The scooter under Luigi while riding (undefined = on foot). */
+  private ride?: Phaser.GameObjects.Image;
+  private rideRight = true;
+  private lastSpaceTap = 0;
+  private scooterHint!: Phaser.GameObjects.Text;
   private hearts: Phaser.GameObjects.Image[] = [];
   private scoreText!: Phaser.GameObjects.Text;
   private waveText!: Phaser.GameObjects.Text;
@@ -123,6 +134,7 @@ export class GameScene extends Phaser.Scene {
     this.cityColour = this.add.image(0, 0, 'piazza').setOrigin(0).setAlpha(START_COLOUR);
     this.colourLayers = [this.cityColour];
     this.propShadows = [];
+    this.obstacles = this.physics.add.staticGroup();
     this.createProps();
     this.physics.world.setBounds(0, STREET_TOP - 30, GAME_WIDTH, GAME_HEIGHT - STREET_TOP + 30);
     // Soft shadows under everyone: grounds the ¾ view (drawn each frame, above the floor)
@@ -142,6 +154,21 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.luigi, this.enemies, (_luigi, enemy) =>
       this.onLuigiHit(enemy as Body),
     );
+    // Props are solid: they block characters, pizzas and insults
+    this.physics.add.collider(this.luigi, this.obstacles);
+    this.physics.add.collider(this.enemies, this.obstacles, (enemy) => this.onEnemyBump(enemy as Body));
+    this.physics.add.overlap(this.pizzas, this.obstacles, (pizza) => {
+      const p = pizza as Body;
+      if (!p.active) return;
+      spray(this, p.x, p.y, ['fx-tomato', 'fx-cheese'], { count: 4, speed: 20, duration: 300 });
+      this.disable(p);
+    });
+    this.physics.add.overlap(this.bubbles, this.obstacles, (bubble) => {
+      const b = bubble as Image;
+      if (!b.active) return;
+      spray(this, b.x, b.y, ['fx-paper'], { count: 4, speed: 20 });
+      disable(b);
+    });
     this.physics.add.overlap(this.luigi, this.bubbles, (_luigi, bubble) => {
       const b = bubble as Image;
       if (b.active && this.hurtLuigi(b)) disable(b);
@@ -169,6 +196,7 @@ export class GameScene extends Phaser.Scene {
     }) as Keys;
     // Stop the page from scrolling on arrows / space
     kb.addCapture('UP,DOWN,LEFT,RIGHT,SPACE');
+    kb.on('keydown-SPACE', (e: KeyboardEvent) => !e.repeat && this.onSpaceTap());
     this.input.on('pointermove', () => (this.aimMode = 'mouse'));
     kb.on('keydown-ESC', () => this.pauseGame());
     kb.on('keydown-P', () => this.pauseGame());
@@ -176,6 +204,10 @@ export class GameScene extends Phaser.Scene {
     music.play('level');
 
     this.createHud();
+    this.scooterHint = addText(this, 0, 0, t('scooter.hint'), 13, '#8fd3c1')
+      .setOrigin(0.5)
+      .setDepth(DEPTH_HUD - 2)
+      .setVisible(false);
 
     // Dev shortcut: open the game with ?boss in the URL to skip straight to the boss
     if (new URLSearchParams(location.search).has('boss')) {
@@ -206,7 +238,7 @@ export class GameScene extends Phaser.Scene {
         const behavior = ENEMY_KINDS[e.getData('kind') as EnemyKind].behavior;
         if (behavior === 'charger') this.updateCharger(e, time);
         else if (behavior === 'shouter') this.updateShouter(e, time);
-        else this.physics.moveToObject(e, this.luigi, e.getData('speed') as number);
+        else this.walkToward(e, this.luigi.x, this.luigi.y, e.getData('speed') as number);
       }
       const v = e.body.velocity;
       const moving = v.lengthSq() > 1;
@@ -216,9 +248,13 @@ export class GameScene extends Phaser.Scene {
     }
     this.cullBubbles();
 
-    const moving = this.luigi.body.velocity.lengthSq() > 0;
-    animateCharacter(this.luigi, 'luigi', this.aimAngle, moving);
+    if (this.ride) {
+      animateCharacter(this.luigi, 'luigi', this.rideRight ? 0 : Math.PI, false); // seated, side view
+    } else {
+      animateCharacter(this.luigi, 'luigi', this.aimAngle, this.luigi.body.velocity.lengthSq() > 0);
+    }
     depthByY(this.luigi);
+    this.updateScooters(time);
 
     this.boss?.update(time);
     this.drawShadows();
@@ -236,6 +272,12 @@ export class GameScene extends Phaser.Scene {
    * Depth = their base y, so characters walk in front of / behind them.
    */
   private createProps(): void {
+    /** Solid base of a prop: centred at (x, y - h/2 - lift), w × h px. */
+    const solid = (x: number, y: number, w: number, h: number, lift = 0) => {
+      const z = this.add.zone(x, y - h / 2 - lift, w, h);
+      this.physics.add.existing(z, true);
+      this.obstacles.add(z);
+    };
     const place = (key: string, x: number, y: number, shadowW: number, flip = false) => {
       const grey = this.add.image(x, y, `${key}-grey`).setOrigin(0.5, 1).setDepth(y).setFlipX(flip);
       const colour = this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y + 0.1).setFlipX(flip);
@@ -247,6 +289,8 @@ export class GameScene extends Phaser.Scene {
 
     // Fountain in the middle of the travertine rings, with animated water
     const fountain = place('fountain-0', GAME_WIDTH / 2, 370, 100);
+    solid(GAME_WIDTH / 2, 370, 96, 40, 4); // the basin
+    solid(GAME_WIDTH / 2, 370, 70, 52, 4); // rounder ends
     let frame = 0;
     this.time.addEvent({
       delay: 260,
@@ -259,11 +303,136 @@ export class GameScene extends Phaser.Scene {
     });
 
     // Café tables along the sidewalk, scooters parked at the edges
-    place('cafe-table', 110, 222, 34);
-    place('cafe-table', 190, 236, 34);
-    place('cafe-table', 830, 226, 34);
-    place('scooter-mint', 90, 520, 40);
-    place('scooter-red', 880, 470, 40, true);
+    for (const [x, y] of [[110, 222], [190, 236], [830, 226]]) {
+      place('cafe-table', x, y, 34);
+      solid(x, y, 36, 14);
+    }
+    this.scooters = [];
+    this.ride = undefined;
+    this.parkScooter('scooter-mint', 90, 520, false);
+    this.parkScooter('scooter-red', 880, 470, true);
+  }
+
+  // ---------- Scooters ----------
+
+  /** A parked, solid scooter (grey + colour layers like the other props). */
+  private parkScooter(key: string, x: number, y: number, flip: boolean): ParkedScooter {
+    const grey = this.add.image(x, y, `${key}-grey`).setOrigin(0.5, 1).setDepth(y).setFlipX(flip);
+    const colour = this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y + 0.1).setFlipX(flip);
+    colour.setAlpha(this.cityColour.alpha);
+    this.colourLayers.push(colour);
+    const shadow: [number, number, number] = [x, y - 2, 40];
+    this.propShadows.push(shadow);
+    const zone = this.add.zone(x, y - 7, 42, 14);
+    this.physics.add.existing(zone, true);
+    this.obstacles.add(zone);
+    const s: ParkedScooter = { key, x, y, grey, colour, zone, shadow };
+    this.scooters.push(s);
+    return s;
+  }
+
+  private removeParked(s: ParkedScooter): void {
+    s.grey.destroy();
+    s.colour.destroy();
+    this.colourLayers = this.colourLayers.filter((l) => l !== s.colour);
+    this.propShadows = this.propShadows.filter((sh) => sh !== s.shadow);
+    this.obstacles.remove(s.zone, true, true);
+    this.scooters = this.scooters.filter((x) => x !== s);
+  }
+
+  /** Parked scooter close enough to get on, if any. */
+  private nearbyScooter(): ParkedScooter | undefined {
+    const fx = this.luigi.x;
+    const fy = this.luigi.y + 18; // Luigi's feet
+    return this.scooters.find((s) => Phaser.Math.Distance.Between(fx, fy, s.x, s.y - 7) < SCOOTER.mountRange);
+  }
+
+  /** Space pressed: two quick taps next to a scooter = get on. */
+  private onSpaceTap(): void {
+    const now = this.time.now;
+    const quick = now - this.lastSpaceTap < SCOOTER.doubleTapMs;
+    this.lastSpaceTap = now;
+    if (!quick || this.ride || this.gameOver) return;
+    const s = this.nearbyScooter();
+    if (s) this.mount(s);
+  }
+
+  private mount(s: ParkedScooter): void {
+    this.removeParked(s);
+    this.ride = this.add.image(this.luigi.x, this.luigi.y, s.key).setOrigin(0.5, 1);
+    this.lastSpaceTap = 0;
+    sfx.horn();
+    popText(this, this.luigi.x, this.luigi.y - 40, 'VROOM!', '#8fd3c1', 22);
+    spray(this, this.luigi.x, this.luigi.y + 18, ['fx-dust'], { count: 6, speed: 30 });
+    this.scheduleScooter();
+  }
+
+  /** Hit while riding: the scooter takes the blow and breaks; Luigi is back on foot. */
+  private crashScooter(from?: { x: number; y: number }): void {
+    const r = this.ride;
+    if (!r) return;
+    this.ride = undefined;
+    sfx.crash();
+    this.cameras.main.shake(180, 0.012);
+    spray(this, r.x, r.y - 12, ['fx-spark', 'fx-dust', 'fx-ink'], { count: 18, speed: 70, duration: 600, spin: true });
+    r.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+    this.tweens.add({ targets: r, alpha: 0, scaleY: 0.3, y: r.y + 6, duration: 300, onComplete: () => r.destroy() });
+    if (from) {
+      const away = new Phaser.Math.Vector2(this.luigi.x - from.x, this.luigi.y - from.y).normalize();
+      this.luigi.setVelocity(away.x * HURT_KNOCKBACK, away.y * HURT_KNOCKBACK);
+      this.knockUntil = this.time.now + HURT_KNOCK_MS;
+    }
+    this.hitStop(60);
+    this.startInvulnerable();
+  }
+
+  /** A new scooter shows up later in a free spot (never more than SCOOTER.maxParked). */
+  private scheduleScooter(): void {
+    const [min, max] = SCOOTER.respawnMs;
+    this.time.delayedCall(Phaser.Math.Between(min, max), () => {
+      if (this.gameOver) return;
+      if (this.scooters.length >= SCOOTER.maxParked) return this.scheduleScooter();
+      const free = SCOOTER.spots.filter(
+        ([x, y]) =>
+          Phaser.Math.Distance.Between(x, y, this.luigi.x, this.luigi.y + 18) > 100 &&
+          this.scooters.every((s) => Phaser.Math.Distance.Between(x, y, s.x, s.y) > 60),
+      );
+      if (free.length === 0) return this.scheduleScooter();
+      const [x, y] = Phaser.Utils.Array.GetRandom(free);
+      // Every new scooter gets a random colour (different from the parked ones if possible)
+      const parked = this.scooters.map((p) => p.key);
+      const colours = Object.keys(SCOOTER_COLOURS).map((c) => `scooter-${c}`);
+      const fresh = colours.filter((k) => !parked.includes(k));
+      const key = Phaser.Utils.Array.GetRandom(fresh.length ? fresh : colours);
+      const s = this.parkScooter(key, x, y, Math.random() < 0.5);
+      for (const img of [s.grey, s.colour]) {
+        img.setScale(0);
+        this.tweens.add({ targets: img, scale: 1, duration: 300, ease: 'Back.easeOut' });
+      }
+      spray(this, x, y - 10, ['fx-dust', 'fx-spark'], { count: 8, speed: 30 });
+      sfx.horn();
+    });
+  }
+
+  /** Each frame: scooter follows Luigi; "2× SPACE" hint next to a parked one. */
+  private updateScooters(time: number): void {
+    const near = !this.ride ? this.nearbyScooter() : undefined;
+    this.scooterHint.setVisible(!!near);
+    if (near) this.scooterHint.setPosition(near.x, near.y - 44);
+
+    const r = this.ride;
+    if (!r) return;
+    const vx = this.luigi.body.velocity.x;
+    if (Math.abs(vx) > 1) this.rideRight = vx > 0;
+    const moving = this.luigi.body.velocity.lengthSq() > 1;
+    const bob = moving ? Math.round(Math.sin(time / 45)) : 0;
+    // Seat under Luigi: the scooter's seat is toward its back
+    r.setPosition(this.luigi.x + (this.rideRight ? 9 : -9), this.luigi.y + 21 + bob);
+    r.setFlipX(!this.rideRight);
+    r.setDepth(this.luigi.depth + 0.5); // in front of his legs: he's sitting in it
+    if (moving && time % 90 < 17) {
+      spray(this, r.x + (this.rideRight ? -22 : 22), r.y - 6, ['fx-dust'], { count: 1, speed: 12, duration: 300 });
+    }
   }
 
   private drawShadows(): void {
@@ -342,7 +511,8 @@ export class GameScene extends Phaser.Scene {
       Number(k.down.isDown || k.arrowDown.isDown) - Number(k.up.isDown || k.arrowUp.isDown),
     ).normalize(); // diagonal isn't faster
 
-    this.luigi.setVelocity(dir.x * PLAYER_SPEED, dir.y * PLAYER_SPEED);
+    const speed = this.ride ? PLAYER_SPEED * SCOOTER.speedMul : PLAYER_SPEED;
+    this.luigi.setVelocity(dir.x * speed, dir.y * speed);
 
     // Keyboard aim: face the direction of movement (keep last facing when standing still)
     if (this.aimMode === 'keys' && dir.lengthSq() > 0) this.aimAngle = dir.angle();
@@ -427,6 +597,44 @@ export class GameScene extends Phaser.Scene {
 
   // ---------- Enemy behaviours ----------
 
+  private walkToward(e: Body, tx: number, ty: number, speed: number): void {
+    const dir = this.avoidObstacles(e, new Phaser.Math.Vector2(tx - e.x, ty - e.y).normalize());
+    e.body.velocity.set(dir.x * speed, dir.y * speed);
+  }
+
+  /**
+   * Simple steering: if a prop is right ahead, slide along it (on the side away from its
+   * centre) instead of pushing into it.
+   */
+  private avoidObstacles(e: Body, dir: Phaser.Math.Vector2): Phaser.Math.Vector2 {
+    const ox = e.body.center.x;
+    const oy = e.body.center.y;
+    for (const z of this.obstacles.getChildren() as Phaser.GameObjects.Zone[]) {
+      const sb = z.body as Phaser.Physics.Arcade.StaticBody;
+      const r = new Phaser.Geom.Rectangle(sb.x, sb.y, sb.width, sb.height);
+      Phaser.Geom.Rectangle.Inflate(r, e.body.halfWidth + 6, e.body.halfHeight + 6);
+      const ahead = r.contains(ox + dir.x * 18, oy + dir.y * 18) || r.contains(ox + dir.x * 40, oy + dir.y * 40);
+      if (!ahead) continue;
+      const toCentre = new Phaser.Math.Vector2(sb.center.x - ox, sb.center.y - oy);
+      const tangent = new Phaser.Math.Vector2(-dir.y, dir.x);
+      const d = tangent.dot(toCentre);
+      if (d > 0 || (Math.abs(d) < 1 && (e.getData('strafe') as number) < 0)) tangent.negate();
+      return tangent.add(dir.clone().scale(0.15)).normalize();
+    }
+    return dir;
+  }
+
+  /** An enemy ran into a prop: a charging cop crashes and is dazed. */
+  private onEnemyBump(e: Body): void {
+    if (e.getData('state') !== 'charge') return;
+    e.setData({ state: 'recover', stateUntil: this.time.now + COP_CHARGE.recoverMs * 1.6 });
+    e.body.stop();
+    this.cameras.main.shake(100, 0.006);
+    spray(this, e.x, e.y - 10, ['fx-spark', 'fx-dust'], { count: 8, speed: 40, duration: 400 });
+    popText(this, e.x, e.y - 34, '★', '#ffd166', 22);
+    sfx.hit();
+  }
+
   /**
    * Cop: walk → (Luigi close) wind-up "!" → charge in a straight line → dazed → walk.
    * The charge goes where Luigi WAS at the end of the wind-up: sidestep it.
@@ -438,7 +646,7 @@ export class GameScene extends Phaser.Scene {
 
     switch (state) {
       case 'walk':
-        this.physics.moveToObject(e, this.luigi, e.getData('speed') as number);
+        this.walkToward(e, this.luigi.x, this.luigi.y, e.getData('speed') as number);
         if (dist < COP_CHARGE.range && time >= (e.getData('nextAction') as number) && e.y > STREET_TOP) {
           e.setData({ state: 'windup', stateUntil: time + COP_CHARGE.windupMs });
           e.body.stop();
@@ -496,6 +704,7 @@ export class GameScene extends Phaser.Scene {
       // In range: circle around Luigi
       dir = new Phaser.Math.Vector2(-toward.y, toward.x).scale((e.getData('strafe') as number) * 0.6);
     }
+    dir = this.avoidObstacles(e, dir);
     e.body.velocity.set(dir.x * speed, dir.y * speed);
 
     if (onScreen && dist < HOODIE_SHOUT.range && time >= (e.getData('nextAction') as number)) {
@@ -689,6 +898,12 @@ export class GameScene extends Phaser.Scene {
           sfx.tink();
         }
       });
+      this.physics.add.overlap(boss.flyers, this.obstacles, (flyer) => {
+        const f = flyer as Image;
+        if (!f.active) return;
+        spray(this, f.x, f.y, ['fx-paper'], { count: 4, speed: 20, spin: true });
+        disable(f); // hide behind the fountain!
+      });
       this.physics.add.overlap(this.pizzas, boss.flyers, (pizza, flyer) => {
         if (!(pizza as Body).active || !(flyer as Image).active) return;
         this.disable(pizza as Body);
@@ -790,6 +1005,10 @@ export class GameScene extends Phaser.Scene {
   /** Takes a life unless Luigi is invulnerable. Returns true if he was hurt. */
   private hurtLuigi(from?: { x: number; y: number }): boolean {
     if (this.gameOver || this.time.now < this.invulnerableUntil) return false;
+    if (this.ride) {
+      this.crashScooter(from); // the scooter takes the hit instead of Luigi
+      return true;
+    }
 
     this.lives--;
     const heart = this.hearts[this.lives];
@@ -816,6 +1035,12 @@ export class GameScene extends Phaser.Scene {
       return true;
     }
 
+    this.startInvulnerable();
+    return true;
+  }
+
+  /** Short invulnerability after a hit, shown by blinking. */
+  private startInvulnerable(): void {
     this.invulnerableUntil = this.time.now + INVULNERABLE_MS;
     this.tweens.add({
       targets: this.luigi,
@@ -825,7 +1050,6 @@ export class GameScene extends Phaser.Scene {
       repeat: Math.floor(INVULNERABLE_MS / 200) - 1,
       onComplete: () => this.luigi.setAlpha(1),
     });
-    return true;
   }
 
   private endGame(won: boolean): void {
@@ -847,6 +1071,16 @@ export class GameScene extends Phaser.Scene {
   private disable(obj: Body): void {
     disable(obj);
   }
+}
+
+interface ParkedScooter {
+  key: string;
+  x: number;
+  y: number;
+  grey: Phaser.GameObjects.Image;
+  colour: Phaser.GameObjects.Image;
+  zone: Phaser.GameObjects.Zone;
+  shadow: [number, number, number];
 }
 
 /** ¾ view: things lower on screen are drawn in front. */

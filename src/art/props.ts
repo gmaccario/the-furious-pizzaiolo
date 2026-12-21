@@ -14,6 +14,14 @@ export const PROP_PALETTE: Record<string, string> = {
   a: '#5fa897',
   F: '#d64545', // red scooter
   f: '#9e2b2b',
+  U: '#6cb6e8', // sky blue scooter
+  u: '#3f86b8',
+  Y: '#f4cf3c', // yellow scooter
+  y: '#c29a1c',
+  O: '#f08a3c', // orange scooter
+  o: '#b85e1f',
+  E: '#efe3c4', // cream scooter
+  e: '#bfae86',
   b: '#5a3a22', // seat leather / wood
   Q: '#55555f', // tyres
   q: '#c9ced6', // chrome
@@ -64,6 +72,21 @@ export const CAFE_TABLE = [
   '.K..K...KmmK...K..K.',
   '.K..K..KKKKKK..K..K.',
 ];
+
+/** Scooter colour variants: name → [body, body shade] palette letters. */
+export const SCOOTER_COLOURS: Record<string, [string, string]> = {
+  mint: ['A', 'a'],
+  red: ['F', 'f'],
+  sky: ['U', 'u'],
+  yellow: ['Y', 'y'],
+  orange: ['O', 'o'],
+  cream: ['E', 'e'],
+};
+
+export const scooterGrid = (colour: string): string[] => {
+  const [body, shade] = SCOOTER_COLOURS[colour];
+  return recolorGrid(SCOOTER, { A: body, a: shade });
+};
 
 export const recolorGrid = (rows: string[], map: Record<string, string>): string[] =>
   rows.map((r) => [...r].map((ch) => map[ch] ?? ch).join(''));

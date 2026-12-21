@@ -18,8 +18,9 @@ import {
   generateFountain,
   gridToBuffer,
   PROP_PALETTE,
-  recolorGrid,
   SCOOTER,
+  SCOOTER_COLOURS,
+  scooterGrid,
 } from './props';
 import {
   BLACKSHIRT,
@@ -123,8 +124,15 @@ export function registerArt(scene: Phaser.Scene): void {
   const props: [string, Uint8ClampedArray, number, number][] = [
     ['fountain-0', generateFountain(0), FOUNTAIN_W, FOUNTAIN_H],
     ['fountain-1', generateFountain(1), FOUNTAIN_W, FOUNTAIN_H],
-    ['scooter-mint', gridToBuffer(SCOOTER, PROP_PALETTE), SCOOTER[0].length, SCOOTER.length],
-    ['scooter-red', gridToBuffer(recolorGrid(SCOOTER, { A: 'F', a: 'f' }), PROP_PALETTE), SCOOTER[0].length, SCOOTER.length],
+    ...Object.keys(SCOOTER_COLOURS).map(
+      (c) =>
+        [`scooter-${c}`, gridToBuffer(scooterGrid(c), PROP_PALETTE), SCOOTER[0].length, SCOOTER.length] as [
+          string,
+          Uint8ClampedArray,
+          number,
+          number,
+        ],
+    ),
     ['cafe-table', gridToBuffer(CAFE_TABLE, PROP_PALETTE), CAFE_TABLE[0].length, CAFE_TABLE.length],
   ];
   for (const [key, px, w, h] of props) {

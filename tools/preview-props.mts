@@ -9,8 +9,7 @@ for (const [n, g] of [['SCOOTER', m.SCOOTER], ['CAFE_TABLE', m.CAFE_TABLE]] as c
 const items: [Uint8ClampedArray, number, number][] = [
   [m.generateFountain(0), m.FOUNTAIN_W, m.FOUNTAIN_H],
   [m.generateFountain(1), m.FOUNTAIN_W, m.FOUNTAIN_H],
-  [m.gridToBuffer(m.SCOOTER, m.PROP_PALETTE), m.SCOOTER[0].length, m.SCOOTER.length],
-  [m.gridToBuffer(m.recolorGrid(m.SCOOTER, { A: 'F', a: 'f' }), m.PROP_PALETTE), m.SCOOTER[0].length, m.SCOOTER.length],
+  ...Object.keys(m.SCOOTER_COLOURS).map((c: string) => [m.gridToBuffer(m.scooterGrid(c), m.PROP_PALETTE), m.SCOOTER[0].length, m.SCOOTER.length] as [Uint8ClampedArray, number, number]),
   [m.gridToBuffer(m.CAFE_TABLE, m.PROP_PALETTE), m.CAFE_TABLE[0].length, m.CAFE_TABLE.length],
 ];
 const S = 6, CELL = 62, LW = CELL * items.length, LH = CELL * 2;
