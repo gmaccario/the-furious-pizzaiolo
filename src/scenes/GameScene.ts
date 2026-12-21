@@ -327,7 +327,6 @@ export class GameScene extends Phaser.Scene {
     this.vehicles = [];
     this.ride = undefined;
     this.parkVehicle('scooter', 'scooter-mint', 60, 430, false);
-    this.parkVehicle('scooter', 'scooter-red', 880, 470, true);
     this.parkVehicle('car', 'car-navy', 830, 335, true);
   }
 
