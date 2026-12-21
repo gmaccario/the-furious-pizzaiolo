@@ -75,6 +75,67 @@ export const MILAN: LevelDef = {
     exposed: 'buffone.exposed',
     shouts: numberedKeys('buffone.shout.', 15),
   },
-  intro: { heading: 'story.milan.heading', letter: 'story.milan.letter' },
+  story: [
+    {
+      photo: 'piazza-rome',
+      cropY: 40,
+      caption: 'story.milan.1',
+      sprites: [
+        { key: 'luigi-down-0', x: 300, y: 292, scale: 1.5 },
+        { key: 'pigeon', x: 170, y: 230, scale: 1.5 },
+        { key: 'pigeon', x: 430, y: 240, scale: 1.5 },
+        { key: 'pigeon', x: 240, y: 150, scale: 1.5 },
+        { key: 'pigeon', x: 380, y: 130, scale: 1.5 },
+      ],
+    },
+    {
+      photo: 'piazza-milan',
+      cropY: 40,
+      caption: 'story.milan.2',
+      sprites: [
+        { key: 'tram', x: 420, y: 262 },
+        { key: 'luigi-down-0', x: 120, y: 292, scale: 1.4 },
+        { key: 'cugino-down-0', x: 190, y: 292, scale: 1.4 },
+      ],
+    },
+    {
+      photo: 'piazza-milan-grey',
+      cropY: 40,
+      caption: 'story.milan.3',
+      fog: true,
+      sprites: [
+        { key: 'metro-grey', x: 480, y: 262 },
+        { key: 'greenshirt-down-0', x: 130, y: 288, scale: 1.3 },
+        { key: 'greenshirt-down-1', x: 220, y: 294, scale: 1.3 },
+        { key: 'greenshirt-side-0', x: 330, y: 286, scale: 1.3, flip: true },
+      ],
+    },
+    {
+      photo: 'piazza-milan-grey',
+      cropY: 40,
+      caption: 'story.milan.4',
+      sprites: [
+        { key: 'balloon-0', x: 190, y: 110 },
+        { key: 'balloon-1', x: 410, y: 100 },
+        { key: 'balloon-2', x: 240, y: 80 },
+        { key: 'buffone-shout-0', x: 300, y: 230, scale: 1.3 },
+        { key: 'greenshirt-down-0', x: 110, y: 292, scale: 1.2 },
+        { key: 'greenshirt-down-2', x: 490, y: 292, scale: 1.2 },
+      ],
+    },
+    {
+      photo: 'piazza-milan-grey',
+      cropY: 40,
+      caption: 'story.milan.5',
+      sprites: [
+        { key: 'luigi-down-0', x: 300, y: 292, scale: 2.5 },
+        { key: 'pizza', x: 200, y: 200, scale: 1.5 },
+        { key: 'pizza', x: 400, y: 200, scale: 1.5 },
+        { key: 'pizza', x: 180, y: 268, scale: 1.5 },
+        { key: 'pizza', x: 420, y: 268, scale: 1.5 },
+        { key: 'pizza', x: 300, y: 120, scale: 1.5 },
+      ],
+    },
+  ],
   winSubtitle: 'win.subtitle.milan',
 };

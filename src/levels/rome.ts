@@ -50,7 +50,58 @@ export const ROME: LevelDef = {
     rearm: 'bufala.rearm',
     shouts: numberedKeys('bufala.shout.', 15),
   },
-  intro: { heading: 'story.rome.heading', letter: 'story.rome.letter' },
+  story: [
+    {
+      photo: 'story-calabria',
+      caption: 'story.rome.1',
+      sprites: [
+        { key: 'luigi-side-0', x: 356, y: 292, scale: 1.5 },
+      ],
+    },
+    {
+      photo: 'story-pizzeria',
+      caption: 'story.rome.2',
+      sign: 'IL MAGNA MAGNA',
+      sprites: [
+        { key: 'luigi-down-0', x: 250, y: 292, scale: 1.5 },
+        { key: 'cugino-down-0', x: 340, y: 292, scale: 1.5 },
+      ],
+    },
+    {
+      photo: 'story-posters',
+      caption: 'story.rome.3',
+      posters: ['story.poster.1', 'story.poster.2', 'story.poster.3'],
+      sprites: [
+        { key: 'luigi-up-0', x: 300, y: 298, scale: 1.5 },
+      ],
+    },
+    {
+      photo: 'piazza-rome-grey',
+      cropY: 40,
+      caption: 'story.rome.4',
+      sprites: [
+        { key: 'bufala-body', x: 300, y: 262 },
+        { key: 'bufala-shout-0', x: 300, y: 242 },
+        { key: 'blackshirt-down-0', x: 140, y: 288, scale: 1.2 },
+        { key: 'tattoo-down-0', x: 230, y: 294, scale: 1.2 },
+        { key: 'hoodie-down-0', x: 370, y: 290, scale: 1.2 },
+        { key: 'blackshirt-down-1', x: 460, y: 288, scale: 1.2 },
+      ],
+    },
+    {
+      photo: 'piazza-rome-grey',
+      cropY: 40,
+      caption: 'story.rome.5',
+      sprites: [
+        { key: 'luigi-down-0', x: 300, y: 292, scale: 2.5 },
+        { key: 'pizza', x: 200, y: 200, scale: 1.5 },
+        { key: 'pizza', x: 400, y: 200, scale: 1.5 },
+        { key: 'pizza', x: 180, y: 268, scale: 1.5 },
+        { key: 'pizza', x: 420, y: 268, scale: 1.5 },
+        { key: 'pizza', x: 300, y: 120, scale: 1.5 },
+      ],
+    },
+  ],
   winSubtitle: 'win.subtitle',
   next: 'milan',
 };

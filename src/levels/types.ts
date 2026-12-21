@@ -79,6 +79,30 @@ export interface BossDef {
 }
 
 /** Everything that makes a level different. The rules of play are the same for every level. */
+/** A sprite placed on a story snapshot: photo px (600 × 300), feet at (x, y). */
+export interface StorySprite {
+  key: string;
+  x: number;
+  y: number;
+  scale?: number;
+  flip?: boolean;
+}
+
+/** One snapshot of the story: a photo (with sprites, sign, posters, fog on it) and its caption. */
+export interface StorySnap {
+  /** Texture of the photo: a story backdrop or a city background (cropped to 2:1). */
+  photo: string;
+  /** For city backgrounds: texture px cut off the top before the 2:1 crop. */
+  cropY?: number;
+  caption: TextKey;
+  sprites?: StorySprite[];
+  /** Text painted on the shop sign (the pizzeria). */
+  sign?: string;
+  /** Slogans for the election boards, repeated along them. */
+  posters?: TextKey[];
+  fog?: boolean;
+}
+
 export interface LevelDef {
   id: LevelId;
   name: TextKey;
@@ -95,8 +119,8 @@ export interface LevelDef {
   /** Extra places racists come into the square from, besides the screen edges (Milan's metro). */
   entrances?: Entrances;
   boss: BossDef;
-  /** The postcard Luigi sends home before the level (see StoryScene): front heading, letter. */
-  intro: { heading: TextKey; letter: TextKey };
+  /** The snapshots Luigi sends home before the level (see StoryScene), in order. */
+  story: StorySnap[];
   /** Subtitle of the "level complete" screen. */
   winSubtitle: TextKey;
   next?: LevelId;

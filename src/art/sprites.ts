@@ -419,6 +419,9 @@ export const HOODIE = outfit(HOODIE_TORSO);
 export const BLACKSHIRT = outfit(BLACKSHIRT_TORSO);
 export const TATTOO = outfit(TATTOO_TORSO);
 /** Camicie verdi: the black shirt's cut, in green, under a horned helmet. */
+/** Luigi's cugino: same pizzaiolo, blue bandana and neckerchief (story snapshots). */
+export const CUGINO = recolor(LUIGI, { R: 'U', r: 'Z' });
+
 export const GREENSHIRT = recolor(outfit(BLACKSHIRT_TORSO, HORNED_HELMET), { N: 'A', n: 'a' });
 /** Swap palette characters across every frame of a character. */
 function recolor(art: CharacterArt, map: Record<string, string>): CharacterArt {

@@ -1,114 +1,180 @@
 import Phaser from 'phaser';
 import { music, sfx } from '../audio';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { t } from '../i18n';
-import { currentLevel } from '../levels';
+import { t, type TextKey } from '../i18n';
+import { currentLevel, type StorySnap } from '../levels';
 import { addText } from '../ui';
 
-/** The postcard, centred on the table (screen px). */
-const CARD = { w: 860, h: 470 };
-/** The letter's column on the back of the card, and how fast it is written. */
-const LETTER = { x: 34, y: 24, wrap: 30, lineGap: 3 }; // up to 22 lines fit
-const TYPE_CHARS_PER_S = 45;
-const FRONT_MS = 2600;
-const INK = '#23368a';
-const PAPER = 0xf4ecd8;
-
-type Step = 'front' | 'writing' | 'done';
+/** The photo inside each snapshot (screen px), and the white frame around it. */
+const PHOTO = { w: 600, h: 300 };
+const FRAME = { side: 16, caption: 100 };
+const CARD = { w: PHOTO.w + FRAME.side * 2, h: FRAME.side + PHOTO.h + FRAME.caption };
+/** Caption: characters per line (the pixel font is monospace, 16 px). */
+const CAPTION_WRAP = 36;
+const DEAL_MS = 450;
+/** Older snapshots left visible underneath the current one. */
+const PILE = 2;
 
 /**
- * The story before each city, as a postcard Luigi sends home: on a pizzeria tablecloth, the
- * front ("Saluti da Roma!" over the city's square) flips over and his letter to Mamma writes
- * itself out, next to a stamp, a postmark and her address. A key or click moves on one step:
- * flip → finish the letter → play.
+ * The story before each city, told in snapshots Luigi sends home: dealt one at a time onto a
+ * pizzeria tablecloth, each a photo of exactly what its caption says. The current snapshot is
+ * always straight, with a big dark caption, so it reads well; the older ones tilt away in a pile.
+ * A key or click: next snapshot (or land the one sliding in) → after the last, play.
  */
 export class StoryScene extends Phaser.Scene {
-  private step: Step = 'front';
-  private front!: Phaser.GameObjects.Container;
-  private back!: Phaser.GameObjects.Container;
-  private letter!: Phaser.GameObjects.Text;
-  private fullText = '';
-  private typed = 0;
+  private snaps: StorySnap[] = [];
+  private index = -1;
+  private pile: Phaser.GameObjects.Container[] = [];
+  private dealing?: Phaser.Tweens.Tween;
   private hint!: Phaser.GameObjects.Text;
+  private leaving = false;
 
   constructor() {
     super('Story');
   }
 
   create(): void {
-    this.step = 'front';
-    this.typed = 0;
+    this.snaps = currentLevel().story;
+    this.index = -1;
+    this.pile = [];
+    this.leaving = false;
     music.stop();
-    const level = currentLevel();
+    sfx.storyJingle();
     this.drawTablecloth();
-    this.front = this.buildFront(level.background, t(level.intro.heading));
-    this.back = this.buildBack(level.name);
-    this.back.setVisible(false).setScale(0, 1);
-    this.fullText = wrap(t(level.intro.letter), LETTER.wrap).join('\n');
 
-    // The card slides onto the table
-    this.front.setY(GAME_HEIGHT + CARD.h).setAngle(-6);
-    this.tweens.add({ targets: this.front, y: GAME_HEIGHT / 2, angle: -2, duration: 700, ease: 'Back.easeOut' });
-    sfx.postcard();
-    this.time.delayedCall(FRONT_MS, () => this.step === 'front' && this.flip());
-
-    this.hint = addText(this, GAME_WIDTH - 10, GAME_HEIGHT - 10, t('story.skip'), 8, '#ffffff').setOrigin(1, 1);
+    this.hint = addText(this, GAME_WIDTH - 10, GAME_HEIGHT - 8, '', 8, '#ffffff').setOrigin(1, 1).setDepth(10);
     this.hint.setStroke('#000000', 3);
-    this.tweens.add({ targets: this.hint, alpha: 0.4, duration: 700, yoyo: true, repeat: -1 });
 
-    // One step per key / click (after a moment, so the key that started the game doesn't count)
-    this.time.delayedCall(500, () => {
+    this.deal();
+    // After a moment, so the key that started the game doesn't skip the first snapshot
+    this.time.delayedCall(400, () => {
       this.input.keyboard!.on('keydown', (e: KeyboardEvent) => !e.repeat && this.next());
       this.input.on('pointerdown', () => this.next());
     });
   }
 
-  update(_time: number, delta: number): void {
-    if (this.step !== 'writing') return;
-    const before = Math.floor(this.typed);
-    this.typed = Math.min(this.fullText.length, this.typed + (delta / 1000) * TYPE_CHARS_PER_S);
-    const now = Math.floor(this.typed);
-    if (now === before) return;
-    this.letter.setText(this.fullText.slice(0, now));
-    if (now % 3 === 0 && this.fullText[now - 1] !== ' ') sfx.penTick();
-    if (now >= this.fullText.length) this.step = 'done';
-  }
-
   private next(): void {
-    if (this.step === 'front') this.flip();
-    else if (this.step === 'writing') {
-      this.typed = this.fullText.length;
-      this.letter.setText(this.fullText);
-      this.step = 'done';
-    } else this.play();
+    if (this.leaving) return;
+    if (this.dealing?.isPlaying()) {
+      this.dealing.complete(); // land it now
+      return;
+    }
+    if (this.index + 1 < this.snaps.length) this.deal();
+    else this.play();
   }
 
-  /** Turn the card over: squash the front to nothing, then open the back. */
-  private flip(): void {
-    this.step = 'writing';
-    this.tweens.killTweensOf(this.front);
-    sfx.flip();
-    this.tweens.add({
-      targets: this.front,
-      scaleX: 0,
-      duration: 180,
-      ease: 'Sine.easeIn',
-      onComplete: () => {
-        this.front.setVisible(false);
-        this.back.setVisible(true);
-        this.tweens.add({ targets: this.back, scaleX: 1, duration: 180, ease: 'Sine.easeOut' });
-      },
+  /** Push the current snapshot onto the pile and slide the next one in, straight. */
+  private deal(): void {
+    this.index++;
+    const top = this.pile[this.pile.length - 1];
+    if (top) {
+      const side = this.index % 2 ? 1 : -1;
+      this.tweens.add({
+        targets: top,
+        angle: side * Phaser.Math.Between(4, 7),
+        x: GAME_WIDTH / 2 + side * 26,
+        scale: 0.94,
+        duration: DEAL_MS,
+      });
+    }
+    while (this.pile.length > PILE) this.pile.shift()!.destroy();
+
+    const card = this.buildCard(this.snaps[this.index]);
+    this.pile.push(card);
+    card.setPosition(GAME_WIDTH + CARD.w, GAME_HEIGHT / 2 + 60).setAngle(14);
+    this.dealing = this.tweens.add({
+      targets: card,
+      x: GAME_WIDTH / 2,
+      y: Math.round(GAME_HEIGHT / 2 - 6),
+      angle: 0,
+      duration: DEAL_MS,
+      ease: 'Cubic.easeOut',
     });
+    sfx.cardDeal();
+    this.hint.setText(`${t('story.skip')}   ${this.index + 1}/${this.snaps.length}`);
   }
 
   private play(): void {
-    this.step = 'done';
-    this.input.removeAllListeners();
+    this.leaving = true;
     this.cameras.main.fadeOut(350, 0, 0, 0);
     this.time.delayedCall(370, () => this.scene.start('Game'));
   }
 
   // ---------- Drawing ----------
+
+  /** One snapshot: white frame, the photo with what's on it, the caption underneath. */
+  private buildCard(snap: StorySnap): Phaser.GameObjects.Container {
+    const top = -CARD.h / 2;
+    const px = -PHOTO.w / 2; // photo's top-left, relative to the card's centre
+    const py = top + FRAME.side;
+    const parts: Phaser.GameObjects.GameObject[] = [
+      this.add.rectangle(8, 10, CARD.w, CARD.h, 0x000000, 0.3), // shadow on the table
+      this.add.rectangle(0, 0, CARD.w, CARD.h, 0xfbf9f3).setStrokeStyle(2, 0xcfc7b6),
+    ];
+
+    // The photo: scaled to the photo's width and cut to 2:1 (city backgrounds are 16:9)
+    const photo = this.add.image(px, py, snap.photo).setOrigin(0);
+    const scale = PHOTO.w / photo.width;
+    const cropY = snap.cropY ?? 0;
+    photo.setScale(scale).setCrop(0, cropY, photo.width, PHOTO.h / scale);
+    photo.setY(py - cropY * scale);
+    parts.push(photo);
+
+    if (snap.sign) parts.push(addText(this, 0, py + 36, snap.sign, 16, '#ffd166').setOrigin(0.5));
+    if (snap.posters) parts.push(...this.posters(snap.posters, px, py));
+    for (const s of snap.sprites ?? []) {
+      const img = this.add.image(px + s.x, py + s.y, s.key).setOrigin(0.5, 1);
+      parts.push(img.setScale(s.scale ?? 1).setFlipX(s.flip ?? false));
+    }
+    if (snap.fog) parts.push(this.fog(px, py));
+    parts.push(this.add.rectangle(px, py, PHOTO.w, PHOTO.h).setOrigin(0).setStrokeStyle(2, 0x3a3630)); // photo edge
+
+    // The caption: big, dark, centred in the white strip under the photo
+    const strip = py + PHOTO.h;
+    const caption = addText(this, 0, Math.round((strip + CARD.h / 2) / 2), wrap(t(snap.caption), CAPTION_WRAP).join('\n'), 16, '#1b1b1f');
+    parts.push(caption.setOrigin(0.5).setAlign('center').setLineSpacing(10));
+
+    return this.add.container(0, 0, parts);
+  }
+
+  /** Election posters on the green boards: the slogans repeated along the six frames. */
+  private posters(slogans: TextKey[], px: number, py: number): Phaser.GameObjects.GameObject[] {
+    const colours = [0x1d4e89, 0xe76f51, 0x6a4c93];
+    const frames = [68, 138, 208, 328, 398, 468]; // frames on the boards (photo px): 64 × 160 from y 44
+    const out: Phaser.GameObjects.GameObject[] = [];
+    frames.forEach((fx, i) => {
+      const k = i % slogans.length;
+      const x = px + fx + 32;
+      out.push(this.add.rectangle(x, py + 124, 60, 156, colours[k]));
+      out.push(this.add.rectangle(x, py + 124, 52, 148).setStrokeStyle(2, 0xffffff, 0.8));
+      const text = addText(this, x, py + 100, t(slogans[k]), 8, '#ffffff').setOrigin(0.5).setAlign('center').setLineSpacing(6);
+      if (text.width > 48) text.setScale(48 / text.width);
+      out.push(text);
+      // A tick in a box: "vote here!"
+      const g = this.add.graphics();
+      g.lineStyle(2, 0xffffff).strokeRect(x - 12, py + 150, 24, 24);
+      g.lineStyle(4, 0xffd166).beginPath();
+      g.moveTo(x - 8, py + 160).lineTo(x - 2, py + 168).lineTo(x + 12, py + 146).strokePath();
+      out.push(g);
+    });
+    return out;
+  }
+
+  /** Milan's nebbia over the photo: soft banks of grey-white. */
+  private fog(px: number, py: number): Phaser.GameObjects.Graphics {
+    const g = this.add.graphics();
+    g.fillStyle(0xdfe3e8, 0.28).fillRect(px, py, PHOTO.w, PHOTO.h);
+    const rand = new Phaser.Math.RandomDataGenerator(['nebbia']);
+    for (let i = 0; i < 14; i++) {
+      const w = rand.between(140, 260);
+      const h = rand.between(40, 80);
+      // Keep each bank inside the photo
+      const x = Phaser.Math.Clamp(px + rand.between(0, PHOTO.w), px + w / 2, px + PHOTO.w - w / 2);
+      const y = Phaser.Math.Clamp(py + rand.between(60, PHOTO.h), py + h / 2, py + PHOTO.h - h / 2);
+      g.fillStyle(0xe8ebef, 0.22 + rand.frac() * 0.2).fillEllipse(x, y, w, h);
+    }
+    return g;
+  }
 
   /** Red-and-white checks, like every pizzeria table. */
   private drawTablecloth(): void {
@@ -124,90 +190,20 @@ export class StoryScene extends Phaser.Scene {
     for (let k = S / 2; k < GAME_WIDTH; k += S) g.fillRect(k - 1, 0, 2, GAME_HEIGHT);
     for (let k = S / 2; k < GAME_HEIGHT; k += S) g.fillRect(0, k - 1, GAME_WIDTH, 2);
   }
-
-  /** The picture side: the city's square, a white border, big retro "SALUTI DA …" letters. */
-  private buildFront(background: string, heading: string): Phaser.GameObjects.Container {
-    const { w, h } = CARD;
-    const border = this.add.rectangle(0, 0, w, h, 0xfbf7ee).setStrokeStyle(2, 0x9c917e);
-    const photo = this.add.image(0, 0, background).setDisplaySize(w - 28, h - 28);
-    const title = addText(this, 0, -h / 2 + 70, heading, 32, '#ffd166').setOrigin(0.5);
-    title.setStroke('#a8203a', 10).setShadow(4, 4, '#1b1b1f', 0, true, true);
-    return this.add.container(GAME_WIDTH / 2, GAME_HEIGHT / 2, [this.shadow(), border, photo, title]);
-  }
-
-  /** The writing side: letter on the left, stamp, postmark and address on the right. */
-  private buildBack(cityName: Parameters<typeof t>[0]): Phaser.GameObjects.Container {
-    const { w, h } = CARD;
-    const left = -w / 2;
-    const top = -h / 2;
-    const paper = this.add.rectangle(0, 0, w, h, PAPER).setStrokeStyle(2, 0x9c917e);
-    const divider = this.add.rectangle(left + w * 0.62, 0, 2, h - 60, 0xb9ae98);
-    this.letter = addText(this, left + LETTER.x, top + LETTER.y, '', 16, INK).setLineSpacing(LETTER.lineGap);
-
-    // Stamp: perforated edge, a pizza, the value
-    const sx = w / 2 - 70;
-    const sy = top + 78;
-    const stampEdge = this.add.rectangle(sx, sy, 86, 104, 0xffffff).setStrokeStyle(2, 0xd8cfbd);
-    const stampInk = this.add.rectangle(sx, sy, 72, 90, 0x2a9d8f);
-    const pizza = this.add.image(sx, sy - 6, 'pizza').setScale(2.6);
-    const value = addText(this, sx, sy + 32, 'L. 500', 8, '#ffffff').setOrigin(0.5);
-    // Postmark: two rings with the city, a few wavy cancel lines
-    const pm = this.add.graphics();
-    pm.lineStyle(2, 0x3d3d55, 0.75).strokeCircle(sx - 62, sy + 22, 34).strokeCircle(sx - 62, sy + 22, 24);
-    for (let i = 0; i < 4; i++) {
-      const y = sy + 6 + i * 10;
-      pm.beginPath();
-      for (let x = 0; x <= 90; x += 6) pm.lineTo(sx - 20 + x, y + Math.sin(x / 9) * 3);
-      pm.strokePath();
-    }
-    const pmCity = addText(this, sx - 62, sy + 22, t(cityName).toUpperCase(), 8, '#3d3d55').setOrigin(0.5).setAlpha(0.8);
-
-    // Address on ruled lines
-    const ax = left + w * 0.62 + 26;
-    const rules = this.add.graphics().lineStyle(1, 0xb9ae98);
-    for (let i = 0; i < 3; i++) rules.lineBetween(ax, top + 270 + i * 44, w / 2 - 26, top + 270 + i * 44);
-    const address = addText(this, ax + 4, top + 248, t('story.address'), 16, INK).setLineSpacing(28);
-
-    return this.add.container(GAME_WIDTH / 2, GAME_HEIGHT / 2, [
-      this.shadow(),
-      paper,
-      divider,
-      this.letter,
-      stampEdge,
-      stampInk,
-      pizza,
-      value,
-      pm,
-      pmCity,
-      rules,
-      address,
-    ]).setAngle(1.5);
-  }
-
-  /** Soft shadow under the card. */
-  private shadow(): Phaser.GameObjects.Rectangle {
-    return this.add.rectangle(10, 12, CARD.w, CARD.h, 0x000000, 0.3);
-  }
 }
 
-/** Word-wrap to `width` characters (the pixel font is monospace), keeping blank lines. */
+/** Word-wrap to `width` characters (the pixel font is monospace). */
 export function wrap(text: string, width: number): string[] {
   const rows: string[] = [];
-  for (const paragraph of text.split('\n')) {
-    if (paragraph.trim() === '') {
-      rows.push('');
-      continue;
+  let row = '';
+  for (const word of text.split(/\s+/)) {
+    if (row && row.length + 1 + word.length > width) {
+      rows.push(row);
+      row = word;
+    } else {
+      row = row ? `${row} ${word}` : word;
     }
-    let row = '';
-    for (const word of paragraph.split(/\s+/)) {
-      if (row && row.length + 1 + word.length > width) {
-        rows.push(row);
-        row = word;
-      } else {
-        row = row ? `${row} ${word}` : word;
-      }
-    }
-    rows.push(row);
   }
+  if (row) rows.push(row);
   return rows;
 }

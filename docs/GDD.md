@@ -174,22 +174,25 @@ Synthesised in code (Web Audio). Music: an original chiptune **tarantella** in A
 mandolin-like tremolo lead; the boss gets a faster, darker version. Effects for throws, hits,
 defeats, rips, the boss's scream, slam warning and impact, jingles. Mute with M (remembered).
 
-## 6a. Postcards home ✅
+## 6a. The story: snapshots home ✅
 
 Before each city (from the menu, or when moving on to the next city; not on a retry, not with
-`?boss`), Luigi's postcard to his mamma lands on a red-and-white pizzeria tablecloth. The front
-says **SALUTI DA ROMA! / SALUTI DA MILANO!** over the city's square; it flips over and his letter
-writes itself out in blue ink, next to a pizza stamp, a postmark and Mamma's address in Calabria.
-Mandolin jingle, pen ticks. A key or click: flip → finish the letter → play.
+`?boss`), the story is told in **snapshots Luigi sends home**, dealt one at a time onto a
+red-and-white pizzeria tablecloth. Each photo shows exactly what its caption says; the caption is
+one or two short sentences, big and dark on the white frame, and the current snapshot is always
+straight (older ones tilt away in a pile). A key or click: next snapshot → after the last, play.
 
-- **Rome:** his cugino got him a job at the pizzeria *Il Magna Magna* ("everybody eats, nobody
-  pays the bill"); he voted for those who promised safe streets and "Italians first"; they lied,
-  prices doubled, the racists fill the piazzas behind Lady Bufala.
-- **Milan:** Rome is free but his pockets are empty; his cugino found him a better job in Milan;
-  fog, and the racists are there too in new clothes: camicie verdi up from the metro, led by the
-  Court Jester. "The ovens are hot. Kisses to Nonna."
+| # | Rome | Milan |
+|---|------|-------|
+| 1 | Calabria: Luigi at the little train by the sea, off to Rome | Rome in colour again, pigeons (the freed racists); his pockets are empty |
+| 2 | The pizzeria **Il Magna Magna** with his cugino: "everybody eats, nobody pays" | Milan with the tram: his cugino found him a better-paid job |
+| 3 | Election boards: *Safe streets! Lower prices! We fix it all!* He believes it, votes | In the fog, the camicie verdi up from the metro |
+| 4 | They lied: the grey piazza, the racists and Lady Bufala | Their boss, the Court Jester, with balloons |
+| 5 | *Basta!* Luigi with his pizzas | "The ovens are hot." |
 
-Texts: `story.*` in the locales; each level points to its own in `intro`.
+The slogans are generic on purpose: no real party's slogans ("Prima gli italiani" is one).
+Backdrops: `art/story.ts` (Calabrian coast, pizzeria, poster boards); the rest is the game's own
+art. Snapshots are data: `story` in each level; captions `story.*` in the locales.
 
 ## 6b. Milan (built)
 

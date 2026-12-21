@@ -53,6 +53,7 @@ import { CHILI, GARLIC, MOKA, POWERUP_PALETTE } from './powerups';
 import { AUTO_BLU, CAFE_TABLE, CAR_COLOURS, carGrid, PROP_PALETTE, SCOOTER, SCOOTER_COLOURS, scooterGrid } from './props';
 import {
   BLACKSHIRT,
+  CUGINO,
   GREENSHIRT,
   BUBBLE,
   characterFrame,
@@ -67,6 +68,7 @@ import {
   TATTOO,
   type Facing,
 } from './sprites';
+import { generateCalabria, generatePizzeria, generatePosterBoard, SNAP_H, SNAP_W } from './story';
 
 /**
  * Turns all the art data of src/art into Phaser textures and animations. Called once, by BootScene.
@@ -85,6 +87,7 @@ export function registerArt(scene: Phaser.Scene): void {
   registerItems(scene);
   registerCities(scene);
   registerProps(scene);
+  registerStory(scene);
   registerLadyBufala(scene);
   registerIlBuffone(scene);
   bufferTexture(scene, 'core', generateCore(), CORE_SIZE, CORE_SIZE);
@@ -143,6 +146,7 @@ const FACINGS: Facing[] = ['down', 'up', 'side'];
 function registerCharacters(scene: Phaser.Scene): void {
   const characters = [
     ['luigi', LUIGI],
+    ['cugino', CUGINO],
     ['hoodie', HOODIE],
     ['blackshirt', BLACKSHIRT],
     ['tattoo', TATTOO],
@@ -191,6 +195,13 @@ function registerCities(scene: Phaser.Scene): void {
   for (const [key, art] of Object.entries(CITY_BACKGROUNDS)) {
     colourAndGrey(scene, key, generatePiazza(art), PIAZZA_W, PIAZZA_H);
   }
+}
+
+/** Backdrops of the story snapshots (StoryScene). */
+function registerStory(scene: Phaser.Scene): void {
+  bufferTexture(scene, 'story-calabria', generateCalabria(), SNAP_W, SNAP_H);
+  bufferTexture(scene, 'story-pizzeria', generatePizzeria(), SNAP_W, SNAP_H);
+  bufferTexture(scene, 'story-posters', generatePosterBoard(), SNAP_W, SNAP_H);
 }
 
 function registerProps(scene: Phaser.Scene): void {

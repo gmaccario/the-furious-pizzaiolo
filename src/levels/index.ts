@@ -3,7 +3,7 @@ import { MILAN } from './milan';
 import { ROME } from './rome';
 import type { LevelDef, LevelId } from './types';
 
-export type { CrossingDef, EnemyMix, LevelDef, LevelId, PropPlacement, SolidBox } from './types';
+export type { CrossingDef, EnemyMix, LevelDef, LevelId, PropPlacement, SolidBox, StorySnap } from './types';
 
 /** All levels, in play order. */
 export const LEVELS: Record<LevelId, LevelDef> = {
@@ -40,8 +40,8 @@ export function skipToBoss(): boolean {
 }
 
 /**
- * Scene that starts a level freshly entered (from the menu or the previous city): Luigi's
- * postcard home, unless the address skips straight to the boss (then straight to the game).
+ * Scene that starts a level freshly entered (from the menu or the previous city): the story
+ * snapshots, unless the address skips straight to the boss (then straight to the game).
  */
 export function levelEntryScene(): 'Story' | 'Game' {
   return progress.skipToBoss ? 'Game' : 'Story';

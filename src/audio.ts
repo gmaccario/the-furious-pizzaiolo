@@ -276,21 +276,17 @@ export const sfx = {
       tone({ type: 'sawtooth', freq: 415, dur: 0.17, vol: 0.05, at, filter: 1400 });
     }
   },
-  /** The postcard lands on the table: a little mandolin tremolo phrase (A minor). */
-  postcard(): void {
+  /** The story begins: a little mandolin tremolo phrase (A minor). */
+  storyJingle(): void {
     const phrase: [number, number, number][] = [[69, 0, 0.3], [72, 0.3, 0.3], [76, 0.6, 0.3], [74, 0.9, 0.3], [72, 1.2, 0.6]];
     for (const [n, at, dur] of phrase) {
       const freq = 440 * 2 ** ((n - 69) / 12);
       for (let k = 0; k < dur / 0.06; k++) tone({ type: 'triangle', freq, dur: 0.05, vol: 0.06, at: at + k * 0.06 }); // tremolo
     }
   },
-  /** The card turns over. */
-  flip(): void {
-    noise({ dur: 0.18, vol: 0.1, type: 'bandpass', freq: 3000, to: 900, q: 1.5 });
-  },
-  /** Pen scratching on the card. */
-  penTick(): void {
-    noise({ dur: 0.025, vol: 0.05, type: 'highpass', freq: 4000 });
+  /** A photo is dealt onto the table. */
+  cardDeal(): void {
+    noise({ dur: 0.16, vol: 0.09, type: 'bandpass', freq: 2600, to: 800, q: 1.5 });
   },
   /** Rome's motorcade is coming: a two-tone siren. */
   siren(): void {

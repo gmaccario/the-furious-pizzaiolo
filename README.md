@@ -184,13 +184,14 @@ src/
     bosses/common.ts    Boss moods, glowing weak spot
     bosses/ladyBufala.ts  Head, body, tentacles, posters, flyers
     bosses/ilBuffone.ts   Clown-fish, balloons, pie
+    story.ts              Backdrops of the story snapshots (Calabria, pizzeria, election boards)
     textures.ts         Turns all the art into Phaser textures and animations (at boot)
   hud/
     BossHealthBar.ts    Boss name, HP and armour icons
   scenes/
     BootScene.ts        Builds all textures
     MenuScene.ts        Title screen
-    StoryScene.ts       Luigi's postcard home (the story so far) before each city
+    StoryScene.ts       The story before each city, as snapshots Luigi sends home
     GameScene.ts        Starts a Game, keys, pause
     PauseScene.ts       Pause overlay
     GameOverScene.ts    Game over / level complete / next level
