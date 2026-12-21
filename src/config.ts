@@ -33,9 +33,9 @@ export const SCOOTER = {
   maxParked: 2,
   // Free spots where a new scooter can appear [x, y (base)]
   spots: [
-    [90, 520],
+    [60, 430],
     [880, 470],
-    [300, 515],
+    [340, 520],
     [690, 525],
     [60, 330],
     [910, 320],

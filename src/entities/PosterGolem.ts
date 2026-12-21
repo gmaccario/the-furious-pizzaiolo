@@ -92,6 +92,8 @@ export class PosterGolem {
   exposed = false;
   dead = false;
   private entering = true;
+  /** Screen rects of the props: the boss (head + tentacles) is pushed out of them. */
+  avoid: () => Phaser.Geom.Rectangle[] = () => [];
   private nextThrow = 0;
   private nextSummon = 0;
   private exposureId = 0;
@@ -144,6 +146,30 @@ export class PosterGolem {
     return Math.min(BOSS_HP - this.hp, BOSS_SPEED.length - 1);
   }
 
+  /** Props are solid for the boss too: slide her sideways out of any prop she overlaps. */
+  private keepOutOfProps(): void {
+    const s = this.sprite;
+    const halfW = 58;
+    const top = 56; // head above the sprite centre
+    const bottom = BODY_OFFSET_Y + 34; // tentacle tips below it
+    const footprint = (x: number) => new Phaser.Geom.Rectangle(x - halfW, s.y - top, halfW * 2, top + bottom);
+    let x = s.x;
+    for (const r of this.avoid()) {
+      if (!Phaser.Geom.Rectangle.Overlaps(footprint(x), r)) continue;
+      const left = r.x - halfW - 1;
+      const right = r.right + halfW + 1;
+      const canLeft = left > halfW;
+      const canRight = right < this.scene.scale.width - halfW;
+      // Nearest free side that stays on screen
+      if (canLeft && (!canRight || x - left < right - x)) x = left;
+      else x = right;
+    }
+    if (x !== s.x) {
+      s.body.reset(x, s.y);
+      this.followBody();
+    }
+  }
+
   update(time: number): void {
     if (this.dead) {
       if (this.sprite.active) this.followBody(); // tentacles keep flailing while it shakes apart
@@ -154,6 +180,7 @@ export class PosterGolem {
     this.cullFlyers();
     this.updateFace(time);
     if (this.entering) return;
+    this.keepOutOfProps();
 
     // Float above Luigi, bobbing, instead of walking into him
     const tx = this.target.x;

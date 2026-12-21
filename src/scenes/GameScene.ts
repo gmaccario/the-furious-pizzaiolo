@@ -75,6 +75,8 @@ export class GameScene extends Phaser.Scene {
   private colourLayers: Phaser.GameObjects.Image[] = [];
   /** Ground shadows of the props: [x, y, width]. */
   private propShadows: [number, number, number][] = [];
+  /** Screen bounds of the static props (fountain, tables), for the boss. */
+  private propBounds: Phaser.Geom.Rectangle[] = [];
   /** Solid footprints of the props: nothing walks or flies through them. */
   private obstacles!: Phaser.Physics.Arcade.StaticGroup;
   /** Parked scooters Luigi can ride. */
@@ -134,13 +136,14 @@ export class GameScene extends Phaser.Scene {
     this.cityColour = this.add.image(0, 0, 'piazza').setOrigin(0).setAlpha(START_COLOUR);
     this.colourLayers = [this.cityColour];
     this.propShadows = [];
+    this.propBounds = [];
     this.obstacles = this.physics.add.staticGroup();
     this.createProps();
     this.physics.world.setBounds(0, STREET_TOP - 30, GAME_WIDTH, GAME_HEIGHT - STREET_TOP + 30);
     // Soft shadows under everyone: grounds the ¾ view (drawn each frame, above the floor)
     this.shadows = this.add.graphics().setDepth(1);
 
-    this.luigi = this.physics.add.sprite(GAME_WIDTH / 2, 450, 'luigi-down-0'); // below the fountain
+    this.luigi = this.physics.add.sprite(GAME_WIDTH / 2, 400, 'luigi-down-0');
     this.luigi.setCollideWorldBounds(true);
     this.luigi.body.setSize(20, 30).setOffset(6, 8);
 
@@ -284,13 +287,16 @@ export class GameScene extends Phaser.Scene {
       colour.setAlpha(this.cityColour.alpha);
       this.colourLayers.push(colour);
       this.propShadows.push([x, y - 2, shadowW]);
+      this.propBounds.push(grey.getBounds());
       return [grey, colour];
     };
 
-    // Fountain in the middle of the travertine rings, with animated water
-    const fountain = place('fountain-0', GAME_WIDTH / 2, 370, 100);
-    solid(GAME_WIDTH / 2, 370, 96, 40, 4); // the basin
-    solid(GAME_WIDTH / 2, 370, 70, 52, 4); // rounder ends
+    // Trevi-style fountain, bottom-left: away from where the boss floats
+    const fx = 200;
+    const fy = 532;
+    const fountain = place('fountain-0', fx, fy, 136);
+    solid(fx, fy, 132, 30, 2); // the basin
+    solid(fx, fy, 100, 56, 2); // rocks + façade base
     let frame = 0;
     this.time.addEvent({
       delay: 260,
@@ -309,7 +315,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.scooters = [];
     this.ride = undefined;
-    this.parkScooter('scooter-mint', 90, 520, false);
+    this.parkScooter('scooter-mint', 60, 430, false);
     this.parkScooter('scooter-red', 880, 470, true);
   }
 
@@ -870,6 +876,10 @@ export class GameScene extends Phaser.Scene {
           }
         },
       });
+      boss.avoid = () => [
+        ...this.propBounds,
+        ...this.scooters.map((sc) => sc.grey.getBounds()),
+      ];
       this.boss = boss;
 
       // Single sprite first: Phaser passes (sprite, groupMember) to the callback

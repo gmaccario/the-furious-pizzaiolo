@@ -12,7 +12,7 @@ const items: [Uint8ClampedArray, number, number][] = [
   ...Object.keys(m.SCOOTER_COLOURS).map((c: string) => [m.gridToBuffer(m.scooterGrid(c), m.PROP_PALETTE), m.SCOOTER[0].length, m.SCOOTER.length] as [Uint8ClampedArray, number, number]),
   [m.gridToBuffer(m.CAFE_TABLE, m.PROP_PALETTE), m.CAFE_TABLE[0].length, m.CAFE_TABLE.length],
 ];
-const S = 6, CELL = 62, LW = CELL * items.length, LH = CELL * 2;
+const S = 6, CELL = 76, LW = CELL * items.length, LH = CELL * 2;
 const canvas = new Uint8Array(LW * LH * 3).fill(0);
 for (let i = 0; i < canvas.length; i += 3) { canvas[i] = 0x77; canvas[i + 1] = 0x70; canvas[i + 2] = 0x6a; }
 items.forEach(([buf, w, h], i) => [buf, p.toGrey(buf)].forEach((b: Uint8ClampedArray, row: number) => {

@@ -48,11 +48,13 @@ Menu → 5 waves → boss → **Level complete** (Play again / End game) or **Ga
 
 ### 6.2 Setting
 A Roman piazza in front of the **Colosseum** (curved arcades, the broken side with the brick inner
-ring), a travertine sidewalk and *sampietrini* cobblestones. Props: a fountain with animated water
-in the middle of the travertine rings, café tables with striped parasols along the sidewalk, two
+ring), a travertine sidewalk and *sampietrini* cobblestones. Props: a free-standing **Trevi-style fountain**
+(Baroque façade, sea god on a shell in the central niche, rocks with waterfalls, wide basin; animated
+water) in the bottom-left corner, away from the boss, café tables with striped parasols along the sidewalk, two
 parked scooters (mint and red, no brands). **Props are solid:** their footprint blocks Luigi,
 enemies, pizzas, insults and the boss's flyers, so they work as cover. Enemies steer around them;
-a charging cop that hits one crashes and is dazed longer.
+a charging cop that hits one crashes and is dazed longer. Lady Bufala (head and tentacles) is pushed sideways out of
+any prop too.
 
 **Rideable scooters ✅:** next to a parked scooter, press Space twice quickly to get on. Luigi rides
 1.7× faster and can still throw pizzas. The first hit breaks the scooter instead of costing a heart,
