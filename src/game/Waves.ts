@@ -76,6 +76,8 @@ export class Waves {
     game.addScore(bonus);
     game.hud.banner(t('wave.cleared', { bonus }), WAVES.breakMs - 200, '#80ed99');
     sfx.waveClear();
+    // A breather: a heart back for each cleared wave
+    for (let i = 0; i < WAVES.clearHeal; i++) if (game.player.heal()) sfx.heartPickup();
 
     game.scene.time.delayedCall(WAVES.breakMs, () => {
       if (game.isOver) return;

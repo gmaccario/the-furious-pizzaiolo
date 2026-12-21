@@ -76,7 +76,8 @@ the boss restores it fully.
 
 ### 6.3 Luigi
 - Red bandana, moustache, white pizzaiolo shirt, green neckerchief (red-white-green).
-- 3 hearts; 1 s invulnerability after a hit (flash), red flash + knockback when hurt.
+- 5 hearts; 1.5 s invulnerability after a hit (flash), red flash + knockback when hurt.
+- Clearing a wave gives back 1 heart (up to 5), on top of the hearts that appear now and then.
 - Weapon ✅: **spinning pizza** (4 per second, straight line).
 - **Power-ups ✅** (dropped by defeated racists: cop 20%, hoodie 12%, others 6%; one on the ground
   at a time, blinks and vanishes after 8 s):

@@ -24,8 +24,8 @@ export const START_COLOUR = 0.1;
 
 export const PLAYER = {
   speed: 220,
-  lives: 3,
-  invulnerableMs: 1000, // blinking after a hit
+  lives: 5,
+  invulnerableMs: 1500, // blinking after a hit: nothing can hurt him again meanwhile
   hurtKnockback: 260, // push away from what hit him
   hurtKnockMs: 160, // no steering while pushed
   spawn: { x: GAME_WIDTH / 2, y: 455 }, // in front of the central monument
@@ -102,6 +102,7 @@ export const WAVES = {
   bannerMs: 1500, // "Wave N" banner before enemies arrive
   breakMs: 2000, // pause after a wave is cleared
   clearBonus: 50, // × wave number
+  clearHeal: 1, // hearts given back for clearing a wave (up to PLAYER.lives)
 };
 
 /** Difficulty curve for wave n (1-based). */
