@@ -84,7 +84,7 @@ src/
   art/
     sprites.ts          Characters and props as text pixel grids + palette
     piazza.ts           Procedural Rome skyline (Colosseum, rooftops, dome) and piazza with SPQR (+ grey)
-    milan.ts            Milan skyline, Vittorio Emanuele II monument, Il Buffone, balloons, pies, spring glove
+    milan.ts            Milan skyline + tram, Vittorio Emanuele II monument, flower pots, Il Buffone, balloons, pies, spring glove
     props.ts            Piazza props: Trevi-style fountain, scooters, auto blu, café tables
     powerups.ts         Power-ups: moka, chili, garlic
     bossProps.ts        Lady Bufala's posters, leaflets and weak spot

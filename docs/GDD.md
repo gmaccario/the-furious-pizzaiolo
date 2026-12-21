@@ -171,12 +171,16 @@ score it started with.
 - **Skyline** (`art/milan.ts`): sunset sky; skyscrapers on the horizon (a spire tower, two
   green "vertical forest" towers, a twisted tower, a curved crown); warm rooftops; the Galleria's
   triumphal arch with its glass dome on the left; the Duomo's marble façade with a forest of spires
-  and the golden statue on top on the right.
-- **Pavement:** big granite slabs instead of sampietrini, **MILANO** inlaid in travertine.
+  and the golden statue on top on the right; an orange tram under its overhead wire in front of the houses.
+- **Pavement:** big granite slabs instead of sampietrini, crossed by pale stone bands that draw
+  big panels with a pink-and-grey lozenge in each (Piazza del Duomo style); **MILANO** inlaid in travertine.
+- **Flower pots** instead of the café tables: 6 solid planters (red geraniums, lavender, daisies)
+  spread around the monument, clear of the vehicle parking spots.
 - **Centrepiece:** the equestrian monument to Vittorio Emanuele II on its pedestal (bronze relief
   band, stone lion at the base). It is solid, like the fountain.
 - **Boss: Il Buffone** (`entities/Clown.ts`): an original grotesque clown head (rolled-up eyes
-  under heavy lids, pinched brows, big pouting lipstick mouth, red nose, frizzy orange hair, tiny hat)
+  under heavy lids, wild bushy brows, waxed curly strongman moustache, big pouting lipstick mouth,
+  sagging jowls, a wart, gap teeth and sweat when he shouts, red nose, frizzy orange hair, tiny hat)
   on a fat spotted fish body with a flapping tail. Same fight as Lady Bufala:
   - **Balloons** (6, 2 rounds) are the armour: pizzas pop them.
   - Then the **red nose** is the weak spot (3 hits).

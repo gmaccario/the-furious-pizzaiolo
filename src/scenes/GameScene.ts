@@ -358,10 +358,21 @@ export class GameScene extends Phaser.Scene {
       this.createFountain(place, solid, fx, fy);
     }
 
-    // Café tables along the sidewalk, scooters parked at the edges
-    for (const [x, y] of [[110, 222], [190, 236], [830, 226]]) {
-      place('cafe-table', x, y, 34);
-      solid(x, y, 36, 14);
+    if (this.level.id === 'milan') {
+      // Big flower pots around the monument (clear of the vehicle parking spots)
+      const pots: [number, number, number][] = [
+        [300, 250, 0], [660, 250, 2], [190, 420, 1], [700, 430, 0], [900, 228, 1], [560, 515, 2],
+      ];
+      for (const [x, y, v] of pots) {
+        place(`pot-${v}`, x, y, 36);
+        solid(x, y, 30, 14);
+      }
+    } else {
+      // Café tables along the sidewalk
+      for (const [x, y] of [[110, 222], [190, 236], [830, 226]]) {
+        place('cafe-table', x, y, 34);
+        solid(x, y, 36, 14);
+      }
     }
     this.vehicles = [];
     this.ride = undefined;

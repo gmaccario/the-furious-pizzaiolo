@@ -100,6 +100,27 @@ export function generatePiazza(seed = 7, city: City = 'rome'): Uint8ClampedArray
         if (rand() < 0.3) set(x0 + 2 + Math.floor(rand() * (SW - 4)), y0 + 2 + Math.floor(rand() * 3), shade(base, 0.9));
       }
     }
+    // Piazza del Duomo style: pale stone bands drawing big panels, a dark lozenge in each one
+    const band = hex('#e9dccf');
+    const lozenge = hex('#7d746d');
+    const lozengeIn = hex('#c98f7a');
+    const PW = 96;
+    const PH = 66;
+    for (let py = FACADE_H + 8; py < H; py += PH) {
+      rect(0, py, W, 2, band);
+      for (let px = 0; px <= W; px += PW) {
+        rect(px, py, 2, Math.min(PH, H - py), band);
+        const cx = px + PW / 2;
+        const cy = py + PH / 2;
+        for (let d = -12; d <= 12; d++) {
+          const w = Math.round((12 - Math.abs(d)) * 1.6);
+          for (let k = -w; k <= w; k++) {
+            const inner = Math.abs(d) < 8 && Math.abs(k) < (8 - Math.abs(d)) * 1.6;
+            set(cx + k, cy + d, inner ? lozengeIn : lozenge);
+          }
+        }
+      }
+    }
   }
 
   // ---- Cobblestones (sampietrini) ----

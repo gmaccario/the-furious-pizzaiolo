@@ -32,6 +32,10 @@ import {
   GADGET_PALETTE,
   generateBalloon,
   generateClown,
+  generateFlowerPot,
+  POT_H,
+  POT_VARIANTS,
+  POT_W,
   generateMonument,
   GLOVE,
   MONUMENT_H,
@@ -200,6 +204,10 @@ export function registerArt(scene: Phaser.Scene): void {
         ],
     ),
     ['monument', generateMonument(), MONUMENT_W, MONUMENT_H],
+    ...Array.from(
+      { length: POT_VARIANTS },
+      (_, v) => [`pot-${v}`, generateFlowerPot(v), POT_W, POT_H] as [string, Uint8ClampedArray, number, number],
+    ),
     ['cafe-table', gridToBuffer(CAFE_TABLE, PROP_PALETTE), CAFE_TABLE[0].length, CAFE_TABLE.length],
   ];
   for (const c of Object.keys(CAR_COLOURS)) {

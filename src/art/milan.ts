@@ -165,6 +165,9 @@ export function drawMilanSkyline(set: SetPixel, rect: FillRect, rand: () => numb
     x += w;
   }
 
+  // ---- An orange tram running in front of the houses ----
+  drawTram(set, rect, 196, bottom);
+
   // ---- Galleria: triumphal arch with the iron-and-glass dome behind it (left) ----
   const gx = 70;
   for (let y = 26; y <= 38; y++) {
@@ -318,14 +321,14 @@ export const CLOWN_W = 60;
 export const CLOWN_H = 58;
 const HX = 30; // head centre x
 /** Red nose = the weak spot (art pixels). */
-export const CLOWN_NOSE = { x: HX, y: 20 };
+export const CLOWN_NOSE = { x: HX, y: 21 };
 /** Fin tips the balloon strings are tied to (art pixels). */
 export const CLOWN_STRINGS = [
   { x: 7, y: 35 },
   { x: 44, y: 28 },
 ];
 /** Where the pies come out (the pouting mouth). */
-export const CLOWN_MOUTH = { x: HX, y: 26 };
+export const CLOWN_MOUTH = { x: HX, y: 28 };
 export type ClownState = 'idle' | 'shout' | 'hurt';
 
 const CL = {
@@ -401,68 +404,102 @@ export function generateClown(state: ClownState, frame: number): Uint8ClampedArr
   }
 
   // ---- Frizzy hair on both sides, tiny cone hat ----
-  for (const [hx, hy, r] of [[17, 16, 6], [43, 16, 6], [19, 9, 4.5], [41, 9, 4.5], [15, 22, 3.5], [45, 22, 3.5]] as const) {
+  for (const [hx, hy, r] of [[13, 15, 6.5], [47, 15, 6.5], [16, 8, 4.5], [44, 8, 4.5], [12, 23, 4], [48, 23, 4]] as const) {
     ellipse(hx, hy, r, r, (x, y) => ((x * 3 + y * 5) % 7 === 0 ? CL.hairDark : CL.hair));
   }
-  // Face: chin lifted, so the jaw is wide and juts out
-  ellipse(HX, 17, 11, 11, (x) => (x > HX + 7 ? CL.faceShade : CL.face));
-  ellipse(HX, 25, 8, 4, (x) => (x > HX + 5 ? CL.faceShade : CL.face));
-  for (let y = 0; y < 7; y++) {
+  // Big face, chin lifted: wide jaw and heavy jowls sagging over the collar
+  ellipse(HX, 17, 13, 12, (x) => (x > HX + 9 ? CL.faceShade : CL.face));
+  ellipse(HX, 26, 10, 5, (x) => (x > HX + 7 ? CL.faceShade : CL.face));
+  ellipse(HX - 10, 26, 4, 4, (x, y) => (y > 28 ? CL.faceShade : CL.face));
+  ellipse(HX + 10, 26, 4, 4, CL.faceShade);
+  rect(HX - 4, 30, 9, 1, CL.faceShade); // double chin
+  for (let y = 0; y < 6; y++) {
     const hw = Math.round(y * 0.75);
     for (let x = HX - 2 - hw; x <= HX - 2 + hw; x++) set(x, y, x < HX - 2 ? CL.hatLight : CL.hat);
   }
   ellipse(HX - 2, 0.5, 1.6, 1.2, CL.pom);
 
   // ---- Eyes ----
-  for (const ex of [HX - 5, HX + 5]) {
-    ellipse(ex, 14, 3.8, 3.4, CL.white);
+  for (const ex of [HX - 6, HX + 6]) {
+    ellipse(ex, 16, 4.2, 3.4, CL.white);
     if (state === 'hurt') {
       for (let i = -2; i <= 2; i++) {
-        set(ex + i, 14 + i, CL.black); // X eyes
-        set(ex + i, 14 - i, CL.black);
+        set(ex + i, 16 + i, CL.black); // X eyes
+        set(ex + i, 16 - i, CL.black);
       }
     } else if (state === 'shout') {
-      rect(ex - 1, 13, 2, 2, CL.black); // wide, staring
+      rect(ex - 1, 15, 3, 3, CL.black); // bulging, staring
+      set(ex - 1, 15, CL.white);
     } else {
       // Rolled up to the sky under heavy half-closed lids: smug and vacant
-      rect(ex - 3, 10, 7, 2, CL.faceShade);
-      rect(ex - 3, 12, 7, 1, CL.black);
-      rect(ex - 1, 13, 3, 1, CL.black);
+      rect(ex - 4, 13, 9, 2, CL.faceShade);
+      rect(ex - 4, 15, 9, 1, CL.black);
+      rect(ex - 1, 16, 3, 1, CL.black);
     }
-    set(ex - 3, 17, CL.blue); // painted teardrops
-    set(ex - 3, 18, CL.blue);
+    const tx = ex + (ex < HX ? -3 : 3); // painted teardrops, on the outer side
+    set(tx, 20, CL.blue);
+    set(tx, 21, CL.blue);
   }
-  // Brows: raised high, pinched upwards in the middle ("who, me?")
-  for (let i = 0; i < 5; i++) {
-    set(HX - 9 + i, 8 - Math.floor(i / 2), CL.black);
-    set(HX + 9 - i, 8 - Math.floor(i / 2), CL.black);
+
+  // ---- Wild bushy brows: high, thick, pinched upwards in the middle (lowered when angry) ----
+  const angry = state === 'shout';
+  for (let i = 0; i <= 8; i++) {
+    // i = 0 at the outer end, 8 next to the nose bridge
+    const y = angry ? 10 + Math.floor(i / 3) : 11 - Math.floor(i / 3);
+    for (const dir of [-1, 1]) {
+      const x = HX + dir * (11 - i);
+      set(x, y, CL.black);
+      set(x, y - 1, CL.black);
+      if (i % 3 === 1) set(x, y - 2, CL.black); // tufts sticking up
+    }
   }
-  if (state === 'shout') {
-    rect(HX - 9, 9, 5, 1, CL.black); // angry flat brows when attacking
-    rect(HX + 5, 9, 5, 1, CL.black);
+
+  ellipse(HX - 11, 22, 2.2, 1.6, CL.cheek);
+  ellipse(HX + 11, 22, 2.2, 1.6, CL.cheek);
+  // A wart on the cheek
+  rect(HX + 9, 23, 2, 2, hex('#a8714f'));
+  set(HX + 9, 23, hex('#c99273'));
+  if (state !== 'idle') {
+    for (const [x, y] of [[HX - 14, 5], [HX - 14, 6], [HX + 15, 4], [HX + 15, 5], [HX + 13, 9]]) set(x, y, hex('#9ad1ff')); // sweat
   }
-  ellipse(HX - 10, 21, 2, 1.5, CL.cheek);
-  ellipse(HX + 10, 21, 2, 1.5, CL.cheek);
 
   // ---- Mouth ----
   if (state === 'shout') {
-    ellipse(HX, 26, 4, 3.5, CL.red); // shouting "O"
-    ellipse(HX, 26, 2.6, 2.2, CL.lipDark);
+    ellipse(HX, 28, 5.5, 3.5, CL.red); // shouting wide open
+    ellipse(HX, 28, 4, 2.4, CL.lipDark);
+    rect(HX - 3, 26, 7, 1, CL.white); // gap-toothed
+    set(HX, 26, CL.lipDark);
+    ellipse(HX + 1, 29.5, 2.2, 1, hex('#ff5c8a')); // tongue
   } else if (state === 'hurt') {
-    for (let x = HX - 6; x <= HX + 6; x++) set(x, 26 + Math.round(Math.sin(x)), CL.red); // wobbly
+    for (let x = HX - 6; x <= HX + 6; x++) set(x, 28 + Math.round(Math.sin(x)), CL.red); // wobbly
   } else {
-    ellipse(HX, 26, 6, 3, CL.red); // big pushed-out lips
-    rect(HX - 5, 26, 11, 1, CL.lipDark);
-    set(HX - 7, 28, CL.red); // corners turned down
-    set(HX + 7, 28, CL.red);
-    set(HX - 2, 24, CL.redLight);
-    set(HX - 1, 24, CL.redLight);
+    ellipse(HX, 28, 7, 3, CL.red); // big pushed-out pout
+    rect(HX - 6, 28, 13, 1, CL.lipDark);
+    set(HX - 8, 30, CL.red); // corners turned down
+    set(HX + 8, 30, CL.red);
+    rect(HX - 3, 26, 2, 1, CL.redLight);
   }
 
-  // ---- The red nose (the weak spot) ----
-  ellipse(CLOWN_NOSE.x, CLOWN_NOSE.y, 3.4, 3.2, CL.red);
-  set(CLOWN_NOSE.x - 1, CLOWN_NOSE.y - 1, CL.redLight);
+  // ---- Waxed strongman moustache: thick in the middle, curling up into loops ----
+  const curl = state === 'hurt' ? 1 : -1; // tips droop when hurt
+  for (let i = 0; i <= 10; i++) {
+    const y = 25 + (i > 7 ? curl * (i - 7) : 0);
+    const thick = i < 4 ? 3 : i < 8 ? 2 : 1;
+    for (const dir of [-1, 1]) for (let k = 0; k < thick; k++) set(HX + dir * i, y - k + (thick > 1 ? 1 : 0), CL.black);
+  }
+  for (const dir of [-1, 1]) {
+    set(HX + dir * 11, 25 + curl * 4, CL.black); // loop at the tip
+    set(HX + dir * 12, 25 + curl * 4, CL.black);
+    set(HX + dir * 12, 25 + curl * 2, CL.black);
+  }
+  set(HX - 6, 24, hex('#4a4a52')); // wax shine
+  set(HX + 6, 24, hex('#4a4a52'));
+
+  // ---- The red nose (the weak spot), big and shiny ----
+  ellipse(CLOWN_NOSE.x, CLOWN_NOSE.y, 3.8, 3.5, CL.red);
+  set(CLOWN_NOSE.x - 1, CLOWN_NOSE.y - 2, CL.redLight);
   set(CLOWN_NOSE.x - 2, CLOWN_NOSE.y - 1, CL.redLight);
+  set(CLOWN_NOSE.x - 1, CLOWN_NOSE.y - 1, CL.white);
 
   cv.outline();
   return cv.px;
@@ -522,3 +559,90 @@ export const GADGET_PALETTE: Record<string, string> = {
   r: '#ff8fa3',
   W: '#ffffff',
 };
+
+// =====================================================================
+// Flower pots (Milan's props instead of the café tables)
+// =====================================================================
+
+export const POT_W = 22;
+export const POT_H = 26;
+export const POT_VARIANTS = 3;
+
+/**
+ * Big planters overflowing with flowers. 0: terracotta urn with red geraniums,
+ * 1: stone vase with lavender, 2: terracotta with yellow and pink daisies.
+ */
+export function generateFlowerPot(variant: number): Uint8ClampedArray {
+  const cv = canvas(POT_W, POT_H);
+  const { rect, set, ellipse } = cv;
+  const stone = variant === 1;
+  const body = hex(stone ? '#d8cfc2' : '#c8643c');
+  const light = hex(stone ? '#f0e9de' : '#e8935f');
+  const dark = hex(stone ? '#a89c8c' : '#8f3f22');
+  const leaf = hex('#3f7d3a');
+  const leafLight = hex('#6aa84f');
+  const flowers = [
+    ['#e63946', '#ff8fa3'],
+    ['#8e6bbf', '#c4a7e7'],
+    ['#ffd23f', '#ff8fab'],
+  ][variant % POT_VARIANTS].map(hex);
+
+  // Urn: rim, belly, narrow foot
+  for (let y = 12; y <= 21; y++) {
+    const t = (y - 12) / 9;
+    const hw = Math.round(8 - Math.abs(t - 0.35) * 6);
+    for (let x = 11 - hw; x <= 10 + hw; x++) set(x, y, x < 11 - hw + 2 ? light : x > 10 + hw - 2 ? dark : body);
+  }
+  rect(2, 10, 18, 3, light); // rim
+  rect(2, 12, 18, 1, dark);
+  rect(7, 22, 8, 2, body); // foot
+  rect(6, 24, 10, 2, dark);
+  if (!stone) for (let x = 6; x <= 15; x += 3) set(x, 16, dark); // decoration band
+  else rect(5, 16, 12, 1, light);
+
+  // Foliage dome spilling over the rim
+  ellipse(11, 7, 10, 6, (x, y) => ((x * 7 + y * 3) % 5 === 0 ? leafLight : leaf));
+  ellipse(3, 12, 2.5, 2, leaf); // trailing leaves
+  ellipse(19, 13, 2.5, 2.5, leaf);
+  // Flowers
+  const spots = [[5, 5], [10, 2], [15, 4], [8, 8], [13, 8], [18, 8], [3, 9], [11, 5]];
+  spots.forEach(([fx, fy], i) => {
+    const c = flowers[i % 2 === 0 || variant !== 2 ? 0 : 1];
+    if (variant === 1) {
+      // lavender spikes
+      for (let k = 0; k < 3; k++) set(fx, fy - k, k === 2 ? flowers[1] : c);
+      return;
+    }
+    set(fx, fy, c);
+    set(fx + 1, fy, c);
+    set(fx, fy + 1, c);
+    set(fx + 1, fy + 1, c);
+    set(fx - 1, fy, shade(c, 0.85));
+    set(fx + 1, fy - 1, variant === 2 ? hex('#ffffff') : flowers[1]); // shine / petal tip
+  });
+  cv.outline();
+  return cv.px;
+}
+
+/** Milan's orange tram, side view, for the skyline (drawn on the backdrop). */
+export function drawTram(set: SetPixel, rect: FillRect, x: number, bottom: number): void {
+  const body = hex('#f2a541');
+  const dark = hex('#b86f1c');
+  const cream = hex('#f7e7c6');
+  const glass = hex('#4a5560');
+  const top = bottom - 13;
+  rect(x, top + 2, 46, 9, body);
+  rect(x + 1, top + 1, 44, 1, body);
+  rect(x, top + 8, 46, 1, cream); // cream band
+  rect(x, top + 10, 46, 1, dark);
+  for (let k = 3; k < 44; k += 6) rect(x + k, top + 3, 4, 4, glass); // windows
+  rect(x + 2, top, 42, 1, dark); // roof
+  // Pantograph and the overhead wire
+  for (let i = 0; i < 4; i++) set(x + 20 + i, top - 1 - i, dark);
+  for (let i = 0; i < 4; i++) set(x + 26 - i, top - 1 - i, dark);
+  for (let k = x - 30; k < x + 80; k++) set(k, top - 5, hex('#3d3d45'));
+  for (const wx of [x + 7, x + 37]) {
+    set(wx, bottom - 2, OUTLINE);
+    set(wx + 1, bottom - 2, OUTLINE);
+  }
+}
