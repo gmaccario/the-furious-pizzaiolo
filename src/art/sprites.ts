@@ -430,6 +430,18 @@ export const PIGEON: [string[], string[]] = [
   ],
 ];
 
+/** Speech bubble full of grawlix: the hoodies' insults. */
+export const BUBBLE = [
+  '.KKKKKKKKKK.',
+  'KWWWWWWWWWWK',
+  'KWMKWMWKMWWK',
+  'KWKMWKMWMKWK',
+  'KWWWWWWWWWWK',
+  '.KKKWWKKKKK.',
+  '...KWK......',
+  '...KK.......',
+];
+
 export const PIZZA = [
   '..KKKKK..',
   '.KCCCCCK.',

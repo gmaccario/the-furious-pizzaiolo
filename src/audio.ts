@@ -193,6 +193,26 @@ export const sfx = {
     tone({ type: 'square', freq: 390, to: 200, dur, vol: 0.05, filter: 1200, vibrato: { rate: 21, depth: 30 } });
     noise({ dur: dur * 0.9, vol: 0.06, type: 'bandpass', freq: 1200, q: 1.5 });
   },
+  /** Cop winds up: rising police-whistle chirp. */
+  chargeWarn(): void {
+    tone({ type: 'square', freq: 900, to: 1800, dur: 0.18, vol: 0.07 });
+    tone({ type: 'square', freq: 900, to: 1800, dur: 0.18, vol: 0.07, at: 0.22 });
+  },
+  /** Cop charges: a heavy stomp-whoosh. */
+  charge(): void {
+    noise({ dur: 0.25, vol: 0.16, type: 'bandpass', freq: 600, to: 1500, q: 1.5 });
+  },
+  /** Hoodie shouts: gibberish "blah-blah" blips. */
+  shout(): void {
+    for (let i = 0; i < 3; i++) {
+      const f = 180 + Math.random() * 120;
+      tone({ type: 'sawtooth', freq: f, to: f * 0.8, dur: 0.07, vol: 0.06, filter: 1600, at: i * 0.08, vibrato: { rate: 30, depth: 20 } });
+    }
+  },
+  /** Speech bubble popped by a pizza. */
+  pop(): void {
+    tone({ type: 'sine', freq: 700, to: 1400, dur: 0.06, vol: 0.12 });
+  },
   /** Tentacle rising: a tense whine before the slam. */
   slamWarn(): void {
     tone({ type: 'triangle', freq: 140, to: 420, dur: 0.85, vol: 0.08 });

@@ -13,6 +13,7 @@ import {
 import { generatePiazza, PIAZZA_H, PIAZZA_W, toGrey } from './piazza';
 import {
   BLACKSHIRT,
+  BUBBLE,
   characterFrame,
   COP_BLACK,
   COP_BLUE,
@@ -89,6 +90,7 @@ export function registerArt(scene: Phaser.Scene): void {
 
   gridTexture(scene, 'pizza', PIZZA);
   gridTexture(scene, 'heart', HEART);
+  gridTexture(scene, 'bubble', BUBBLE);
 
   // Boss head: every expression x crack level ('golem-shout-2', ...)
   for (const state of ['idle', 'shout', 'hurt'] as HeadState[]) {

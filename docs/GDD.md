@@ -70,17 +70,18 @@ the boss restores it fully.
 | Language (menu) | L | L |
 
 ### 6.5 Enemies (all fictional, all shaved heads)
-| Type | Look | HP | Points | Share of every wave |
-|---|---|---|---|---|
-| Riot cop | Helmet (visor up), baton; two colour schemes: blue/black or black with red trouser stripes | 3 | 30 | 10% |
-| Black hoodie | Bulky hoodie, white drawstrings, red print | 2 | 20 | 30% |
-| Black shirt | Slim, short sleeves, buttons, belt | 1 | 10 | 30% |
-| Tattooed | Bare torso with blue ink | 1 | 10 | 30% (fills the rounding) |
+| Type | Look | HP | Points | Share | Behaviour |
+|---|---|---|---|---|---|
+| Riot cop | Helmet (visor up), baton; blue/black or black with red trouser stripes | 3 | 30 | 10% | **Charger:** when close, stops, shows "!" and trembles (0.55 s), then charges in a straight line to where Luigi was; dazed afterwards |
+| Black hoodie | Bulky hoodie, white drawstrings, red print | 2 | 20 | 30% | **Shouter:** keeps ~230 px away, circles Luigi, shouts insults (grawlix speech bubbles) every ~2.4 s; pizzas pop the bubbles |
+| Black shirt | Slim, short sleeves, buttons, belt | 1 | 10 | 30% | **Walker:** straight at Luigi |
+| Tattooed | Bare torso with blue ink | 1 | 10 | 30% (fills the rounding) | **Fast walker:** 1.5× speed |
 
-- They walk straight at Luigi; touching him costs a heart (and removes that enemy).
+- Touching Luigi costs a heart (and removes that enemy); a speech bubble also costs a heart.
 - Non-lethal hits: white flash + knockback.
 - Waves are an **exact mix** (shuffled), growing 6 → 10 → 14 → 18 → 22 enemies, faster each wave.
 - Wave clear bonus: 50 × wave number.
+- Tuning: `ENEMY_KINDS`, `COP_CHARGE`, `HOODIE_SHOUT` in `src/config.ts`.
 
 ### 6.6 Boss: The Poster Golem ✅
 **Look:** an original character — a giant floating **concrete head** with **hair made of torn
@@ -123,7 +124,6 @@ defeats, rips, the boss's scream, slam warning and impact, jingles. Mute with M 
 
 ## 8. Open questions
 - [ ] Final title (EN / IT)
-- [ ] Enemy behaviours beyond HP (cop charges? tattooed run faster? hoodies shout from range?)
 - [ ] Power-ups and the Nonna special
 - [ ] Allies: playable or support-only?
 - [ ] Progression between levels (hub = Luigi's pizzeria?)

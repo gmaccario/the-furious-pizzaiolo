@@ -14,11 +14,34 @@ export const INVULNERABLE_MS = 1000;
  * Shares must add up to 1; the last kind absorbs any rounding.
  */
 export const ENEMY_KINDS = {
-  cop: { hp: 3, score: 30, share: 0.1, looks: ['cop-blue', 'cop-black'] },
-  hoodie: { hp: 2, score: 20, share: 0.3, looks: ['hoodie'] },
-  blackshirt: { hp: 1, score: 10, share: 0.3, looks: ['blackshirt'] },
-  tattoo: { hp: 1, score: 10, share: 0.3, looks: ['tattoo'] },
+  // Charges in a straight line after a "!" wind-up
+  cop: { hp: 3, score: 30, share: 0.1, speedMul: 0.9, behavior: 'charger', looks: ['cop-blue', 'cop-black'] },
+  // Keeps its distance and shouts insults (speech-bubble projectiles)
+  hoodie: { hp: 2, score: 20, share: 0.3, speedMul: 0.9, behavior: 'shouter', looks: ['hoodie'] },
+  // Basic: walks straight at Luigi
+  blackshirt: { hp: 1, score: 10, share: 0.3, speedMul: 1, behavior: 'walker', looks: ['blackshirt'] },
+  // Fast walker
+  tattoo: { hp: 1, score: 10, share: 0.3, speedMul: 1.5, behavior: 'walker', looks: ['tattoo'] },
 } as const;
+
+/** Cop charge tuning. */
+export const COP_CHARGE = {
+  range: 280, // starts winding up when Luigi is this close (px)
+  windupMs: 550, // "!" + tremble: time to get out of the way
+  speed: 440,
+  durationMs: 650,
+  recoverMs: 650, // dazed after the charge
+  cooldownMs: 2500,
+};
+
+/** Hoodie shouting tuning. */
+export const HOODIE_SHOUT = {
+  keepDistance: 230, // preferred distance from Luigi (px)
+  everyMs: 2400, // time between shouts (+ random up to 800)
+  range: 420, // only shouts when Luigi is this close
+  speed: 210, // speech bubble speed
+  lifetimeMs: 2600,
+};
 /** Sprite set names (one per look). */
 export type EnemyLook = (typeof ENEMY_KINDS)[EnemyKind]['looks'][number];
 export type EnemyKind = keyof typeof ENEMY_KINDS;

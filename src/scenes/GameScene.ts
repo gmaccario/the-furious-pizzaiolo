@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import {
   BOSS_HP,
   BOSS_MAX_MINIONS,
+  COP_CHARGE,
+  HOODIE_SHOUT,
   BOSS_SCORE,
   ENEMY_KINDS,
   HIT_KNOCKBACK,
@@ -56,6 +58,8 @@ export class GameScene extends Phaser.Scene {
   private luigi!: Body;
   private pizzas!: Phaser.Physics.Arcade.Group;
   private enemies!: Phaser.Physics.Arcade.Group;
+  /** Hoodies' speech bubbles (projectiles). */
+  private bubbles!: Phaser.Physics.Arcade.Group;
   private keys!: Keys;
   /** Mouse aims while it's being used; arrow keys switch to aiming where Luigi walks. */
   private aimMode: 'mouse' | 'keys' = 'mouse';
@@ -118,6 +122,7 @@ export class GameScene extends Phaser.Scene {
 
     this.pizzas = this.physics.add.group({ defaultKey: 'pizza', maxSize: 30 });
     this.enemies = this.physics.add.group({ defaultKey: 'blackshirt-down-0', maxSize: 60 });
+    this.bubbles = this.physics.add.group({ defaultKey: 'bubble', maxSize: 40 });
 
     this.physics.add.overlap(this.pizzas, this.enemies, (pizza, enemy) =>
       this.onPizzaHit(pizza as Body, enemy as Body),
@@ -125,6 +130,18 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.overlap(this.luigi, this.enemies, (_luigi, enemy) =>
       this.onLuigiHit(enemy as Body),
     );
+    this.physics.add.overlap(this.luigi, this.bubbles, (_luigi, bubble) => {
+      const b = bubble as Image;
+      if (b.active && this.hurtLuigi(b)) disable(b);
+    });
+    this.physics.add.overlap(this.pizzas, this.bubbles, (pizza, bubble) => {
+      const b = bubble as Image;
+      if (!(pizza as Body).active || !b.active) return;
+      this.disable(pizza as Body);
+      spray(this, b.x, b.y, ['fx-paper', 'fx-ink'], { count: 6, speed: 25 });
+      sfx.pop();
+      disable(b); // pizzas pop insults
+    });
 
     const kb = this.input.keyboard!;
     this.keys = kb.addKeys({
@@ -169,15 +186,22 @@ export class GameScene extends Phaser.Scene {
       this.throwPizza(time);
     }
 
-    // Enemies walk straight at Luigi
+    // Each enemy type has its own behaviour (see ENEMY_KINDS in config)
     for (const e of this.enemies.getMatching('active', true) as Body[]) {
-      // Briefly knocked back after a non-lethal hit, then back on Luigi
+      // Briefly knocked back after a non-lethal hit: no steering
       if (time >= (e.getData('stunUntil') as number)) {
-        this.physics.moveToObject(e, this.luigi, e.getData('speed') as number);
+        const behavior = ENEMY_KINDS[e.getData('kind') as EnemyKind].behavior;
+        if (behavior === 'charger') this.updateCharger(e, time);
+        else if (behavior === 'shouter') this.updateShouter(e, time);
+        else this.physics.moveToObject(e, this.luigi, e.getData('speed') as number);
       }
-      animateCharacter(e, e.getData('look') as EnemyLook, e.body.velocity.angle(), true);
+      const v = e.body.velocity;
+      const moving = v.lengthSq() > 1;
+      const facing = moving ? v.angle() : Phaser.Math.Angle.Between(e.x, e.y, this.luigi.x, this.luigi.y);
+      animateCharacter(e, e.getData('look') as EnemyLook, facing, moving);
       depthByY(e);
     }
+    this.cullBubbles();
 
     const moving = this.luigi.body.velocity.lengthSq() > 0;
     animateCharacter(this.luigi, 'luigi', this.aimAngle, moving);
@@ -350,6 +374,107 @@ export class GameScene extends Phaser.Scene {
     this.time.delayedCall(WAVE_BREAK_MS, () => !this.gameOver && next());
   }
 
+  // ---------- Enemy behaviours ----------
+
+  /**
+   * Cop: walk → (Luigi close) wind-up "!" → charge in a straight line → dazed → walk.
+   * The charge goes where Luigi WAS at the end of the wind-up: sidestep it.
+   */
+  private updateCharger(e: Body, time: number): void {
+    const state = e.getData('state') as string;
+    const until = e.getData('stateUntil') as number;
+    const dist = Phaser.Math.Distance.Between(e.x, e.y, this.luigi.x, this.luigi.y);
+
+    switch (state) {
+      case 'walk':
+        this.physics.moveToObject(e, this.luigi, e.getData('speed') as number);
+        if (dist < COP_CHARGE.range && time >= (e.getData('nextAction') as number) && e.y > STREET_TOP) {
+          e.setData({ state: 'windup', stateUntil: time + COP_CHARGE.windupMs });
+          e.body.stop();
+          popText(this, e.x, e.y - 34, '!', '#ff006e', 26);
+          sfx.chargeWarn();
+          this.tweens.add({ targets: e, scaleX: 1.15, scaleY: 0.88, duration: 70, yoyo: true, repeat: 3 });
+        }
+        break;
+      case 'windup':
+        e.body.stop();
+        if (time >= until) {
+          const a = Phaser.Math.Angle.Between(e.x, e.y, this.luigi.x, this.luigi.y);
+          e.setData({ state: 'charge', stateUntil: time + COP_CHARGE.durationMs, chargeAngle: a });
+          sfx.charge();
+        }
+        break;
+      case 'charge': {
+        this.physics.velocityFromRotation(e.getData('chargeAngle') as number, COP_CHARGE.speed, e.body.velocity);
+        if (time % 60 < 17) spray(this, e.x, e.y + 18, ['fx-dust'], { count: 1, speed: 10, duration: 300 });
+        if (time >= until) {
+          e.setData({ state: 'recover', stateUntil: time + COP_CHARGE.recoverMs });
+        }
+        break;
+      }
+      case 'recover':
+        e.body.velocity.scale(0.85); // skid to a stop
+        if (time >= until) {
+          e.setData({ state: 'walk', nextAction: time + COP_CHARGE.cooldownMs });
+        }
+        break;
+    }
+  }
+
+  /** Hoodie: hold a distance from Luigi, circle him, and shout insults (bubbles) at him. */
+  private updateShouter(e: Body, time: number): void {
+    const speed = e.getData('speed') as number;
+    const dx = this.luigi.x - e.x;
+    const dy = this.luigi.y - e.y;
+    const dist = Math.hypot(dx, dy);
+    const onScreen = e.x > 20 && e.x < GAME_WIDTH - 20 && e.y > STREET_TOP && e.y < GAME_HEIGHT - 20;
+    const toward = new Phaser.Math.Vector2(dx, dy).normalize();
+    const keep = HOODIE_SHOUT.keepDistance;
+
+    let dir: Phaser.Math.Vector2;
+    if (!onScreen || dist > keep + 40) {
+      dir = toward; // get into range (and onto the screen)
+    } else if (dist < keep - 40) {
+      dir = toward.clone().negate(); // too close: back off
+      const nx = e.x + dir.x * 20;
+      const ny = e.y + dir.y * 20;
+      if (nx < 20 || nx > GAME_WIDTH - 20 || ny < STREET_TOP || ny > GAME_HEIGHT - 20) {
+        dir = new Phaser.Math.Vector2(-toward.y, toward.x).scale(e.getData('strafe') as number); // cornered: sidestep
+      }
+    } else {
+      // In range: circle around Luigi
+      dir = new Phaser.Math.Vector2(-toward.y, toward.x).scale((e.getData('strafe') as number) * 0.6);
+    }
+    e.body.velocity.set(dir.x * speed, dir.y * speed);
+
+    if (onScreen && dist < HOODIE_SHOUT.range && time >= (e.getData('nextAction') as number)) {
+      this.shout(e);
+      e.setData('nextAction', time + HOODIE_SHOUT.everyMs + Phaser.Math.Between(0, 800));
+      if (Math.random() < 0.3) e.setData('strafe', -(e.getData('strafe') as number)); // change direction sometimes
+    }
+  }
+
+  private shout(e: Body): void {
+    const b = this.bubbles.get(e.x, e.y - 20) as Image | null;
+    if (!b) return;
+    b.setActive(true).setVisible(true).setDepth(DEPTH_FX - 2).setScale(0.5);
+    b.body.enable = true;
+    b.body.reset(e.x, e.y - 20);
+    b.setData('dieAt', this.time.now + HOODIE_SHOUT.lifetimeMs);
+    this.physics.moveToObject(b, this.luigi, HOODIE_SHOUT.speed);
+    this.tweens.add({ targets: b, scale: 1, duration: 150, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: e, scaleY: 1.12, duration: 80, yoyo: true }); // shouting lean
+    sfx.shout();
+  }
+
+  private cullBubbles(): void {
+    const now = this.time.now;
+    for (const b of this.bubbles.getMatching('active', true) as Image[]) {
+      const out = b.x < -30 || b.x > GAME_WIDTH + 30 || b.y < -30 || b.y > GAME_HEIGHT + 30;
+      if (out || now >= (b.getData('dieAt') as number)) disable(b);
+    }
+  }
+
   /** Spawns one enemy; without a kind (boss minions) it's picked by share. */
   private spawnEnemy(kind: EnemyKind = randomKind()): void {
     const { x, y } = this.randomEdgePoint();
@@ -358,7 +483,16 @@ export class GameScene extends Phaser.Scene {
 
     const look = Phaser.Utils.Array.GetRandom([...ENEMY_KINDS[kind].looks]) as EnemyLook;
     enemy.setTexture(`${look}-down-0`).clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
-    enemy.setData({ kind, look, hp: ENEMY_KINDS[kind].hp, stunUntil: 0 });
+    enemy.setData({
+      kind,
+      look,
+      hp: ENEMY_KINDS[kind].hp,
+      stunUntil: 0,
+      state: 'walk',
+      stateUntil: 0,
+      nextAction: this.time.now + Phaser.Math.Between(800, 2000), // first charge / shout
+      strafe: Math.random() < 0.5 ? 1 : -1,
+    });
     enemy.setActive(true).setVisible(true).setAlpha(1).setScale(1);
     enemy.body.enable = true;
     enemy.body.setSize(20, 30).setOffset(6, 8);
@@ -368,7 +502,8 @@ export class GameScene extends Phaser.Scene {
       enemy.setAlpha(0);
       this.tweens.add({ targets: enemy, alpha: 1, duration: 300 });
     }
-    enemy.setData('speed', Phaser.Math.Between(this.waveSpec.speedMin, this.waveSpec.speedMax));
+    const base = Phaser.Math.Between(this.waveSpec.speedMin, this.waveSpec.speedMax);
+    enemy.setData('speed', base * ENEMY_KINDS[kind].speedMul);
   }
 
   /** A point just outside a random edge of the screen. */
@@ -542,8 +677,9 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.shake(400, 0.02);
     this.cameras.main.flash(300, 255, 255, 255);
 
-    // Remaining minions give up too
+    // Remaining minions give up too, and their insults vanish
     for (const e of this.enemies.getMatching('active', true) as Body[]) this.defeat(e);
+    for (const b of this.bubbles.getMatching('active', true) as Image[]) disable(b);
 
     // The golem bursts into a flock of pigeons and paper
     for (let i = 0; i < 12; i++) {
