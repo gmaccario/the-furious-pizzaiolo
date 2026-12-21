@@ -1,4 +1,6 @@
-# Kill a Racist — Game Design Document (v0.2)
+# The Furious Pizzaiolo — Game Design Document (v0.2)
+
+Title: **The Furious Pizzaiolo** (English) / **Il Pizzaiolo Furioso** (Italian).
 
 > Working title. Status: **Rome vertical slice playable** (5 waves + boss).
 > Last update: 2026-12-21. This document describes what is built (✅) and what is planned (🔜).

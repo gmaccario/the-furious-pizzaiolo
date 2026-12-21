@@ -1,6 +1,6 @@
-# Kill a Racist
+# The Furious Pizzaiolo
 
-A cartoon pixel-art action game built with [Phaser 4](https://phaser.io/), TypeScript and Vite.
+*Il Pizzaiolo Furioso* in Italian. A cartoon pixel-art action game built with [Phaser 4](https://phaser.io/), TypeScript and Vite.
 
 Luigi, a Calabrian pizzaiolo, fights a fictional hate network across European cities armed with
 spinning pizzas. Defeated racists turn into pigeons, and every victory brings the colour back to
@@ -8,7 +8,7 @@ the city.
 
 ## Why is Luigi so angry?
 
-Luigi believed the promises. He voted for the fascists: safe streets, "Italians first", a strong
+Luigi believed the promises. He voted for the fascists: safe streets, lower prices, a strong
 government that would finally sort everything out.
 
 What he got instead was a total bullshit government. The streets are no safer, the promises
