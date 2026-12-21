@@ -74,6 +74,14 @@ the boss restores it fully.
 - Red bandana, moustache, white pizzaiolo shirt, green neckerchief (red-white-green).
 - 3 hearts; 1 s invulnerability after a hit (flash), red flash + knockback when hurt.
 - Weapon ✅: **spinning pizza** (4 per second, straight line).
+- **Power-ups ✅** (dropped by defeated racists: cop 20%, hoodie 12%, others 6%; one on the ground
+  at a time, blinks and vanishes after 8 s):
+  - **Moka pot:** Luigi carries up to 3 (HUD icons under the hearts). E / right-click drops it at his
+    feet: it bubbles for 0.7 s, then a coffee blast defeats every racist within 150 px and washes
+    away insults and flyers. Does not hurt Lady Bufala.
+  - **Peperoncino / garlic:** for 5 s Luigi throws chilies / garlic bulbs instead of pizzas, about
+    3× faster (bar over his head). Same damage as a pizza.
+  - Tuning: `POWERUPS`.
 - **Heart pickup ✅:** while Luigi is missing a life, a heart appears now and then (every 15–25 s)
   in a free spot of the square. Walk over it: +1 life (max 3). It blinks and vanishes after 9 s.
   Tuning: `HEART_PICKUP`.
@@ -84,6 +92,7 @@ the boss restores it fully.
 | Move | WASD | Arrows |
 | Aim | Mouse | Direction of movement |
 | Throw | Click | Space |
+| Use a moka (area bomb) | Right-click or E | E |
 | Pause | Esc / P | Esc / P |
 | Ride a scooter / auto blu (next to it) | Space ×2 | Space ×2 |
 | Mute | M | M |
@@ -141,7 +150,7 @@ mandolin-like tremolo lead; the boss gets a faster, darker version. Effects for 
 defeats, rips, the boss's scream, slam warning and impact, jingles. Mute with M (remembered).
 
 ## 7. Weapons & abilities (planned 🔜)
-**Luigi:** pizza peel (melee spin), exploding moka (grenade), peperoncino (rapid fire power-up),
+**Luigi:** pizza peel (melee spin),
 "Ma che vuoi?!" gesture (stun), **Nonna** with slipper (screen clear, filled by kills).
 
 **Allies:** djembe (sound waves), döner skewer (lance), more TBD.

@@ -2,7 +2,7 @@
   "game.title": "Kill a Racist",
   "lang.name": "English",
   "level.rome": "Rome",
-  "hud.controls": "WASD/Arrows: move   Mouse: aim   Click/Space: throw   Esc/P: pause   M: sound",
+  "hud.controls": "WASD/Arrows: move  Mouse: aim  Click/Space: throw  E/Right-click: moka  Esc/P: pause  M: sound",
   "hud.score": "Score",
   "hud.wave": "Wave {n}",
   "wave.cleared": "Wave cleared! +{bonus}",
@@ -46,5 +46,8 @@
   "boss.promise.13": "A GOLDEN BRIDGE TO EVERYWHERE!",
   "boss.promise.14": "ZERO WAITING LISTS!",
   "boss.promise.15": "I'LL FIX EVERYTHING IN 100 DAYS!",
-  "scooter.hint": "2× SPACE: ride!"
+  "scooter.hint": "2× SPACE: ride!",
+  "power.moka": "MOKA! (E)",
+  "power.chili": "CHILI!",
+  "power.garlic": "GARLIC!"
 }

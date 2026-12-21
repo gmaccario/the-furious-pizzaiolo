@@ -56,6 +56,7 @@ npm run dev        # http://localhost:5173
 | Move | WASD | Arrows |
 | Aim | Mouse | Direction of movement |
 | Throw pizza | Click | Space |
+| Use a moka (area bomb) | Right-click or E | E |
 | Pause | Esc / P | Esc / P |
 | Ride a scooter / auto blu (next to it) | Space ×2 | Space ×2 |
 | Mute | M | M |

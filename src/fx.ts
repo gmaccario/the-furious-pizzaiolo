@@ -12,6 +12,9 @@ const BITS: Record<string, { color: string; w: number; h: number }> = {
   'fx-ink': { color: '#e63946', w: 4, h: 2 },
   'fx-dust': { color: '#b8b0a3', w: 4, h: 4 },
   'fx-spark': { color: '#ff006e', w: 4, h: 4 },
+  'fx-coffee': { color: '#6f4518', w: 4, h: 4 },
+  'fx-steam': { color: '#f1f1f1', w: 3, h: 3 },
+  'fx-fire': { color: '#ff9f1c', w: 3, h: 3 },
 };
 
 export type Bit = keyof typeof BITS;

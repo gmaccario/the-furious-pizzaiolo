@@ -24,6 +24,24 @@ export const ENEMY_KINDS = {
   tattoo: { hp: 1, score: 10, share: 0.3, speedMul: 1.5, behavior: 'walker', looks: ['tattoo'] },
 } as const;
 
+/**
+ * Power-ups dropped by defeated racists. Moka: carried, used with E / right-click, blows up every
+ * racist around. Chili / garlic: for a few seconds Luigi throws them instead of pizzas, much faster.
+ */
+export const POWERUPS = {
+  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06 },
+  weights: { moka: 0.3, chili: 0.35, garlic: 0.35 },
+  lifetimeMs: 8000, // on the ground
+  blinkMs: 3000,
+  pickupRange: 28,
+  rapidMs: 5000, // chili / garlic duration
+  rapidCooldownMs: 85, // instead of PIZZA_COOLDOWN_MS (about 3× faster)
+  mokaMax: 3, // mokas Luigi can carry
+  mokaFuseMs: 700, // bubbling before the blast
+  mokaRadius: 150,
+};
+export type PowerUpType = keyof typeof POWERUPS.weights;
+
 /** Heart pickup: now and then a heart appears in the square and gives back a life. */
 export const HEART_PICKUP = {
   everyMs: [15000, 25000], // time between appearances (only while Luigi has lost a life)

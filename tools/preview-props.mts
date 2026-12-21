@@ -4,6 +4,7 @@ import { deflateSync } from 'node:zlib';
 const m = await import(process.argv[2]);
 const p = await import(process.argv[2].replace('props.ts', 'piazza.ts'));
 const bp = await import(process.argv[2].replace('props.ts', 'bossProps.ts'));
+const pu = await import(process.argv[2].replace('props.ts', 'powerups.ts'));
 for (const [n, g] of [['SCOOTER', m.SCOOTER], ['CAFE_TABLE', m.CAFE_TABLE]] as const) {
   g.forEach((r: string, y: number) => { if (r.length !== g[0].length) console.log(`WIDTH ${n} row ${y}: ${r.length} != ${g[0].length}`); });
 }
@@ -15,6 +16,7 @@ const items: [Uint8ClampedArray, number, number][] = [
   [m.gridToBuffer(m.carGrid('navy', true), m.PROP_PALETTE), m.AUTO_BLU[0].length, m.AUTO_BLU.length],
   ...[0, 1, 2].map((v) => [bp.generatePoster(v), bp.POSTER_W, bp.POSTER_H] as [Uint8ClampedArray, number, number]),
   [bp.generateFlyer(), bp.FLYER_W, bp.FLYER_H],
+  ...[pu.MOKA, pu.CHILI, pu.GARLIC].map((g: string[]) => [m.gridToBuffer(g, pu.POWERUP_PALETTE), g[0].length, g.length] as [Uint8ClampedArray, number, number]),
   [bp.generateCore(), bp.CORE_SIZE, bp.CORE_SIZE],
   [m.gridToBuffer(m.CAFE_TABLE, m.PROP_PALETTE), m.CAFE_TABLE[0].length, m.CAFE_TABLE.length],
 ];

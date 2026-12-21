@@ -209,6 +209,22 @@ export const sfx = {
       tone({ type: 'sawtooth', freq: f, to: f * 0.8, dur: 0.07, vol: 0.06, filter: 1600, at: i * 0.08, vibrato: { rate: 30, depth: 20 } });
     }
   },
+  /** Power-up taken. */
+  powerUp(): void {
+    [392, 523, 659, 784].forEach((f, i) => tone({ type: 'square', freq: f, dur: 0.07, vol: 0.06, at: i * 0.045, filter: 3000 }));
+    noise({ dur: 0.2, vol: 0.05, type: 'highpass', freq: 4000, at: 0.1 }); // sizzle
+  },
+  /** Moka about to blow: bubbling, rising hiss. */
+  mokaHiss(): void {
+    noise({ dur: 0.7, vol: 0.1, type: 'bandpass', freq: 1500, to: 5000, q: 1 });
+    for (let i = 0; i < 5; i++) tone({ type: 'sine', freq: 300 + Math.random() * 300, to: 700, dur: 0.05, vol: 0.05, at: i * 0.12 });
+  },
+  /** Moka blast: deep boom with a splash. */
+  mokaBoom(): void {
+    noise({ dur: 0.6, vol: 0.3, type: 'lowpass', freq: 1800, to: 120 });
+    tone({ type: 'sine', freq: 120, to: 35, dur: 0.5, vol: 0.25 });
+    noise({ dur: 0.35, vol: 0.08, type: 'highpass', freq: 3000, at: 0.08 }); // splash
+  },
   /** A heart appears in the square: soft sparkle. */
   heartAppear(): void {
     tone({ type: 'triangle', freq: 1320, dur: 0.12, vol: 0.06 });

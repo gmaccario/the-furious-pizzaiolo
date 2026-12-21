@@ -6,6 +6,8 @@ import {
   SCOOTER,
   CAR,
   HEART_PICKUP,
+  POWERUPS,
+  type PowerUpType,
   HOODIE_SHOUT,
   BOSS_SCORE,
   ENEMY_KINDS,
@@ -38,7 +40,7 @@ import { POSTER_COUNT, PosterGolem, disable } from '../entities/PosterGolem';
 import { BossHealthBar } from '../hud/BossHealthBar';
 import { t, type TextKey } from '../i18n';
 import { music, sfx } from '../audio';
-import { DEPTH_FX, popText, spray } from '../fx';
+import { type Bit, DEPTH_FX, popText, spray } from '../fx';
 import { addText, bindMuteKey, fitText } from '../ui';
 import type { GameOverData } from './GameOverScene';
 
@@ -93,6 +95,17 @@ export class GameScene extends Phaser.Scene {
   private lastSpaceTap = 0;
   private scooterHint!: Phaser.GameObjects.Text;
   private hearts: Phaser.GameObjects.Image[] = [];
+  /** Power-up lying on the ground, if any (data 'type': PowerUpType). */
+  private powerDrop?: Phaser.GameObjects.Image;
+  /** Mokas carried (E / right-click to use). */
+  private mokas = 0;
+  private mokaIcons: Phaser.GameObjects.Image[] = [];
+  private mokaKeyText!: Phaser.GameObjects.Text;
+  /** Chili / garlic rapid fire: what Luigi throws, and until when. */
+  private rapidType?: 'chili' | 'garlic';
+  private rapidUntil = 0;
+  private rapidBar!: Phaser.GameObjects.Graphics;
+  private lastThrowSfx = 0;
   /** The heart lying in the square, if any (walk over it: +1 life). */
   private heartPickup?: Phaser.GameObjects.Image;
   private scoreText!: Phaser.GameObjects.Text;
@@ -208,6 +221,9 @@ export class GameScene extends Phaser.Scene {
     // Stop the page from scrolling on arrows / space
     kb.addCapture('UP,DOWN,LEFT,RIGHT,SPACE');
     kb.on('keydown-SPACE', (e: KeyboardEvent) => !e.repeat && this.onSpaceTap());
+    kb.on('keydown-E', (e: KeyboardEvent) => !e.repeat && this.useMoka());
+    this.input.mouse?.disableContextMenu();
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => p.rightButtonDown() && this.useMoka());
     this.input.on('pointermove', () => (this.aimMode = 'mouse'));
     kb.on('keydown-ESC', () => this.pauseGame());
     kb.on('keydown-P', () => this.pauseGame());
@@ -217,6 +233,10 @@ export class GameScene extends Phaser.Scene {
     this.createHud();
     this.heartPickup = undefined;
     this.scheduleHeart();
+    this.powerDrop = undefined;
+    this.rapidType = undefined;
+    this.rapidUntil = 0;
+    this.rapidBar = this.add.graphics().setDepth(DEPTH_FX + 5);
     this.scooterHint = addText(this, 0, 0, t('scooter.hint'), 13, '#8fd3c1')
       .setOrigin(0.5)
       .setDepth(DEPTH_HUD - 2)
@@ -239,8 +259,11 @@ export class GameScene extends Phaser.Scene {
     this.move(time);
     this.aim();
 
-    const firing = this.input.activePointer.isDown || this.keys.fire.isDown;
-    if (firing && time - this.lastShot > PIZZA_COOLDOWN_MS) {
+    const pointer = this.input.activePointer;
+    const firing = (pointer.isDown && pointer.leftButtonDown()) || this.keys.fire.isDown;
+    if (this.rapidType && time >= this.rapidUntil) this.rapidType = undefined;
+    const cooldown = this.rapidType ? POWERUPS.rapidCooldownMs : PIZZA_COOLDOWN_MS;
+    if (firing && time - this.lastShot > cooldown) {
       this.throwPizza(time);
     }
 
@@ -269,6 +292,8 @@ export class GameScene extends Phaser.Scene {
     depthByY(this.luigi);
     this.updateVehicles(time);
     this.checkHeartPickup();
+    this.checkPowerPickup();
+    this.drawRapidBar(time);
 
     this.boss?.update(time);
     this.drawShadows();
@@ -618,6 +643,13 @@ export class GameScene extends Phaser.Scene {
     for (let i = 0; i < PLAYER_LIVES; i++) {
       this.hearts.push(this.add.image(20 + i * 24, 44, 'heart').setDepth(DEPTH_HUD));
     }
+    // Mokas carried, under the hearts
+    this.mokas = 0;
+    this.mokaIcons = [];
+    for (let i = 0; i < POWERUPS.mokaMax; i++) {
+      this.mokaIcons.push(this.add.image(20 + i * 24, 74, 'pu-moka').setDepth(DEPTH_HUD).setScale(0.8).setVisible(false));
+    }
+    this.mokaKeyText = addText(this, 14, 68, 'E', 14, '#c9ced6').setDepth(DEPTH_HUD).setVisible(false);
 
     addText(this, 12, GAME_HEIGHT - 28, t('hud.controls'), 14).setDepth(DEPTH_HUD);
   }
@@ -685,11 +717,15 @@ export class GameScene extends Phaser.Scene {
     pizza.body.enable = true;
     pizza.body.reset(hx, hy);
     pizza.setDepth(DEPTH_FX - 1); // above characters
+    pizza.setTexture(this.rapidType ? `pu-${this.rapidType}` : 'pizza'); // chili / garlic power-up
 
     this.physics.velocityFromRotation(this.aimAngle, PIZZA_SPEED, pizza.body.velocity);
     pizza.setAngularVelocity(720); // the spin
 
-    sfx.throw();
+    if (time - this.lastThrowSfx > 110) {
+      sfx.throw(); // not on every rapid-fire shot
+      this.lastThrowSfx = time;
+    }
     // Little throw squash
     this.tweens.add({ targets: this.luigi, scaleX: 1.12, scaleY: 0.9, duration: 50, yoyo: true });
 
@@ -930,8 +966,12 @@ export class GameScene extends Phaser.Scene {
     const dir = pizza.body.velocity.clone().normalize();
     const knock = dir.clone().scale(HIT_KNOCKBACK);
     this.disable(pizza);
-    // Tomato splat, flung the way the pizza was flying
-    spray(this, enemy.x, enemy.y, ['fx-tomato', 'fx-cheese', 'fx-tomato', 'fx-basil'], {
+    // Splat, flung the way the projectile was flying
+    const bits: Bit[] = {
+      'pu-chili': ['fx-tomato', 'fx-fire', 'fx-tomato', 'fx-basil'] as Bit[],
+      'pu-garlic': ['fx-cheese', 'fx-steam', 'fx-dust', 'fx-cheese'] as Bit[],
+    }[pizza.texture.key] ?? ['fx-tomato', 'fx-cheese', 'fx-tomato', 'fx-basil'];
+    spray(this, enemy.x, enemy.y, bits, {
       count: 9,
       speed: 45,
       angle: dir.angle(),
@@ -950,14 +990,139 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
+    this.killEnemy(enemy, true);
+    if (ENEMY_KINDS[enemy.getData('kind') as EnemyKind].hp > 1) this.hitStop(40); // tough ones go down with a thump
+    this.checkWaveCleared();
+  }
+
+  /** Defeat with points (and maybe a power-up drop). Caller checks the wave. */
+  private killEnemy(enemy: Body, canDrop: boolean): void {
     const kind = enemy.getData('kind') as EnemyKind;
     const points = ENEMY_KINDS[kind].score;
+    const { x, y } = enemy;
     sfx.defeat();
     this.defeat(enemy);
     this.score += points;
     this.updateScore();
-    popText(this, enemy.x, enemy.y - 20, `+${points}`, points >= 30 ? '#ff9f1c' : '#ffd166', points >= 20 ? 20 : 16);
-    if (ENEMY_KINDS[kind].hp > 1) this.hitStop(40); // tough ones go down with a thump
+    popText(this, x, y - 20, `+${points}`, points >= 30 ? '#ff9f1c' : '#ffd166', points >= 20 ? 20 : 16);
+    if (canDrop) this.maybeDropPowerUp(x, y, kind);
+  }
+
+  // ---------- Power-ups: moka, chili, garlic ----------
+
+  private maybeDropPowerUp(x: number, y: number, kind: EnemyKind): void {
+    if (this.powerDrop || this.gameOver || Math.random() > POWERUPS.dropChance[kind]) return;
+    // Pick by weight; no moka if Luigi's pockets are full
+    const weights = Object.entries(POWERUPS.weights).filter(
+      ([type]) => type !== 'moka' || this.mokas < POWERUPS.mokaMax,
+    ) as [PowerUpType, number][];
+    let roll = Math.random() * weights.reduce((sum, [, w]) => sum + w, 0);
+    const type = (weights.find(([, w]) => (roll -= w) < 0) ?? weights[0])[0];
+
+    const px = Phaser.Math.Clamp(x, 30, GAME_WIDTH - 30);
+    const py = Phaser.Math.Clamp(y, STREET_TOP + 20, GAME_HEIGHT - 30);
+    const d = this.add.image(px, py, `pu-${type}`).setDepth(py).setScale(0).setData('type', type);
+    this.powerDrop = d;
+    this.tweens.add({ targets: d, scale: 1.3, y: py - 4, duration: 250, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: d, angle: { from: -8, to: 8 }, duration: 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    spray(this, px, py, ['fx-spark'], { count: 6, speed: 25 });
+
+    this.time.delayedCall(POWERUPS.lifetimeMs - POWERUPS.blinkMs, () => {
+      if (this.powerDrop === d) this.tweens.add({ targets: d, alpha: 0.2, duration: 120, yoyo: true, repeat: -1 });
+    });
+    this.time.delayedCall(POWERUPS.lifetimeMs, () => {
+      if (this.powerDrop !== d) return;
+      this.powerDrop = undefined;
+      this.tweens.killTweensOf(d);
+      this.tweens.add({ targets: d, scale: 0, alpha: 0, duration: 200, onComplete: () => d.destroy() });
+    });
+  }
+
+  private checkPowerPickup(): void {
+    const d = this.powerDrop;
+    if (!d) return;
+    if (Phaser.Math.Distance.Between(d.x, d.y, this.luigi.x, this.luigi.y + 6) > POWERUPS.pickupRange) return;
+    const type = d.getData('type') as PowerUpType;
+    this.powerDrop = undefined;
+    this.tweens.killTweensOf(d);
+    d.destroy();
+    sfx.powerUp();
+    spray(this, this.luigi.x, this.luigi.y - 10, ['fx-spark', 'fx-fire'], { count: 12, speed: 45 });
+
+    if (type === 'moka') {
+      this.mokas = Math.min(POWERUPS.mokaMax, this.mokas + 1);
+      this.updateMokaHud();
+      popText(this, this.luigi.x, this.luigi.y - 36, t('power.moka'), '#c9ced6', 20);
+    } else {
+      this.rapidType = type;
+      this.rapidUntil = this.time.now + POWERUPS.rapidMs;
+      popText(this, this.luigi.x, this.luigi.y - 36, t(`power.${type}`), type === 'chili' ? '#ff4d4d' : '#f8f4ea', 22);
+    }
+  }
+
+  /** Time left on the chili / garlic: a small bar over Luigi's head, plus a few sparks. */
+  private drawRapidBar(time: number): void {
+    const g = this.rapidBar.clear();
+    if (!this.rapidType) return;
+    const left = Phaser.Math.Clamp((this.rapidUntil - time) / POWERUPS.rapidMs, 0, 1);
+    const x = this.luigi.x - 16;
+    const y = this.luigi.y - 30;
+    g.fillStyle(0x000000, 0.7).fillRect(x - 1, y - 1, 34, 6);
+    g.fillStyle(this.rapidType === 'chili' ? 0xe63946 : 0xf8f4ea).fillRect(x, y, 32 * left, 4);
+    if (time % 100 < 17) {
+      const bit: Bit = this.rapidType === 'chili' ? 'fx-fire' : 'fx-steam';
+      spray(this, this.luigi.x, this.luigi.y - 18, [bit], { count: 1, speed: 20, angle: -Math.PI / 2, spread: 1, duration: 400 });
+    }
+  }
+
+  private updateMokaHud(): void {
+    this.mokaIcons.forEach((icon, i) => icon.setVisible(i < this.mokas));
+    this.mokaKeyText.setVisible(this.mokas > 0).setX(14 + this.mokas * 24);
+  }
+
+  /** E / right-click: drop a moka at Luigi's feet; it bubbles, then blows up every racist around. */
+  private useMoka(): void {
+    if (this.mokas <= 0 || this.gameOver || this.scene.isPaused()) return;
+    this.mokas--;
+    this.updateMokaHud();
+    const x = this.luigi.x;
+    const y = this.luigi.y + 14;
+    const moka = this.add.image(x, y, 'pu-moka').setOrigin(0.5, 1).setDepth(y).setScale(1.4);
+    sfx.mokaHiss();
+    this.tweens.add({ targets: moka, angle: { from: -10, to: 10 }, duration: 60, yoyo: true, repeat: -1 });
+    this.tweens.add({ targets: moka, scale: 1.8, duration: POWERUPS.mokaFuseMs, ease: 'Quad.easeIn' });
+    const steam = this.time.addEvent({
+      delay: 80,
+      loop: true,
+      callback: () => spray(this, x, y - 28, ['fx-steam'], { count: 2, speed: 30, angle: -Math.PI / 2, spread: 0.8, duration: 500 }),
+    });
+    this.time.delayedCall(POWERUPS.mokaFuseMs, () => {
+      steam.remove();
+      moka.destroy();
+      if (!this.gameOver) this.mokaBlast(x, y - 10);
+    });
+  }
+
+  private mokaBlast(x: number, y: number): void {
+    const r = POWERUPS.mokaRadius;
+    sfx.mokaBoom();
+    this.cameras.main.shake(300, 0.02);
+    this.hitStop(80);
+
+    // Coffee shockwave: a filled ring that expands and fades
+    const ring = this.add.circle(x, y, r, 0x6f4518, 0.45).setStrokeStyle(6, 0x3b2410).setDepth(DEPTH_FX).setScale(0.1);
+    this.tweens.add({ targets: ring, scale: 1, alpha: 0, duration: 450, ease: 'Cubic.easeOut', onComplete: () => ring.destroy() });
+    spray(this, x, y, ['fx-coffee', 'fx-coffee', 'fx-steam'], { count: 40, speed: r * 0.9, duration: 600 });
+
+    const inRange = (o: { x: number; y: number }) => Phaser.Math.Distance.Between(x, y, o.x, o.y) <= r;
+    for (const e of this.enemies.getMatching('active', true) as Body[]) {
+      if (inRange(e)) this.killEnemy(e, false);
+    }
+    // Insults and flyers are washed away too (Lady Bufala herself is not hurt)
+    for (const b of this.bubbles.getMatching('active', true) as Image[]) if (inRange(b)) disable(b);
+    if (this.boss) {
+      for (const f of this.boss.flyers.getMatching('active', true) as Image[]) if (inRange(f)) disable(f);
+    }
     this.checkWaveCleared();
   }
 

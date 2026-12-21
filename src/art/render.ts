@@ -22,6 +22,7 @@ import {
   POSTER_W,
 } from './bossProps';
 import { generatePiazza, PIAZZA_H, PIAZZA_W, toGrey } from './piazza';
+import { CHILI, GARLIC, MOKA, POWERUP_PALETTE } from './powerups';
 import {
   CAFE_TABLE,
   FOUNTAIN_H,
@@ -128,6 +129,11 @@ export function registerArt(scene: Phaser.Scene): void {
   for (const r of new Set(TENTACLE_RADII)) {
     const { px, size } = generateTentacleSegment(r);
     bufferTexture(scene, `tentacle-${r}`, px, size, size);
+  }
+
+  // Power-ups (the chili and garlic are also projectiles)
+  for (const [key, grid] of [['pu-moka', MOKA], ['pu-chili', CHILI], ['pu-garlic', GARLIC]] as const) {
+    bufferTexture(scene, key, gridToBuffer(grid, POWERUP_PALETTE), grid[0].length, grid.length);
   }
 
   // Lady Bufala's posters, leaflets and weak spot

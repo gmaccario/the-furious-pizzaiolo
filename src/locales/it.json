@@ -2,7 +2,7 @@
   "game.title": "Kill a Racist",
   "lang.name": "Italiano",
   "level.rome": "Roma",
-  "hud.controls": "WASD/Frecce: muoviti   Mouse: mira   Click/Spazio: lancia   Esc/P: pausa   M: audio",
+  "hud.controls": "WASD/Frecce: muoviti  Mouse: mira  Click/Spazio: lancia  E/Click destro: moka  Esc/P: pausa  M: audio",
   "hud.score": "Punti",
   "hud.wave": "Ondata {n}",
   "wave.cleared": "Ondata superata! +{bonus}",
@@ -46,5 +46,8 @@
   "boss.promise.13": "UN PONTE D'ORO OVUNQUE!",
   "boss.promise.14": "LISTE D'ATTESA ZERO!",
   "boss.promise.15": "SISTEMO TUTTO IN 100 GIORNI!",
-  "scooter.hint": "2× SPAZIO: in sella!"
+  "scooter.hint": "2× SPAZIO: in sella!",
+  "power.moka": "MOKA! (E)",
+  "power.chili": "PEPERONCINO!",
+  "power.garlic": "AGLIO!"
 }
