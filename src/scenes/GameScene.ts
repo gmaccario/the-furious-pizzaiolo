@@ -3,6 +3,7 @@ import {
   BOSS_HP,
   BOSS_MAX_MINIONS,
   COP_CHARGE,
+  COP_SPRAY,
   SCOOTER,
   CAR,
   HEART_PICKUP,
@@ -857,6 +858,14 @@ export class GameScene extends Phaser.Scene {
     switch (state) {
       case 'walk':
         this.walkToward(e, this.luigi.x, this.luigi.y, e.getData('speed') as number);
+        // Close up: pepper spray. Farther away: charge.
+        if (dist < COP_SPRAY.range && time >= ((e.getData('nextSpray') as number) ?? 0) && e.y > STREET_TOP) {
+          e.setData({ state: 'sprayWindup', stateUntil: time + COP_SPRAY.windupMs });
+          e.body.stop();
+          sfx.sprayShake();
+          this.tweens.add({ targets: e, angle: { from: -6, to: 6 }, duration: 60, yoyo: true, repeat: 3, onComplete: () => e.setAngle(0) });
+          break;
+        }
         if (dist < COP_CHARGE.range && time >= (e.getData('nextAction') as number) && e.y > STREET_TOP) {
           e.setData({ state: 'windup', stateUntil: time + COP_CHARGE.windupMs });
           e.body.stop();
@@ -881,6 +890,21 @@ export class GameScene extends Phaser.Scene {
         }
         break;
       }
+      case 'sprayWindup':
+        e.body.stop();
+        if (time >= until) {
+          const a = Phaser.Math.Angle.Between(e.x, e.y, this.luigi.x, this.luigi.y);
+          e.setData({ state: 'spray', stateUntil: time + COP_SPRAY.durationMs, sprayAngle: a });
+          sfx.spray();
+        }
+        break;
+      case 'spray':
+        e.body.stop();
+        this.sprayPepper(e, e.getData('sprayAngle') as number, time);
+        if (time >= until) {
+          e.setData({ state: 'walk', nextSpray: time + COP_SPRAY.cooldownMs, nextAction: Math.max(e.getData('nextAction') as number, time + 800) });
+        }
+        break;
       case 'recover':
         e.body.velocity.scale(0.85); // skid to a stop
         if (time >= until) {
@@ -888,6 +912,24 @@ export class GameScene extends Phaser.Scene {
         }
         break;
     }
+  }
+
+  /** One frame of pepper spray: an orange cloud in a cone; Luigi inside it gets hurt. */
+  private sprayPepper(e: Body, angle: number, time: number): void {
+    const nx = e.x + Math.cos(angle) * 14;
+    const ny = e.y - 6 + Math.sin(angle) * 14;
+    if (time % 34 < 17) {
+      spray(this, nx, ny, ['fx-pepper', 'fx-pepper2', 'fx-pepper'], {
+        count: 3,
+        speed: COP_SPRAY.reach, // = how far the bits travel: matches the damage area
+        angle,
+        spread: Phaser.Math.DegToRad(COP_SPRAY.coneDeg),
+        duration: 450,
+      });
+    }
+    const dist = Phaser.Math.Distance.Between(nx, ny, this.luigi.x, this.luigi.y);
+    const off = Math.abs(Phaser.Math.Angle.Wrap(Phaser.Math.Angle.Between(nx, ny, this.luigi.x, this.luigi.y) - angle));
+    if (dist < COP_SPRAY.reach && off < Phaser.Math.DegToRad(COP_SPRAY.coneDeg)) this.hurtLuigi(e);
   }
 
   /** Hoodie: hold a distance from Luigi, circle him, and shout insults (bubbles) at him. */
@@ -961,6 +1003,7 @@ export class GameScene extends Phaser.Scene {
       state: 'walk',
       stateUntil: 0,
       nextAction: this.time.now + Phaser.Math.Between(800, 2000), // first charge / shout
+      nextSpray: this.time.now + Phaser.Math.Between(800, 1600),
       strafe: Math.random() < 0.5 ? 1 : -1,
     });
     enemy.setActive(true).setVisible(true).setAlpha(1).setScale(1);

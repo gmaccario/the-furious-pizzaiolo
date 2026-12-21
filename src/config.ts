@@ -52,8 +52,8 @@ export const COMBO = {
 /** Nonna special: a meter filled by kills; Q sends her across the square with her slipper. */
 export const NONNA = {
   killsToFill: 20,
-  runMs: 1400, // time to cross the screen
-  freezeMs: 1900, // racists are frozen in fear while she runs
+  runMs: 3200, // time to cross the screen
+  freezeMs: 1900, // racists are frozen in fear when she arrives (then they move again)
 };
 
 /** Heart pickup: now and then a heart appears in the square and gives back a life. */
@@ -105,6 +105,16 @@ export const COP_CHARGE = {
   durationMs: 650,
   recoverMs: 650, // dazed after the charge
   cooldownMs: 2500,
+};
+
+/** Cop pepper spray: close range, after a short "can up" wind-up, sprays a cone at Luigi. */
+export const COP_SPRAY = {
+  range: 130, // sprays when Luigi is this close (closer than the charge range)
+  reach: 125, // how far the cloud goes (px)
+  coneDeg: 24, // half-angle of the cone
+  windupMs: 450,
+  durationMs: 650,
+  cooldownMs: 3500,
 };
 
 /** Hoodie shouting tuning. */

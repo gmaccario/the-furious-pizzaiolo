@@ -198,6 +198,13 @@ export const sfx = {
     tone({ type: 'square', freq: 900, to: 1800, dur: 0.18, vol: 0.07 });
     tone({ type: 'square', freq: 900, to: 1800, dur: 0.18, vol: 0.07, at: 0.22 });
   },
+  /** Pepper spray: a short shake-rattle, then a long hiss. */
+  sprayShake(): void {
+    for (let i = 0; i < 3; i++) noise({ dur: 0.04, vol: 0.08, type: 'bandpass', freq: 3000, q: 4, at: i * 0.07 });
+  },
+  spray(): void {
+    noise({ dur: 0.6, vol: 0.12, type: 'highpass', freq: 2500, to: 4000 });
+  },
   /** Cop charges: a heavy stomp-whoosh. */
   charge(): void {
     noise({ dur: 0.25, vol: 0.16, type: 'bandpass', freq: 600, to: 1500, q: 1.5 });

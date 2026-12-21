@@ -90,7 +90,7 @@ the boss restores it fully.
   ×5 at 15, with callouts (BRAVO!, MAMMA MIA!, CHE SPETTACOLO!, LEGGENDARIO!). Score per kill is
   multiplied. HUD counter + timer bar under the score; losing a heart ends it. Tuning: `COMBO`.
 - **Nonna special ✅:** a meter (under the mokas) filled by 20 kills (pizza or moka). When full, Q:
-  Nonna runs across the square swinging her slipper; racists freeze in fear and each one she passes
+  Nonna runs across the square (about 3 s) swinging her slipper; racists freeze in fear and each one she passes
   is slapped out (PAF! SBAM!), with combo points. Clears insults and flyers; Luigi is safe while she
   runs; Lady Bufala is not hurt. Her own kills don't refill the meter. Tuning: `NONNA`.
 - **Heart pickup ✅:** while Luigi is missing a life, a heart appears now and then (every 15–25 s)
@@ -113,7 +113,7 @@ the boss restores it fully.
 ### 6.5 Enemies (all fictional, all shaved heads)
 | Type | Look | HP | Points | Share | Behaviour |
 |---|---|---|---|---|---|
-| Riot cop | Helmet (visor up), baton; blue/black or black with red trouser stripes | 3 | 30 | 10% | **Charger:** when close, stops, shows "!" and trembles (0.55 s), then charges in a straight line to where Luigi was; dazed afterwards |
+| Riot cop | Helmet (visor up), baton; blue/black or black with red trouser stripes | 3 | 30 | 10% | **Charger + pepper spray:** within ~280 px, stops, shows "!" and trembles (0.55 s), then charges in a straight line to where Luigi was; dazed afterwards. Within ~130 px, shakes the can (0.45 s) and sprays an orange cone (reach 125 px, ±24°) that hurts Luigi |
 | Black hoodie | Bulky hoodie, white drawstrings, red print | 2 | 20 | 30% | **Shouter:** keeps ~230 px away, circles Luigi, shouts insults (grawlix speech bubbles) every ~2.4 s; pizzas pop the bubbles |
 | Black shirt | Slim, short sleeves, buttons, belt | 1 | 10 | 30% | **Walker:** straight at Luigi |
 | Tattooed | Bare torso with blue ink | 1 | 10 | 30% (fills the rounding) | **Fast walker:** 1.5× speed |
@@ -122,7 +122,7 @@ the boss restores it fully.
 - Non-lethal hits: white flash + knockback.
 - Waves are an **exact mix** (shuffled), growing 6 → 10 → 14 → 18 → 22 enemies, faster each wave.
 - Wave clear bonus: 50 × wave number.
-- Tuning: `ENEMY_KINDS`, `COP_CHARGE`, `HOODIE_SHOUT` in `src/config.ts`.
+- Tuning: `ENEMY_KINDS`, `COP_CHARGE`, `COP_SPRAY`, `HOODIE_SHOUT` in `src/config.ts`.
 
 ### 6.6 Boss: Lady Bufala ✅
 **Who she is:** a liar who has been selling false promises for years. *Bufala* is Italian for a
