@@ -94,9 +94,10 @@ export function generatePiazza(seed = 7): Uint8ClampedArray {
     }
   }
 
-  // ---- Two cast-iron manhole covers (ground decoration only) ----
+  // ---- Cast-iron manhole covers (ground decoration only) ----
   drawManhole(set, 118, 172);
   drawManhole(set, 392, 204);
+  drawManhole(set, 96, 246);
 
   // ---- "SPQR" inlaid in travertine, just below the fountain ----
   drawSPQR(set, rect, W / 2, 222);
