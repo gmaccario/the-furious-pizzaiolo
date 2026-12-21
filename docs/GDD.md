@@ -35,8 +35,8 @@ source is online: the Algorithm that amplifies hate.
 ## 5. Levels
 | # | City | Theme | Gameplay | Ally | Boss | Status |
 |---|---|---|---|---|---|---|
-| 1 | Milan | Anti-southern prejudice | Beat 'em up | — | The Megaphone | 🔜 |
-| 2 | **Rome** | Propaganda | **Top-down shooter** | Senegalese street vendor | **Lady Bufala** | ✅ slice |
+| 1 | **Rome** | Propaganda | **Top-down shooter** | Senegalese street vendor | **Lady Bufala** | ✅ |
+| 2 | **Milan** | Anti-southern prejudice, empty slogans | **Top-down shooter** (same rules as Rome) | — | **Il Buffone** | ✅ |
 | 3 | Amsterdam | Anti-immigrant | Bike chase on canals | Moroccan kebab maker | The Wall Builder | 🔜 |
 | 4 | Paris | Inherited nationalism | Platformer | Romanian builder | The Border Gate | 🔜 |
 | 5 | Online | The source | Bullet hell | All | The Algorithm | 🔜 |
@@ -160,6 +160,30 @@ hit-stop on big hits and when Luigi is hurt, screen shake, soft shadows under ch
 Synthesised in code (Web Audio). Music: an original chiptune **tarantella** in A minor (6/8) with a
 mandolin-like tremolo lead; the boss gets a faster, darker version. Effects for throws, hits,
 defeats, rips, the boss's scream, slam warning and impact, jingles. Mute with M (remembered).
+
+## 6b. Milan (built)
+
+Level 2 uses Rome's rules: 5 waves, colour comes back, the same enemies, vehicles, power-ups, combo
+and Nonna. The score made in Rome carries over. Winning Rome offers **Next: Milan**; winning Milan
+ends the game (**GAME COMPLETE!**). Retrying after a game over replays the same level, with the
+score it started with.
+
+- **Skyline** (`art/milan.ts`): sunset sky; skyscrapers on the horizon (a spire tower, two
+  green "vertical forest" towers, a twisted tower, a curved crown); warm rooftops; the Galleria's
+  triumphal arch with its glass dome on the left; the Duomo's marble façade with a forest of spires
+  and the golden statue on top on the right.
+- **Pavement:** big granite slabs instead of sampietrini, **MILANO** inlaid in travertine.
+- **Centrepiece:** the equestrian monument to Vittorio Emanuele II on its pedestal (bronze relief
+  band, stone lion at the base). It is solid, like the fountain.
+- **Boss: Il Buffone** (`entities/Clown.ts`): an original grotesque clown head (rolled-up eyes
+  under heavy lids, pinched brows, big pouting lipstick mouth, red nose, frizzy orange hair, tiny hat)
+  on a fat spotted fish body with a flapping tail. Same fight as Lady Bufala:
+  - **Balloons** (6, 2 rounds) are the armour: pizzas pop them.
+  - Then the **red nose** is the weak spot (3 hits).
+  - He throws **cream pies** and shouts **endless absurd lists** (`clown.shout.1..15`).
+  - Punches the ground with a **boxing glove on a spring** out of his mouth (red warning circle).
+  - Calls racists in, and rises over the monument instead of passing through it.
+  - Like every boss, he is fictional: no real face, name, catchphrase or quote.
 
 ## 7. Weapons & abilities (planned 🔜)
 **Luigi:** pizza peel (melee spin),

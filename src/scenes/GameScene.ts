@@ -40,6 +40,9 @@ import { animateCharacter, ART_SCALE } from '../art/render';
 import { FACADE_H } from '../art/piazza';
 import { CAR_COLOURS, SCOOTER_COLOURS } from '../art/props';
 import { POSTER_COUNT, PosterGolem, disable } from '../entities/PosterGolem';
+import { BALLOON_COUNT, Clown } from '../entities/Clown';
+import type { Boss, BossCallbacks } from '../entities/Boss';
+import { carriedScore, currentLevel, type LevelDef } from '../levels';
 import { BossHealthBar } from '../hud/BossHealthBar';
 import { t, type TextKey } from '../i18n';
 import { music, sfx } from '../audio';
@@ -47,8 +50,6 @@ import { type Bit, DEPTH_FX, popText, spray } from '../fx';
 import { addText, bindMuteKey, fitText } from '../ui';
 import type { GameOverData } from './GameOverScene';
 
-/** Number of boss.promise.N keys in the locale files. */
-const PROMISE_COUNT = 15;
 
 type Keys = Record<
   'up' | 'down' | 'left' | 'right' | 'arrowUp' | 'arrowDown' | 'arrowLeft' | 'arrowRight' | 'fire',
@@ -125,7 +126,8 @@ export class GameScene extends Phaser.Scene {
   private scoreText!: Phaser.GameObjects.Text;
   private waveText!: Phaser.GameObjects.Text;
   private bossBar?: BossHealthBar;
-  private boss?: PosterGolem;
+  private boss?: Boss;
+  private level!: LevelDef;
   private shadows!: Phaser.GameObjects.Graphics;
   /** The boss's current shouted promise (one at a time). */
   private promiseText?: Phaser.GameObjects.Text;
@@ -151,7 +153,8 @@ export class GameScene extends Phaser.Scene {
     this.lastShot = 0;
     this.shotId = 0;
     this.lives = PLAYER_LIVES;
-    this.score = 0;
+    this.level = currentLevel();
+    this.score = carriedScore(); // Milan starts with the points made in Rome
     this.wave = 0;
     this.toSpawn = 0;
     this.invulnerableUntil = 0;
@@ -167,8 +170,8 @@ export class GameScene extends Phaser.Scene {
   create(): void {
     this.physics.resume(); // world stays paused across restart after a game over
     // "Colour comes back": grey Rome underneath, colour layer fades in as waves are cleared
-    this.add.image(0, 0, 'piazza-grey').setOrigin(0);
-    this.cityColour = this.add.image(0, 0, 'piazza').setOrigin(0).setAlpha(START_COLOUR);
+    this.add.image(0, 0, `${this.level.piazza}-grey`).setOrigin(0);
+    this.cityColour = this.add.image(0, 0, this.level.piazza).setOrigin(0).setAlpha(START_COLOUR);
     this.colourLayers = [this.cityColour];
     this.propShadows = [];
     this.propBounds = [];
@@ -344,9 +347,35 @@ export class GameScene extends Phaser.Scene {
       return [grey, colour];
     };
 
-    // Trevi-style fountain in the middle of the square (SPQR inlay just below it)
     const fx = GAME_WIDTH / 2;
     const fy = 370;
+    if (this.level.id === 'milan') {
+      // Vittorio Emanuele II on horseback in the middle of the square (MILANO inlay below it)
+      place('monument', fx, fy, 100);
+      solid(fx, fy, 96, 22, 2); // steps
+      solid(fx, fy, 64, 50, 2); // pedestal
+    } else {
+      this.createFountain(place, solid, fx, fy);
+    }
+
+    // Café tables along the sidewalk, scooters parked at the edges
+    for (const [x, y] of [[110, 222], [190, 236], [830, 226]]) {
+      place('cafe-table', x, y, 34);
+      solid(x, y, 36, 14);
+    }
+    this.vehicles = [];
+    this.ride = undefined;
+    this.parkVehicle('scooter', 'scooter-mint', 60, 430, false);
+    this.scheduleVehicle('car'); // the auto blu shows up later, not at the start
+  }
+
+  /** Rome: Trevi-style fountain in the middle of the square (SPQR inlay just below it). */
+  private createFountain(
+    place: (key: string, x: number, y: number, shadowW: number) => Phaser.GameObjects.Image[],
+    solid: (x: number, y: number, w: number, h: number, lift?: number) => void,
+    fx: number,
+    fy: number,
+  ): void {
     const fountain = place('fountain-0', fx, fy, 136);
     solid(fx, fy, 132, 30, 2); // the basin
     solid(fx, fy, 100, 56, 2); // rocks + façade base
@@ -360,16 +389,6 @@ export class GameScene extends Phaser.Scene {
         fountain[1].setTexture(`fountain-${frame}`);
       },
     });
-
-    // Café tables along the sidewalk, scooters parked at the edges
-    for (const [x, y] of [[110, 222], [190, 236], [830, 226]]) {
-      place('cafe-table', x, y, 34);
-      solid(x, y, 36, 14);
-    }
-    this.vehicles = [];
-    this.ride = undefined;
-    this.parkVehicle('scooter', 'scooter-mint', 60, 430, false);
-    this.scheduleVehicle('car'); // the auto blu shows up later, not at the start
   }
 
   // ---------- Heart pickup ----------
@@ -652,7 +671,7 @@ export class GameScene extends Phaser.Scene {
   // ---------- HUD ----------
 
   private createHud(): void {
-    addText(this, 12, 10, `${t('game.title')} — ${t('level.rome')}`).setDepth(DEPTH_HUD);
+    addText(this, 12, 10, `${t('game.title')} — ${t(this.level.nameKey)}`).setDepth(DEPTH_HUD);
     this.waveText = addText(this, GAME_WIDTH / 2, 10, '').setOrigin(0.5, 0).setDepth(DEPTH_HUD);
     this.scoreText = addText(this, GAME_WIDTH - 12, 10, '').setOrigin(1, 0).setDepth(DEPTH_HUD);
     this.updateScore();
@@ -1166,7 +1185,7 @@ export class GameScene extends Phaser.Scene {
     this.invulnerableUntil = Math.max(this.invulnerableUntil, now + NONNA.runMs + 300);
 
     for (const b of this.bubbles.getMatching('active', true) as Image[]) disable(b);
-    if (this.boss) for (const f of this.boss.flyers.getMatching('active', true) as Image[]) disable(f);
+    if (this.boss) for (const f of this.boss.shots.getMatching('active', true) as Image[]) disable(f);
     for (const e of this.enemies.getMatching('active', true) as Body[]) {
       e.setData('stunUntil', now + NONNA.freezeMs);
       e.body.stop();
@@ -1316,7 +1335,7 @@ export class GameScene extends Phaser.Scene {
     // Insults and flyers are washed away too (Lady Bufala herself is not hurt)
     for (const b of this.bubbles.getMatching('active', true) as Image[]) if (inRange(b)) disable(b);
     if (this.boss) {
-      for (const f of this.boss.flyers.getMatching('active', true) as Image[]) if (inRange(f)) disable(f);
+      for (const f of this.boss.shots.getMatching('active', true) as Image[]) if (inRange(f)) disable(f);
     }
     this.checkWaveCleared();
   }
@@ -1353,7 +1372,12 @@ export class GameScene extends Phaser.Scene {
 
     this.time.delayedCall(2000, () => {
       if (this.gameOver) return;
-      const boss = new PosterGolem(this, this.luigi, {
+      const clown = this.level.boss === 'clown';
+      // Milan's armour is balloons (pop!), its shots are cream pies
+      const armorBits = clown ? ['fx-tomato', 'fx-spark'] : ['fx-paper', 'fx-paper', 'fx-ink'];
+      const shotBits = clown ? ['fx-cheese', 'fx-cheese'] : ['fx-paper'];
+      const armorSfx = () => (clown ? sfx.pop() : sfx.posterRip());
+      const callbacks: BossCallbacks = {
         onSummon: (n) => {
           // Only top up to the cap: the boss is the star of this fight
           const room = BOSS_MAX_MINIONS - this.enemies.countActive(true);
@@ -1365,19 +1389,21 @@ export class GameScene extends Phaser.Scene {
         onDefeated: (x, y) => this.onBossDefeated(x, y),
         onVolley: (mx, my) => this.shoutPromise(mx, my),
         onRearm: () => {
-          this.banner(t('boss.rearm'), 1200, '#ffd166');
-          sfx.scream();
+          this.banner(t(this.level.bossRearm), 1200, '#ffd166');
+          if (clown) sfx.horn();
+          else sfx.scream();
         },
         onSlam: (x, y, radius) => {
           sfx.slam();
           this.cameras.main.shake(180, 0.012);
-          spray(this, x, y, ['fx-dust', 'fx-dust', 'fx-paper'], { count: 16, speed: 60, duration: 500 });
+          spray(this, x, y, ['fx-dust', 'fx-dust', shotBits[0]], { count: 16, speed: 60, duration: 500 });
           // Luigi's feet are ~16px below his centre
           if (Phaser.Math.Distance.Between(this.luigi.x, this.luigi.y + 16, x, y) < radius) {
             this.hurtLuigi({ x, y });
           }
         },
-      });
+      };
+      const boss: Boss = clown ? new Clown(this, this.luigi, callbacks) : new PosterGolem(this, this.luigi, callbacks);
       boss.avoid = () => [
         ...this.propBounds,
         ...this.vehicles.map((v) => v.grey.getBounds()),
@@ -1385,14 +1411,14 @@ export class GameScene extends Phaser.Scene {
       this.boss = boss;
 
       // Single sprite first: Phaser passes (sprite, groupMember) to the callback
-      this.physics.add.overlap(this.pizzas, boss.posters, (pizza, poster) => {
-        if (!(pizza as Body).active || !(poster as Image).active) return;
-        const p = poster as Image;
+      this.physics.add.overlap(this.pizzas, boss.armor, (pizza, piece) => {
+        if (!(pizza as Body).active || !(piece as Image).active) return;
+        const p = piece as Image;
         this.disable(pizza as Body);
-        spray(this, p.x, p.y, ['fx-paper', 'fx-paper', 'fx-ink'], { count: 10, speed: 55, spin: true, duration: 600 });
+        spray(this, p.x, p.y, armorBits, { count: 10, speed: 55, spin: true, duration: 600 });
         popText(this, p.x, p.y - 10, `+${POSTER_SCORE}`, '#f1faee', 14);
-        sfx.posterRip();
-        boss.tearPoster(p);
+        armorSfx();
+        boss.breakArmor(p);
         this.score += POSTER_SCORE;
         this.updateScore();
       });
@@ -1410,39 +1436,41 @@ export class GameScene extends Phaser.Scene {
           sfx.tink();
         }
       });
-      this.physics.add.overlap(boss.flyers, this.obstacles, (flyer) => {
+      this.physics.add.overlap(boss.shots, this.obstacles, (flyer) => {
         const f = flyer as Image;
         if (!f.active) return;
-        spray(this, f.x, f.y, ['fx-paper'], { count: 4, speed: 20, spin: true });
+        spray(this, f.x, f.y, shotBits, { count: 4, speed: 20, spin: true });
+        if (clown) sfx.slap(); // splat
         disable(f); // hide behind the fountain!
       });
-      this.physics.add.overlap(this.pizzas, boss.flyers, (pizza, flyer) => {
+      this.physics.add.overlap(this.pizzas, boss.shots, (pizza, flyer) => {
         if (!(pizza as Body).active || !(flyer as Image).active) return;
         this.disable(pizza as Body);
-        spray(this, (flyer as Image).x, (flyer as Image).y, ['fx-paper'], { count: 5, speed: 25, spin: true });
-        sfx.posterRip();
+        spray(this, (flyer as Image).x, (flyer as Image).y, shotBits, { count: 5, speed: 25, spin: true });
+        if (clown) sfx.slap();
+        else sfx.posterRip();
         disable(flyer as Image); // pizzas can swat flyers out of the air
       });
-      this.physics.add.overlap(this.luigi, boss.flyers, (_luigi, flyer) => {
+      this.physics.add.overlap(this.luigi, boss.shots, (_luigi, flyer) => {
         if (!(flyer as Image).active) return;
         if (this.hurtLuigi(flyer as Image)) disable(flyer as Image);
       });
       this.physics.add.overlap(this.luigi, boss.sprite, () => this.hurtLuigi(boss.sprite));
 
       this.bossBar = new BossHealthBar(this, {
-        name: t('boss.name'),
+        name: t(this.level.bossName),
         maxHp: BOSS_HP,
-        maxArmor: POSTER_COUNT,
-        armorTexture: 'poster-0',
+        maxArmor: clown ? BALLOON_COUNT : POSTER_COUNT,
+        armorTexture: clown ? 'balloon-0' : 'poster-0',
       });
-      this.time.delayedCall(1900, () => !this.gameOver && this.banner(t('boss.hint'), 1500));
+      this.time.delayedCall(1900, () => !this.gameOver && this.banner(t(this.level.bossHint), 1500));
     });
   }
 
-  /** Lady Bufala shouts one of her (false) promises above her head. */
+  /** The boss shouts above its head: Lady Bufala's false promises, Il Buffone's endless lists. */
   private shoutPromise(mx: number, my: number): void {
-    const n = Phaser.Math.Between(1, PROMISE_COUNT);
-    const text = t(`boss.promise.${n}` as TextKey);
+    const n = Phaser.Math.Between(1, this.level.shoutCount);
+    const text = t(`${this.level.shoutPrefix}${n}` as TextKey);
     this.promiseText?.destroy();
     const p = fitText(addText(this, mx, my - 120, text, 20, '#ffffff'), GAME_WIDTH - 60)
       .setOrigin(0.5)
@@ -1479,7 +1507,8 @@ export class GameScene extends Phaser.Scene {
     this.updateScore();
     popText(this, x, y - 40, `+${BOSS_SCORE}`, '#ff9f1c', 32);
     sfx.bossDeath();
-    spray(this, x, y, ['fx-dust', 'fx-paper', 'fx-spark'], { count: 40, speed: 160, spin: true, duration: 1000 });
+    const burst = this.level.boss === 'clown' ? ['fx-cheese', 'fx-tomato', 'fx-spark'] : ['fx-dust', 'fx-paper', 'fx-spark'];
+    spray(this, x, y, burst, { count: 40, speed: 160, spin: true, duration: 1000 });
     this.cameras.main.shake(400, 0.02);
     this.cameras.main.flash(300, 255, 255, 255);
 
@@ -1489,7 +1518,8 @@ export class GameScene extends Phaser.Scene {
 
     // The golem bursts into a flock of pigeons and paper
     for (let i = 0; i < 12; i++) {
-      const pigeon = this.add.sprite(x, y, i % 3 ? 'pigeon' : `poster-${i % 2}`).setDepth(DEPTH_FX);
+      const debris = this.level.boss === 'clown' ? `balloon-${i % 4}` : `poster-${i % 2}`;
+      const pigeon = this.add.sprite(x, y, i % 3 ? 'pigeon' : debris).setDepth(DEPTH_FX);
       if (i % 3) pigeon.play('pigeon-fly');
       const angle = Phaser.Math.FloatBetween(0, Math.PI * 2);
       const dist = Phaser.Math.Between(150, 350);

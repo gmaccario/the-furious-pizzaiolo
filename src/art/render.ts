@@ -23,6 +23,24 @@ import {
 } from './bossProps';
 import { generatePiazza, PIAZZA_H, PIAZZA_W, toGrey } from './piazza';
 import { CHILI, GARLIC, MOKA, POWERUP_PALETTE } from './powerups';
+import {
+  BALLOON_COLOURS,
+  BALLOON_H,
+  BALLOON_W,
+  CLOWN_H,
+  CLOWN_W,
+  GADGET_PALETTE,
+  generateBalloon,
+  generateClown,
+  generateMonument,
+  GLOVE,
+  MONUMENT_H,
+  MONUMENT_W,
+  PIE,
+  PIE_PALETTE,
+  SPRING,
+  type ClownState,
+} from './milan';
 import { NONNA_FRAMES, NONNA_PALETTE, SLIPPER } from './nonna';
 import {
   CAFE_TABLE,
@@ -154,9 +172,19 @@ export function registerArt(scene: Phaser.Scene): void {
   bufferTexture(scene, 'flyer', generateFlyer(), FLYER_W, FLYER_H);
   bufferTexture(scene, 'core', generateCore(), CORE_SIZE, CORE_SIZE);
 
-  const piazza = generatePiazza();
-  bufferTexture(scene, 'piazza', piazza, PIAZZA_W, PIAZZA_H);
-  bufferTexture(scene, 'piazza-grey', toGrey(piazza), PIAZZA_W, PIAZZA_H);
+  // Il Buffone (Milan boss): faces × tail frames, balloons, pies, spring glove
+  for (const state of ['idle', 'shout', 'hurt'] as ClownState[])
+    for (const f of [0, 1]) bufferTexture(scene, `clown-${state}-${f}`, generateClown(state, f), CLOWN_W, CLOWN_H);
+  for (let v = 0; v < BALLOON_COLOURS.length; v++) bufferTexture(scene, `balloon-${v}`, generateBalloon(v), BALLOON_W, BALLOON_H);
+  for (const [key, grid, pal] of [['pie', PIE, PIE_PALETTE], ['spring', SPRING, GADGET_PALETTE], ['glove', GLOVE, GADGET_PALETTE]] as const) {
+    bufferTexture(scene, key, gridToBuffer(grid, pal), grid[0].length, grid.length);
+  }
+
+  // City squares: 'piazza' is Rome, 'piazza-milan' is Milan
+  for (const [key, px] of [['piazza', generatePiazza(7, 'rome')], ['piazza-milan', generatePiazza(7, 'milan')]] as const) {
+    bufferTexture(scene, key, px, PIAZZA_W, PIAZZA_H);
+    bufferTexture(scene, `${key}-grey`, toGrey(px), PIAZZA_W, PIAZZA_H);
+  }
 
   // Piazza props, each in colour + grey (for "colour comes back")
   const props: [string, Uint8ClampedArray, number, number][] = [
@@ -171,6 +199,7 @@ export function registerArt(scene: Phaser.Scene): void {
           number,
         ],
     ),
+    ['monument', generateMonument(), MONUMENT_W, MONUMENT_H],
     ['cafe-table', gridToBuffer(CAFE_TABLE, PROP_PALETTE), CAFE_TABLE[0].length, CAFE_TABLE.length],
   ];
   for (const c of Object.keys(CAR_COLOURS)) {

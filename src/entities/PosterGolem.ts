@@ -4,6 +4,7 @@ import { ART_SCALE } from '../art/render';
 import { sfx } from '../audio';
 import { MOUTH, HEAD_H, HEAD_W, tentaclePose, type HeadState } from '../art/golemHead';
 import { FACADE_H } from '../art/piazza';
+import type { Boss, BossCallbacks } from './Boss';
 import {
   BOSS_EXPOSED_MS,
   BOSS_FLYER_SPEED,
@@ -25,19 +26,7 @@ import {
 type Sprite = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
 type Image = Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
 
-export interface GolemCallbacks {
-  onSummon(count: number): void;
-  onExposed(): void;
-  onHpChanged(hp: number): void;
-  onArmorChanged(remaining: number): void;
-  onDefeated(x: number, y: number): void;
-  /** A fresh set of posters was glued on (round 2+). */
-  onRearm(round: number): void;
-  /** She opens her mouth to attack: time for a (false) promise. */
-  onVolley(mouthX: number, mouthY: number): void;
-  /** A tentacle hit the ground at (x, y). */
-  onSlam(x: number, y: number, radius: number): void;
-}
+export type GolemCallbacks = BossCallbacks;
 
 /** Slam timing after the warning (ms). */
 const SLAM_STRIKE_MS = 140;
@@ -86,7 +75,7 @@ export const POSTER_COUNT = POSTER_SLOTS.length;
  * to open the mouth, then hit the core inside it. Meanwhile it spits flyers,
  * summons racists and slams tentacles where Luigi stands.
  */
-export class PosterGolem {
+export class PosterGolem implements Boss {
   readonly sprite: Sprite;
   readonly posters: Phaser.Physics.Arcade.Group;
   readonly flyers: Phaser.Physics.Arcade.Group;
@@ -146,6 +135,18 @@ export class PosterGolem {
         this.nextSlam = scene.time.now + 2500;
       },
     });
+  }
+
+  get armor(): Phaser.Physics.Arcade.Group {
+    return this.posters;
+  }
+
+  get shots(): Phaser.Physics.Arcade.Group {
+    return this.flyers;
+  }
+
+  breakArmor(piece: Image): void {
+    this.tearPoster(piece);
   }
 
   /** 0-based phase index, rises with every core hit. */

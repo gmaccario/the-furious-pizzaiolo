@@ -19,7 +19,10 @@ And the people who sold him the dream? Still shouting slogans, still blaming eve
 
 Now Luigi is angry. Very angry. And he has a lot of pizzas.
 
-**Playable now:** Rome — 5 waves in front of the Colosseum, then the boss, *Lady Bufala*, who has been selling false promises for years.
+**Playable now:**
+
+1. **Rome**: 5 waves in front of the Colosseum, then the boss, *Lady Bufala*, who has been selling false promises for years.
+2. **Milan**: 5 waves under the Duomo, then *Il Buffone*, a grotesque fish-bodied clown who throws cream pies and shouts endless lists.
 
 All art and audio are generated in code: there are no image or sound files. The only bundled
 asset is the pixel font, *Press Start 2P* by CodeMan38, licensed under the
@@ -47,6 +50,7 @@ npm run dev        # http://localhost:5173
 | URL | Effect |
 |---|---|
 | `?boss` | Skip the waves and go straight to the boss fight |
+| `?level=milan` | Start in Milan (level 2) instead of Rome |
 | `?lang=it` | Start in Italian (`?lang=en` for English) |
 
 ## Controls
@@ -76,9 +80,11 @@ src/
   fx.ts                 Particles (spray), floating score text (popText)
   ui.ts                 Shared text style, menus, confirm / mute helpers
   storage.ts            Best score (localStorage)
+  levels.ts             Level list (Rome → Milan), current level, score carried between levels
   art/
     sprites.ts          Characters and props as text pixel grids + palette
     piazza.ts           Procedural Rome skyline (Colosseum, rooftops, dome) and piazza with SPQR (+ grey)
+    milan.ts            Milan skyline, Vittorio Emanuele II monument, Il Buffone, balloons, pies, spring glove
     props.ts            Piazza props: Trevi-style fountain, scooters, auto blu, café tables
     powerups.ts         Power-ups: moka, chili, garlic
     bossProps.ts        Lady Bufala's posters, leaflets and weak spot
@@ -86,7 +92,9 @@ src/
     golemHead.ts        Procedural boss head, body, tentacles and their motion
     render.ts           Turns art data into textures and animations
   entities/
+    Boss.ts             What a level boss must offer GameScene
     PosterGolem.ts      The Rome boss: posters, weak spot, volleys, tentacle slam
+    Clown.ts            The Milan boss Il Buffone: balloons, red nose, cream pies, spring punch
   hud/
     BossHealthBar.ts    Reusable boss health bar
   scenes/
@@ -94,7 +102,7 @@ src/
     MenuScene.ts        Title screen
     GameScene.ts        Waves, enemies, boss fight, HUD, effects
     PauseScene.ts       Pause overlay
-    GameOverScene.ts    Game over / level complete
+    GameOverScene.ts    Game over / level complete / next level
 public/fonts/           Press Start 2P pixel font + its licence (OFL.txt)
 tools/                  Art preview scripts (used by npm run art:preview)
 docs/

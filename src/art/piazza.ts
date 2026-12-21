@@ -1,6 +1,9 @@
+// .ts extension: the art preview tools run these files directly in Node
+import { drawMilanSkyline } from './milan.ts';
 /**
  * Procedural Roman piazza: Rome's skyline as the backdrop (Colosseum, rooftops, bell tower,
- * baroque dome), a travertine sidewalk, "sampietrini" cobblestones and an SPQR inlay. Pure pixel buffer (no Phaser), so it can be
+ * baroque dome), a travertine sidewalk, "sampietrini" cobblestones and an SPQR inlay. Milan has its
+ * own skyline (milan.ts), granite slabs and a MILANO inlay. Pure pixel buffer (no Phaser), so it can be
  * previewed outside the game. Rendered at logical resolution, scaled up in-game.
  */
 
@@ -58,7 +61,9 @@ function rng(seed: number): () => number {
 }
 
 /** Returns RGBA pixels (PIAZZA_W x PIAZZA_H). */
-export function generatePiazza(seed = 7): Uint8ClampedArray {
+export type City = 'rome' | 'milan';
+
+export function generatePiazza(seed = 7, city: City = 'rome'): Uint8ClampedArray {
   const W = PIAZZA_W;
   const H = PIAZZA_H;
   const out = new Uint8ClampedArray(W * H * 4);
@@ -78,9 +83,28 @@ export function generatePiazza(seed = 7): Uint8ClampedArray {
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, c);
   };
 
+  if (city === 'milan') {
+    // ---- Milan: large granite slabs, grey and pinkish, laid in staggered rows ----
+    const SW = 14;
+    const SH = 7;
+    const slabs = ['#b9b2a8', '#a8a097', '#c4b5a8', '#9e968d', '#b3a79d'].map(hex);
+    for (let row = 0; FACADE_H + row * SH < H; row++) {
+      const offset = row % 2 ? SW / 2 : 0;
+      for (let col = -1; col * SW < W; col++) {
+        const x0 = col * SW + offset;
+        const y0 = FACADE_H + row * SH;
+        const base = pick(slabs);
+        rect(x0, y0, SW, SH, C.mortar);
+        rect(x0, y0, SW - 1, SH - 1, base);
+        rect(x0, y0, SW - 1, 1, shade(base, 1.1));
+        if (rand() < 0.3) set(x0 + 2 + Math.floor(rand() * (SW - 4)), y0 + 2 + Math.floor(rand() * 3), shade(base, 0.9));
+      }
+    }
+  }
+
   // ---- Cobblestones (sampietrini) ----
   const STONE = 6;
-  for (let row = 0; (row - 1) * STONE < H; row++) {
+  for (let row = 0; city === 'rome' && (row - 1) * STONE < H; row++) {
     const offset = row % 2 ? STONE / 2 : 0;
     for (let col = -1; col * STONE < W; col++) {
       const x0 = col * STONE + offset;
@@ -99,8 +123,8 @@ export function generatePiazza(seed = 7): Uint8ClampedArray {
   drawManhole(set, 392, 204);
   drawManhole(set, 96, 246);
 
-  // ---- "SPQR" inlaid in travertine, just below the fountain ----
-  drawSPQR(set, rect, W / 2, 222);
+  // ---- City name inlaid in travertine, just below the central monument ----
+  drawInlay(set, rect, city === 'rome' ? 'SPQR' : 'MILANO', W / 2, 222);
 
   // ---- Sidewalk ----
   rect(0, FACADE_H - 9, W, 7, C.travertine);
@@ -109,7 +133,8 @@ export function generatePiazza(seed = 7): Uint8ClampedArray {
 
   // ---- Backdrop: Roman palazzi on the left, a smaller Colosseum on the right ----
   const bottom = FACADE_H - 9;
-  drawSkyline(set, rect, rand, bottom);
+  if (city === 'rome') drawSkyline(set, rect, rand, bottom);
+  else drawMilanSkyline(set, rect, rand, bottom);
 
 
   return out;
@@ -142,22 +167,27 @@ function drawManhole(set: SetPixel, cx: number, cy: number): void {
   }
 }
 
-/** 5×7 letters for the SPQR inlay. */
+/** 5×7 letters for the inlays (SPQR, MILANO). */
 const LETTERS: Record<string, string[]> = {
   S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
   P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
   Q: ['.###.', '#...#', '#...#', '#...#', '#.#.#', '#..#.', '.##.#'],
   R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+  M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+  I: ['.###.', '..#..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
 };
 
 /**
- * "SPQR" set into the pavement in travertine blocks, inside a travertine frame.
+ * A word (SPQR, MILANO) set into the pavement in travertine blocks, inside a travertine frame.
  * (cx, cy) is the centre of the plaque in logical pixels.
  */
-function drawSPQR(set: SetPixel, rect: FillRect, cx: number, cy: number): void {
-  const BLOCK = 5; // logical px per letter pixel
+function drawInlay(set: SetPixel, rect: FillRect, word: string, cx: number, cy: number): void {
+  const BLOCK = word.length > 4 ? 4 : 5; // logical px per letter pixel (smaller for long words)
   const GAP = 2; // letter pixels between letters
-  const word = 'SPQR';
   const textW = (word.length * 5 + (word.length - 1) * GAP) * BLOCK;
   const textH = 7 * BLOCK;
   const x0 = Math.round(cx - textW / 2);

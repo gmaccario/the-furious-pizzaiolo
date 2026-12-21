@@ -4,6 +4,7 @@ import { cycleLang, t } from '../i18n';
 import { getBestScore } from '../storage';
 import { music } from '../audio';
 import { addText, bindMuteKey, onConfirm } from '../ui';
+import { FIRST_LEVEL, LEVELS, startLevel } from '../levels';
 
 export class MenuScene extends Phaser.Scene {
   constructor() {
@@ -12,11 +13,12 @@ export class MenuScene extends Phaser.Scene {
 
   create(): void {
     const cx = GAME_WIDTH / 2;
-    this.add.image(0, 0, 'piazza').setOrigin(0);
+    const first = LEVELS[FIRST_LEVEL];
+    this.add.image(0, 0, first.piazza).setOrigin(0);
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.45).setOrigin(0);
 
     addText(this, cx, 120, t('game.title'), 56, '#ffd166').setOrigin(0.5);
-    addText(this, cx, 180, t('level.rome'), 24).setOrigin(0.5);
+    addText(this, cx, 180, t(first.nameKey), 24).setOrigin(0.5);
 
     // Little "cast" preview
     this.add.image(cx - 70, 255, 'luigi-down-0').setScale(2);
@@ -39,6 +41,9 @@ export class MenuScene extends Phaser.Scene {
 
     music.play('level');
     bindMuteKey(this);
-    onConfirm(this, () => this.scene.start('Game'), 150);
+    onConfirm(this, () => {
+      startLevel(FIRST_LEVEL); // a new game: first city, score from zero
+      this.scene.start('Game');
+    }, 150);
   }
 }
