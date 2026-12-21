@@ -10,6 +10,17 @@ import {
   TENTACLE_RADII,
   type HeadState,
 } from './golemHead';
+import {
+  CORE_SIZE,
+  FLYER_H,
+  FLYER_W,
+  generateCore,
+  generateFlyer,
+  generatePoster,
+  POSTER_H,
+  POSTER_VARIANTS,
+  POSTER_W,
+} from './bossProps';
 import { generatePiazza, PIAZZA_H, PIAZZA_W, toGrey } from './piazza';
 import {
   CAFE_TABLE,
@@ -118,6 +129,11 @@ export function registerArt(scene: Phaser.Scene): void {
     const { px, size } = generateTentacleSegment(r);
     bufferTexture(scene, `tentacle-${r}`, px, size, size);
   }
+
+  // Lady Bufala's posters, leaflets and weak spot
+  for (let v = 0; v < POSTER_VARIANTS; v++) bufferTexture(scene, `poster-${v}`, generatePoster(v), POSTER_W, POSTER_H);
+  bufferTexture(scene, 'flyer', generateFlyer(), FLYER_W, FLYER_H);
+  bufferTexture(scene, 'core', generateCore(), CORE_SIZE, CORE_SIZE);
 
   const piazza = generatePiazza();
   bufferTexture(scene, 'piazza', piazza, PIAZZA_W, PIAZZA_H);

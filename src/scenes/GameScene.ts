@@ -1073,7 +1073,7 @@ export class GameScene extends Phaser.Scene {
         name: t('boss.name'),
         maxHp: BOSS_HP,
         maxArmor: POSTER_COUNT,
-        armorTexture: 'poster',
+        armorTexture: 'poster-0',
       });
       this.time.delayedCall(1900, () => !this.gameOver && this.banner(t('boss.hint'), 1500));
     });
@@ -1129,7 +1129,7 @@ export class GameScene extends Phaser.Scene {
 
     // The golem bursts into a flock of pigeons and paper
     for (let i = 0; i < 12; i++) {
-      const pigeon = this.add.sprite(x, y, i % 3 ? 'pigeon' : 'poster').setDepth(DEPTH_FX);
+      const pigeon = this.add.sprite(x, y, i % 3 ? 'pigeon' : `poster-${i % 2}`).setDepth(DEPTH_FX);
       if (i % 3) pigeon.play('pigeon-fly');
       const angle = Phaser.Math.FloatBetween(0, Math.PI * 2);
       const dist = Phaser.Math.Between(150, 350);

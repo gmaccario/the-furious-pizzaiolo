@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { POSTER_VARIANTS } from '../art/bossProps';
 import { ART_SCALE } from '../art/render';
 import { sfx } from '../audio';
 import { MOUTH, HEAD_H, HEAD_W, tentaclePose, type HeadState } from '../art/golemHead';
@@ -298,7 +299,8 @@ export class PosterGolem {
 
   private armUp(): void {
     POSTER_SLOTS.forEach(([dx, dy], slot) => {
-      const p = this.posters.create(this.sprite.x + dx, this.sprite.y + dy, 'poster') as Image;
+      const key = `poster-${Phaser.Math.Between(0, POSTER_VARIANTS - 1)}`; // mixed campaign posters
+      const p = this.posters.create(this.sprite.x + dx, this.sprite.y + dy, key) as Image;
       p.setData('slot', slot).setAngle(Phaser.Math.Between(-8, 8));
       p.body.moves = false; // positioned by followBody(), not by physics
     });
@@ -309,6 +311,7 @@ export class PosterGolem {
     this.exposed = true;
     this.core.setVisible(true).setScale(1);
     this.scene.tweens.add({ targets: this.core, scale: 1.3, duration: 250, yoyo: true, repeat: -1 });
+    this.scene.tweens.add({ targets: this.core, angle: 360, duration: 2400, repeat: -1 }); // rays turn
     this.cb.onExposed();
 
     // If the window is missed, one set of posters comes back (same phase)
@@ -462,6 +465,10 @@ export class PosterGolem {
     const m = 40;
     for (const f of this.flyers.getMatching('active', true) as Image[]) {
       if (f.x < -m || f.x > GAME_WIDTH + m || f.y < -m || f.y > GAME_HEIGHT + m) disable(f);
+      // Leaflets flip over as they fly (paper flutter)
+      // (never thinner than 40%: the hitbox follows the scale)
+      const flip = Math.cos(this.scene.time.now / 70 + f.y * 0.05);
+      f.scaleX = Math.sign(flip || 1) * Math.max(0.4, Math.abs(flip));
     }
   }
 

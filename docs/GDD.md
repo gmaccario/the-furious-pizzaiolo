@@ -153,5 +153,4 @@ defeats, rips, the boss's scream, slam warning and impact, jingles. Mute with M 
 - [ ] Power-ups and the Nonna special
 - [ ] Allies: playable or support-only?
 - [ ] Progression between levels (hub = Luigi's pizzeria?)
-- [ ] Pixel font; final art for posters, flyers and the weak spot
 - [ ] Publishing (itch.io / GitHub Pages)
