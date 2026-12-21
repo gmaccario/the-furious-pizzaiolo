@@ -39,6 +39,14 @@ export function skipToBoss(): boolean {
   return progress.skipToBoss;
 }
 
+/**
+ * Scene that starts a level freshly entered (from the menu or the previous city): the opening
+ * crawl, unless the address skips straight to the boss (then straight to the game).
+ */
+export function levelEntryScene(): 'Crawl' | 'Game' {
+  return progress.skipToBoss ? 'Game' : 'Crawl';
+}
+
 /** Menu → play: first level, score from zero. */
 export function startNewGame(): void {
   progress.level = URL_OPTIONS.level;

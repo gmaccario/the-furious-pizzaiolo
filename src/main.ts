@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { setupAudioUnlock } from './audio';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { BootScene } from './scenes/BootScene';
+import { CrawlScene } from './scenes/CrawlScene';
 import { GameOverScene } from './scenes/GameOverScene';
 import { GameScene } from './scenes/GameScene';
 import { MenuScene } from './scenes/MenuScene';
@@ -37,6 +38,6 @@ function startGame(): Phaser.Game {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, MenuScene, GameScene, PauseScene, GameOverScene],
+  scene: [BootScene, MenuScene, CrawlScene, GameScene, PauseScene, GameOverScene],
   });
 }

@@ -174,6 +174,23 @@ Synthesised in code (Web Audio). Music: an original chiptune **tarantella** in A
 mandolin-like tremolo lead; the boss gets a faster, darker version. Effects for throws, hits,
 defeats, rips, the boss's scream, slam warning and impact, jingles. Mute with M (remembered).
 
+## 6a. Story crawls ✅
+
+Before each city (from the menu, or when moving on to the next city; not on a retry, not with
+`?boss`), an original parody of the classic space-opera opening crawl: a blue line ("Not so long
+ago, in a country not so far away...."), the game title shrinking into the stars with a brass
+fanfare, then yellow text receding in perspective. Any key or click skips it.
+
+- **Episode I: A New Dough** (Rome): Luigi leaves Calabria for Rome, where his cugino gets him
+  a job at the pizzeria *Il Magna Magna*. He votes for the nationalists, the promises vanish,
+  prices double, and the racists take the piazzas behind Lady Bufala.
+- **Episode II: The North Strikes Back** (Milan; IT: *Il Nord colpisce ancora*): Rome is free but
+  his pockets are empty; his cugino tells him Milan pays better. Under the Duomo the old enemy
+  waits in new clothes: the camicie verdi, up from the metro and out of the fog, led by the
+  Court Jester.
+
+Texts: `crawl.*` in the locales; each level points to its own in `intro`.
+
 ## 6b. Milan (built)
 
 Level 2 uses Rome's rules: 5 waves, colour comes back, the same enemies, vehicles, power-ups, combo

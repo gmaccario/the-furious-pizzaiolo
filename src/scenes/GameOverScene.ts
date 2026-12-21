@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { GameResult } from '../game/Game';
 import { t } from '../i18n';
-import { advanceTo, currentLevel, LEVELS, startNewGame } from '../levels';
+import { advanceTo, currentLevel, levelEntryScene, LEVELS, startNewGame } from '../levels';
 import { getBestScore, submitScore } from '../storage';
 import { addMenu, addText, onConfirm, type MenuItem } from '../ui';
 
@@ -35,8 +35,8 @@ export class GameOverScene extends Phaser.Scene {
     this.showBest(265, isRecord);
 
     const items: MenuItem[] = next
-      ? [{ label: t('win.next', { city: t(next.name) }), action: () => this.play(() => advanceTo(next.id, score)) }]
-      : [{ label: t('win.restart'), action: () => this.play(startNewGame) }];
+      ? [{ label: t('win.next', { city: t(next.name) }), action: () => this.enter(() => advanceTo(next.id, score)) }]
+      : [{ label: t('win.restart'), action: () => this.enter(startNewGame) }];
     items.push({ label: t('win.end'), action: () => this.scene.start('Menu') });
     addMenu(this, cx, 370, items);
   }
@@ -50,7 +50,7 @@ export class GameOverScene extends Phaser.Scene {
 
     addText(this, cx, 380, t('gameover.retry'), 18).setOrigin(0.5);
     addText(this, cx, 410, t('gameover.menu'), 16, '#bbbbbb').setOrigin(0.5);
-    onConfirm(this, () => this.play(), 600); // same level, same starting score
+    onConfirm(this, () => this.scene.start('Game'), 600); // same level, same starting score, no story again
     this.input.keyboard!.once('keydown-ESC', () => this.scene.start('Menu'));
   }
 
@@ -64,9 +64,9 @@ export class GameOverScene extends Phaser.Scene {
     }
   }
 
-  /** Update the progress (if needed) and start playing. */
-  private play(prepare?: () => void): void {
-    prepare?.();
-    this.scene.start('Game');
+  /** On to a level (next city, or a new game): update the progress, then its story and play. */
+  private enter(prepare: () => void): void {
+    prepare();
+    this.scene.start(levelEntryScene());
   }
 }

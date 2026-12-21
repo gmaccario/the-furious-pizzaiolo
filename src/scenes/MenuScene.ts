@@ -4,7 +4,7 @@ import { cycleLang, t } from '../i18n';
 import { getBestScore } from '../storage';
 import { music } from '../audio';
 import { addText, bindMuteKey, onConfirm } from '../ui';
-import { firstLevel, startNewGame } from '../levels';
+import { firstLevel, levelEntryScene, startNewGame } from '../levels';
 
 /** Title screen: start, language (L), sound (M). Shows the city the game starts in. */
 export class MenuScene extends Phaser.Scene {
@@ -44,7 +44,7 @@ export class MenuScene extends Phaser.Scene {
     bindMuteKey(this);
     onConfirm(this, () => {
       startNewGame(); // first city, score from zero
-      this.scene.start('Game');
+      this.scene.start(levelEntryScene()); // the story first
     }, 150);
   }
 }

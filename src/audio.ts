@@ -276,6 +276,18 @@ export const sfx = {
       tone({ type: 'sawtooth', freq: 415, dur: 0.17, vol: 0.05, at, filter: 1400 });
     }
   },
+  /** Brass fanfare for the opening crawl (original tune, A minor). */
+  fanfare(): void {
+    const notes: [number, number, number][] = [
+      [57, 0, 0.2], [64, 0.2, 0.2], [69, 0.4, 0.5], [72, 0.95, 0.2], [71, 1.15, 0.2], [69, 1.35, 0.2], [76, 1.6, 1.4],
+    ];
+    for (const [n, at, dur] of notes) {
+      const freq = 440 * 2 ** ((n - 69) / 12);
+      tone({ type: 'sawtooth', freq, dur, vol: 0.07, at, filter: 2200, attack: 0.03 });
+      tone({ type: 'sawtooth', freq: freq / 2, dur, vol: 0.04, at, filter: 1200, attack: 0.03 });
+    }
+    tone({ type: 'triangle', freq: 110, dur: 1.6, vol: 0.12, at: 1.6 }); // low A under the last note
+  },
   /** Rome's motorcade is coming: a two-tone siren. */
   siren(): void {
     for (let i = 0; i < 4; i++) {
