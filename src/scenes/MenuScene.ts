@@ -11,16 +11,16 @@ export class MenuScene extends Phaser.Scene {
 
   create(): void {
     const cx = GAME_WIDTH / 2;
-    this.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, 'floor').setOrigin(0);
+    this.add.image(0, 0, 'piazza').setOrigin(0);
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.45).setOrigin(0);
 
     addText(this, cx, 120, t('game.title'), 56, '#ffd166').setOrigin(0.5);
     addText(this, cx, 180, t('level.rome'), 24).setOrigin(0.5);
 
     // Little "cast" preview
-    this.add.image(cx - 60, 260, 'luigi').setScale(2);
+    this.add.image(cx - 70, 255, 'luigi-down-0').setScale(2);
     this.add.image(cx + 10, 260, 'pizza').setScale(2);
-    this.add.image(cx + 70, 260, 'racist').setScale(2);
+    this.add.image(cx + 80, 255, 'racist-down-0').setScale(2);
 
     const start = addText(this, cx, 340, t('menu.start'), 22).setOrigin(0.5);
     this.tweens.add({ targets: start, alpha: 0.3, duration: 600, yoyo: true, repeat: -1 });

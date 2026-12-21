@@ -20,6 +20,7 @@ export interface GolemCallbacks {
   onSummon(count: number): void;
   onExposed(): void;
   onHpChanged(hp: number): void;
+  onArmorChanged(remaining: number): void;
   onDefeated(x: number, y: number): void;
 }
 
@@ -29,6 +30,8 @@ const POSTER_SLOTS = [
   [-12, 6], [12, 6],
   [-12, 34], [12, 34],
 ] as const;
+
+export const POSTER_COUNT = POSTER_SLOTS.length;
 
 /**
  * Level 2 boss. Armoured by propaganda posters: tear them all off with pizzas
@@ -54,10 +57,10 @@ export class PosterGolem {
     private readonly cb: GolemCallbacks,
   ) {
     const x = GAME_WIDTH / 2;
-    this.sprite = scene.physics.add.sprite(x, -60, 'golem').setDepth(4);
+    this.sprite = scene.physics.add.sprite(x, -60, 'golem');
     this.sprite.setImmovable(true);
 
-    this.core = scene.add.image(x, -60, 'core').setDepth(5).setVisible(false);
+    this.core = scene.add.image(x, -60, 'core').setVisible(false);
     this.posters = scene.physics.add.group();
     this.flyers = scene.physics.add.group({ defaultKey: 'flyer', maxSize: 60 });
     this.armUp();
@@ -65,7 +68,7 @@ export class PosterGolem {
     // Entrance: stomp down from the top, then start fighting
     scene.tweens.add({
       targets: this.sprite,
-      y: 140,
+      y: 220, // lands on the street, below the facades
       duration: 1800,
       ease: 'Bounce.easeOut',
       onComplete: () => {
@@ -120,7 +123,9 @@ export class PosterGolem {
       onComplete: () => poster.destroy(),
     });
 
-    if (this.posters.countActive(true) === 0) this.expose();
+    const left = this.posters.countActive(true);
+    this.cb.onArmorChanged(left);
+    if (left === 0) this.expose();
   }
 
   /** A pizza hit the body. Returns true if it damaged the core. */
@@ -154,9 +159,10 @@ export class PosterGolem {
   private armUp(): void {
     POSTER_SLOTS.forEach(([dx, dy], slot) => {
       const p = this.posters.create(this.sprite.x + dx, this.sprite.y + dy, 'poster') as Image;
-      p.setData('slot', slot).setDepth(6).setAngle(Phaser.Math.Between(-8, 8));
+      p.setData('slot', slot).setAngle(Phaser.Math.Between(-8, 8));
       p.body.moves = false; // positioned by followBody(), not by physics
     });
+    this.cb.onArmorChanged(POSTER_COUNT);
   }
 
   private expose(): void {
@@ -185,7 +191,7 @@ export class PosterGolem {
     for (let i = 0; i < count; i++) {
       const f = this.flyers.get(this.sprite.x, this.sprite.y) as Image | null;
       if (!f) return;
-      f.setActive(true).setVisible(true).setDepth(3);
+      f.setActive(true).setVisible(true).setDepth(1500); // above characters, below HUD
       f.body.enable = true;
       f.body.reset(this.sprite.x, this.sprite.y);
       const angle = aim + (i - (count - 1) / 2) * spread;
@@ -201,9 +207,10 @@ export class PosterGolem {
     const { x, y } = this.sprite;
     for (const p of this.posters.getMatching('active', true) as Image[]) {
       const [dx, dy] = POSTER_SLOTS[p.getData('slot') as number];
-      p.setPosition(x + dx, y + dy);
+      p.setPosition(x + dx, y + dy).setDepth(y + 1);
     }
-    this.core.setPosition(x, y + 6);
+    this.core.setPosition(x, y + 6).setDepth(y + 2);
+    this.sprite.setDepth(y); // ¾ view depth sorting, like the characters
   }
 
   private cullFlyers(): void {

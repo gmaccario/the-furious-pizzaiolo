@@ -2,7 +2,10 @@ import Phaser from 'phaser';
 import {
   BOSS_HP,
   BOSS_SCORE,
-  ENEMY_SCORE,
+  ENEMY_KINDS,
+  HIT_KNOCKBACK,
+  HIT_STUN_MS,
+  type EnemyKind,
   GAME_HEIGHT,
   GAME_WIDTH,
   INVULNERABLE_MS,
@@ -19,7 +22,10 @@ import {
   getWave,
   type WaveSpec,
 } from '../config';
-import { PosterGolem, disable } from '../entities/PosterGolem';
+import { animateCharacter, ART_SCALE } from '../art/render';
+import { FACADE_H } from '../art/piazza';
+import { POSTER_COUNT, PosterGolem, disable } from '../entities/PosterGolem';
+import { BossHealthBar } from '../hud/BossHealthBar';
 import { t } from '../i18n';
 import { addText } from '../ui';
 import type { GameOverData } from './GameOverScene';
@@ -31,6 +37,14 @@ type Keys = Record<
 type Body = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
 type Image = Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
 
+/** Screen y where the facades + sidewalk end: characters walk below this. */
+const STREET_TOP = FACADE_H * ART_SCALE;
+/** How colourful Rome is at the start (0 = grey, 1 = full colour). */
+const START_COLOUR = 0.1;
+/** Characters use depth = y (0..540); effects and HUD sit above. */
+const DEPTH_FX = 2000;
+export const DEPTH_HUD = 5000;
+
 export class GameScene extends Phaser.Scene {
   private luigi!: Body;
   private pizzas!: Phaser.Physics.Arcade.Group;
@@ -38,10 +52,13 @@ export class GameScene extends Phaser.Scene {
   private keys!: Keys;
   /** Mouse aims while it's being used; arrow keys switch to aiming where Luigi walks. */
   private aimMode: 'mouse' | 'keys' = 'mouse';
+  /** Direction Luigi aims and throws (radians). Sprites no longer rotate: they face. */
+  private aimAngle = Math.PI / 2;
+  private cityColour!: Phaser.GameObjects.Image;
   private hearts: Phaser.GameObjects.Image[] = [];
   private scoreText!: Phaser.GameObjects.Text;
   private waveText!: Phaser.GameObjects.Text;
-  private bossBar?: Phaser.GameObjects.Graphics;
+  private bossBar?: BossHealthBar;
   private boss?: PosterGolem;
 
   // Per-run state, reset in init() so scene.restart() starts clean
@@ -70,19 +87,24 @@ export class GameScene extends Phaser.Scene {
     this.gameOver = false;
     this.hearts = [];
     this.aimMode = 'mouse';
+    this.aimAngle = Math.PI / 2;
     this.boss = undefined;
     this.bossBar = undefined;
   }
 
   create(): void {
     this.physics.resume(); // world stays paused across restart after a game over
-    this.add.tileSprite(0, 0, GAME_WIDTH, GAME_HEIGHT, 'floor').setOrigin(0);
+    // "Colour comes back": grey Rome underneath, colour layer fades in as waves are cleared
+    this.add.image(0, 0, 'piazza-grey').setOrigin(0);
+    this.cityColour = this.add.image(0, 0, 'piazza').setOrigin(0).setAlpha(START_COLOUR);
+    this.physics.world.setBounds(0, STREET_TOP - 30, GAME_WIDTH, GAME_HEIGHT - STREET_TOP + 30);
 
-    this.luigi = this.physics.add.sprite(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'luigi');
-    this.luigi.setCollideWorldBounds(true).setDepth(2);
+    this.luigi = this.physics.add.sprite(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 40, 'luigi-down-0');
+    this.luigi.setCollideWorldBounds(true);
+    this.luigi.body.setSize(20, 30).setOffset(6, 8);
 
     this.pizzas = this.physics.add.group({ defaultKey: 'pizza', maxSize: 30 });
-    this.enemies = this.physics.add.group({ defaultKey: 'racist', maxSize: 60 });
+    this.enemies = this.physics.add.group({ defaultKey: 'racist-down-0', maxSize: 60 });
 
     this.physics.add.overlap(this.pizzas, this.enemies, (pizza, enemy) =>
       this.onPizzaHit(pizza as Body, enemy as Body),
@@ -112,6 +134,7 @@ export class GameScene extends Phaser.Scene {
     // Dev shortcut: open the game with ?boss in the URL to skip straight to the boss
     if (new URLSearchParams(location.search).has('boss')) {
       this.wave = WAVES_BEFORE_BOSS;
+      this.cityColour.setAlpha(START_COLOUR + (1 - START_COLOUR) * (this.wave / (WAVES_BEFORE_BOSS + 1)));
       this.startBoss();
     } else {
       this.startWave(1);
@@ -131,8 +154,17 @@ export class GameScene extends Phaser.Scene {
 
     // Enemies walk straight at Luigi
     for (const e of this.enemies.getMatching('active', true) as Body[]) {
-      this.physics.moveToObject(e, this.luigi, e.getData('speed') as number);
+      // Briefly knocked back after a non-lethal hit, then back on Luigi
+      if (time >= (e.getData('stunUntil') as number)) {
+        this.physics.moveToObject(e, this.luigi, e.getData('speed') as number);
+      }
+      animateCharacter(e, e.getData('kind') as EnemyKind, e.body.velocity.angle(), true);
+      depthByY(e);
     }
+
+    const moving = this.luigi.body.velocity.lengthSq() > 0;
+    animateCharacter(this.luigi, 'luigi', this.aimAngle, moving);
+    depthByY(this.luigi);
 
     this.boss?.update(time);
   }
@@ -140,16 +172,16 @@ export class GameScene extends Phaser.Scene {
   // ---------- HUD ----------
 
   private createHud(): void {
-    addText(this, 12, 10, `${t('game.title')} — ${t('level.rome')}`).setDepth(10);
-    this.waveText = addText(this, GAME_WIDTH / 2, 10, '').setOrigin(0.5, 0).setDepth(10);
-    this.scoreText = addText(this, GAME_WIDTH - 12, 10, '').setOrigin(1, 0).setDepth(10);
+    addText(this, 12, 10, `${t('game.title')} — ${t('level.rome')}`).setDepth(DEPTH_HUD);
+    this.waveText = addText(this, GAME_WIDTH / 2, 10, '').setOrigin(0.5, 0).setDepth(DEPTH_HUD);
+    this.scoreText = addText(this, GAME_WIDTH - 12, 10, '').setOrigin(1, 0).setDepth(DEPTH_HUD);
     this.updateScore();
 
     for (let i = 0; i < PLAYER_LIVES; i++) {
-      this.hearts.push(this.add.image(20 + i * 24, 44, 'heart').setDepth(10));
+      this.hearts.push(this.add.image(20 + i * 24, 44, 'heart').setDepth(DEPTH_HUD));
     }
 
-    addText(this, 12, GAME_HEIGHT - 28, t('hud.controls'), 14).setDepth(10);
+    addText(this, 12, GAME_HEIGHT - 28, t('hud.controls'), 14).setDepth(DEPTH_HUD);
   }
 
   private updateScore(): void {
@@ -160,7 +192,7 @@ export class GameScene extends Phaser.Scene {
   private banner(text: string, durationMs: number, color = '#ffffff'): void {
     const b = addText(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 - 60, text, 40, color)
       .setOrigin(0.5)
-      .setDepth(15)
+      .setDepth(DEPTH_HUD + 1)
       .setScale(0.5)
       .setAlpha(0);
     this.tweens.chain({
@@ -191,26 +223,30 @@ export class GameScene extends Phaser.Scene {
     this.luigi.setVelocity(dir.x * PLAYER_SPEED, dir.y * PLAYER_SPEED);
 
     // Keyboard aim: face the direction of movement (keep last facing when standing still)
-    if (this.aimMode === 'keys' && dir.lengthSq() > 0) this.luigi.rotation = dir.angle();
+    if (this.aimMode === 'keys' && dir.lengthSq() > 0) this.aimAngle = dir.angle();
   }
 
   private aim(): void {
     if (this.aimMode !== 'mouse') return;
     const p = this.input.activePointer;
-    this.luigi.rotation = Phaser.Math.Angle.Between(this.luigi.x, this.luigi.y, p.worldX, p.worldY);
+    this.aimAngle = Phaser.Math.Angle.Between(this.luigi.x, this.luigi.y, p.worldX, p.worldY);
   }
 
   private throwPizza(time: number): void {
-    const pizza = this.pizzas.get(this.luigi.x, this.luigi.y) as Body | null;
+    // Thrown from Luigi's hands, not his feet
+    const hx = this.luigi.x;
+    const hy = this.luigi.y + 4;
+    const pizza = this.pizzas.get(hx, hy) as Body | null;
     if (!pizza) return; // pool exhausted
 
     this.lastShot = time;
     const id = ++this.shotId;
     pizza.setData('shot', id).setActive(true).setVisible(true);
     pizza.body.enable = true;
-    pizza.body.reset(this.luigi.x, this.luigi.y);
+    pizza.body.reset(hx, hy);
+    pizza.setDepth(DEPTH_FX - 1); // above characters
 
-    this.physics.velocityFromRotation(this.luigi.rotation, PIZZA_SPEED, pizza.body.velocity);
+    this.physics.velocityFromRotation(this.aimAngle, PIZZA_SPEED, pizza.body.velocity);
     pizza.setAngularVelocity(720); // the spin
 
     // Only recycle if this sprite hasn't been reused for a newer shot meanwhile
@@ -251,6 +287,7 @@ export class GameScene extends Phaser.Scene {
 
     this.toSpawn = -1; // guard: don't clear the same wave twice
     const bonus = WAVE_CLEAR_BONUS * this.wave;
+    this.setCityColour(this.wave / (WAVES_BEFORE_BOSS + 1));
     this.score += bonus;
     this.updateScore();
     this.banner(t('wave.cleared', { bonus }), WAVE_BREAK_MS - 200, '#80ed99');
@@ -264,9 +301,18 @@ export class GameScene extends Phaser.Scene {
     const enemy = this.enemies.get(x, y) as Body | null;
     if (!enemy) return;
 
+    const kind: EnemyKind = Math.random() < this.waveSpec.hoodieChance ? 'hoodie' : 'racist';
+    enemy.setTexture(`${kind}-down-0`).clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+    enemy.setData({ kind, hp: ENEMY_KINDS[kind].hp, stunUntil: 0 });
     enemy.setActive(true).setVisible(true).setAlpha(1).setScale(1);
     enemy.body.enable = true;
+    enemy.body.setSize(20, 30).setOffset(6, 8);
     enemy.body.reset(x, y);
+    if (y < STREET_TOP) {
+      // Top side: they step out of the building doors instead of walking through walls
+      enemy.setAlpha(0);
+      this.tweens.add({ targets: enemy, alpha: 1, duration: 300 });
+    }
     enemy.setData('speed', Phaser.Math.Between(this.waveSpec.speedMin, this.waveSpec.speedMax));
   }
 
@@ -274,7 +320,7 @@ export class GameScene extends Phaser.Scene {
   private randomEdgePoint(): { x: number; y: number } {
     const m = 30;
     switch (Phaser.Math.Between(0, 3)) {
-      case 0: return { x: Phaser.Math.Between(0, GAME_WIDTH), y: -m };
+      case 0: return { x: Phaser.Math.Between(20, GAME_WIDTH - 20), y: STREET_TOP - 6 };
       case 1: return { x: GAME_WIDTH + m, y: Phaser.Math.Between(0, GAME_HEIGHT) };
       case 2: return { x: Phaser.Math.Between(0, GAME_WIDTH), y: GAME_HEIGHT + m };
       default: return { x: -m, y: Phaser.Math.Between(0, GAME_HEIGHT) };
@@ -283,9 +329,22 @@ export class GameScene extends Phaser.Scene {
 
   private onPizzaHit(pizza: Body, enemy: Body): void {
     if (!pizza.active || !enemy.active) return;
+    const knock = pizza.body.velocity.clone().normalize().scale(HIT_KNOCKBACK);
     this.disable(pizza);
+
+    const hp = (enemy.getData('hp') as number) - 1;
+    enemy.setData('hp', hp);
+    if (hp > 0) {
+      // Survived: flash white, get pushed back, keep coming
+      enemy.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+      this.time.delayedCall(90, () => enemy.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
+      enemy.setData('stunUntil', this.time.now + HIT_STUN_MS);
+      enemy.body.velocity.copy(knock);
+      return;
+    }
+
     this.defeat(enemy);
-    this.score += ENEMY_SCORE;
+    this.score += ENEMY_KINDS[enemy.getData('kind') as EnemyKind].score;
     this.updateScore();
     this.checkWaveCleared();
   }
@@ -295,7 +354,7 @@ export class GameScene extends Phaser.Scene {
     const { x, y } = enemy;
     this.disable(enemy);
 
-    const pigeon = this.add.image(x, y, 'pigeon').setDepth(3);
+    const pigeon = this.add.sprite(x, y, 'pigeon').setDepth(DEPTH_FX).play('pigeon-fly');
     const dir = Phaser.Math.Between(0, 1) ? 1 : -1;
     pigeon.setFlipX(dir < 0);
     this.tweens.add({
@@ -314,7 +373,7 @@ export class GameScene extends Phaser.Scene {
   private startBoss(): void {
     this.banner(t('boss.warning'), 2000, '#e63946');
     this.cameras.main.shake(2000, 0.004);
-    this.waveText.setText(t('boss.name'));
+    this.waveText.setVisible(false); // the boss bar takes over the top of the screen
     this.waveSpec = getWave(3); // speed of the minions it summons
 
     this.time.delayedCall(2000, () => {
@@ -324,7 +383,8 @@ export class GameScene extends Phaser.Scene {
           for (let i = 0; i < n; i++) this.spawnEnemy();
         },
         onExposed: () => this.banner(t('boss.exposed'), 1200, '#ff006e'),
-        onHpChanged: () => this.drawBossBar(),
+        onHpChanged: (hp) => this.bossBar?.setHp(hp),
+        onArmorChanged: (n) => this.bossBar?.setArmor(n),
         onDefeated: (x, y) => this.onBossDefeated(x, y),
       });
       this.boss = boss;
@@ -353,23 +413,24 @@ export class GameScene extends Phaser.Scene {
       });
       this.physics.add.overlap(this.luigi, boss.sprite, () => this.hurtLuigi());
 
-      this.bossBar = this.add.graphics().setDepth(10);
-      this.drawBossBar();
+      this.bossBar = new BossHealthBar(this, {
+        name: t('boss.name'),
+        maxHp: BOSS_HP,
+        maxArmor: POSTER_COUNT,
+        armorTexture: 'poster',
+      });
       this.time.delayedCall(1900, () => !this.gameOver && this.banner(t('boss.hint'), 1500));
     });
   }
 
-  private drawBossBar(): void {
-    if (!this.bossBar || !this.boss) return;
-    const w = 300;
-    const x = (GAME_WIDTH - w) / 2;
-    const y = 36;
-    this.bossBar.clear();
-    this.bossBar.fillStyle(0x000000, 0.6).fillRect(x - 2, y - 2, w + 4, 14);
-    this.bossBar.fillStyle(0xe63946).fillRect(x, y, (w * this.boss.hp) / BOSS_HP, 10);
+  /** Fade Rome's colour towards `amount` (0 grey → 1 full colour). */
+  private setCityColour(amount: number, duration = 1500): void {
+    const alpha = START_COLOUR + (1 - START_COLOUR) * amount;
+    this.tweens.add({ targets: this.cityColour, alpha, duration, ease: 'Sine.easeInOut' });
   }
 
   private onBossDefeated(x: number, y: number): void {
+    this.setCityColour(1, 1200); // Rome is free: full colour
     this.bossBar?.destroy();
     this.score += BOSS_SCORE;
     this.updateScore();
@@ -381,7 +442,8 @@ export class GameScene extends Phaser.Scene {
 
     // The golem bursts into a flock of pigeons and paper
     for (let i = 0; i < 12; i++) {
-      const pigeon = this.add.image(x, y, i % 3 ? 'pigeon' : 'poster').setDepth(7);
+      const pigeon = this.add.sprite(x, y, i % 3 ? 'pigeon' : 'poster').setDepth(DEPTH_FX);
+      if (i % 3) pigeon.play('pigeon-fly');
       const angle = Phaser.Math.FloatBetween(0, Math.PI * 2);
       const dist = Phaser.Math.Between(150, 350);
       this.tweens.add({
@@ -448,4 +510,9 @@ export class GameScene extends Phaser.Scene {
   private disable(obj: Body): void {
     disable(obj);
   }
+}
+
+/** ¾ view: things lower on screen are drawn in front. */
+function depthByY(obj: Phaser.GameObjects.Sprite): void {
+  obj.setDepth(obj.y);
 }

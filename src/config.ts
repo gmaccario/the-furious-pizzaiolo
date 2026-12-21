@@ -9,7 +9,14 @@ export const PIZZA_LIFETIME_MS = 1200;
 export const PLAYER_LIVES = 3;
 export const INVULNERABLE_MS = 1000;
 
-export const ENEMY_SCORE = 10;
+/** Enemy kinds. Bomber = basic, Hoodie = tougher. All fictional. */
+export const ENEMY_KINDS = {
+  racist: { hp: 1, score: 10 },
+  hoodie: { hp: 2, score: 20 },
+} as const;
+export type EnemyKind = keyof typeof ENEMY_KINDS;
+export const HIT_STUN_MS = 180; // a non-lethal hit pushes the enemy back for this long
+export const HIT_KNOCKBACK = 220;
 
 // ---------- Waves ----------
 export const WAVE_BANNER_MS = 1500; // "Wave N" banner before enemies arrive
@@ -22,6 +29,7 @@ export interface WaveSpec {
   spawnMs: number; // time between spawns
   speedMin: number;
   speedMax: number;
+  hoodieChance: number; // 0..1, share of hoodies in the wave
 }
 
 /** Difficulty curve. Tweak the numbers here to rebalance. */
@@ -32,6 +40,7 @@ export function getWave(n: number): WaveSpec {
     spawnMs: Math.max(350, 1300 - 150 * i),
     speedMin: 60 + 10 * i,
     speedMax: 110 + 12 * i,
+    hoodieChance: Math.min(0.5, 0.1 + 0.1 * i), // 10% in wave 1 → 50% by wave 5
   };
 }
 

@@ -1,0 +1,96 @@
+import Phaser from 'phaser';
+import { generatePiazza, PIAZZA_H, PIAZZA_W, toGrey } from './piazza';
+import { characterFrame, HEART, HOODIE, LUIGI, PALETTE, PIGEON, PIZZA, RACIST, type Facing } from './sprites';
+
+/** Every art pixel becomes ART_SCALE x ART_SCALE screen pixels (480x270 logical on a 960x540 screen). */
+export const ART_SCALE = 2;
+
+const FACINGS: Facing[] = ['down', 'up', 'side'];
+
+/** Draw a text grid into a new texture. */
+function gridTexture(scene: Phaser.Scene, key: string, rows: string[]): void {
+  const w = rows[0].length * ART_SCALE;
+  const h = rows.length * ART_SCALE;
+  const tex = scene.textures.createCanvas(key, w, h)!;
+  const ctx = tex.getContext();
+  rows.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      if (ch === '.') return;
+      ctx.fillStyle = PALETTE[ch];
+      ctx.fillRect(x * ART_SCALE, y * ART_SCALE, ART_SCALE, ART_SCALE);
+    }),
+  );
+  tex.refresh();
+}
+
+/** Put a logical-resolution RGBA buffer into a texture, scaled up with hard pixels. */
+function bufferTexture(scene: Phaser.Scene, key: string, data: Uint8ClampedArray, w: number, h: number): void {
+  const small = document.createElement('canvas');
+  small.width = w;
+  small.height = h;
+  small.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(data), w, h), 0, 0);
+
+  const tex = scene.textures.createCanvas(key, w * ART_SCALE, h * ART_SCALE)!;
+  const ctx = tex.getContext();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(small, 0, 0, w * ART_SCALE, h * ART_SCALE);
+  tex.refresh();
+}
+
+/** Create all textures + animations. Call once from BootScene. */
+export function registerArt(scene: Phaser.Scene): void {
+  for (const [name, art] of [['luigi', LUIGI], ['racist', RACIST], ['hoodie', HOODIE]] as const) {
+    for (const facing of FACINGS) {
+      for (const frame of [0, 1, 2] as const) {
+        gridTexture(scene, `${name}-${facing}-${frame}`, characterFrame(art, facing, frame));
+      }
+      scene.anims.create({
+        key: `${name}-walk-${facing}`,
+        frames: [1, 0, 2, 0].map((f) => ({ key: `${name}-${facing}-${f}` })),
+        frameRate: 8,
+        repeat: -1,
+      });
+    }
+  }
+
+  gridTexture(scene, 'pigeon', PIGEON[0]);
+  gridTexture(scene, 'pigeon-1', PIGEON[1]);
+  scene.anims.create({
+    key: 'pigeon-fly',
+    frames: [{ key: 'pigeon' }, { key: 'pigeon-1' }],
+    frameRate: 10,
+    repeat: -1,
+  });
+
+  gridTexture(scene, 'pizza', PIZZA);
+  gridTexture(scene, 'heart', HEART);
+
+  const piazza = generatePiazza();
+  bufferTexture(scene, 'piazza', piazza, PIAZZA_W, PIAZZA_H);
+  bufferTexture(scene, 'piazza-grey', toGrey(piazza), PIAZZA_W, PIAZZA_H);
+}
+
+/** Facing from an angle (radians): which sprite row to use, and whether to mirror it. */
+export function facingFromAngle(angle: number): { facing: Facing; flip: boolean } {
+  const deg = Phaser.Math.RadToDeg(Phaser.Math.Angle.Wrap(angle));
+  if (deg > 45 && deg < 135) return { facing: 'down', flip: false };
+  if (deg < -45 && deg > -135) return { facing: 'up', flip: false };
+  return { facing: 'side', flip: Math.abs(deg) >= 90 };
+}
+
+/** Walk animation while moving, idle frame when still. */
+export function animateCharacter(
+  sprite: Phaser.GameObjects.Sprite,
+  name: 'luigi' | 'racist' | 'hoodie',
+  angle: number,
+  moving: boolean,
+): void {
+  const { facing, flip } = facingFromAngle(angle);
+  sprite.setFlipX(flip);
+  if (moving) {
+    sprite.anims.play(`${name}-walk-${facing}`, true);
+  } else {
+    sprite.anims.stop();
+    sprite.setTexture(`${name}-${facing}-0`);
+  }
+}
