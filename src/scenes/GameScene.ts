@@ -5,6 +5,7 @@ import {
   COP_CHARGE,
   SCOOTER,
   CAR,
+  HEART_PICKUP,
   HOODIE_SHOUT,
   BOSS_SCORE,
   ENEMY_KINDS,
@@ -92,6 +93,8 @@ export class GameScene extends Phaser.Scene {
   private lastSpaceTap = 0;
   private scooterHint!: Phaser.GameObjects.Text;
   private hearts: Phaser.GameObjects.Image[] = [];
+  /** The heart lying in the square, if any (walk over it: +1 life). */
+  private heartPickup?: Phaser.GameObjects.Image;
   private scoreText!: Phaser.GameObjects.Text;
   private waveText!: Phaser.GameObjects.Text;
   private bossBar?: BossHealthBar;
@@ -212,6 +215,8 @@ export class GameScene extends Phaser.Scene {
     music.play('level');
 
     this.createHud();
+    this.heartPickup = undefined;
+    this.scheduleHeart();
     this.scooterHint = addText(this, 0, 0, t('scooter.hint'), 13, '#8fd3c1')
       .setOrigin(0.5)
       .setDepth(DEPTH_HUD - 2)
@@ -263,6 +268,7 @@ export class GameScene extends Phaser.Scene {
     }
     depthByY(this.luigi);
     this.updateVehicles(time);
+    this.checkHeartPickup();
 
     this.boss?.update(time);
     this.drawShadows();
@@ -323,6 +329,81 @@ export class GameScene extends Phaser.Scene {
     this.parkVehicle('scooter', 'scooter-mint', 60, 430, false);
     this.parkVehicle('scooter', 'scooter-red', 880, 470, true);
     this.parkVehicle('car', 'car-navy', 830, 335, true);
+  }
+
+  // ---------- Heart pickup ----------
+
+  /** Now and then a heart appears, but only while Luigi is missing a life. */
+  private scheduleHeart(): void {
+    const [min, max] = HEART_PICKUP.everyMs;
+    this.time.delayedCall(Phaser.Math.Between(min, max), () => {
+      if (this.gameOver) return;
+      if (!this.heartPickup && this.lives < PLAYER_LIVES) this.spawnHeart();
+      this.scheduleHeart();
+    });
+  }
+
+  private spawnHeart(): void {
+    // A free spot: on the street, not in a prop or vehicle, not right under Luigi
+    const blocked = [
+      ...this.propBounds,
+      ...this.vehicles.map((v) => v.grey.getBounds()),
+    ].map((r) => Phaser.Geom.Rectangle.Inflate(Phaser.Geom.Rectangle.Clone(r), 20, 20));
+    let spot: [number, number] | undefined;
+    for (let i = 0; i < 40 && !spot; i++) {
+      const x = Phaser.Math.Between(60, GAME_WIDTH - 60);
+      const y = Phaser.Math.Between(STREET_TOP + 50, GAME_HEIGHT - 40);
+      const near = Phaser.Math.Distance.Between(x, y, this.luigi.x, this.luigi.y);
+      if (near > 130 && near < 520 && !blocked.some((r) => r.contains(x, y))) spot = [x, y];
+    }
+    if (!spot) return;
+    const [x, y] = spot;
+    const h = this.add.image(x, y, 'heart').setDepth(y).setScale(0);
+    this.heartPickup = h;
+    this.tweens.add({ targets: h, scale: 1.5, duration: 300, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: h, y: y - 6, duration: 450, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    spray(this, x, y, ['fx-spark'], { count: 8, speed: 30 });
+    sfx.heartAppear();
+    const sparkle = this.time.addEvent({
+      delay: 500,
+      loop: true,
+      callback: () => h.active && spray(this, h.x, h.y, ['fx-spark'], { count: 1, speed: 15, duration: 400 }),
+    });
+    h.once('destroy', () => sparkle.remove());
+
+    // Blink at the end, then vanish if nobody took it
+    this.time.delayedCall(HEART_PICKUP.lifetimeMs - HEART_PICKUP.blinkMs, () => {
+      if (this.heartPickup !== h) return;
+      this.tweens.add({ targets: h, alpha: 0.2, duration: 120, yoyo: true, repeat: -1 });
+    });
+    this.time.delayedCall(HEART_PICKUP.lifetimeMs, () => {
+      if (this.heartPickup !== h) return;
+      this.heartPickup = undefined;
+      this.tweens.killTweensOf(h);
+      this.tweens.add({ targets: h, scale: 0, alpha: 0, duration: 200, onComplete: () => h.destroy() });
+    });
+  }
+
+  private checkHeartPickup(): void {
+    const h = this.heartPickup;
+    if (!h) return;
+    if (Phaser.Math.Distance.Between(h.x, h.y, this.luigi.x, this.luigi.y + 6) > HEART_PICKUP.pickupRange) return;
+    this.heartPickup = undefined;
+    this.tweens.killTweensOf(h);
+    h.destroy();
+    if (this.lives >= PLAYER_LIVES) return;
+
+    this.lives++;
+    sfx.heartPickup();
+    spray(this, this.luigi.x, this.luigi.y - 10, ['fx-spark'], { count: 14, speed: 50, duration: 500 });
+    popText(this, this.luigi.x, this.luigi.y - 36, '+1 ♥', '#ff4d6d', 22);
+    // Bring the HUD heart back
+    const hud = this.hearts[this.lives - 1];
+    if (hud) {
+      this.tweens.killTweensOf(hud);
+      hud.setVisible(true).setAlpha(1).setPosition(20 + (this.lives - 1) * 24, 44).setScale(0);
+      this.tweens.add({ targets: hud, scale: 1, duration: 300, ease: 'Back.easeOut' });
+    }
   }
 
   // ---------- Vehicles: scooters and the "auto blu" ----------
@@ -505,6 +586,8 @@ export class GameScene extends Phaser.Scene {
     const g = this.shadows.clear();
     g.fillStyle(0x000000, 0.2);
     for (const [x, y, w] of this.propShadows) g.fillEllipse(x, y, w, w * 0.22);
+    const hp = this.heartPickup;
+    if (hp?.active) g.fillEllipse(hp.x, hp.y + 16, 16, 4);
     g.fillStyle(0x000000, 0.25);
     g.fillEllipse(this.luigi.x, this.luigi.y + 19, 22, 7);
     for (const e of this.enemies.getMatching('active', true) as Body[]) {

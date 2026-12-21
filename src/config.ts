@@ -24,6 +24,14 @@ export const ENEMY_KINDS = {
   tattoo: { hp: 1, score: 10, share: 0.3, speedMul: 1.5, behavior: 'walker', looks: ['tattoo'] },
 } as const;
 
+/** Heart pickup: now and then a heart appears in the square and gives back a life. */
+export const HEART_PICKUP = {
+  everyMs: [15000, 25000], // time between appearances (only while Luigi has lost a life)
+  lifetimeMs: 9000, // it disappears if not taken
+  blinkMs: 3000, // blinks during its last seconds
+  pickupRange: 28, // px from Luigi
+};
+
 /** Rideable scooters. */
 export const SCOOTER = {
   speedMul: 1.7, // Luigi's speed on the scooter

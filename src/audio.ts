@@ -209,6 +209,15 @@ export const sfx = {
       tone({ type: 'sawtooth', freq: f, to: f * 0.8, dur: 0.07, vol: 0.06, filter: 1600, at: i * 0.08, vibrato: { rate: 30, depth: 20 } });
     }
   },
+  /** A heart appears in the square: soft sparkle. */
+  heartAppear(): void {
+    tone({ type: 'triangle', freq: 1320, dur: 0.12, vol: 0.06 });
+    tone({ type: 'triangle', freq: 1760, dur: 0.16, vol: 0.05, at: 0.09 });
+  },
+  /** Heart taken: happy rising arpeggio. */
+  heartPickup(): void {
+    [523, 659, 784, 1047].forEach((f, i) => tone({ type: 'square', freq: f, dur: 0.1, vol: 0.06, at: i * 0.07, filter: 3000 }));
+  },
   /** Scooter horn: "beep-beep". */
   horn(): void {
     for (const at of [0, 0.16]) {

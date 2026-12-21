@@ -74,6 +74,9 @@ the boss restores it fully.
 - Red bandana, moustache, white pizzaiolo shirt, green neckerchief (red-white-green).
 - 3 hearts; 1 s invulnerability after a hit (flash), red flash + knockback when hurt.
 - Weapon ✅: **spinning pizza** (4 per second, straight line).
+- **Heart pickup ✅:** while Luigi is missing a life, a heart appears now and then (every 15–25 s)
+  in a free spot of the square. Walk over it: +1 life (max 3). It blinks and vanishes after 9 s.
+  Tuning: `HEART_PICKUP`.
 
 ### 6.4 Controls
 | Action | Mouse + keyboard | Keyboard only |
