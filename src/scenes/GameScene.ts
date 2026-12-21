@@ -327,7 +327,7 @@ export class GameScene extends Phaser.Scene {
       return [grey, colour];
     };
 
-    // Trevi-style fountain in the middle of the travertine rings
+    // Trevi-style fountain in the middle of the square (SPQR inlay just below it)
     const fx = GAME_WIDTH / 2;
     const fy = 370;
     const fountain = place('fountain-0', fx, fy, 136);

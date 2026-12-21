@@ -47,10 +47,13 @@ source is online: the Algorithm that amplifies hate.
 Menu → 5 waves → boss → **Level complete** (Play again / End game) or **Game over** (retry / menu).
 
 ### 6.2 Setting
-A Roman piazza in front of the **Colosseum** (curved arcades, the broken side with the brick inner
-ring), a travertine sidewalk and *sampietrini* cobblestones. Props: a free-standing **Trevi-style fountain**
+A Roman piazza. Backdrop: on the left a row of **Roman palazzi** (ochre, terracotta, Pompeian red,
+yellow, pink; green shutters, balconies, shop awnings) with a **church dome** behind them, an
+**umbrella pine**, and on the right half a smaller **Colosseum** (curved arcades, the broken side with
+the brick inner ring). A travertine sidewalk and *sampietrini* cobblestones, with **SPQR** inlaid in
+travertine in front of the fountain. Props: a free-standing **Trevi-style fountain**
 (Baroque façade, sea god on a shell in the central niche, rocks with waterfalls, wide basin; animated
-water) in the middle of the travertine rings, café tables with striped parasols along the sidewalk, two
+water) in the middle of the square, café tables with striped parasols along the sidewalk, two
 parked scooters (mint and red, no brands). **Props are solid:** their footprint blocks Luigi,
 enemies, pizzas, insults and the boss's flyers, so they work as cover. Enemies steer around them;
 a charging cop that hits one crashes and is dazed longer. Lady Bufala (head and tentacles) never overlaps a prop: she rises
