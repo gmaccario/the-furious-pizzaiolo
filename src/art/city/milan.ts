@@ -4,7 +4,7 @@ import { PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, STONE, type CityArt, type PiazzaPai
 /**
  * Milan (level 2): granite slabs with Piazza del Duomo style panels, a MILANO inlay, a sunset
  * skyline (skyscrapers, Galleria, Duomo, an orange tram), the Vittorio Emanuele II monument in the
- * middle of the square and big flower pots around it.
+ * middle of the square, green "vedovella" drinking fountains and a metro entrance around it.
  */
 
 export const MILAN_ART: CityArt = {
@@ -332,65 +332,147 @@ export function generateMonument(): Uint8ClampedArray {
 }
 
 // =====================================================================
-// Flower pots (Milan's props instead of the café tables)
+// Vedovella: Milan's green cast-iron drinking fountain (Milan's small props)
 // =====================================================================
 
-export const POT_W = 22;
-export const POT_H = 26;
-export const POT_VARIANTS = 3;
+export const VEDOVELLA_W = 16;
+export const VEDOVELLA_H = 28;
+/** Two frames: the trickle of water moves. */
+export const VEDOVELLA_FRAMES = 2;
+
+const IRON = {
+  green: hex('#2f6b3f'),
+  greenLight: hex('#4f9a5f'),
+  greenDark: hex('#1d4528'),
+  grate: hex('#2b2b30'),
+  water: hex('#8fd3f0'),
+  waterLight: hex('#e6f7ff'),
+};
 
 /**
- * Big planters overflowing with flowers. 0: terracotta urn with red geraniums,
- * 1: stone vase with lavender, 2: terracotta with yellow and pink daisies.
+ * A "vedovella": a dark green cast-iron column with a domed cap, a dragon-head tap that never
+ * stops running, and a round grate in the pavement where the water falls.
  */
-export function generateFlowerPot(variant: number): Uint8ClampedArray {
-  const cv = canvas(POT_W, POT_H);
+export function generateVedovella(frame: number): Uint8ClampedArray {
+  const cv = canvas(VEDOVELLA_W, VEDOVELLA_H);
   const { rect, set, ellipse } = cv;
-  const stone = variant === 1;
-  const body = hex(stone ? '#d8cfc2' : '#c8643c');
-  const light = hex(stone ? '#f0e9de' : '#e8935f');
-  const dark = hex(stone ? '#a89c8c' : '#8f3f22');
-  const leaf = hex('#3f7d3a');
-  const leafLight = hex('#6aa84f');
-  const flowers = [
-    ['#e63946', '#ff8fa3'],
-    ['#8e6bbf', '#c4a7e7'],
-    ['#ffd23f', '#ff8fab'],
-  ][variant % POT_VARIANTS].map(hex);
-
-  // Urn: rim, belly, narrow foot
-  for (let y = 12; y <= 21; y++) {
-    const t = (y - 12) / 9;
-    const hw = Math.round(8 - Math.abs(t - 0.35) * 6);
-    for (let x = 11 - hw; x <= 10 + hw; x++) set(x, y, x < 11 - hw + 2 ? light : x > 10 + hw - 2 ? dark : body);
+  // Drain grate in the pavement, in front of the column
+  ellipse(10, 25, 5, 2, IRON.grate);
+  for (let x = 6; x <= 14; x += 2) set(x, 25, STONE.curb);
+  // Base ring and column (lit from the left)
+  rect(2, 20, 10, 3, IRON.green);
+  rect(2, 20, 10, 1, IRON.greenLight);
+  rect(2, 22, 10, 1, IRON.greenDark);
+  for (let y = 5; y < 20; y++) {
+    rect(4, y, 6, 1, IRON.green);
+    set(4, y, IRON.greenLight);
+    set(5, y, IRON.greenLight);
+    set(9, y, IRON.greenDark);
   }
-  rect(2, 10, 18, 3, light); // rim
-  rect(2, 12, 18, 1, dark);
-  rect(7, 22, 8, 2, body); // foot
-  rect(6, 24, 10, 2, dark);
-  if (!stone) for (let x = 6; x <= 15; x += 3) set(x, 16, dark); // decoration band
-  else rect(5, 16, 12, 1, light);
+  rect(3, 12, 8, 1, IRON.greenDark); // moulded ring halfway
+  rect(3, 11, 8, 1, IRON.greenLight);
+  // Domed cap with a little knob
+  ellipse(7, 4, 4, 2, (x, y) => (y < 4 ? IRON.greenLight : x > 8 ? IRON.greenDark : IRON.green));
+  set(7, 1, IRON.greenDark);
+  set(7, 0, IRON.greenLight);
+  // Dragon-head tap sticking out to the right
+  rect(10, 9, 3, 2, IRON.green);
+  rect(12, 10, 2, 1, IRON.greenDark); // snout
+  set(11, 9, IRON.greenLight);
+  set(11, 10, OUTLINE); // eye
+  // Water: a thin stream from the snout to the grate, the highlight moves between frames
+  for (let y = 11; y <= 24; y++) set(13, y, (y + frame * 2) % 4 === 0 ? IRON.waterLight : IRON.water);
+  set(12, 25, IRON.water);
+  set(14, 25, IRON.water);
+  if (frame % 2) {
+    set(11, 24, IRON.waterLight); // splash
+    set(15, 24, IRON.waterLight);
+  }
+  cv.outline();
+  return cv.px;
+}
 
-  // Foliage dome spilling over the rim
-  ellipse(11, 7, 10, 6, (x, y) => ((x * 7 + y * 3) % 5 === 0 ? leafLight : leaf));
-  ellipse(3, 12, 2.5, 2, leaf); // trailing leaves
-  ellipse(19, 13, 2.5, 2.5, leaf);
-  // Flowers
-  const spots = [[5, 5], [10, 2], [15, 4], [8, 8], [13, 8], [18, 8], [3, 9], [11, 5]];
-  spots.forEach(([fx, fy], i) => {
-    const c = flowers[i % 2 === 0 || variant !== 2 ? 0 : 1];
-    if (variant === 1) {
-      // lavender spikes
-      for (let k = 0; k < 3; k++) set(fx, fy - k, k === 2 ? flowers[1] : c);
-      return;
-    }
-    set(fx, fy, c);
-    set(fx + 1, fy, c);
-    set(fx, fy + 1, c);
-    set(fx + 1, fy + 1, c);
-    set(fx - 1, fy, shade(c, 0.85));
-    set(fx + 1, fy - 1, variant === 2 ? hex('#ffffff') : flowers[1]); // shine / petal tip
-  });
+// =====================================================================
+// Metro entrance: stairs going down, railings, and the red "M" sign
+// =====================================================================
+
+export const METRO_W = 62;
+export const METRO_H = 58;
+
+const METRO = {
+  sign: hex('#d62828'),
+  signLight: hex('#f25c5c'),
+  signDark: hex('#8f1414'),
+  iron: hex('#3b4048'),
+  ironLight: hex('#6b737e'),
+  granite: hex('#b9b1a6'),
+  graniteLight: hex('#d8d1c6'),
+  graniteDark: hex('#8a8278'),
+  wall: hex('#5e5852'),
+  deep: hex('#26221f'),
+};
+
+const LETTER_M = ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'];
+
+/**
+ * A metro entrance seen in ¾ view: a granite parapet open at the front, iron railings on top,
+ * stairs going down into the dark, and a red "M" sign on a pole at the back-left corner.
+ */
+export function generateMetroEntrance(): Uint8ClampedArray {
+  const cv = canvas(METRO_W, METRO_H);
+  const { rect, set } = cv;
+  const L = 2; // left parapet x
+  const R = METRO_W - 6; // right parapet x
+  const BACK = 27; // back parapet top y (the sign on its pole stands above it)
+  const FRONT = METRO_H - 3; // front edge (ground level)
+
+  // Stair well: steps going down away from the viewer, darker the deeper they are
+  rect(L + 4, BACK + 3, R - L - 4, FRONT - BACK - 3, METRO.deep);
+  const steps = 6;
+  for (let k = 0; k < steps; k++) {
+    const y = FRONT - 1 - 4 * (k + 1);
+    const tread = mix(METRO.granite, METRO.deep, 0.25 + 0.7 * Math.pow((k + 1) / steps, 0.8));
+    rect(L + 4, y, R - L - 4, 1, mix(tread, METRO.graniteLight, 0.5)); // worn nosing catching the light
+    rect(L + 4, y + 1, R - L - 4, 2, tread);
+    rect(L + 4, y + 3, R - L - 4, 1, shade(tread, 0.45)); // riser in shadow
+  }
+  rect(L + 4, FRONT - 1, R - L - 4, 2, METRO.graniteLight); // threshold at street level
+  // Shadow cast by the back wall over the deepest steps
+  for (let x = L + 4; x < R; x++) for (let y = BACK + 3; y < BACK + 6; y++) set(x, y, METRO.deep);
+  // Handrail down the middle
+  for (let y = BACK + 7; y < FRONT - 1; y++) set(METRO_W / 2, y, y % 2 ? METRO.ironLight : METRO.iron);
+
+  // Granite parapets: back, left and right (top face light, inner face darker)
+  rect(L, BACK, R - L + 4, 3, METRO.graniteLight);
+  rect(L + 4, BACK + 3, R - L - 4, 1, OUTLINE); // lip of the back wall
+  for (const x of [L, R]) {
+    rect(x, BACK, 4, FRONT - BACK, METRO.granite);
+    rect(x, BACK, 4, 1, METRO.graniteLight);
+    rect(x + (x === L ? 3 : 0), BACK + 3, 1, FRONT - BACK - 3, OUTLINE); // inner edge drops into the well
+    rect(x, FRONT, 4, 3, METRO.graniteDark); // front face
+  }
+
+  // Iron railings: along the back (posts visible) and along both sides (seen edge-on)
+  const RAIL = 6; // railing height
+  rect(L, BACK - RAIL, R - L + 4, 1, METRO.iron);
+  for (let x = L; x <= R + 3; x += 4) rect(x, BACK - RAIL + 1, 1, RAIL - 1, METRO.iron);
+  rect(L, BACK - 2, R - L + 4, 1, METRO.iron);
+  for (const x of [L + 1, R + 2]) {
+    for (let y = BACK - RAIL; y < FRONT - RAIL + 1; y++) set(x, y, y % 4 === 0 ? METRO.ironLight : METRO.iron);
+    rect(x, FRONT - RAIL, 1, RAIL, METRO.iron); // front post down to the parapet
+  }
+
+  // Sign pole at the back-left corner, red square sign with a white M on top
+  rect(9, 11, 2, BACK - 11, METRO.iron);
+  rect(9, 11, 1, BACK - 11, METRO.ironLight);
+  rect(2, 0, 16, 11, METRO.sign);
+  rect(2, 0, 16, 1, METRO.signLight);
+  rect(2, 10, 16, 1, METRO.signDark);
+  LETTER_M.forEach((row, y) =>
+    [...row].forEach((c, x) => {
+      if (c === '#') set(8 + x, 2 + y, hex('#ffffff'));
+    }),
+  );
   cv.outline();
   return cv.px;
 }

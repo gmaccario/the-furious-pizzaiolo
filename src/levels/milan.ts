@@ -1,6 +1,9 @@
 import { IlBuffone } from '../entities/bosses/IlBuffone';
 import { numberedKeys, type LevelDef } from './types';
 
+/** Where the metro entrance stands (its base). */
+const METRO = { x: 290, y: 262 };
+
 /** Level 2: Milan, Piazza del Duomo at sunset. Boss: Il Buffone. */
 export const MILAN: LevelDef = {
   id: 'milan',
@@ -18,16 +21,36 @@ export const MILAN: LevelDef = {
         { w: 64, h: 50, lift: 2 }, // pedestal
       ],
     },
-    // Big flower pots around it, clear of the vehicle parking spots
+    // Metro entrance: stairs going down behind a railed parapet (racists come up from it)
+    {
+      key: 'metro',
+      x: METRO.x,
+      y: METRO.y,
+      shadowW: 120,
+      solids: [{ w: 116, h: 54, lift: 2 }],
+    },
+    // Vedovelle, the green drinking fountains, clear of the vehicle parking spots
     ...[
-      [300, 250, 0],
-      [660, 250, 2],
-      [190, 420, 1],
-      [700, 430, 0],
-      [900, 228, 1],
-      [560, 515, 2],
-    ].map(([x, y, v]) => ({ key: `pot-${v}`, x, y, shadowW: 36, solids: [{ w: 30, h: 14 }] })),
+      [660, 250],
+      [900, 228],
+      [190, 440],
+      [720, 440],
+      [560, 515],
+    ].map(([x, y]) => ({
+      key: 'vedovella-0',
+      x,
+      y,
+      shadowW: 26,
+      solids: [{ w: 22, h: 12 }],
+      frames: ['vedovella-0', 'vedovella-1'], // the water keeps running
+      frameMs: 220,
+    })),
   ],
+  // Some racists come up the metro stairs, just in front of the entrance
+  entrances: {
+    points: [{ x: METRO.x, y: METRO.y + 24 }],
+    share: 0.3,
+  },
   boss: {
     create: (scene, target, cb) => new IlBuffone(scene, target, cb),
     name: 'buffone.name',

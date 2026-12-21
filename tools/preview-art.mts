@@ -72,7 +72,9 @@ const propPics: Picture[] = [
   pic('fountain-0', rome.generateFountain(0), rome.FOUNTAIN_W, rome.FOUNTAIN_H),
   pic('fountain-1', rome.generateFountain(1), rome.FOUNTAIN_W, rome.FOUNTAIN_H),
   pic('monument', milan.generateMonument(), milan.MONUMENT_W, milan.MONUMENT_H),
-  ...[0, 1, 2].map((v) => pic(`pot-${v}`, milan.generateFlowerPot(v), milan.POT_W, milan.POT_H)),
+  pic('vedovella-0', milan.generateVedovella(0), milan.VEDOVELLA_W, milan.VEDOVELLA_H),
+  pic('vedovella-1', milan.generateVedovella(1), milan.VEDOVELLA_W, milan.VEDOVELLA_H),
+  pic('metro', milan.generateMetroEntrance(), milan.METRO_W, milan.METRO_H),
   grid('cafe-table', props.CAFE_TABLE, props.PROP_PALETTE),
   ...Object.keys(props.SCOOTER_COLOURS).map((c) => grid(`scooter-${c}`, props.scooterGrid(c), props.PROP_PALETTE)),
   ...Object.keys(props.CAR_COLOURS).flatMap((c) => [

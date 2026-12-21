@@ -32,7 +32,19 @@ import {
   POSTER_W,
   TENTACLE_RADII,
 } from './bosses/ladyBufala';
-import { generateFlowerPot, generateMonument, MILAN_ART, MONUMENT_H, MONUMENT_W, POT_H, POT_VARIANTS, POT_W } from './city/milan';
+import {
+  generateMetroEntrance,
+  generateMonument,
+  generateVedovella,
+  METRO_H,
+  METRO_W,
+  MILAN_ART,
+  MONUMENT_H,
+  MONUMENT_W,
+  VEDOVELLA_FRAMES,
+  VEDOVELLA_H,
+  VEDOVELLA_W,
+} from './city/milan';
 import { generatePiazza, PIAZZA_H, PIAZZA_W, type CityArt } from './city/piazza';
 import { FOUNTAIN_H, FOUNTAIN_W, generateFountain, ROME_ART } from './city/rome';
 import { NONNA_FRAMES, NONNA_PALETTE, SLIPPER } from './nonna';
@@ -61,7 +73,7 @@ import {
  * Texture names used by the game:
  *   characters  luigi-down-0, hoodie-side-2, ...   (+ animations luigi-walk-down, ...)
  *   cities      piazza-rome, piazza-milan          (+ "-grey" versions)
- *   props       fountain-0/1, monument, pot-0..2, cafe-table, scooter-<colour>, car-<colour>[-ride]
+ *   props       fountain-0/1, monument, vedovella-0/1, metro, cafe-table, scooter-<colour>, car-<colour>[-ride]
  *               (+ "-grey" versions: colour fades in as the city is freed)
  *   items       pizza, heart, bubble, pigeon, nonna-0/1, nonna-slipper, pu-moka, pu-chili, pu-garlic
  *   bosses      bufala-<mood>-<cracks>, bufala-body, tentacle-<r>, poster-<n>, flyer,
@@ -183,7 +195,8 @@ function registerProps(scene: Phaser.Scene): void {
   colourAndGrey(scene, 'fountain-0', generateFountain(0), FOUNTAIN_W, FOUNTAIN_H);
   colourAndGrey(scene, 'fountain-1', generateFountain(1), FOUNTAIN_W, FOUNTAIN_H);
   colourAndGrey(scene, 'monument', generateMonument(), MONUMENT_W, MONUMENT_H);
-  for (let v = 0; v < POT_VARIANTS; v++) colourAndGrey(scene, `pot-${v}`, generateFlowerPot(v), POT_W, POT_H);
+  for (let f = 0; f < VEDOVELLA_FRAMES; f++) colourAndGrey(scene, `vedovella-${f}`, generateVedovella(f), VEDOVELLA_W, VEDOVELLA_H);
+  colourAndGrey(scene, 'metro', generateMetroEntrance(), METRO_W, METRO_H);
   colourAndGrey(scene, 'cafe-table', gridToBuffer(CAFE_TABLE, PROP_PALETTE), CAFE_TABLE[0].length, CAFE_TABLE.length);
 
   for (const c of Object.keys(SCOOTER_COLOURS)) {

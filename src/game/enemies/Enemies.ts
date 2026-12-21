@@ -79,9 +79,9 @@ export class Enemies {
     return stateOf(enemy).kind;
   }
 
-  /** Spawns one enemy just outside a random edge. */
+  /** Spawns one enemy just outside a random edge, or at one of the level's entrances. */
   spawn(kind: EnemyKind): void {
-    const { x, y } = randomEdgePoint();
+    const { x, y, emerge } = this.entryPoint();
     const enemy = takeFrom<Body>(this.group, x, y);
     if (!enemy) return;
     const now = this.game.scene.time.now;
@@ -104,11 +104,26 @@ export class Enemies {
     enemy.setTexture(`${look}-down-0`).clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
     enemy.setAlpha(1).setScale(1).setAngle(0);
     enemy.body.setSize(20, 30).setOffset(6, 8);
-    if (y < STREET_TOP) {
-      // Top side: they step out of the building doors instead of walking through walls
-      enemy.setAlpha(0);
-      this.game.scene.tweens.add({ targets: enemy, alpha: 1, duration: 300 });
+    if (emerge) {
+      // Coming out of a door or up the metro stairs: fade in instead of walking through walls
+      enemy.setAlpha(0).setScale(0.85);
+      this.game.scene.tweens.add({ targets: enemy, alpha: 1, scale: 1, duration: 350 });
     }
+  }
+
+  /** Mostly a screen edge; sometimes one of the level's entrances, if Luigi isn't standing on it. */
+  private entryPoint(): { x: number; y: number; emerge: boolean } {
+    const { entrances } = this.game.level;
+    if (entrances && Math.random() < entrances.share) {
+      const p = Phaser.Utils.Array.GetRandom(entrances.points);
+      const { player } = this.game;
+      if (Phaser.Math.Distance.Between(p.x, p.y, player.x, player.y) > 80) {
+        spray(this.game.scene, p.x, p.y + 10, ['fx-dust'], { count: 4, speed: 15 });
+        return { x: p.x + Phaser.Math.Between(-20, 20), y: p.y, emerge: true };
+      }
+    }
+    const edge = randomEdgePoint();
+    return { ...edge, emerge: edge.y < STREET_TOP }; // top side: out of the building doors
   }
 
   update(time: number): void {

@@ -24,6 +24,13 @@ export interface PropPlacement {
   frameMs?: number;
 }
 
+/** Spots inside the square where racists appear (e.g. coming up the metro stairs). */
+export interface Entrances {
+  points: { x: number; y: number }[];
+  /** Chance (0..1) that a new racist uses one of these instead of a screen edge. */
+  share: number;
+}
+
 export interface BossDef {
   create(scene: Phaser.Scene, target: Phaser.GameObjects.Components.Transform, cb: BossCallbacks): FinalBoss;
   name: TextKey;
@@ -43,6 +50,8 @@ export interface LevelDef {
   background: string;
   /** The central monument first, then the smaller decor. */
   props: PropPlacement[];
+  /** Extra places racists come into the square from, besides the screen edges (Milan's metro). */
+  entrances?: Entrances;
   boss: BossDef;
   /** Subtitle of the "level complete" screen. */
   winSubtitle: TextKey;

@@ -140,7 +140,7 @@ src/
   levels/
     types.ts            What a level is (LevelDef): background, props, boss, texts
     rome.ts             Level 1: Trevi-style fountain, café tables, Lady Bufala
-    milan.ts            Level 2: Vittorio Emanuele II monument, flower pots, Il Buffone
+    milan.ts            Level 2: Vittorio Emanuele II monument, metro entrance, vedovelle, Il Buffone
     index.ts            The level list and the run's progress (current level, carried score)
   game/
     Game.ts             One play of a level: builds and runs the systems, scoring, game over
@@ -176,7 +176,7 @@ src/
     props.ts            Scooters, auto blu, café table
     city/piazza.ts      The square every city shares (façade line, manholes, inlaid name)
     city/rome.ts        Rome skyline + sampietrini, the fountain
-    city/milan.ts       Milan skyline + tram, granite slabs, monument, flower pots
+    city/milan.ts       Milan skyline + tram, granite slabs, monument, metro entrance, vedovelle
     bosses/common.ts    Boss moods, glowing weak spot
     bosses/ladyBufala.ts  Head, body, tentacles, posters, flyers
     bosses/ilBuffone.ts   Clown-fish, balloons, pie, spring glove
