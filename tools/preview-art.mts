@@ -5,6 +5,7 @@ import { BOSS_MOODS, CORE_SIZE, generateCore } from '../src/art/bosses/common.ts
 import * as buffone from '../src/art/bosses/ilBuffone.ts';
 import * as bufala from '../src/art/bosses/ladyBufala.ts';
 import * as milan from '../src/art/city/milan.ts';
+import * as amsterdam from '../src/art/city/amsterdam.ts';
 import { generatePiazza, PIAZZA_H, PIAZZA_W } from '../src/art/city/piazza.ts';
 import * as rome from '../src/art/city/rome.ts';
 import { NONNA_FRAMES, NONNA_PALETTE, SLIPPER } from '../src/art/nonna.ts';
@@ -61,7 +62,7 @@ writeSheet(`${OUT}/characters.png`, characters, { scale: 4, maxWidth: 320 });
 
 // Cities: colour and grey
 const cities: Picture[] = [];
-for (const [name, art] of [['rome', rome.ROME_ART], ['milan', milan.MILAN_ART]] as const) {
+for (const [name, art] of [['rome', rome.ROME_ART], ['milan', milan.MILAN_ART], ['amsterdam', amsterdam.AMSTERDAM_ART]] as const) {
   const px = generatePiazza(art);
   cities.push(pic(name, px, PIAZZA_W, PIAZZA_H), pic(`${name}-grey`, toGrey(px), PIAZZA_W, PIAZZA_H));
 }

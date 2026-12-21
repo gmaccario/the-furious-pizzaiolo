@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { FACADE_H } from '../art/city/piazza';
 import { ART_SCALE, GAME_HEIGHT, GAME_WIDTH, START_COLOUR } from '../config';
-import type { LevelDef, PropPlacement, SolidBox } from '../levels';
+import type { CanalDef, LevelDef, PropPlacement, SolidBox } from '../levels';
 
 /** Screen y where the skyline + sidewalk end: characters walk below this. */
 export const STREET_TOP = FACADE_H * ART_SCALE;
@@ -44,11 +44,14 @@ interface PropOptions {
 export class City {
   /** Solid footprints of the props: nothing walks or flies through them. */
   readonly obstacles: Phaser.Physics.Arcade.StaticGroup;
+  /** The canal's water (Amsterdam): blocks walking, not flying. Empty without a canal. */
+  readonly water: Phaser.Physics.Arcade.StaticGroup;
   /** Ground shadows of the props (drawn by Shadows). */
   readonly shadows: Shadow[] = [];
   /** Screen rects of the fixed props (the boss steers around them). */
   readonly propBounds: Phaser.Geom.Rectangle[] = [];
   private colourLayers: Phaser.GameObjects.Image[] = [];
+  private readonly canal?: CanalDef;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -58,6 +61,47 @@ export class City {
     this.colourLayers.push(scene.add.image(0, 0, level.background).setOrigin(0).setAlpha(START_COLOUR));
     this.obstacles = scene.physics.add.staticGroup();
     for (const placement of level.props) this.placeFixed(placement);
+    this.water = scene.physics.add.staticGroup();
+    this.canal = level.canal;
+    if (this.canal) this.addWater(this.canal);
+  }
+
+  /** Is (x, y) in the canal, or within `margin` px of it? Bridges are dry. */
+  isWater(x: number, y: number, margin = 0): boolean {
+    const c = this.canal;
+    if (!c || y < c.top - margin || y > c.bottom + margin) return false;
+    return !c.bridges.some((b) => Math.abs(x - b.x) < b.w / 2);
+  }
+
+  /**
+   * Where to walk next to get from (x, y) to (tx, ty): straight there, unless the canal is in the
+   * way; then to the nearest bridge, and across it.
+   */
+  route(x: number, y: number, tx: number, ty: number): { x: number; y: number } {
+    const c = this.canal;
+    if (!c) return { x: tx, y: ty };
+    const mid = (c.top + c.bottom) / 2;
+    const north = y < mid;
+    if (north === ty < mid) return { x: tx, y: ty };
+    const near = north ? c.top - 26 : c.bottom + 26; // bridge entry on this side
+    const far = north ? c.bottom + 26 : c.top - 26;
+    const bridge = c.bridges.reduce((best, b) =>
+      Math.abs(x - b.x) + Math.abs(tx - b.x) < Math.abs(x - best.x) + Math.abs(tx - best.x) ? b : best,
+    );
+    const inner = bridge.w / 2 - 16;
+    if (Math.abs(x - bridge.x) < inner) return { x: Phaser.Math.Clamp(x, bridge.x - inner, bridge.x + inner), y: far }; // on it: across
+    return { x: bridge.x, y: near };
+  }
+
+  /** Water zones between the bridges. */
+  private addWater(c: CanalDef): void {
+    const edges = [0, ...c.bridges.flatMap((b) => [b.x - b.w / 2, b.x + b.w / 2]).sort((a, b) => a - b), GAME_WIDTH];
+    for (let i = 0; i < edges.length; i += 2) {
+      const [x0, x1] = [edges[i], edges[i + 1]];
+      const zone = this.scene.add.zone((x0 + x1) / 2, (c.top + c.bottom) / 2, x1 - x0, c.bottom - c.top);
+      this.scene.physics.add.existing(zone, true);
+      this.water.add(zone);
+    }
   }
 
   /** Current alpha of the colour layer. */

@@ -6,7 +6,7 @@ import { animateCharacter, depthByY, flash } from '../animation';
 import { STREET_TOP } from '../City';
 import type { Body, GameContext, Projectile } from '../GameContext';
 import { activeMembers, isOffscreen, recycle, recycleAll, takeFrom } from '../pool';
-import { BEHAVIORS, crashIntoProp } from './behaviors';
+import { BEHAVIORS, crashIntoProp, fallIntoCanal } from './behaviors';
 import { setState, stateOf } from './EnemyState';
 
 /** Speed range of newly spawned enemies (from the current wave). */
@@ -41,6 +41,7 @@ export class Enemies {
     physics.overlap(player.pizzas, this.group, (pizza, enemy) => this.onPizzaHit(pizza as Body, enemy as Body));
     physics.overlap(player.sprite, this.group, (_luigi, enemy) => this.onTouchLuigi(enemy as Body));
     physics.collider(this.group, city.obstacles, (enemy) => crashIntoProp(game, enemy as Body, stateOf(enemy as Body)));
+    physics.collider(this.group, city.water, (enemy) => fallIntoCanal(game, enemy as Body, stateOf(enemy as Body)));
 
     // Insults: blocked by props, hurt Luigi, popped by pizzas
     physics.overlap(this.bubbles, city.obstacles, (bubble) => {
@@ -122,7 +123,9 @@ export class Enemies {
         return { x: p.x + Phaser.Math.Between(-20, 20), y: p.y, emerge: true };
       }
     }
-    const edge = randomEdgePoint();
+    // A screen edge, but not into the canal
+    let edge = randomEdgePoint();
+    for (let i = 0; i < 10 && this.game.city.isWater(Phaser.Math.Clamp(edge.x, 0, GAME_WIDTH), edge.y, 40); i++) edge = randomEdgePoint();
     return { ...edge, emerge: edge.y < STREET_TOP }; // top side: out of the building doors
   }
 

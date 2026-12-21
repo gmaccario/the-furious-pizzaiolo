@@ -19,7 +19,7 @@ export type Body = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
 export type Projectile = Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
 
 /** What killed an enemy: decides who gets the credit (power-up drops, Nonna's meter). */
-export type KillSource = 'pizza' | 'moka' | 'nonna' | 'traffic';
+export type KillSource = 'pizza' | 'moka' | 'nonna' | 'traffic' | 'canal';
 
 /**
  * Everything a game system can reach. GameScene implements it and hands itself to each system,

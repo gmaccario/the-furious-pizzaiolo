@@ -39,7 +39,7 @@ source is online: the Algorithm that amplifies hate.
 |---|---|---|---|---|---|---|
 | 1 | **Rome** | Propaganda | **Top-down shooter** | Senegalese street vendor | **Lady Bufala** | ✅ |
 | 2 | **Milan** | Anti-southern prejudice, empty slogans | **Top-down shooter** (same rules as Rome) | — | **Il Buffone di corte** (EN: The Court Jester) | ✅ |
-| 3 | Amsterdam | Anti-immigrant | Bike chase on canals | Moroccan kebab maker | The Wall Builder | 🔜 |
+| 3 | **Amsterdam** | Anti-immigrant | **Top-down shooter** with a canal and bridges | Moroccan kebab maker | **The Windbag** (IT: Il Trombone) | 🚧 |
 | 4 | Paris | Inherited nationalism | Platformer | Romanian builder | The Border Gate | 🔜 |
 | 5 | Online | The source | Bullet hell | All | The Algorithm | 🔜 |
 
@@ -239,6 +239,24 @@ score it started with.
     Bufala's (5.5 s). Hit the real nose and the copies vanish.
   - Calls racists in, and rises over the monument instead of passing through it.
   - Like every boss, he is fictional: no real face, name, catchphrase or quote.
+
+## 6c. Amsterdam (in progress 🚧)
+
+A canal-side square under a cloudy sky: narrow gabled canal houses (step, bell, neck and spout
+gables, white frames, hoisting beams), elms and parked bikes along the sidewalk, a church tower
+with a green spire, red-brown brick paving, the AMSTERDAM inlay, a red bike lane at the bottom.
+
+| Step | | Status |
+|---|---|---|
+| 1 | City art | ✅ |
+| 2 | **The canal** across the square, with a houseboat and two bridges (white railings, flower boxes, lamps). Nobody walks into the water; pizzas and insults fly over it. Racists on the other side walk to the nearest bridge and cross. A charging cop that misses runs straight into the canal: SPLASH! | ✅ |
+| 3 | **Fatbike thugs** (40%): far-right street thugs in balaclavas, black-and-white jackets, racist shouts. They ride fast in wide curves and throw fireworks: rockets ahead of them (red ring where they land) and bangers dropped behind. First hit: off the bike (it skids away), on foot with the balaclava askew; second hit: pigeon. Mix: fatbikes 40%, blackshirts 25%, hoodies 20%, cops 15% | 🔜 |
+| 4 | **Bike lane**: packs of cyclists sweep the bottom lane after a bell ("tring tring!") | 🔜 |
+| 5 | **Wind** from wave 3: gusts push the pizzas sideways (banner + arrows) | 🔜 |
+| 6 | **Boss: The Windbag** (IT: *Il Trombone*): a grotesque wooden windmill with puffed cheeks, on clogs. His spinning sails are the armour; pizzas get through the gaps to the hub. Throws clogs and tulip bulbs; ground attack: a gust that pushes Luigi toward the canal. Fictional, no resemblance to anyone real | 🔜 |
+| 7 | Story snapshots, and Milan → Amsterdam | 🔜 |
+
+Until step 7 the level is reached with `?level=3`, with the Court Jester standing in as boss.
 
 ## 7. Weapons & abilities (planned 🔜)
 **Luigi:** pizza peel (melee spin),

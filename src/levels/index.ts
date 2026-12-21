@@ -1,14 +1,16 @@
 import { URL_OPTIONS } from '../urlOptions';
+import { AMSTERDAM } from './amsterdam';
 import { MILAN } from './milan';
 import { ROME } from './rome';
 import type { LevelDef, LevelId } from './types';
 
-export type { CrossingDef, EnemyMix, LevelDef, LevelId, PropPlacement, SolidBox, StorySnap } from './types';
+export type { CanalDef, CrossingDef, EnemyMix, LevelDef, LevelId, PropPlacement, SolidBox, StorySnap } from './types';
 
 /** All levels, in play order. */
 export const LEVELS: Record<LevelId, LevelDef> = {
   rome: ROME,
   milan: MILAN,
+  amsterdam: AMSTERDAM,
 };
 
 /**
@@ -44,7 +46,7 @@ export function skipToBoss(): boolean {
  * snapshots, unless the address skips straight to the boss (then straight to the game).
  */
 export function levelEntryScene(): 'Story' | 'Game' {
-  return progress.skipToBoss ? 'Game' : 'Story';
+  return progress.skipToBoss || currentLevel().story.length === 0 ? 'Game' : 'Story';
 }
 
 /** Menu → play: first level, score from zero. */

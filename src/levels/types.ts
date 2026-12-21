@@ -3,7 +3,7 @@ import type { BossCallbacks, FinalBoss } from '../entities/bosses/FinalBoss';
 import type { EnemyKind } from '../config';
 import type { TextKey } from '../i18n';
 
-export type LevelId = 'rome' | 'milan';
+export type LevelId = 'rome' | 'milan' | 'amsterdam';
 
 /** A solid box at the base of a prop: nothing walks or flies through it. */
 export interface SolidBox {
@@ -35,6 +35,18 @@ export interface FogDef {
   radius: number;
   /** How thick the fog is outside the circle (0..1). */
   density: number;
+}
+
+/**
+ * A canal across the square (screen px): nobody walks into the water, except over the bridges;
+ * pizzas and insults fly over it. Racists on the wrong side walk to the nearest bridge.
+ */
+export interface CanalDef {
+  /** Top and bottom edges of the water. */
+  top: number;
+  bottom: number;
+  /** Bridges: centre x and deck width. */
+  bridges: { x: number; w: number }[];
 }
 
 /** Spots inside the square where racists appear (e.g. coming up the metro stairs). */
@@ -116,10 +128,11 @@ export interface LevelDef {
   crossing?: CrossingDef;
   /** Fog that hides the square except around Luigi (Milan's nebbia). */
   fog?: FogDef;
+  canal?: CanalDef;
   /** Extra places racists come into the square from, besides the screen edges (Milan's metro). */
   entrances?: Entrances;
   boss: BossDef;
-  /** The snapshots Luigi sends home before the level (see StoryScene), in order. */
+  /** The snapshots Luigi sends home before the level (see StoryScene), in order; empty = none. */
   story: StorySnap[];
   /** Subtitle of the "level complete" screen. */
   winSubtitle: TextKey;

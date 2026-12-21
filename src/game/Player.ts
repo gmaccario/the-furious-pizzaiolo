@@ -61,6 +61,7 @@ export class Player {
 
     // Props are solid; pizzas splat on them
     scene.physics.add.collider(this.sprite, game.city.obstacles);
+    scene.physics.add.collider(this.sprite, game.city.water);
     scene.physics.add.overlap(this.pizzas, game.city.obstacles, (pizza) => {
       const p = pizza as Body;
       if (!p.active) return;

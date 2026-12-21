@@ -12,7 +12,7 @@ export type Behavior = (game: GameContext, e: Body, s: EnemyState, time: number)
 
 /** Each enemy kind's behaviour (see ENEMY_KINDS in config). */
 export const BEHAVIORS: Record<EnemyBehavior, Behavior> = {
-  walker: (game, e, s) => walkToward(e, game.city.obstacles, game.player.x, game.player.y, s.speed),
+  walker: (game, e, s) => walkToward(e, game.city, game.player.x, game.player.y, s.speed),
   charger: updateCharger,
   shouter: updateShouter,
 };
@@ -32,7 +32,7 @@ function updateCharger(game: GameContext, e: Body, s: EnemyState, time: number):
 
   switch (s.mode) {
     case 'walk':
-      walkToward(e, game.city.obstacles, player.x, player.y, s.speed);
+      walkToward(e, game.city, player.x, player.y, s.speed);
       if (onStreet && dist < COP_SPRAY.range && time >= s.nextSpray) {
         enter(s, 'sprayWindup', time + COP_SPRAY.windupMs);
         e.body.stop();
@@ -91,6 +91,18 @@ function updateCharger(game: GameContext, e: Body, s: EnemyState, time: number):
   }
 }
 
+/** A charging cop ran into the canal: in he goes, with a splash. */
+export function fallIntoCanal(game: GameContext, e: Body, s: EnemyState): void {
+  if (s.mode !== 'charge' || !e.active) return;
+  const { scene } = game;
+  const { x, y } = e;
+  sfx.splash();
+  spray(scene, x, y + 14, ['fx-water', 'fx-water', 'fx-spark'], { count: 14, speed: 70, angle: -Math.PI / 2, spread: 1.2, duration: 500 });
+  popText(scene, x, y - 30, 'SPLASH!', '#a8dadc', 20);
+  game.killEnemy(e, 'canal');
+  game.waves.checkCleared();
+}
+
 /** A charging cop ran into a prop: crashes and is dazed for a while. */
 export function crashIntoProp(game: GameContext, e: Body, s: EnemyState): void {
   if (s.mode !== 'charge') return;
@@ -132,7 +144,8 @@ function updateShouter(game: GameContext, e: Body, s: EnemyState, time: number):
   const dist = Math.hypot(dx, dy);
   const inArena = (x: number, y: number) => x > 20 && x < GAME_WIDTH - 20 && y > STREET_TOP && y < GAME_HEIGHT - 20;
   const onScreen = inArena(e.x, e.y);
-  const toward = new Phaser.Math.Vector2(dx, dy).normalize();
+  const to = game.city.route(e.x, e.y, player.x, player.y); // over a bridge if needed
+  const toward = new Phaser.Math.Vector2(to.x - e.x, to.y - e.y).normalize();
   const sideways = new Phaser.Math.Vector2(-toward.y, toward.x).scale(s.strafe);
   const keep = HOODIE_SHOUT.keepDistance;
 

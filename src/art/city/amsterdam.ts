@@ -1,0 +1,339 @@
+import { hex, mix, shade, type FillRect, type RGB, type SetPixel } from '../pixels.ts';
+import { CROSSING_LANE, PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, STONE, type CityArt, type PiazzaPainter } from './piazza.ts';
+
+/**
+ * Amsterdam (level 3): a canal-side square under a cloudy sky. Narrow gabled canal houses at the
+ * top, red-brown brick paving, a canal across the middle with two bridges and a houseboat, the
+ * AMSTERDAM inlay, and a red bike lane along the bottom (the crossing lane: packs of cyclists).
+ */
+
+/** The canal across the square (art px): quay wall at the top edge, coping stone at the bottom. */
+export const CANAL = { top: 138, bottom: 166 };
+/** The two bridges over it: centre x and deck width (art px). */
+export const BRIDGES = [
+  { x: 110, w: 44 },
+  { x: 370, w: 44 },
+];
+
+export const AMSTERDAM_ART: CityArt = {
+  pavement: (p) => {
+    drawBricks(p);
+    drawCanal(p);
+    drawBikeLane(p);
+  },
+  skyline: drawAmsterdamSkyline,
+  inlay: 'AMSTERDAM',
+  manholes: [
+    [430, 205],
+    [36, 112],
+  ],
+};
+
+const A = {
+  skyTop: hex('#8fa3b5'),
+  skyLow: hex('#d9dfe3'),
+  cloud: hex('#eef1f3'),
+  cloudShade: hex('#c3ccd4'),
+  // Canal house fronts: brick browns and reds, black, bottle green, grey-blue, cream
+  walls: ['#7a3b2a', '#8c2f23', '#5b2b22', '#2b2b2e', '#2f4a3a', '#5c6b78', '#e3d5b8', '#9a5a3c', '#3f3a52'].map(hex),
+  trim: hex('#f3efe6'),
+  glass: hex('#2c3440'),
+  glassLit: hex('#f2d59a'),
+  door: hex('#1f3d2e'),
+  beam: hex('#3a2a20'),
+  tree: hex('#3f6b3a'),
+  treeLight: hex('#5f8f4a'),
+  bricks: ['#8a4b3a', '#9a5643', '#7b3f31', '#a3604a', '#86493b'].map(hex),
+  brickGrey: hex('#7d746c'),
+  water: hex('#2f585c'),
+  waterDeep: hex('#21434a'),
+  ripple: hex('#5d8f90'),
+  quayWall: hex('#5a3328'),
+  algae: hex('#3d5a34'),
+  coping: hex('#9a958c'),
+  copingLight: hex('#bdb8ae'),
+  bollard: hex('#5e2a1e'),
+  bollardLight: hex('#8a4535'),
+  rail: hex('#f3efe6'),
+  railShade: hex('#b8b2a6'),
+  flower: hex('#e63946'),
+  bikeLane: hex('#a8453a'),
+  bikeLaneDark: hex('#94392f'),
+  paint: hex('#f1ede4'),
+};
+
+// ---------------------------------------------------------------- Pavement
+
+/** Red-brown clinker bricks in a stretcher bond, a grey one here and there. */
+function drawBricks({ set, rect, rand, pick }: PiazzaPainter): void {
+  const top = SKYLINE_BOTTOM + 9;
+  const BW = 6;
+  const BH = 3;
+  for (let row = 0; top + row * BH < PIAZZA_H; row++) {
+    const offset = row % 2 ? BW / 2 : 0;
+    for (let col = -1; col * BW < PIAZZA_W; col++) {
+      const x0 = col * BW + offset;
+      const y0 = top + row * BH;
+      const c = rand() < 0.06 ? A.brickGrey : pick(A.bricks);
+      rect(x0, y0, BW, BH, STONE.mortar);
+      rect(x0, y0, BW - 1, BH - 1, c);
+      if (rand() < 0.25) set(x0 + 1 + Math.floor(rand() * 3), y0, shade(c, 1.12));
+    }
+  }
+}
+
+/** The canal: quay wall, water with ripples, a houseboat, the bridges with railings and flowers. */
+function drawCanal({ set, rect, rand }: PiazzaPainter): void {
+  const { top, bottom } = CANAL;
+  // North quay: coping stone, then the wall face going down to the water (with an algae line)
+  rect(0, top - 2, PIAZZA_W, 2, A.copingLight);
+  for (let y = top; y < top + 5; y++)
+    for (let x = 0; x < PIAZZA_W; x++) set(x, y, (x + (y % 2) * 3) % 6 === 0 ? STONE.mortar : shade(A.quayWall, 1 - (y - top) * 0.06));
+  rect(0, top + 5, PIAZZA_W, 1, A.algae);
+  // Water: darker near the wall, ripples catching the light
+  for (let y = top + 6; y < bottom - 2; y++) rect(0, y, PIAZZA_W, 1, mix(A.waterDeep, A.water, (y - top - 6) / (bottom - top - 8)));
+  for (let i = 0; i < 70; i++) {
+    const x = Math.floor(rand() * PIAZZA_W);
+    const y = top + 8 + Math.floor(rand() * (bottom - top - 12));
+    rect(x, y, 2 + Math.floor(rand() * 4), 1, A.ripple);
+  }
+  // South quay: just the coping stone (we look at it from above)
+  rect(0, bottom - 2, PIAZZA_W, 2, A.coping);
+  rect(0, bottom - 2, PIAZZA_W, 1, A.copingLight);
+
+  // Amsterdammertjes: the little red-brown bollards along both quays
+  for (let x = 6; x < PIAZZA_W; x += 22) {
+    if (BRIDGES.some((b) => Math.abs(x - b.x) < b.w / 2 + 4)) continue;
+    for (const y of [top - 8, bottom]) {
+      rect(x, y, 2, 6, A.bollard);
+      set(x, y, A.bollardLight);
+      set(x, y + 2, A.paint); // the white band with the three crosses
+    }
+  }
+
+  drawHouseboat(rect, set, 196, top, bottom);
+  for (const b of BRIDGES) drawBridge(set, rect, b.x, b.w, top, bottom);
+}
+
+/** A woonboot moored along the quay: black hull, a green-and-white cabin, plants on the roof. */
+function drawHouseboat(rect: FillRect, set: SetPixel, x0: number, top: number, bottom: number): void {
+  const w = 96;
+  const hullTop = top + 12;
+  rect(x0, hullTop, w, bottom - 5 - hullTop, hex('#1f2226')); // hull
+  rect(x0, hullTop, w, 1, hex('#3a3f45'));
+  rect(x0 + 1, bottom - 6, w - 2, 1, A.waterDeep); // waterline
+  // Cabin
+  const cabinTop = top + 4;
+  rect(x0 + 8, cabinTop, w - 16, hullTop - cabinTop, hex('#3f6b55'));
+  rect(x0 + 8, cabinTop, w - 16, 1, A.trim); // roof edge
+  for (let wx = x0 + 14; wx < x0 + w - 16; wx += 12) {
+    rect(wx, cabinTop + 3, 7, 4, A.trim);
+    rect(wx + 1, cabinTop + 4, 5, 2, A.glass);
+  }
+  // Plants and a red geranium box on the roof
+  for (let k = 0; k < 6; k++) {
+    const px = x0 + 12 + k * 13;
+    rect(px, cabinTop - 2, 4, 2, k % 2 ? A.tree : A.treeLight);
+    if (k % 3 === 1) set(px + 1, cabinTop - 3, A.flower);
+  }
+  // Mooring ropes to the quay
+  set(x0 + 4, hullTop - 1, hex('#c9b48a'));
+  set(x0 + 3, hullTop - 2, hex('#c9b48a'));
+  set(x0 + w - 4, hullTop - 1, hex('#c9b48a'));
+  set(x0 + w - 3, hullTop - 2, hex('#c9b48a'));
+}
+
+/** A brick bridge over the canal: paved deck, white iron railings with flower boxes, two lamps. */
+function drawBridge(set: SetPixel, rect: FillRect, cx: number, w: number, top: number, bottom: number): void {
+  const x0 = cx - w / 2;
+  const y0 = top - 4;
+  const y1 = bottom + 2;
+  // Shadow of the bridge on the water (light from the upper left), and a dark outline
+  rect(x0 + w, top + 6, 4, bottom - top - 8, shade(A.waterDeep, 0.7));
+  rect(x0 - 1, y0, w + 2, y1 - y0, hex('#3a2420'));
+  // Deck: lighter bricks laid across the bridge
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x0 + w; x++) {
+      const joint = y % 3 === 0 || (x + (Math.floor(y / 3) % 2) * 3) % 6 === 0;
+      set(x, y, joint ? STONE.mortar : (x * 7 + y * 3) % 5 ? hex('#a86a55') : hex('#b77a62'));
+    }
+  // Stone kerbs and the white railings on both sides
+  for (const rx of [x0, x0 + w - 3]) {
+    rect(rx, y0, 3, y1 - y0, STONE.travertineDark);
+    rect(rx + 1, y0 - 3, 1, y1 - y0 + 3, A.rail);
+    rect(rx + (rx === x0 ? 2 : 0), y0 - 3, 1, y1 - y0 + 3, A.railShade);
+    for (let y = y0 - 3; y < y1; y += 4) rect(rx, y, 3, 1, A.rail);
+    // Flower boxes on the railing
+    for (let y = y0 + 4; y < y1 - 4; y += 9) {
+      rect(rx, y, 3, 3, hex('#5a3a22'));
+      set(rx, y - 1, A.flower);
+      set(rx + 2, y - 1, A.treeLight);
+      set(rx + 1, y - 1, A.flower);
+    }
+  }
+  // Lamp posts at the four corners
+  for (const lx of [x0 + 1, x0 + w - 2])
+    for (const ly of [y0 - 1, y1 - 1]) {
+      rect(lx, ly - 9, 1, 9, hex('#2b2b2e'));
+      rect(lx - 1, ly - 11, 3, 2, A.glassLit);
+    }
+  // The arch seen at the front edge of the bridge
+  for (let k = 0; k < w - 6; k++) {
+    const t = (k / (w - 6)) * 2 - 1;
+    const h = Math.round(Math.sqrt(1 - t * t) * 3);
+    rect(x0 + 3 + k, y1, 1, h, hex('#4a2a22'));
+  }
+}
+
+/** The red fietspad along the bottom of the square: white edge lines and bike pictograms. */
+function drawBikeLane({ set, rect, rand }: PiazzaPainter): void {
+  const { top, bottom } = CROSSING_LANE;
+  rect(0, top, PIAZZA_W, bottom - top, A.bikeLane);
+  for (let i = 0; i < 400; i++) set(Math.floor(rand() * PIAZZA_W), top + Math.floor(rand() * (bottom - top)), A.bikeLaneDark);
+  for (let x = 0; x < PIAZZA_W; x += 8) {
+    rect(x, top + 1, 4, 1, A.paint); // dashed edge lines
+    rect(x, bottom - 2, 4, 1, A.paint);
+  }
+  rect(0, top - 1, PIAZZA_W, 1, STONE.curb);
+  // Bike pictograms painted on the asphalt
+  for (let bx = 40; bx < PIAZZA_W; bx += 120) {
+    const by = top + 11;
+    for (const wx of [bx, bx + 9]) {
+      for (let a = 0; a < 12; a++) set(Math.round(wx + Math.cos((a / 12) * Math.PI * 2) * 3), Math.round(by + Math.sin((a / 12) * Math.PI * 2) * 3), A.paint);
+    }
+    for (let k = 0; k <= 9; k++) set(bx + k, by - Math.round(k < 5 ? k * 0.6 : (9 - k) * 0.6), A.paint); // frame
+    rect(bx + 4, by - 5, 3, 1, A.paint); // saddle
+  }
+}
+
+// ---------------------------------------------------------------- Skyline
+
+type Gable = 'step' | 'bell' | 'neck' | 'spout';
+
+/** Cloudy Dutch sky, a church tower behind, a row of narrow gabled canal houses with elms. */
+function drawAmsterdamSkyline({ set, rect, rand, pick }: PiazzaPainter): void {
+  const bottom = SKYLINE_BOTTOM;
+  for (let y = 0; y < bottom; y++) rect(0, y, PIAZZA_W, 1, mix(A.skyTop, A.skyLow, y / bottom));
+  // Big soft clouds
+  for (const [cx, cy, r] of [[40, 10, 14], [70, 8, 10], [170, 12, 16], [205, 9, 11], [330, 7, 13], [420, 11, 15], [455, 8, 9]]) {
+    for (let y = -r; y <= r; y++)
+      for (let x = -r * 2; x <= r * 2; x++) {
+        const d = (x / 2) ** 2 + y * y;
+        if (d > r * r) continue;
+        set(cx + x, cy + Math.round(y * 0.5), y > r * 0.3 ? A.cloudShade : A.cloud);
+      }
+  }
+
+  // Church tower behind the houses: brick, a white clock, a green copper spire
+  const tx = 300;
+  rect(tx, 10, 12, bottom - 10, hex('#7b4a3a'));
+  rect(tx + 9, 10, 3, bottom - 10, hex('#5f382c'));
+  rect(tx - 1, 9, 14, 2, A.trim);
+  for (let y = 0; y < 14; y++) {
+    const hw = Math.round((14 - y) * 0.42);
+    rect(tx + 6 - hw, 9 - y, hw * 2, 1, y % 4 === 0 ? hex('#8fb8a4') : hex('#5f9a82'));
+  }
+  rect(tx + 5, -7, 2, 3, hex('#e9c46a')); // gilded tip
+  rect(tx + 3, 14, 6, 6, A.trim);
+  set(tx + 6, 16, A.glass);
+  set(tx + 6, 17, A.glass);
+  set(tx + 7, 17, A.glass);
+
+  // The canal houses, edge to edge
+  const gables: Gable[] = ['step', 'bell', 'neck', 'spout'];
+  let x = -4;
+  let i = 0;
+  while (x < PIAZZA_W) {
+    const w = 15 + Math.floor(rand() * 8);
+    const top = 14 + Math.floor(rand() * 12);
+    const wall = A.walls[(i * 4 + Math.floor(rand() * 3)) % A.walls.length];
+    drawCanalHouse(set, rect, rand, x, w, top, bottom, wall, pick(gables));
+    x += w;
+    i++;
+  }
+
+  // Elms along the canal, in front of the ground floors
+  for (let ex = 12; ex < PIAZZA_W; ex += 58) {
+    const cx = ex + Math.floor(rand() * 14);
+    rect(cx, bottom - 12, 2, 12, hex('#4a3a2e'));
+    for (let y = -9; y <= 9; y++)
+      for (let k = -12; k <= 12; k++) {
+        if ((k / 12) ** 2 + (y / 9) ** 2 > 1) continue;
+        set(cx + k, bottom - 20 + y, (k + y * 2) % 5 === 0 ? A.treeLight : y > 4 ? shade(A.tree, 0.85) : A.tree);
+      }
+  }
+
+  // Bikes parked along the sidewalk railings
+  for (let bx = 4; bx < PIAZZA_W; bx += 11 + Math.floor(rand() * 18)) {
+    const c = pick([hex('#1b1b1f'), hex('#2f4a3a'), hex('#8c2f23'), hex('#5c6b78')]);
+    for (const wx of [bx, bx + 5]) {
+      set(wx - 1, bottom - 2, c);
+      set(wx + 1, bottom - 2, c);
+      set(wx, bottom - 3, c);
+      set(wx, bottom - 1, c);
+    }
+    rect(bx, bottom - 4, 6, 1, c);
+    set(bx + 5, bottom - 5, c); // handlebar
+  }
+}
+
+/** One narrow canal house: brick front, white window frames, a gable on top with a hoisting beam. */
+function drawCanalHouse(
+  set: SetPixel,
+  rect: FillRect,
+  rand: () => number,
+  x0: number,
+  w: number,
+  top: number,
+  bottom: number,
+  wall: RGB,
+  gable: Gable,
+): void {
+  const light = wall[0] + wall[1] + wall[2] > 500; // the cream house gets dark frames
+  const trim = light ? hex('#4a4038') : A.trim;
+  const body = top + 8; // where the gable starts
+  rect(x0, body, w, bottom - body, wall);
+  rect(x0 + w - 1, body, 1, bottom - body, shade(wall, 0.8));
+  rect(x0, body, w, 1, trim); // cornice
+
+  // The gable
+  const cx = x0 + w / 2;
+  for (let y = top; y < body; y++) {
+    const t = (y - top) / 8; // 0 at the very top
+    let hw: number;
+    if (gable === 'step') hw = Math.round(w * (0.18 + Math.floor(t * 3) * 0.12)); // three steps
+    else if (gable === 'bell') hw = Math.round(w * 0.5 * Math.sqrt(Math.min(1, t * 1.3)));
+    else if (gable === 'neck') hw = t < 0.6 ? Math.round(w * 0.22) : Math.round(w * 0.5 * (t - 0.2));
+    else hw = Math.round(w * 0.5 * t); // spout: a plain point
+    if (hw < 1) hw = 1;
+    rect(Math.round(cx - hw), y, hw * 2, 1, wall);
+    set(Math.round(cx - hw), y, trim); // white outline of the gable
+    set(Math.round(cx + hw) - 1, y, trim);
+  }
+  rect(Math.round(cx) - 1, top - 1, 2, 1, trim);
+  // Hoisting beam with its hook, under the top of the gable
+  rect(Math.round(cx) - 1, top + 2, 2, 1, A.beam);
+  set(Math.round(cx), top + 3, A.beam);
+  set(Math.round(cx), top + 4, hex('#9a958c'));
+  // Attic window in the gable
+  rect(Math.round(cx) - 1, top + 5, 3, 2, A.glass);
+
+  // Windows: two or three per floor, tall, with white frames
+  const cols = w >= 19 ? 3 : 2;
+  const gap = Math.floor((w - cols * 3) / (cols + 1));
+  for (let fy = body + 3; fy < bottom - 9; fy += 7) {
+    for (let c = 0; c < cols; c++) {
+      const wx = x0 + gap + c * (3 + gap);
+      rect(wx - 1, fy - 1, 5, 6, trim);
+      rect(wx, fy, 3, 4, rand() < 0.2 ? A.glassLit : A.glass);
+      set(wx + 1, fy + 2, trim); // glazing bar
+    }
+  }
+  // Ground floor: a green door up a couple of steps, a big shop-style window
+  const dx = x0 + 2;
+  rect(dx, bottom - 8, 4, 8, A.door);
+  rect(dx, bottom - 9, 4, 1, trim);
+  rect(dx - 1, bottom - 1, 6, 1, STONE.travertineDark);
+  rect(dx + 6, bottom - 7, w - 10, 5, trim);
+  rect(dx + 7, bottom - 6, w - 12, 3, rand() < 0.4 ? A.glassLit : A.glass);
+}

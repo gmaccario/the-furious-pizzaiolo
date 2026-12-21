@@ -23,6 +23,7 @@ Now Luigi is angry. Very angry. And he has a lot of pizzas.
 
 1. **Rome**: 5 waves in front of the Colosseum, then the boss, *Lady Bufala*, who has been selling false promises for years.
 2. **Milan**: 5 waves under the Duomo, where the horned *camicie verdi* come in crowds, then *Il Buffone di corte* (The Court Jester), a grotesque fish-bodied clown who throws cream pies and shouts endless lists.
+3. **Amsterdam** (in progress, `?level=3`): a canal cuts the square in two, and you cross on the bridges. Its own racists, the boss and the story come next.
 
 All art and audio are generated in code: there are no image or sound files. The only bundled
 asset is the pixel font, *Press Start 2P* by CodeMan38, licensed under the
@@ -72,6 +73,7 @@ Add these to the address (e.g. `http://localhost:5173/?boss=2`), handy for testi
 | `?boss=1` | Skip the waves: straight to the Rome boss (Lady Bufala) |
 | `?boss=2` | Skip the waves: straight to the Milan boss (Il Buffone di corte) |
 | `?level=2&boss` | Same as `?boss=2` |
+| `?level=3` | Start level 3 (Amsterdam, in progress) |
 | `?lang=it` | Start in Italian (`?lang=en` for English) |
 
 Levels can also be named: `?level=milan`, `?boss=rome`. Every new game from the menu starts where the
@@ -142,11 +144,12 @@ src/
     types.ts            What a level is (LevelDef): background, props, boss, texts
     rome.ts             Level 1: Trevi-style fountain, café tables, Lady Bufala
     milan.ts            Level 2: monument, metro entrance, vedovelle, camicie verdi, Il Buffone di corte
+    amsterdam.ts        Level 3 (in progress): the canal and its bridges
     index.ts            The level list and the run's progress (current level, carried score)
   game/
     Game.ts             One play of a level: builds and runs the systems, scoring, game over
     GameContext.ts      What every system can reach (the other systems + a few actions)
-    City.ts             Background, props and their solid parts, colour coming back
+    City.ts             Background, props and their solid parts, the canal (water + bridge routing), colour coming back
     Hud.ts              Score, wave, hearts, banners
     Player.ts           Luigi: move, aim, throw, get hurt
     Vehicles.ts         Scooters and the auto blu: parking, riding, crashing
@@ -181,6 +184,7 @@ src/
     city/piazza.ts      The square every city shares (façade line, manholes, inlaid name)
     city/rome.ts        Rome skyline + sampietrini, the fountain
     city/milan.ts       Milan skyline + tram, granite slabs, monument, metro entrance, vedovelle
+    city/amsterdam.ts   Canal houses, brick paving, the canal with bridges and a houseboat, bike lane
     bosses/common.ts    Boss moods, glowing weak spot
     bosses/ladyBufala.ts  Head, body, tentacles, posters, flyers
     bosses/ilBuffone.ts   Clown-fish, balloons, pie

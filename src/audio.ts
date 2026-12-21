@@ -232,6 +232,11 @@ export const sfx = {
     tone({ type: 'sawtooth', freq: 1100, to: 800, dur: 0.25, vol: 0.05, at: 0.35, filter: 2500, vibrato: { rate: 18, depth: 30 } });
     noise({ dur: 0.5, vol: 0.08, type: 'bandpass', freq: 800, to: 2500, q: 1 });
   },
+  /** Someone falls into the canal: a plop and a burst of water. */
+  splash(): void {
+    tone({ type: 'sine', freq: 600, to: 140, dur: 0.12, vol: 0.14 });
+    noise({ dur: 0.45, vol: 0.14, type: 'lowpass', freq: 2500, to: 400, at: 0.05 });
+  },
   /** Slipper slap. */
   slap(): void {
     noise({ dur: 0.06, vol: 0.25, type: 'highpass', freq: 1500 });

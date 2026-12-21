@@ -229,6 +229,7 @@ export class Vehicles {
       const free = tuning.spots.filter(
         ([x, y]) =>
           !this.game.crossing.blocksParking(y) &&
+          !this.game.city.isWater(x, y - 20, 40) &&
           Phaser.Math.Distance.Between(x, y, feet.x, feet.y) > 110 &&
           this.parked.every((v) => Math.abs(x - v.x) > (solid.w + VEHICLES[v.kind].solid.w) / 2 + 10 || Math.abs(y - v.y) > 45),
       );

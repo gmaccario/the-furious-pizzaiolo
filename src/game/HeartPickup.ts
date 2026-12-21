@@ -66,7 +66,7 @@ export class HeartPickup {
       const x = Phaser.Math.Between(60, GAME_WIDTH - 60);
       const y = Phaser.Math.Between(STREET_TOP + 50, GAME_HEIGHT - 40);
       const dist = Phaser.Math.Distance.Between(x, y, player.x, player.y);
-      if (dist > 130 && dist < 520 && !blocked.some((r) => r.contains(x, y))) return { x, y };
+      if (dist > 130 && dist < 520 && !blocked.some((r) => r.contains(x, y)) && !city.isWater(x, y, 30)) return { x, y };
     }
     return undefined;
   }

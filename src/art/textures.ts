@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { ART_SCALE } from '../config';
+import { AMSTERDAM_ART } from './city/amsterdam';
 import { BOSS_MOODS, CORE_SIZE, generateCore } from './bosses/common';
 import {
   BALLOON_COLOURS,
@@ -189,6 +190,7 @@ function registerItems(scene: Phaser.Scene): void {
 export const CITY_BACKGROUNDS: Record<string, CityArt> = {
   'piazza-rome': ROME_ART,
   'piazza-milan': MILAN_ART,
+  'piazza-amsterdam': AMSTERDAM_ART,
 };
 
 function registerCities(scene: Phaser.Scene): void {

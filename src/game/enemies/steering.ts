@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
+import type { City } from '../City';
 import type { Body } from '../GameContext';
 import { stateOf } from './EnemyState';
 
-/** Walk toward (tx, ty), sliding around props. */
-export function walkToward(e: Body, obstacles: Phaser.Physics.Arcade.StaticGroup, tx: number, ty: number, speed: number): void {
-  const dir = avoidObstacles(e, obstacles, new Phaser.Math.Vector2(tx - e.x, ty - e.y).normalize());
+/** Walk toward (tx, ty), over a bridge if the canal is in the way, sliding around props. */
+export function walkToward(e: Body, city: City, tx: number, ty: number, speed: number): void {
+  const to = city.route(e.x, e.y, tx, ty);
+  const dir = avoidObstacles(e, city.obstacles, new Phaser.Math.Vector2(to.x - e.x, to.y - e.y).normalize());
   e.body.velocity.set(dir.x * speed, dir.y * speed);
 }
 
