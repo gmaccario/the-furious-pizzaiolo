@@ -72,6 +72,7 @@ export const MILAN: LevelDef = {
     name: 'buffone.name',
     hint: 'buffone.hint',
     rearm: 'buffone.rearm',
+    exposed: 'buffone.exposed',
     shouts: numberedKeys('buffone.shout.', 15),
   },
   winSubtitle: 'win.subtitle.milan',

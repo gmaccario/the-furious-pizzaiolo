@@ -7,13 +7,10 @@ import {
   BALLOON_W,
   BUFFONE_H,
   BUFFONE_W,
-  GADGET_PALETTE,
   generateBalloon,
   generateBuffone,
-  GLOVE,
   PIE,
   PIE_PALETTE,
-  SPRING,
 } from './bosses/ilBuffone';
 import {
   BODY_H,
@@ -81,7 +78,7 @@ import {
  *               (+ "-grey" versions: colour fades in as the city is freed)
  *   items       pizza, heart, bubble, pigeon, nonna-0/1, nonna-slipper, pu-moka, pu-chili, pu-garlic
  *   bosses      bufala-<mood>-<cracks>, bufala-body, tentacle-<r>, poster-<n>, flyer,
- *               buffone-<mood>-<frame>, balloon-<n>, pie, spring, glove, core (weak spot)
+ *               buffone-<mood>-<frame>, balloon-<n>, pie, core (weak spot)
  */
 export function registerArt(scene: Phaser.Scene): void {
   registerCharacters(scene);
@@ -231,7 +228,7 @@ function registerLadyBufala(scene: Phaser.Scene): void {
   bufferTexture(scene, 'flyer', generateFlyer(), FLYER_W, FLYER_H);
 }
 
-/** Milan's boss: every expression × tail frame ('buffone-idle-1', ...), balloons, pie, spring glove. */
+/** Milan's boss: every expression × tail frame ('buffone-idle-1', ...), balloons, pie. */
 function registerIlBuffone(scene: Phaser.Scene): void {
   for (const mood of BOSS_MOODS) {
     for (const frame of [0, 1]) {
@@ -240,6 +237,4 @@ function registerIlBuffone(scene: Phaser.Scene): void {
   }
   for (let v = 0; v < BALLOON_COLOURS.length; v++) bufferTexture(scene, `balloon-${v}`, generateBalloon(v), BALLOON_W, BALLOON_H);
   paletteTexture(scene, 'pie', PIE, PIE_PALETTE);
-  paletteTexture(scene, 'spring', SPRING, GADGET_PALETTE);
-  paletteTexture(scene, 'glove', GLOVE, GADGET_PALETTE);
 }

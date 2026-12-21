@@ -3,7 +3,7 @@ import type { BossMood } from './common.ts';
 
 /**
  * Il Buffone (the Milan boss): an original grotesque clown head on a fat spotted fish body,
- * his balloons (armour), cream pies (projectiles) and the boxing glove on a spring (ground attack).
+ * his balloons (armour) and cream pies (projectiles, and the pie rain).
  * Pure pixel buffers (no Phaser).
  */
 
@@ -198,7 +198,7 @@ export function generateBuffone(state: BossMood, frame: number): Uint8ClampedArr
   return cv.px;
 }
 
-// ---- Balloons (his armour), cream pies (projectiles), spring + boxing glove (slam) ----
+// ---- Balloons (his armour), cream pies (projectiles and pie rain) ----
 
 export const BALLOON_W = 9;
 export const BALLOON_H = 12;
@@ -234,22 +234,4 @@ export const PIE_PALETTE: Record<string, string> = {
   B: '#a8b0b8',
 };
 
-export const SPRING = ['.KKKK.', 'KqqqqK', 'KqKKqK', 'KqqqqK', '.KKKK.'];
-export const GLOVE = [
-  '..KKKKKK...',
-  '.KRRRRRRK..',
-  'KRrRRRRRRK.',
-  'KRRRRRRRRRK',
-  'KRRRRRRRRRK',
-  '.KRRRRRRRK.',
-  '..KWWWWWK..',
-  '..KKKKKKK..',
-];
-export const GADGET_PALETTE: Record<string, string> = {
-  K: '#1b1b1f',
-  q: '#c9ced6',
-  R: '#e01e37',
-  r: '#ff8fa3',
-  W: '#ffffff',
-};
 

@@ -70,6 +70,8 @@ export interface BossDef {
   name: TextKey;
   /** Banner when the fight starts ("Pop the balloons, then hit the nose!"). */
   hint: TextKey;
+  /** Banner when the weak spot opens (default: the generic "Weak spot! Hit it!"). */
+  exposed?: TextKey;
   /** Banner when a fresh set of armour comes back. */
   rearm: TextKey;
   /** What the boss shouts during volleys, picked at random. */

@@ -75,15 +75,22 @@ export class BossFight {
         const room = BOSS.maxMinions - enemies.count;
         for (let i = 0; i < Math.min(n, room); i++) enemies.spawn(randomKind(game.level.enemyMix));
       },
-      onExposed: () => hud.banner(t('boss.exposed'), 1200, '#ff006e'),
+      onExposed: () => hud.banner(t(game.level.boss.exposed ?? 'boss.exposed'), 1400, '#ff006e'),
       onHpChanged: (hp) => this.bar?.setHp(hp),
       onArmorChanged: (n) => this.bar?.setArmor(n),
       onRearm: () => hud.banner(t(game.level.boss.rearm), 1200, '#ffd166'),
       onVolley: (mx, my) => this.shout(mx, my),
-      onSlam: (x, y, radius) => {
-        sfx.slam();
-        scene.cameras.main.shake(180, 0.012);
-        spray(scene, x, y, ['fx-dust', 'fx-dust', this.boss!.style.shotBits[0]], { count: 16, speed: 60, duration: 500 });
+      onSlam: (x, y, radius, light) => {
+        if (light) {
+          // A pie lands: splat
+          sfx.slap();
+          scene.cameras.main.shake(60, 0.004);
+          spray(scene, x, y, this.boss!.style.shotBits, { count: 10, speed: 45, duration: 450 });
+        } else {
+          sfx.slam();
+          scene.cameras.main.shake(180, 0.012);
+          spray(scene, x, y, ['fx-dust', 'fx-dust', this.boss!.style.shotBits[0]], { count: 16, speed: 60, duration: 500 });
+        }
         // Luigi's feet are ~16 px below his centre
         if (Phaser.Math.Distance.Between(player.x, player.y + 16, x, y) < radius) player.hurt({ x, y });
       },
@@ -107,6 +114,16 @@ export class BossFight {
       style.armorBreakSfx();
       boss.breakArmor(p);
       game.addScore(BOSS.armorScore);
+    });
+
+    // Pizza on a decoy (the Court Jester's copies): it pops
+    physics.overlap(player.pizzas, boss.decoys, (pizza, decoy) => {
+      const d = decoy as Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
+      if (!(pizza as Body).active || !d.active) return;
+      recycle(pizza as Body);
+      popText(scene, d.x + 30, d.y - 20, `+${BOSS.armorScore}`, '#f1faee', 14);
+      game.addScore(BOSS.armorScore);
+      boss.hitDecoy(d);
     });
 
     // Pizza on the body: "tink" while armoured, big hit on the weak spot

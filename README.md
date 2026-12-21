@@ -120,7 +120,8 @@ new city is a new art file plus a new level file, with no change to the game cod
 base class for every level's final boss. It holds the whole fight: hovering, armour that breaks and
 grows back, the weak spot that opens, projectile volleys, the ground slam, summoning, the
 health bar's events and the defeat. Each boss only says what is different: how it looks and
-animates (`LadyBufala`: posters, tentacles, flyers; `IlBuffone`: balloons, spring glove, pies).
+animates (`LadyBufala`: posters, tentacles, flyers; `IlBuffone`: balloons, pie rain, decoys). The ground attacks themselves
+(tentacle slam, pie rain) live in `attacks.ts`, so any boss can pick one.
 
 ## Project structure
 
@@ -169,7 +170,8 @@ src/
   entities/bosses/
     FinalBoss.ts        Abstract base: the rules every final boss shares
     LadyBufala.ts       Rome's boss: posters, mouth, flyers, tentacle slam
-    IlBuffone.ts        Milan's boss: balloons, red nose, cream pies, spring glove
+    IlBuffone.ts        Milan's boss: balloons, red nose, cream pies, pie rain, decoys
+    attacks.ts          Ground attacks bosses can use: tentacle slam, pie rain
   art/
     pixels.ts           Shared pixel helpers: colours, canvas, outline, grey
     sprites.ts          Characters and items as text pixel grids + palette
@@ -181,7 +183,7 @@ src/
     city/milan.ts       Milan skyline + tram, granite slabs, monument, metro entrance, vedovelle
     bosses/common.ts    Boss moods, glowing weak spot
     bosses/ladyBufala.ts  Head, body, tentacles, posters, flyers
-    bosses/ilBuffone.ts   Clown-fish, balloons, pie, spring glove
+    bosses/ilBuffone.ts   Clown-fish, balloons, pie
     textures.ts         Turns all the art into Phaser textures and animations (at boot)
   hud/
     BossHealthBar.ts    Boss name, HP and armour icons

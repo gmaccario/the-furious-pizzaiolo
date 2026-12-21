@@ -4,16 +4,8 @@ import { HEAD_H, HEAD_W, MOUTH, POSTER_VARIANTS, tentaclePose } from '../../art/
 import { FACADE_H } from '../../art/city/piazza';
 import { sfx } from '../../audio';
 import { ART_SCALE, BOSS } from '../../config';
-import {
-  artOffset,
-  FinalBoss,
-  type BossCallbacks,
-  type BossSpec,
-  type BossStyle,
-  type Point,
-  type SlamArm,
-  type SlamPhase,
-} from './FinalBoss';
+import { SlamAttack, type GroundAttack, type Point, type SlamArm, type SlamPhase } from './attacks';
+import { artOffset, FinalBoss, type BossCallbacks, type BossSpec, type BossStyle } from './FinalBoss';
 
 type Image = Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
 
@@ -36,8 +28,10 @@ const SPEC: BossSpec = {
   footprint: { halfW: 58, top: 56, bottom: BODY_OFFSET_Y + 34 },
   hover: { minY: FACADE_H * ART_SCALE + 70, maxY: 300, bobMs: 300, bobPx: 18 },
   entrance: { fromY: -80, toY: 150, ms: 1800, ease: 'Bounce.easeOut' }, // drops from the sky above the fountain
-  slam: { strikeMs: 140, holdMs: 350, retractMs: 350 },
 };
+
+/** Tentacle slam timing after the warning (ms). */
+const SLAM = { strikeMs: 140, holdMs: 350, retractMs: 350 };
 
 /**
  * Rome's boss: Lady Bufala, a liar who has been selling false promises for years.
@@ -122,12 +116,10 @@ export class LadyBufala extends FinalBoss {
     shot.scaleX = Math.sign(flip || 1) * Math.max(0.4, Math.abs(flip));
   }
 
-  protected slamOrigin(): Point {
-    return { x: this.sprite.x, y: this.sprite.y + BODY_OFFSET_Y };
-  }
-
-  protected createSlamArm(): SlamArm {
-    return new TentacleArm(this.scene);
+  /** A tentacle rises from her body and smashes the ground where Luigi stands. */
+  protected createGroundAttack(time: number): GroundAttack {
+    const origin = () => ({ x: this.sprite.x, y: this.sprite.y + BODY_OFFSET_Y });
+    return new SlamAttack(this.host, time, new TentacleArm(this.scene), origin, SLAM);
   }
 
   protected destroyParts(): void {

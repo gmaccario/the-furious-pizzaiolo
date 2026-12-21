@@ -128,11 +128,30 @@ export const BOSS = {
   minionWave: 3, // minions walk at this wave's speed
   exposedMs: 3500, // weak spot window after all the armour is gone
   armorRounds: 2, // full sets of armour (posters, balloons) to break before the weak spot opens
-  slamEveryMs: 4500, // ground attack (tentacle, spring glove)
+  slamEveryMs: 4500, // ground attack (tentacle slam, pie rain)
   slamWarnMs: 900, // red warning circle: time to dodge
   slamRadius: 42,
   armorScore: 5,
   score: 1000,
+};
+
+/** The Court Jester's ground attack: pies falling from the sky. */
+export const PIE_RAIN = {
+  count: [4, 6, 8], // pies per rain, per phase
+  warnMs: 1000, // shadow on the ground before each pie lands
+  fallMs: 380, // the pie is visible falling for the end of the warning
+  staggerMs: 140, // between one pie and the next
+  radius: 30, // splash that hurts Luigi
+  spreadPx: 150, // how far around Luigi the others land
+};
+
+/** The Court Jester's trick when his nose is exposed: copies of himself, shuffled. */
+export const JESTER_DECOYS = {
+  copies: 2,
+  spreadPx: 170, // distance between the three of them
+  swaps: 3, // shuffles before they settle
+  swapMs: 280,
+  exposedMs: 5500, // longer window than BOSS.exposedMs: find the real one first
 };
 
 // ---------- Pickups and specials ----------

@@ -1,17 +1,14 @@
 import Phaser from 'phaser';
 import type { BossMood } from '../../art/bosses/common';
-import { sfx } from '../../audio';
 import { ART_SCALE, BOSS, DEPTH, GAME_HEIGHT, GAME_WIDTH } from '../../config';
 import type { Bit } from '../../fx';
 import { activeMembers, isOffscreen, recycle, takeFrom } from '../../game/pool';
+import type { AttackHost, GroundAttack, Point } from './attacks';
+
+export type { AttackHost, GroundAttack, Point, SlamArm, SlamPhase } from './attacks';
 
 type Sprite = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
 type Image = Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
-export interface Point {
-  x: number;
-  y: number;
-}
-
 /** What the boss tells the game (GameScene's BossFight reacts with banners, effects, minions). */
 export interface BossCallbacks {
   onSummon(count: number): void;
@@ -23,8 +20,8 @@ export interface BossCallbacks {
   onRearm(round: number): void;
   /** The boss opens its mouth to attack: time to shout something. */
   onVolley(mouthX: number, mouthY: number): void;
-  /** A ground attack hit at (x, y). */
-  onSlam(x: number, y: number, radius: number): void;
+  /** A ground attack hit at (x, y). `light`: a falling pie rather than a heavy slam. */
+  onSlam(x: number, y: number, radius: number, light?: boolean): void;
 }
 
 /** How the game should dress the fight around this boss (particles, sounds, HUD icon). */
@@ -55,30 +52,12 @@ export interface BossSpec {
   /** Floats this far above Luigi, within these screen limits, bobbing. */
   hover: { minY: number; maxY: number; bobMs: number; bobPx: number };
   entrance: { fromY: number; toY: number; ms: number; ease: string };
-  /** Ground attack timing after the warning: strike, hold on the ground, pull back (ms). */
-  slam: { strikeMs: number; holdMs: number; retractMs: number };
-}
-
-/** Where the ground attack is in its life. */
-export type SlamPhase = 'warn' | 'strike' | 'hold' | 'retract';
-
-/** The visible part of a ground attack (a tentacle, a spring glove). */
-export interface SlamArm {
-  /** `k` = 0..1 progress inside the phase. */
-  draw(origin: Point, target: Point, phase: SlamPhase, k: number, elapsedMs: number): void;
-  destroy(): void;
+    /** How long the weak spot stays open (default BOSS.exposedMs). */
+  exposedMs?: number;
 }
 
 /** Highest the boss may rise to float over a prop that stands between it and Luigi. */
 const HOVER_OVER_MIN_Y = 120;
-
-interface Slam {
-  target: Point;
-  start: number;
-  struck: boolean;
-  warn: Phaser.GameObjects.Graphics;
-  arm: SlamArm;
-}
 
 /**
  * A level's final boss. The rules are the same for every boss:
@@ -86,9 +65,10 @@ interface Slam {
  * 1. It drops in, then floats above Luigi (going over props, never through them).
  * 2. It wears armour (posters, balloons): break BOSS.armorRounds full sets with pizzas.
  * 3. Then its weak spot glows for BOSS.exposedMs: hit it to win (missed → one set comes back).
- * 4. Meanwhile it throws volleys, calls racists and smashes the ground where Luigi stands.
+ * 4. Meanwhile it throws volleys, calls racists and attacks the ground where Luigi stands.
  *
- * Subclasses (LadyBufala, IlBuffone) only decide how it all looks and sounds.
+ * Subclasses (LadyBufala, IlBuffone) decide how it all looks and sounds, which ground attack
+ * they use (see attacks.ts), and may add tricks when the weak spot opens (onExpose/onCovered).
  */
 export abstract class FinalBoss {
   readonly sprite: Sprite;
@@ -96,6 +76,8 @@ export abstract class FinalBoss {
   readonly armor: Phaser.Physics.Arcade.Group;
   /** Projectiles that hurt Luigi. */
   readonly shots: Phaser.Physics.Arcade.Group;
+  /** Fake copies of the boss (only some bosses use them): a pizza pops one. */
+  readonly decoys: Phaser.Physics.Arcade.Group;
   abstract readonly style: BossStyle;
 
   hp = BOSS.hp;
@@ -110,11 +92,15 @@ export abstract class FinalBoss {
   protected round = 1;
   protected shoutUntil = 0;
   protected hurtUntil = 0;
+  /** No moving, throwing or ground attacks meanwhile (e.g. while doing a trick). */
+  protected holdingStill = false;
+  /** What ground attacks use from this boss. */
+  protected readonly host: AttackHost;
 
   private nextThrow = 0;
   private nextSummon = 0;
   private nextSlam = 0;
-  private slam?: Slam;
+  private attack?: GroundAttack;
   private exposureId = 0;
 
   constructor(
@@ -132,6 +118,17 @@ export abstract class FinalBoss {
     this.weakSpot = scene.add.image(this.sprite.x, entrance.fromY, 'core').setVisible(false);
     this.armor = scene.physics.add.group();
     this.shots = scene.physics.add.group({ defaultKey: spec.shotKey, maxSize: 60 });
+    this.decoys = scene.physics.add.group();
+    const boss = this;
+    this.host = {
+      scene,
+      target,
+      impact: (x, y, radius, light) => cb.onSlam(x, y, radius, light),
+      shout: (ms) => (this.shoutUntil = Math.max(this.shoutUntil, scene.time.now + ms)),
+      get phase() {
+        return boss.phase;
+      },
+    };
   }
 
   /** Call right after construction (subclass parts exist by then): armour on, drop in. */
@@ -170,10 +167,8 @@ export abstract class FinalBoss {
   protected abstract voice(loud?: boolean): void;
   /** Pick the texture for the current mood. */
   protected abstract updateLook(time: number, mood: BossMood): void;
-  /** The thing that smashes the ground. */
-  protected abstract createSlamArm(): SlamArm;
-  /** Where the ground attack comes out of (screen px). */
-  protected abstract slamOrigin(): Point;
+  /** This boss's ground attack (a slam, a rain of pies…), starting now. */
+  protected abstract createGroundAttack(time: number): GroundAttack;
 
   /** A fresh armour piece is on (e.g. pop-in tween). */
   protected onArmorAdded(_piece: Image, _slot: number): void {}
@@ -195,23 +190,33 @@ export abstract class FinalBoss {
   protected onDeath(): void {}
   /** Destroy extra parts at the very end. */
   protected destroyParts(): void {}
+  /** The weak spot just opened. */
+  protected onExpose(): void {}
+  /** The weak spot closed (hit, or the window ran out). */
+  protected onCovered(): void {}
+  /** A pizza hit one of the decoys. */
+  protected popDecoy(_decoy: Sprite): void {}
 
   // ---------- Every frame ----------
 
   update(time: number): void {
     if (this.dead) {
       if (this.sprite.active) this.followBody(time); // parts keep flailing while it shakes apart
-      this.endSlam();
+      this.endAttack();
       return;
     }
     this.followBody(time);
     this.updateShots(time);
     this.updateLook(time, this.mood(time));
     if (this.entering) return;
-    this.keepOutOfProps(time);
-    this.hover(time);
+    if (this.holdingStill) {
+      this.sprite.body.stop();
+    } else {
+      this.keepOutOfProps(time);
+      this.hover(time);
+    }
 
-    if (time >= this.nextThrow) {
+    if (!this.holdingStill && time >= this.nextThrow) {
       this.throwVolley();
       this.nextThrow = time + BOSS.throwMs[this.phase];
     }
@@ -219,8 +224,11 @@ export abstract class FinalBoss {
       this.cb.onSummon(BOSS.summonCount);
       this.nextSummon = time + BOSS.summonMs;
     }
-    if (!this.slam && time >= this.nextSlam) this.startSlam(time);
-    this.updateSlam(time);
+    if (!this.attack && !this.holdingStill && time >= this.nextSlam) this.attack = this.createGroundAttack(time);
+    if (this.attack?.update(time)) {
+      this.endAttack();
+      this.nextSlam = time + BOSS.slamEveryMs;
+    }
   }
 
   /** Hurt > shouting (attacking, or weak spot open) > idle. */
@@ -257,6 +265,11 @@ export abstract class FinalBoss {
     } else {
       this.expose();
     }
+  }
+
+  /** A pizza hit one of the decoys. */
+  hitDecoy(decoy: Sprite): void {
+    if (decoy.active && !this.dead) this.popDecoy(decoy);
   }
 
   /** A pizza hit the body. Returns true if it damaged the weak spot. */
@@ -305,10 +318,11 @@ export abstract class FinalBoss {
     this.scene.tweens.add({ targets: this.weakSpot, scale: 1.3, duration: 250, yoyo: true, repeat: -1 });
     this.scene.tweens.add({ targets: this.weakSpot, angle: 360, duration: 2400, repeat: -1 }); // rays turn
     this.cb.onExposed();
+    this.onExpose();
 
     // Window missed: one set of armour comes back (same phase)
     const id = ++this.exposureId;
-    this.scene.time.delayedCall(BOSS.exposedMs, () => {
+    this.scene.time.delayedCall(this.spec.exposedMs ?? BOSS.exposedMs, () => {
       if (this.dead || !this.exposed || id !== this.exposureId) return;
       this.exposed = false;
       this.hideWeakSpot();
@@ -320,6 +334,7 @@ export abstract class FinalBoss {
   private hideWeakSpot(): void {
     this.weakSpot.setVisible(false);
     this.scene.tweens.killTweensOf(this.weakSpot);
+    this.onCovered();
   }
 
   /** Keep armour, weak spot and parts glued to the moving body; ¾ view depth sorting. */
@@ -416,61 +431,9 @@ export abstract class FinalBoss {
     }
   }
 
-  /** Ground attack: a red circle marks where Luigi stands now; then the arm smashes it. */
-  private startSlam(time: number): void {
-    const warn = this.scene.add.graphics().setDepth(DEPTH.ground + 1);
-    sfx.slamWarn();
-    // Luigi's feet are ~16 px below his centre: keep moving to dodge
-    this.slam = { target: { x: this.target.x, y: this.target.y + 16 }, start: time, struck: false, warn, arm: this.createSlamArm() };
-  }
-
-  private updateSlam(time: number): void {
-    const s = this.slam;
-    if (!s) return;
-    const t = time - s.start;
-    const { strikeMs, holdMs, retractMs } = this.spec.slam;
-    const strikeEnd = BOSS.slamWarnMs + strikeMs;
-    const holdEnd = strikeEnd + holdMs;
-    const retractEnd = holdEnd + retractMs;
-    if (t >= retractEnd) {
-      this.endSlam();
-      this.nextSlam = time + BOSS.slamEveryMs;
-      return;
-    }
-
-    this.drawWarning(s, t);
-    let phase: SlamPhase;
-    let k: number;
-    if (t < BOSS.slamWarnMs) [phase, k] = ['warn', t / BOSS.slamWarnMs];
-    else if (t < strikeEnd) [phase, k] = ['strike', (t - BOSS.slamWarnMs) / strikeMs];
-    else if (t < holdEnd) [phase, k] = ['hold', (t - strikeEnd) / holdMs];
-    else [phase, k] = ['retract', (t - holdEnd) / retractMs];
-
-    if (phase === 'hold' && !s.struck) {
-      s.struck = true;
-      this.cb.onSlam(s.target.x, s.target.y, BOSS.slamRadius);
-    }
-    if (phase === 'warn') this.shoutUntil = Math.max(this.shoutUntil, time + 50);
-    s.arm.draw(this.slamOrigin(), s.target, phase, k, t);
-  }
-
-  /** Warning circle: grows and pulses red until the strike. */
-  private drawWarning(s: Slam, t: number): void {
-    s.warn.clear();
-    if (t >= BOSS.slamWarnMs + this.spec.slam.strikeMs) return;
-    const r = BOSS.slamRadius;
-    const k = Math.min(1, t / BOSS.slamWarnMs);
-    const pulse = 0.25 + 0.2 * Math.abs(Math.sin(t / 70));
-    const grow = 0.4 + 0.6 * k;
-    s.warn.fillStyle(0xe63946, pulse * k + 0.1).fillEllipse(s.target.x, s.target.y, r * 2 * grow, r * 0.8 * grow);
-    s.warn.lineStyle(2, 0xe63946, 0.8).strokeEllipse(s.target.x, s.target.y, r * 2, r * 0.8);
-  }
-
-  private endSlam(): void {
-    if (!this.slam) return;
-    this.slam.warn.destroy();
-    this.slam.arm.destroy();
-    this.slam = undefined;
+  private endAttack(): void {
+    this.attack?.destroy();
+    this.attack = undefined;
   }
 
   // ---------- Effects and death ----------

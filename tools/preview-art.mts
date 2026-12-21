@@ -102,8 +102,6 @@ for (const mood of BOSS_MOODS)
 buffone.BALLOON_COLOURS.forEach((_, v) => bosses.push(pic(`balloon-${v}`, buffone.generateBalloon(v), buffone.BALLOON_W, buffone.BALLOON_H)));
 bosses.push(
   grid('pie', buffone.PIE, buffone.PIE_PALETTE),
-  grid('spring', buffone.SPRING, buffone.GADGET_PALETTE),
-  grid('glove', buffone.GLOVE, buffone.GADGET_PALETTE),
   pic('core', generateCore(), CORE_SIZE, CORE_SIZE),
 );
 writeSheet(`${OUT}/bosses.png`, bosses, { scale: 4, maxWidth: 260 });

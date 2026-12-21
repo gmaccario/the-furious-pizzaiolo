@@ -208,7 +208,13 @@ score it started with.
   - **Balloons** (6, 2 rounds) are the armour: pizzas pop them.
   - Then the **red nose** is the weak spot (3 hits).
   - He throws **cream pies** and shouts **endless absurd lists** (`buffone.shout.1..15`).
-  - Punches the ground with a **boxing glove on a spring** out of his mouth (red warning circle).
+  - **Pie rain** (his ground attack, instead of Lady Bufala's tentacle slam): 4 / 6 / 8 pies per
+    phase fall from the sky, one aimed at Luigi and the rest around him; a growing shadow with a
+    red ring shows where each one lands (1 s).
+  - **The shell game:** when his nose is exposed he bursts into confetti and splits into three,
+    which swap places a few times and then wait ("Which one is real?"). The copies' noses flicker
+    and they cast no shadow; a pizza pops a copy (+5, "PFFT!"). The window is longer than Lady
+    Bufala's (5.5 s). Hit the real nose and the copies vanish.
   - Calls racists in, and rises over the monument instead of passing through it.
   - Like every boss, he is fictional: no real face, name, catchphrase or quote.
 
