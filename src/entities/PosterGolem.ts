@@ -32,6 +32,8 @@ export interface GolemCallbacks {
   onDefeated(x: number, y: number): void;
   /** A fresh set of posters was glued on (round 2+). */
   onRearm(round: number): void;
+  /** She opens her mouth to attack: time for a (false) promise. */
+  onVolley(mouthX: number, mouthY: number): void;
   /** A tentacle hit the ground at (x, y). */
   onSlam(x: number, y: number, radius: number): void;
 }
@@ -72,7 +74,8 @@ const HOVER_MAX_Y = 300;
 export const POSTER_COUNT = POSTER_SLOTS.length;
 
 /**
- * Rome boss. Armoured by propaganda posters: tear off BOSS_POSTER_ROUNDS full sets
+ * Rome boss: Lady Bufala, a liar who has been selling false promises for years.
+ * (Code name PosterGolem.) Armoured by propaganda posters: tear off BOSS_POSTER_ROUNDS full sets
  * to open the mouth, then hit the core inside it. Meanwhile it spits flyers,
  * summons racists and slams tentacles where Luigi stands.
  */
@@ -354,6 +357,7 @@ export class PosterGolem {
     const spread = Phaser.Math.DegToRad(BOSS_SPREAD_DEG);
     this.shoutUntil = this.scene.time.now + 450;
     sfx.scream();
+    this.cb.onVolley(mx, my);
 
     for (let i = 0; i < count; i++) {
       const f = this.flyers.get(mx, my) as Image | null;

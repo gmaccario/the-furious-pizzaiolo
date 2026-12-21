@@ -1,5 +1,5 @@
 /**
- * The Poster Golem as a giant floating concrete head with hair made of torn
+ * Lady Bufala (the Rome boss) as a giant floating concrete head with hair made of torn
  * propaganda posters. Original character: grotesque, furious, screaming.
  * Pure pixel buffer (no Phaser) so it can be previewed outside the game.
  */

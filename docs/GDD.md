@@ -36,7 +36,7 @@ source is online: the Algorithm that amplifies hate.
 | # | City | Theme | Gameplay | Ally | Boss | Status |
 |---|---|---|---|---|---|---|
 | 1 | Milan | Anti-southern prejudice | Beat 'em up | — | The Megaphone | 🔜 |
-| 2 | **Rome** | Propaganda | **Top-down shooter** | Senegalese street vendor | **The Poster Golem** | ✅ slice |
+| 2 | **Rome** | Propaganda | **Top-down shooter** | Senegalese street vendor | **Lady Bufala** | ✅ slice |
 | 3 | Amsterdam | Anti-immigrant | Bike chase on canals | Moroccan kebab maker | The Wall Builder | 🔜 |
 | 4 | Paris | Inherited nationalism | Platformer | Romanian builder | The Border Gate | 🔜 |
 | 5 | Online | The source | Bullet hell | All | The Algorithm | 🔜 |
@@ -48,7 +48,10 @@ Menu → 5 waves → boss → **Level complete** (Play again / End game) or **Ga
 
 ### 6.2 Setting
 A Roman piazza in front of the **Colosseum** (curved arcades, the broken side with the brick inner
-ring), a travertine sidewalk and *sampietrini* cobblestones. Enemies from the top step out of the
+ring), a travertine sidewalk and *sampietrini* cobblestones. Props: a fountain with animated water
+in the middle of the travertine rings, café tables with striped parasols along the sidewalk, two
+parked scooters (mint and red, no brands). Decoration only for now; 🔜 they could become cover
+(obstacles that block pizzas and insults). Enemies from the top step out of the
 Colosseum arches.
 
 **Colour comes back:** the piazza starts at 10% colour; each cleared wave restores more; defeating
@@ -83,7 +86,13 @@ the boss restores it fully.
 - Wave clear bonus: 50 × wave number.
 - Tuning: `ENEMY_KINDS`, `COP_CHARGE`, `HOODIE_SHOUT` in `src/config.ts`.
 
-### 6.6 Boss: The Poster Golem ✅
+### 6.6 Boss: Lady Bufala ✅
+**Who she is:** a liar who has been selling false promises for years. *Bufala* is Italian for a
+hoax or fake news (and the buffalo mozzarella of a pizzaiolo's trade). Original character.
+
+**Shouted promises:** every time she attacks she shouts one of her (original, fake) promises above
+her head: "LOWER PRICES!", "SAFE STREETS!", "FREE PIZZA FOR EVERYONE!", "TRUST ME!"…
+
 **Look:** an original character — a giant floating **concrete head** with **hair made of torn
 propaganda posters**, a furious screaming expression (feminine features: arched brows, lashes,
 lipstick), glowing yellow eyes, on a small body with **six octopus tentacles**. Cracks spread across

@@ -6,7 +6,20 @@ Luigi, a Calabrian pizzaiolo, fights a fictional hate network across European ci
 spinning pizzas. Defeated racists turn into pigeons, and every victory brings the colour back to
 the city.
 
-**Playable now:** Rome — 5 waves in front of the Colosseum, then the boss, *The Poster Golem*.
+## Why is Luigi so angry?
+
+Luigi believed the promises. He voted for the fascists: safe streets, "Italians first", a strong
+government that would finally sort everything out.
+
+What he got instead was a total bullshit government. The streets are no safer, the promises
+vanished the day after the election, and he's paying more than ever for everything: flour,
+tomatoes, mozzarella, the electricity for his pizza oven, the rent on the pizzeria.
+
+And the people who sold him the dream? Still shouting slogans, still blaming everyone else.
+
+Now Luigi is angry. Very angry. And he has a lot of pizzas.
+
+**Playable now:** Rome — 5 waves in front of the Colosseum, then the boss, *Lady Bufala*, who has been selling false promises for years.
 
 All art and audio are generated in code: there are no image or sound files and no third-party
 assets to license.
@@ -26,7 +39,7 @@ npm run dev        # http://localhost:5173
 | `npm run build` | Type-check and build to `dist/` |
 | `npm run preview` | Serve the production build |
 | `npm run typecheck` | Type-check only |
-| `npm run art:preview` | Render all sprites, the piazza and the boss to PNGs in `art-preview/` |
+| `npm run art:preview` | Render all sprites, the piazza, the props and the boss to PNGs in `art-preview/` |
 
 ### URL options
 
@@ -62,6 +75,7 @@ src/
   art/
     sprites.ts          Characters and props as text pixel grids + palette
     piazza.ts           Procedural Colosseum and cobblestone piazza (+ grey version)
+    props.ts            Piazza props: fountain (animated), scooters, café tables
     golemHead.ts        Procedural boss head, body, tentacles and their motion
     render.ts           Turns art data into textures and animations
   entities/

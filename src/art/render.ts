@@ -12,6 +12,16 @@ import {
 } from './golemHead';
 import { generatePiazza, PIAZZA_H, PIAZZA_W, toGrey } from './piazza';
 import {
+  CAFE_TABLE,
+  FOUNTAIN_H,
+  FOUNTAIN_W,
+  generateFountain,
+  gridToBuffer,
+  PROP_PALETTE,
+  recolorGrid,
+  SCOOTER,
+} from './props';
+import {
   BLACKSHIRT,
   BUBBLE,
   characterFrame,
@@ -108,6 +118,19 @@ export function registerArt(scene: Phaser.Scene): void {
   const piazza = generatePiazza();
   bufferTexture(scene, 'piazza', piazza, PIAZZA_W, PIAZZA_H);
   bufferTexture(scene, 'piazza-grey', toGrey(piazza), PIAZZA_W, PIAZZA_H);
+
+  // Piazza props, each in colour + grey (for "colour comes back")
+  const props: [string, Uint8ClampedArray, number, number][] = [
+    ['fountain-0', generateFountain(0), FOUNTAIN_W, FOUNTAIN_H],
+    ['fountain-1', generateFountain(1), FOUNTAIN_W, FOUNTAIN_H],
+    ['scooter-mint', gridToBuffer(SCOOTER, PROP_PALETTE), SCOOTER[0].length, SCOOTER.length],
+    ['scooter-red', gridToBuffer(recolorGrid(SCOOTER, { A: 'F', a: 'f' }), PROP_PALETTE), SCOOTER[0].length, SCOOTER.length],
+    ['cafe-table', gridToBuffer(CAFE_TABLE, PROP_PALETTE), CAFE_TABLE[0].length, CAFE_TABLE.length],
+  ];
+  for (const [key, px, w, h] of props) {
+    bufferTexture(scene, key, px, w, h);
+    bufferTexture(scene, `${key}-grey`, toGrey(px), w, h);
+  }
 }
 
 /** Facing from an angle (radians): which sprite row to use, and whether to mirror it. */

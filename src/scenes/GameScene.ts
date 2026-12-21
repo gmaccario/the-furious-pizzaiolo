@@ -32,11 +32,14 @@ import { animateCharacter, ART_SCALE } from '../art/render';
 import { FACADE_H } from '../art/piazza';
 import { POSTER_COUNT, PosterGolem, disable } from '../entities/PosterGolem';
 import { BossHealthBar } from '../hud/BossHealthBar';
-import { t } from '../i18n';
+import { t, type TextKey } from '../i18n';
 import { music, sfx } from '../audio';
 import { DEPTH_FX, popText, spray } from '../fx';
 import { addText, bindMuteKey } from '../ui';
 import type { GameOverData } from './GameOverScene';
+
+/** Number of boss.promise.N keys in the locale files. */
+const PROMISE_COUNT = 15;
 
 type Keys = Record<
   'up' | 'down' | 'left' | 'right' | 'arrowUp' | 'arrowDown' | 'arrowLeft' | 'arrowRight' | 'fire',
@@ -66,12 +69,18 @@ export class GameScene extends Phaser.Scene {
   /** Direction Luigi aims and throws (radians). Sprites no longer rotate: they face. */
   private aimAngle = Math.PI / 2;
   private cityColour!: Phaser.GameObjects.Image;
+  /** Colour layers of the piazza and its props: all fade in together. */
+  private colourLayers: Phaser.GameObjects.Image[] = [];
+  /** Ground shadows of the props: [x, y, width]. */
+  private propShadows: [number, number, number][] = [];
   private hearts: Phaser.GameObjects.Image[] = [];
   private scoreText!: Phaser.GameObjects.Text;
   private waveText!: Phaser.GameObjects.Text;
   private bossBar?: BossHealthBar;
   private boss?: PosterGolem;
   private shadows!: Phaser.GameObjects.Graphics;
+  /** The boss's current shouted promise (one at a time). */
+  private promiseText?: Phaser.GameObjects.Text;
 
   // Per-run state, reset in init() so scene.restart() starts clean
   private lastShot = 0;
@@ -112,11 +121,14 @@ export class GameScene extends Phaser.Scene {
     // "Colour comes back": grey Rome underneath, colour layer fades in as waves are cleared
     this.add.image(0, 0, 'piazza-grey').setOrigin(0);
     this.cityColour = this.add.image(0, 0, 'piazza').setOrigin(0).setAlpha(START_COLOUR);
+    this.colourLayers = [this.cityColour];
+    this.propShadows = [];
+    this.createProps();
     this.physics.world.setBounds(0, STREET_TOP - 30, GAME_WIDTH, GAME_HEIGHT - STREET_TOP + 30);
     // Soft shadows under everyone: grounds the ¾ view (drawn each frame, above the floor)
     this.shadows = this.add.graphics().setDepth(1);
 
-    this.luigi = this.physics.add.sprite(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 40, 'luigi-down-0');
+    this.luigi = this.physics.add.sprite(GAME_WIDTH / 2, 450, 'luigi-down-0'); // below the fountain
     this.luigi.setCollideWorldBounds(true);
     this.luigi.body.setSize(20, 30).setOffset(6, 8);
 
@@ -168,7 +180,8 @@ export class GameScene extends Phaser.Scene {
     // Dev shortcut: open the game with ?boss in the URL to skip straight to the boss
     if (new URLSearchParams(location.search).has('boss')) {
       this.wave = WAVES_BEFORE_BOSS;
-      this.cityColour.setAlpha(START_COLOUR + (1 - START_COLOUR) * (this.wave / (WAVES_BEFORE_BOSS + 1)));
+      const a = START_COLOUR + (1 - START_COLOUR) * (this.wave / (WAVES_BEFORE_BOSS + 1));
+      for (const layer of this.colourLayers) layer.setAlpha(a);
       this.startBoss();
     } else {
       this.startWave(1);
@@ -217,8 +230,46 @@ export class GameScene extends Phaser.Scene {
     this.scene.pause();
   }
 
+  /**
+   * Fountain, scooters and café tables. Decoration only for now (no collisions);
+   * each is a grey image + a colour image that fades in with the city.
+   * Depth = their base y, so characters walk in front of / behind them.
+   */
+  private createProps(): void {
+    const place = (key: string, x: number, y: number, shadowW: number, flip = false) => {
+      const grey = this.add.image(x, y, `${key}-grey`).setOrigin(0.5, 1).setDepth(y).setFlipX(flip);
+      const colour = this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y + 0.1).setFlipX(flip);
+      colour.setAlpha(this.cityColour.alpha);
+      this.colourLayers.push(colour);
+      this.propShadows.push([x, y - 2, shadowW]);
+      return [grey, colour];
+    };
+
+    // Fountain in the middle of the travertine rings, with animated water
+    const fountain = place('fountain-0', GAME_WIDTH / 2, 370, 100);
+    let frame = 0;
+    this.time.addEvent({
+      delay: 260,
+      loop: true,
+      callback: () => {
+        frame ^= 1;
+        fountain[0].setTexture(`fountain-${frame}-grey`);
+        fountain[1].setTexture(`fountain-${frame}`);
+      },
+    });
+
+    // Café tables along the sidewalk, scooters parked at the edges
+    place('cafe-table', 110, 222, 34);
+    place('cafe-table', 190, 236, 34);
+    place('cafe-table', 830, 226, 34);
+    place('scooter-mint', 90, 520, 40);
+    place('scooter-red', 880, 470, 40, true);
+  }
+
   private drawShadows(): void {
     const g = this.shadows.clear();
+    g.fillStyle(0x000000, 0.2);
+    for (const [x, y, w] of this.propShadows) g.fillEllipse(x, y, w, w * 0.22);
     g.fillStyle(0x000000, 0.25);
     g.fillEllipse(this.luigi.x, this.luigi.y + 19, 22, 7);
     for (const e of this.enemies.getMatching('active', true) as Body[]) {
@@ -595,6 +646,7 @@ export class GameScene extends Phaser.Scene {
         onHpChanged: (hp) => this.bossBar?.setHp(hp),
         onArmorChanged: (n) => this.bossBar?.setArmor(n),
         onDefeated: (x, y) => this.onBossDefeated(x, y),
+        onVolley: (mx, my) => this.shoutPromise(mx, my),
         onRearm: () => {
           this.banner(t('boss.rearm'), 1200, '#ffd166');
           sfx.scream();
@@ -660,14 +712,39 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  /** Lady Bufala shouts one of her (false) promises above her head. */
+  private shoutPromise(mx: number, my: number): void {
+    const n = Phaser.Math.Between(1, PROMISE_COUNT);
+    const text = t(`boss.promise.${n}` as TextKey);
+    this.promiseText?.destroy();
+    const x = Phaser.Math.Clamp(mx, 140, GAME_WIDTH - 140);
+    const p = addText(this, x, my - 120, text, 20, '#ffffff')
+      .setOrigin(0.5)
+      .setStroke('#a8203a', 6)
+      .setDepth(DEPTH_HUD - 1)
+      .setScale(0.4)
+      .setAngle(Phaser.Math.Between(-6, 6));
+    this.promiseText = p;
+    this.tweens.chain({
+      targets: p,
+      tweens: [
+        { scale: 1.1, duration: 160, ease: 'Back.easeOut' },
+        { scale: 1, duration: 100 },
+        { y: p.y - 30, alpha: 0, duration: 500, delay: 900, ease: 'Quad.easeIn' },
+      ],
+      onComplete: () => p.destroy(),
+    });
+  }
+
   /** Fade Rome's colour towards `amount` (0 grey → 1 full colour). */
   private setCityColour(amount: number, duration = 1500): void {
     const alpha = START_COLOUR + (1 - START_COLOUR) * amount;
-    this.tweens.add({ targets: this.cityColour, alpha, duration, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: this.colourLayers, alpha, duration, ease: 'Sine.easeInOut' });
   }
 
   private onBossDefeated(x: number, y: number): void {
     this.setCityColour(1, 1200); // Rome is free: full colour
+    this.promiseText?.destroy(); // no more lies
     this.bossBar?.destroy();
     this.score += BOSS_SCORE;
     this.updateScore();

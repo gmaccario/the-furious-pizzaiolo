@@ -8,7 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "art:preview": "mkdir -p art-preview && node --experimental-strip-types --no-warnings tools/preview-sprites.mts ../src/art/sprites.ts art-preview/sprites.png && node --experimental-strip-types --no-warnings tools/preview-piazza.mts ../src/art/piazza.ts art-preview/piazza.png && node --experimental-strip-types --no-warnings tools/preview-golem.mts ../src/art/golemHead.ts art-preview/golem.png && node --experimental-strip-types --no-warnings tools/preview-boss.mts ../src/art/golemHead.ts art-preview/boss.png"
+    "art:preview": "mkdir -p art-preview && node --experimental-strip-types --no-warnings tools/preview-sprites.mts ../src/art/sprites.ts art-preview/sprites.png && node --experimental-strip-types --no-warnings tools/preview-piazza.mts ../src/art/piazza.ts art-preview/piazza.png && node --experimental-strip-types --no-warnings tools/preview-golem.mts ../src/art/golemHead.ts art-preview/golem.png && node --experimental-strip-types --no-warnings tools/preview-boss.mts ../src/art/golemHead.ts art-preview/boss.png && node --experimental-strip-types --no-warnings tools/preview-props.mts ../src/art/props.ts art-preview/props.png"
   },
   "dependencies": {
     "phaser": "^4.3.0"

@@ -72,7 +72,7 @@ export function getWave(n: number): WaveSpec {
   };
 }
 
-// ---------- Boss: The Poster Golem ----------
+// ---------- Boss: Lady Bufala (code: PosterGolem) ----------
 export const BOSS_HP = 1; // core hits to win: one hit in the mouth ends the level
 export const BOSS_SPEED = [40, 55, 70]; // per phase
 export const BOSS_THROW_MS = [2000, 1600, 1200]; // time between volleys, per phase
