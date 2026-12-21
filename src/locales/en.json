@@ -2,7 +2,7 @@
   "game.title": "Kill a Racist",
   "lang.name": "English",
   "level.rome": "Rome",
-  "hud.controls": "WASD/Arrows: move   Mouse: aim   Click/Space: throw pizza",
+  "hud.controls": "WASD/Arrows: move   Mouse: aim   Click/Space: throw   Esc/P: pause",
   "hud.score": "Score",
   "hud.wave": "Wave {n}",
   "wave.cleared": "Wave cleared! +{bonus}",
@@ -23,5 +23,9 @@
   "win.title": "LEVEL COMPLETE!",
   "win.subtitle": "Rome is free!",
   "win.restart": "Play again",
-  "win.end": "End game"
+  "win.end": "End game",
+  "pause.title": "PAUSED",
+  "pause.resume": "Resume",
+  "pause.restart": "Restart",
+  "pause.menu": "Main menu"
 }

@@ -2,7 +2,7 @@
   "game.title": "Kill a Racist",
   "lang.name": "Italiano",
   "level.rome": "Roma",
-  "hud.controls": "WASD/Frecce: muoviti   Mouse: mira   Click/Spazio: lancia la pizza",
+  "hud.controls": "WASD/Frecce: muoviti   Mouse: mira   Click/Spazio: lancia   Esc/P: pausa",
   "hud.score": "Punti",
   "hud.wave": "Ondata {n}",
   "wave.cleared": "Ondata superata! +{bonus}",
@@ -23,5 +23,9 @@
   "win.title": "LIVELLO COMPLETATO!",
   "win.subtitle": "Roma è libera!",
   "win.restart": "Gioca ancora",
-  "win.end": "Fine partita"
+  "win.end": "Fine partita",
+  "pause.title": "PAUSA",
+  "pause.resume": "Riprendi",
+  "pause.restart": "Ricomincia",
+  "pause.menu": "Menu principale"
 }

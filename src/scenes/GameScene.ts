@@ -30,6 +30,7 @@ import { FACADE_H } from '../art/piazza';
 import { POSTER_COUNT, PosterGolem, disable } from '../entities/PosterGolem';
 import { BossHealthBar } from '../hud/BossHealthBar';
 import { t } from '../i18n';
+import { DEPTH_FX, popText, spray } from '../fx';
 import { addText } from '../ui';
 import type { GameOverData } from './GameOverScene';
 
@@ -44,9 +45,10 @@ type Image = Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
 const STREET_TOP = FACADE_H * ART_SCALE;
 /** How colourful Rome is at the start (0 = grey, 1 = full colour). */
 const START_COLOUR = 0.1;
-/** Characters use depth = y (0..540); effects and HUD sit above. */
-const DEPTH_FX = 2000;
+/** Characters use depth = y (0..540); effects (DEPTH_FX) and HUD sit above. */
 export const DEPTH_HUD = 5000;
+const HURT_KNOCKBACK = 260;
+const HURT_KNOCK_MS = 160;
 
 export class GameScene extends Phaser.Scene {
   private luigi!: Body;
@@ -63,6 +65,7 @@ export class GameScene extends Phaser.Scene {
   private waveText!: Phaser.GameObjects.Text;
   private bossBar?: BossHealthBar;
   private boss?: PosterGolem;
+  private shadows!: Phaser.GameObjects.Graphics;
 
   // Per-run state, reset in init() so scene.restart() starts clean
   private lastShot = 0;
@@ -74,6 +77,7 @@ export class GameScene extends Phaser.Scene {
   private toSpawn = 0; // enemies of the current wave not spawned yet
   private spawnQueue: EnemyKind[] = []; // exact mix for the current wave
   private invulnerableUntil = 0;
+  private knockUntil = 0; // Luigi is being pushed back and can't steer
   private gameOver = false;
 
   constructor() {
@@ -88,6 +92,7 @@ export class GameScene extends Phaser.Scene {
     this.wave = 0;
     this.toSpawn = 0;
     this.invulnerableUntil = 0;
+    this.knockUntil = 0;
     this.gameOver = false;
     this.hearts = [];
     this.aimMode = 'mouse';
@@ -102,6 +107,8 @@ export class GameScene extends Phaser.Scene {
     this.add.image(0, 0, 'piazza-grey').setOrigin(0);
     this.cityColour = this.add.image(0, 0, 'piazza').setOrigin(0).setAlpha(START_COLOUR);
     this.physics.world.setBounds(0, STREET_TOP - 30, GAME_WIDTH, GAME_HEIGHT - STREET_TOP + 30);
+    // Soft shadows under everyone: grounds the ¾ view (drawn each frame, above the floor)
+    this.shadows = this.add.graphics().setDepth(1);
 
     this.luigi = this.physics.add.sprite(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 40, 'luigi-down-0');
     this.luigi.setCollideWorldBounds(true);
@@ -132,6 +139,8 @@ export class GameScene extends Phaser.Scene {
     // Stop the page from scrolling on arrows / space
     kb.addCapture('UP,DOWN,LEFT,RIGHT,SPACE');
     this.input.on('pointermove', () => (this.aimMode = 'mouse'));
+    kb.on('keydown-ESC', () => this.pauseGame());
+    kb.on('keydown-P', () => this.pauseGame());
 
     this.createHud();
 
@@ -148,7 +157,7 @@ export class GameScene extends Phaser.Scene {
   update(time: number): void {
     if (this.gameOver) return;
 
-    this.move();
+    this.move(time);
     this.aim();
 
     const firing = this.input.activePointer.isDown || this.keys.fire.isDown;
@@ -171,6 +180,35 @@ export class GameScene extends Phaser.Scene {
     depthByY(this.luigi);
 
     this.boss?.update(time);
+    this.drawShadows();
+  }
+
+  private pauseGame(): void {
+    if (this.gameOver) return;
+    this.scene.launch('Pause');
+    this.scene.pause();
+  }
+
+  private drawShadows(): void {
+    const g = this.shadows.clear();
+    g.fillStyle(0x000000, 0.25);
+    g.fillEllipse(this.luigi.x, this.luigi.y + 19, 22, 7);
+    for (const e of this.enemies.getMatching('active', true) as Body[]) {
+      g.fillEllipse(e.x, e.y + 19, 22, 7);
+    }
+    const b = this.boss;
+    if (b && !b.dead && b.sprite.active) {
+      // The head floats: its shadow lies on the ground well below it, and is fainter
+      g.fillStyle(0x000000, 0.18);
+      g.fillEllipse(b.sprite.x, Math.min(b.sprite.y + 170, 520), 110, 22);
+    }
+  }
+
+  /** Freeze the action for a few ms: makes big hits feel heavy. */
+  private hitStop(ms: number): void {
+    if (this.gameOver) return;
+    this.physics.pause();
+    this.time.delayedCall(ms, () => !this.gameOver && this.physics.resume());
   }
 
   // ---------- HUD ----------
@@ -211,7 +249,8 @@ export class GameScene extends Phaser.Scene {
 
   // ---------- Player ----------
 
-  private move(): void {
+  private move(time: number): void {
+    if (time < this.knockUntil) return; // being knocked back: no steering
     const k = this.keys;
     const arrows = new Phaser.Math.Vector2(
       Number(k.arrowRight.isDown) - Number(k.arrowLeft.isDown),
@@ -252,6 +291,9 @@ export class GameScene extends Phaser.Scene {
 
     this.physics.velocityFromRotation(this.aimAngle, PIZZA_SPEED, pizza.body.velocity);
     pizza.setAngularVelocity(720); // the spin
+
+    // Little throw squash
+    this.tweens.add({ targets: this.luigi, scaleX: 1.12, scaleY: 0.9, duration: 50, yoyo: true });
 
     // Only recycle if this sprite hasn't been reused for a newer shot meanwhile
     this.time.delayedCall(PIZZA_LIFETIME_MS, () => {
@@ -335,8 +377,16 @@ export class GameScene extends Phaser.Scene {
 
   private onPizzaHit(pizza: Body, enemy: Body): void {
     if (!pizza.active || !enemy.active) return;
-    const knock = pizza.body.velocity.clone().normalize().scale(HIT_KNOCKBACK);
+    const dir = pizza.body.velocity.clone().normalize();
+    const knock = dir.clone().scale(HIT_KNOCKBACK);
     this.disable(pizza);
+    // Tomato splat, flung the way the pizza was flying
+    spray(this, enemy.x, enemy.y, ['fx-tomato', 'fx-cheese', 'fx-tomato', 'fx-basil'], {
+      count: 9,
+      speed: 45,
+      angle: dir.angle(),
+      spread: 1.1,
+    });
 
     const hp = (enemy.getData('hp') as number) - 1;
     enemy.setData('hp', hp);
@@ -349,9 +399,13 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
+    const kind = enemy.getData('kind') as EnemyKind;
+    const points = ENEMY_KINDS[kind].score;
     this.defeat(enemy);
-    this.score += ENEMY_KINDS[enemy.getData('kind') as EnemyKind].score;
+    this.score += points;
     this.updateScore();
+    popText(this, enemy.x, enemy.y - 20, `+${points}`, points >= 30 ? '#ff9f1c' : '#ffd166', points >= 20 ? 20 : 16);
+    if (ENEMY_KINDS[kind].hp > 1) this.hitStop(40); // tough ones go down with a thump
     this.checkWaveCleared();
   }
 
@@ -359,6 +413,7 @@ export class GameScene extends Phaser.Scene {
   private defeat(enemy: Body): void {
     const { x, y } = enemy;
     this.disable(enemy);
+    spray(this, x, y, ['fx-dust'], { count: 6, speed: 22, duration: 350 }); // poof
 
     const pigeon = this.add.sprite(x, y, 'pigeon').setDepth(DEPTH_FX).play('pigeon-fly');
     const dir = Phaser.Math.Between(0, 1) ? 1 : -1;
@@ -398,26 +453,37 @@ export class GameScene extends Phaser.Scene {
       // Single sprite first: Phaser passes (sprite, groupMember) to the callback
       this.physics.add.overlap(this.pizzas, boss.posters, (pizza, poster) => {
         if (!(pizza as Body).active || !(poster as Image).active) return;
+        const p = poster as Image;
         this.disable(pizza as Body);
-        boss.tearPoster(poster as Image);
+        spray(this, p.x, p.y, ['fx-paper', 'fx-paper', 'fx-ink'], { count: 10, speed: 55, spin: true, duration: 600 });
+        popText(this, p.x, p.y - 10, `+${POSTER_SCORE}`, '#f1faee', 14);
+        boss.tearPoster(p);
         this.score += POSTER_SCORE;
         this.updateScore();
       });
       this.physics.add.overlap(boss.sprite, this.pizzas, (_golem, pizza) => {
         if (!(pizza as Body).active) return;
-        this.disable(pizza as Body);
-        boss.hitBody();
+        const pz = pizza as Body;
+        this.disable(pz);
+        if (boss.hitBody()) {
+          // Weak spot! Big burst + a heavy freeze
+          spray(this, pz.x, pz.y, ['fx-spark', 'fx-tomato', 'fx-dust'], { count: 24, speed: 90, duration: 700 });
+          this.hitStop(120);
+        } else {
+          spray(this, pz.x, pz.y, ['fx-dust'], { count: 4, speed: 18, duration: 250 }); // "tink"
+        }
       });
       this.physics.add.overlap(this.pizzas, boss.flyers, (pizza, flyer) => {
         if (!(pizza as Body).active || !(flyer as Image).active) return;
         this.disable(pizza as Body);
+        spray(this, (flyer as Image).x, (flyer as Image).y, ['fx-paper'], { count: 5, speed: 25, spin: true });
         disable(flyer as Image); // pizzas can swat flyers out of the air
       });
       this.physics.add.overlap(this.luigi, boss.flyers, (_luigi, flyer) => {
         if (!(flyer as Image).active) return;
-        if (this.hurtLuigi()) disable(flyer as Image);
+        if (this.hurtLuigi(flyer as Image)) disable(flyer as Image);
       });
-      this.physics.add.overlap(this.luigi, boss.sprite, () => this.hurtLuigi());
+      this.physics.add.overlap(this.luigi, boss.sprite, () => this.hurtLuigi(boss.sprite));
 
       this.bossBar = new BossHealthBar(this, {
         name: t('boss.name'),
@@ -440,6 +506,8 @@ export class GameScene extends Phaser.Scene {
     this.bossBar?.destroy();
     this.score += BOSS_SCORE;
     this.updateScore();
+    popText(this, x, y - 40, `+${BOSS_SCORE}`, '#ff9f1c', 32);
+    spray(this, x, y, ['fx-dust', 'fx-paper', 'fx-spark'], { count: 40, speed: 160, spin: true, duration: 1000 });
     this.cameras.main.shake(400, 0.02);
     this.cameras.main.flash(300, 255, 255, 255);
 
@@ -470,18 +538,33 @@ export class GameScene extends Phaser.Scene {
   // ---------- Damage & game over ----------
 
   private onLuigiHit(enemy: Body): void {
-    if (!enemy.active || !this.hurtLuigi()) return;
+    if (!enemy.active || !this.hurtLuigi(enemy)) return;
     this.defeat(enemy); // the one that touched you is gone, no double hits
     this.checkWaveCleared();
   }
 
   /** Takes a life unless Luigi is invulnerable. Returns true if he was hurt. */
-  private hurtLuigi(): boolean {
+  private hurtLuigi(from?: { x: number; y: number }): boolean {
     if (this.gameOver || this.time.now < this.invulnerableUntil) return false;
 
     this.lives--;
-    this.hearts[this.lives]?.setVisible(false);
+    const heart = this.hearts[this.lives];
+    if (heart) {
+      // The lost heart pops and falls instead of just vanishing
+      this.tweens.add({ targets: heart, y: heart.y + 30, alpha: 0, scale: 1.6, duration: 400, onComplete: () => heart.setVisible(false) });
+    }
     this.cameras.main.shake(150, 0.01);
+
+    // Red flash, flour puff and a shove away from whatever hit him
+    this.luigi.setTint(0xff3b3b).setTintMode(Phaser.TintModes.FILL);
+    this.time.delayedCall(100, () => this.luigi.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
+    spray(this, this.luigi.x, this.luigi.y, ['fx-cheese', 'fx-dust'], { count: 10, speed: 35 });
+    if (from) {
+      const away = new Phaser.Math.Vector2(this.luigi.x - from.x, this.luigi.y - from.y).normalize();
+      this.luigi.setVelocity(away.x * HURT_KNOCKBACK, away.y * HURT_KNOCKBACK);
+      this.knockUntil = this.time.now + HURT_KNOCK_MS;
+    }
+    this.hitStop(60);
 
     if (this.lives <= 0) {
       this.endGame(false);

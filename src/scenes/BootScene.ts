@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { registerArt } from '../art/render';
+import { registerFxTextures } from '../fx';
 
 /**
  * Builds every texture in code: pixel art from src/art (no image files),
@@ -12,6 +13,7 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     registerArt(this); // pixel art from src/art (characters, props, piazza)
+    registerFxTextures(this); // particle bits
 
     // Still placeholder shapes: the boss's posters, flyers and core (next art pass)
     const g = this.add.graphics();
