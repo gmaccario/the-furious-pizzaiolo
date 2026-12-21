@@ -56,7 +56,7 @@ npm run dev        # http://localhost:5173
 | Aim | Mouse | Direction of movement |
 | Throw pizza | Click | Space |
 | Pause | Esc / P | Esc / P |
-| Ride a scooter (next to it) | Space ×2 | Space ×2 |
+| Ride a scooter / auto blu (next to it) | Space ×2 | Space ×2 |
 | Mute | M | M |
 | Language (menu) | L | L |
 
@@ -76,7 +76,7 @@ src/
   art/
     sprites.ts          Characters and props as text pixel grids + palette
     piazza.ts           Procedural Colosseum and cobblestone piazza (+ grey version)
-    props.ts            Piazza props: fountain (animated), scooters, café tables
+    props.ts            Piazza props: Trevi-style fountain, scooters, auto blu, café tables
     golemHead.ts        Procedural boss head, body, tentacles and their motion
     render.ts           Turns art data into textures and animations
   entities/

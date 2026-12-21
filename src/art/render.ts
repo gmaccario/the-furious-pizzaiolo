@@ -18,6 +18,9 @@ import {
   generateFountain,
   gridToBuffer,
   PROP_PALETTE,
+  AUTO_BLU,
+  CAR_COLOURS,
+  carGrid,
   SCOOTER,
   SCOOTER_COLOURS,
   scooterGrid,
@@ -135,6 +138,11 @@ export function registerArt(scene: Phaser.Scene): void {
     ),
     ['cafe-table', gridToBuffer(CAFE_TABLE, PROP_PALETTE), CAFE_TABLE[0].length, CAFE_TABLE.length],
   ];
+  for (const c of Object.keys(CAR_COLOURS)) {
+    const [w, h] = [AUTO_BLU[0].length, AUTO_BLU.length];
+    props.push([`car-${c}`, gridToBuffer(carGrid(c), PROP_PALETTE), w, h]);
+    props.push([`car-${c}-ride`, gridToBuffer(carGrid(c, true), PROP_PALETTE), w, h]);
+  }
   for (const [key, px, w, h] of props) {
     bufferTexture(scene, key, px, w, h);
     bufferTexture(scene, `${key}-grey`, toGrey(px), w, h);

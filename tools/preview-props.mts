@@ -10,9 +10,11 @@ const items: [Uint8ClampedArray, number, number][] = [
   [m.generateFountain(0), m.FOUNTAIN_W, m.FOUNTAIN_H],
   [m.generateFountain(1), m.FOUNTAIN_W, m.FOUNTAIN_H],
   ...Object.keys(m.SCOOTER_COLOURS).map((c: string) => [m.gridToBuffer(m.scooterGrid(c), m.PROP_PALETTE), m.SCOOTER[0].length, m.SCOOTER.length] as [Uint8ClampedArray, number, number]),
+  ...Object.keys(m.CAR_COLOURS).map((c: string) => [m.gridToBuffer(m.carGrid(c), m.PROP_PALETTE), m.AUTO_BLU[0].length, m.AUTO_BLU.length] as [Uint8ClampedArray, number, number]),
+  [m.gridToBuffer(m.carGrid('navy', true), m.PROP_PALETTE), m.AUTO_BLU[0].length, m.AUTO_BLU.length],
   [m.gridToBuffer(m.CAFE_TABLE, m.PROP_PALETTE), m.CAFE_TABLE[0].length, m.CAFE_TABLE.length],
 ];
-const S = 6, CELL = 76, LW = CELL * items.length, LH = CELL * 2;
+const S = 5, CELL = 76, LW = CELL * items.length, LH = CELL * 2;
 const canvas = new Uint8Array(LW * LH * 3).fill(0);
 for (let i = 0; i < canvas.length; i += 3) { canvas[i] = 0x77; canvas[i + 1] = 0x70; canvas[i + 2] = 0x6a; }
 items.forEach(([buf, w, h], i) => [buf, p.toGrey(buf)].forEach((b: Uint8ClampedArray, row: number) => {

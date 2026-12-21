@@ -4,6 +4,7 @@ import {
   BOSS_MAX_MINIONS,
   COP_CHARGE,
   SCOOTER,
+  CAR,
   HOODIE_SHOUT,
   BOSS_SCORE,
   ENEMY_KINDS,
@@ -31,7 +32,7 @@ import {
 } from '../config';
 import { animateCharacter, ART_SCALE } from '../art/render';
 import { FACADE_H } from '../art/piazza';
-import { SCOOTER_COLOURS } from '../art/props';
+import { CAR_COLOURS, SCOOTER_COLOURS } from '../art/props';
 import { POSTER_COUNT, PosterGolem, disable } from '../entities/PosterGolem';
 import { BossHealthBar } from '../hud/BossHealthBar';
 import { t, type TextKey } from '../i18n';
@@ -79,10 +80,14 @@ export class GameScene extends Phaser.Scene {
   private propBounds: Phaser.Geom.Rectangle[] = [];
   /** Solid footprints of the props: nothing walks or flies through them. */
   private obstacles!: Phaser.Physics.Arcade.StaticGroup;
-  /** Parked scooters Luigi can ride. */
-  private scooters: ParkedScooter[] = [];
-  /** The scooter under Luigi while riding (undefined = on foot). */
+  /** Parked vehicles Luigi can ride (scooters, auto blu). */
+  private vehicles: ParkedVehicle[] = [];
+  /** The vehicle under Luigi while riding (undefined = on foot). */
   private ride?: Phaser.GameObjects.Image;
+  private rideKind: VehicleKind = 'scooter';
+  /** Hits the current vehicle can still take. */
+  private rideHp = 1;
+  private rideSmoking = false;
   private rideRight = true;
   private lastSpaceTap = 0;
   private scooterHint!: Phaser.GameObjects.Text;
@@ -143,7 +148,7 @@ export class GameScene extends Phaser.Scene {
     // Soft shadows under everyone: grounds the ¾ view (drawn each frame, above the floor)
     this.shadows = this.add.graphics().setDepth(1);
 
-    this.luigi = this.physics.add.sprite(GAME_WIDTH / 2, 400, 'luigi-down-0');
+    this.luigi = this.physics.add.sprite(GAME_WIDTH / 2, 455, 'luigi-down-0'); // in front of the fountain
     this.luigi.setCollideWorldBounds(true);
     this.luigi.body.setSize(20, 30).setOffset(6, 8);
 
@@ -257,7 +262,7 @@ export class GameScene extends Phaser.Scene {
       animateCharacter(this.luigi, 'luigi', this.aimAngle, this.luigi.body.velocity.lengthSq() > 0);
     }
     depthByY(this.luigi);
-    this.updateScooters(time);
+    this.updateVehicles(time);
 
     this.boss?.update(time);
     this.drawShadows();
@@ -270,7 +275,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /**
-   * Fountain, scooters and café tables. Decoration only for now (no collisions);
+   * Fountain, vehicles and café tables. Solid (see `obstacles`);
    * each is a grey image + a colour image that fades in with the city.
    * Depth = their base y, so characters walk in front of / behind them.
    */
@@ -291,9 +296,9 @@ export class GameScene extends Phaser.Scene {
       return [grey, colour];
     };
 
-    // Trevi-style fountain, bottom-left: away from where the boss floats
-    const fx = 200;
-    const fy = 532;
+    // Trevi-style fountain in the middle of the travertine rings
+    const fx = GAME_WIDTH / 2;
+    const fy = 370;
     const fountain = place('fountain-0', fx, fy, 136);
     solid(fx, fy, 132, 30, 2); // the basin
     solid(fx, fy, 100, 56, 2); // rocks + façade base
@@ -313,76 +318,84 @@ export class GameScene extends Phaser.Scene {
       place('cafe-table', x, y, 34);
       solid(x, y, 36, 14);
     }
-    this.scooters = [];
+    this.vehicles = [];
     this.ride = undefined;
-    this.parkScooter('scooter-mint', 60, 430, false);
-    this.parkScooter('scooter-red', 880, 470, true);
+    this.parkVehicle('scooter', 'scooter-mint', 60, 430, false);
+    this.parkVehicle('scooter', 'scooter-red', 880, 470, true);
+    this.parkVehicle('car', 'car-navy', 830, 335, true);
   }
 
-  // ---------- Scooters ----------
+  // ---------- Vehicles: scooters and the "auto blu" ----------
 
-  /** A parked, solid scooter (grey + colour layers like the other props). */
-  private parkScooter(key: string, x: number, y: number, flip: boolean): ParkedScooter {
+  /** A parked, solid vehicle (grey + colour layers like the other props). */
+  private parkVehicle(kind: VehicleKind, key: string, x: number, y: number, flip: boolean): ParkedVehicle {
+    const spec = VEHICLES[kind];
     const grey = this.add.image(x, y, `${key}-grey`).setOrigin(0.5, 1).setDepth(y).setFlipX(flip);
     const colour = this.add.image(x, y, key).setOrigin(0.5, 1).setDepth(y + 0.1).setFlipX(flip);
     colour.setAlpha(this.cityColour.alpha);
     this.colourLayers.push(colour);
-    const shadow: [number, number, number] = [x, y - 2, 40];
+    const shadow: [number, number, number] = [x, y - 2, spec.solidW];
     this.propShadows.push(shadow);
-    const zone = this.add.zone(x, y - 7, 42, 14);
+    const zone = this.add.zone(x, y - spec.solidH / 2, spec.solidW, spec.solidH);
     this.physics.add.existing(zone, true);
     this.obstacles.add(zone);
-    const s: ParkedScooter = { key, x, y, grey, colour, zone, shadow };
-    this.scooters.push(s);
-    return s;
+    const v: ParkedVehicle = { kind, key, x, y, grey, colour, zone, shadow };
+    this.vehicles.push(v);
+    return v;
   }
 
-  private removeParked(s: ParkedScooter): void {
-    s.grey.destroy();
-    s.colour.destroy();
-    this.colourLayers = this.colourLayers.filter((l) => l !== s.colour);
-    this.propShadows = this.propShadows.filter((sh) => sh !== s.shadow);
-    this.obstacles.remove(s.zone, true, true);
-    this.scooters = this.scooters.filter((x) => x !== s);
+  private removeParked(v: ParkedVehicle): void {
+    v.grey.destroy();
+    v.colour.destroy();
+    this.colourLayers = this.colourLayers.filter((l) => l !== v.colour);
+    this.propShadows = this.propShadows.filter((sh) => sh !== v.shadow);
+    this.obstacles.remove(v.zone, true, true);
+    this.vehicles = this.vehicles.filter((x) => x !== v);
   }
 
-  /** Parked scooter close enough to get on, if any. */
-  private nearbyScooter(): ParkedScooter | undefined {
+  /** Parked vehicle close enough to get on, if any. */
+  private nearbyVehicle(): ParkedVehicle | undefined {
     const fx = this.luigi.x;
     const fy = this.luigi.y + 18; // Luigi's feet
-    return this.scooters.find((s) => Phaser.Math.Distance.Between(fx, fy, s.x, s.y - 7) < SCOOTER.mountRange);
+    const dist = (v: ParkedVehicle) => Phaser.Math.Distance.Between(fx, fy, v.x, v.y - 7);
+    return this.vehicles
+      .filter((v) => dist(v) < VEHICLES[v.kind].config.mountRange)
+      .sort((a, b) => dist(a) - dist(b))[0];
   }
 
-  /** Space pressed: two quick taps next to a scooter = get on. */
+  /** Space pressed: two quick taps next to a vehicle = get on. */
   private onSpaceTap(): void {
     const now = this.time.now;
     const quick = now - this.lastSpaceTap < SCOOTER.doubleTapMs;
     this.lastSpaceTap = now;
     if (!quick || this.ride || this.gameOver) return;
-    const s = this.nearbyScooter();
-    if (s) this.mount(s);
+    const v = this.nearbyVehicle();
+    if (v) this.mount(v);
   }
 
-  private mount(s: ParkedScooter): void {
-    this.removeParked(s);
-    this.ride = this.add.image(this.luigi.x, this.luigi.y, s.key).setOrigin(0.5, 1);
+  private mount(v: ParkedVehicle): void {
+    this.removeParked(v);
+    const spec = VEHICLES[v.kind];
+    this.ride = this.add.image(this.luigi.x, this.luigi.y, spec.rideKey(v.key)).setOrigin(0.5, 1);
+    this.rideKind = v.kind;
+    this.rideHp = spec.config.hp;
+    this.rideSmoking = false;
     this.lastSpaceTap = 0;
-    sfx.horn();
-    popText(this, this.luigi.x, this.luigi.y - 40, 'VROOM!', '#8fd3c1', 22);
+    this.fitLuigiBody();
+    if (v.kind === 'car') sfx.carHorn();
+    else sfx.horn();
+    popText(this, this.luigi.x, this.luigi.y - 40, 'VROOM!', v.kind === 'car' ? '#4cc9ff' : '#8fd3c1', 22);
     spray(this, this.luigi.x, this.luigi.y + 18, ['fx-dust'], { count: 6, speed: 30 });
-    this.scheduleScooter();
+    this.scheduleVehicle(v.kind);
   }
 
-  /** Hit while riding: the scooter takes the blow and breaks; Luigi is back on foot. */
-  private crashScooter(from?: { x: number; y: number }): void {
+  /**
+   * Hit while riding: the vehicle takes the blow instead of Luigi. The scooter breaks at once;
+   * the auto blu gets dented and smokes first, and breaks on the second hit.
+   */
+  private hitVehicle(from?: { x: number; y: number }): void {
     const r = this.ride;
     if (!r) return;
-    this.ride = undefined;
-    sfx.crash();
-    this.cameras.main.shake(180, 0.012);
-    spray(this, r.x, r.y - 12, ['fx-spark', 'fx-dust', 'fx-ink'], { count: 18, speed: 70, duration: 600, spin: true });
-    r.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
-    this.tweens.add({ targets: r, alpha: 0, scaleY: 0.3, y: r.y + 6, duration: 300, onComplete: () => r.destroy() });
     if (from) {
       const away = new Phaser.Math.Vector2(this.luigi.x - from.x, this.luigi.y - from.y).normalize();
       this.luigi.setVelocity(away.x * HURT_KNOCKBACK, away.y * HURT_KNOCKBACK);
@@ -390,54 +403,101 @@ export class GameScene extends Phaser.Scene {
     }
     this.hitStop(60);
     this.startInvulnerable();
+
+    this.rideHp--;
+    if (this.rideHp > 0) {
+      // Dented: flash, sparks, and it starts smoking
+      sfx.hit();
+      sfx.tink();
+      this.cameras.main.shake(120, 0.008);
+      r.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+      this.time.delayedCall(90, () => r.active && r.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
+      spray(this, r.x, r.y - 14, ['fx-spark', 'fx-dust'], { count: 10, speed: 50, duration: 400 });
+      this.rideSmoking = true;
+      return;
+    }
+
+    this.ride = undefined;
+    this.fitLuigiBody();
+    sfx.crash();
+    this.cameras.main.shake(180, 0.012);
+    spray(this, r.x, r.y - 12, ['fx-spark', 'fx-dust', 'fx-ink'], { count: 18, speed: 70, duration: 600, spin: true });
+    r.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+    this.tweens.add({ targets: r, alpha: 0, scaleY: 0.3, y: r.y + 6, duration: 300, onComplete: () => r.destroy() });
   }
 
-  /** A new scooter shows up later in a free spot (never more than SCOOTER.maxParked). */
-  private scheduleScooter(): void {
-    const [min, max] = SCOOTER.respawnMs;
+  /**
+   * Luigi's hitbox: his own on foot or on a scooter; in the auto blu it covers the whole car
+   * (lower half), so the car can't poke into props.
+   */
+  private fitLuigiBody(): void {
+    const body = this.luigi.body;
+    if (this.ride && this.rideKind === 'car') {
+      const dir = this.rideRight ? 1 : -1;
+      const w = VEHICLES.car.solidW;
+      // Sprite is 32 px wide: centre the box under the car (car centre = Luigi + seatX)
+      body.setSize(w, 26).setOffset(16 + VEHICLES.car.seatX * dir - w / 2, 12);
+    } else {
+      body.setSize(20, 30).setOffset(6, 8);
+    }
+  }
+
+  /** A new vehicle of this kind shows up later in a free spot (up to its maxParked). */
+  private scheduleVehicle(kind: VehicleKind): void {
+    const { config } = VEHICLES[kind];
+    const [min, max] = config.respawnMs;
     this.time.delayedCall(Phaser.Math.Between(min, max), () => {
       if (this.gameOver) return;
-      if (this.scooters.length >= SCOOTER.maxParked) return this.scheduleScooter();
-      const free = SCOOTER.spots.filter(
+      const parked = this.vehicles.filter((v) => v.kind === kind);
+      if (parked.length >= config.maxParked) return this.scheduleVehicle(kind);
+      const w = VEHICLES[kind].solidW;
+      const free = config.spots.filter(
         ([x, y]) =>
-          Phaser.Math.Distance.Between(x, y, this.luigi.x, this.luigi.y + 18) > 100 &&
-          this.scooters.every((s) => Phaser.Math.Distance.Between(x, y, s.x, s.y) > 60),
+          Phaser.Math.Distance.Between(x, y, this.luigi.x, this.luigi.y + 18) > 110 &&
+          this.vehicles.every((v) => Math.abs(x - v.x) > (w + VEHICLES[v.kind].solidW) / 2 + 10 || Math.abs(y - v.y) > 45),
       );
-      if (free.length === 0) return this.scheduleScooter();
+      if (free.length === 0) return this.scheduleVehicle(kind);
       const [x, y] = Phaser.Utils.Array.GetRandom(free);
-      // Every new scooter gets a random colour (different from the parked ones if possible)
-      const parked = this.scooters.map((p) => p.key);
-      const colours = Object.keys(SCOOTER_COLOURS).map((c) => `scooter-${c}`);
-      const fresh = colours.filter((k) => !parked.includes(k));
-      const key = Phaser.Utils.Array.GetRandom(fresh.length ? fresh : colours);
-      const s = this.parkScooter(key, x, y, Math.random() < 0.5);
-      for (const img of [s.grey, s.colour]) {
+      // A random colour, different from the parked ones if possible
+      const keys = VEHICLES[kind].keys();
+      const fresh = keys.filter((k) => !this.vehicles.some((v) => v.key === k));
+      const key = Phaser.Utils.Array.GetRandom(fresh.length ? fresh : keys);
+      const v = this.parkVehicle(kind, key, x, y, Math.random() < 0.5);
+      for (const img of [v.grey, v.colour]) {
         img.setScale(0);
         this.tweens.add({ targets: img, scale: 1, duration: 300, ease: 'Back.easeOut' });
       }
       spray(this, x, y - 10, ['fx-dust', 'fx-spark'], { count: 8, speed: 30 });
-      sfx.horn();
+      if (kind === 'car') sfx.carHorn();
+      else sfx.horn();
     });
   }
 
-  /** Each frame: scooter follows Luigi; "2× SPACE" hint next to a parked one. */
-  private updateScooters(time: number): void {
-    const near = !this.ride ? this.nearbyScooter() : undefined;
+  /** Each frame: the vehicle follows Luigi; "2× SPACE" hint next to a parked one. */
+  private updateVehicles(time: number): void {
+    const near = !this.ride ? this.nearbyVehicle() : undefined;
     this.scooterHint.setVisible(!!near);
-    if (near) this.scooterHint.setPosition(near.x, near.y - 44);
+    if (near) this.scooterHint.setPosition(near.x, near.y - (near.kind === 'car' ? 52 : 44));
 
     const r = this.ride;
     if (!r) return;
+    const spec = VEHICLES[this.rideKind];
     const vx = this.luigi.body.velocity.x;
     if (Math.abs(vx) > 1) this.rideRight = vx > 0;
     const moving = this.luigi.body.velocity.lengthSq() > 1;
     const bob = moving ? Math.round(Math.sin(time / 45)) : 0;
-    // Seat under Luigi: the scooter's seat is toward its back
-    r.setPosition(this.luigi.x + (this.rideRight ? 9 : -9), this.luigi.y + 21 + bob);
+    const dir = this.rideRight ? 1 : -1;
+    r.setPosition(this.luigi.x + spec.seatX * dir, this.luigi.y + spec.seatY + bob);
     r.setFlipX(!this.rideRight);
-    r.setDepth(this.luigi.depth + 0.5); // in front of his legs: he's sitting in it
+    r.setDepth(this.luigi.depth + 0.5); // in front of Luigi: he sits in it
+    if (this.rideKind === 'car') this.fitLuigiBody();
+    const back = r.x - dir * (r.displayWidth / 2 - 2);
     if (moving && time % 90 < 17) {
-      spray(this, r.x + (this.rideRight ? -22 : 22), r.y - 6, ['fx-dust'], { count: 1, speed: 12, duration: 300 });
+      spray(this, back, r.y - 6, ['fx-dust'], { count: 1, speed: 12, duration: 300 });
+    }
+    if (this.rideSmoking && time % 120 < 17) {
+      const front = r.x + dir * (r.displayWidth / 2 - 14);
+      spray(this, front, r.y - 24, ['fx-dust', 'fx-ink'], { count: 1, speed: 15, angle: -Math.PI / 2, spread: 0.6, duration: 600 });
     }
   }
 
@@ -517,7 +577,7 @@ export class GameScene extends Phaser.Scene {
       Number(k.down.isDown || k.arrowDown.isDown) - Number(k.up.isDown || k.arrowUp.isDown),
     ).normalize(); // diagonal isn't faster
 
-    const speed = this.ride ? PLAYER_SPEED * SCOOTER.speedMul : PLAYER_SPEED;
+    const speed = this.ride ? PLAYER_SPEED * VEHICLES[this.rideKind].config.speedMul : PLAYER_SPEED;
     this.luigi.setVelocity(dir.x * speed, dir.y * speed);
 
     // Keyboard aim: face the direction of movement (keep last facing when standing still)
@@ -878,7 +938,7 @@ export class GameScene extends Phaser.Scene {
       });
       boss.avoid = () => [
         ...this.propBounds,
-        ...this.scooters.map((sc) => sc.grey.getBounds()),
+        ...this.vehicles.map((v) => v.grey.getBounds()),
       ];
       this.boss = boss;
 
@@ -1016,7 +1076,7 @@ export class GameScene extends Phaser.Scene {
   private hurtLuigi(from?: { x: number; y: number }): boolean {
     if (this.gameOver || this.time.now < this.invulnerableUntil) return false;
     if (this.ride) {
-      this.crashScooter(from); // the scooter takes the hit instead of Luigi
+      this.hitVehicle(from); // the vehicle takes the hit instead of Luigi
       return true;
     }
 
@@ -1083,7 +1143,32 @@ export class GameScene extends Phaser.Scene {
   }
 }
 
-interface ParkedScooter {
+type VehicleKind = 'scooter' | 'car';
+
+/** Per-kind data: tuning, solid footprint, where Luigi sits, texture keys. */
+const VEHICLES = {
+  scooter: {
+    config: { ...SCOOTER, hp: 1 },
+    solidW: 42,
+    solidH: 14,
+    seatX: 9, // the scooter's seat is toward its back
+    seatY: 21,
+    keys: () => Object.keys(SCOOTER_COLOURS).map((c) => `scooter-${c}`),
+    rideKey: (key: string) => key,
+  },
+  car: {
+    config: CAR,
+    solidW: 84,
+    solidH: 18,
+    seatX: -12, // driver's seat: Luigi's head shows through the front window
+    seatY: 17,
+    keys: () => Object.keys(CAR_COLOURS).map((c) => `car-${c}`),
+    rideKey: (key: string) => `${key}-ride`,
+  },
+};
+
+interface ParkedVehicle {
+  kind: VehicleKind;
   key: string;
   x: number;
   y: number;

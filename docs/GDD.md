@@ -50,16 +50,21 @@ Menu → 5 waves → boss → **Level complete** (Play again / End game) or **Ga
 A Roman piazza in front of the **Colosseum** (curved arcades, the broken side with the brick inner
 ring), a travertine sidewalk and *sampietrini* cobblestones. Props: a free-standing **Trevi-style fountain**
 (Baroque façade, sea god on a shell in the central niche, rocks with waterfalls, wide basin; animated
-water) in the bottom-left corner, away from the boss, café tables with striped parasols along the sidewalk, two
+water) in the middle of the travertine rings, café tables with striped parasols along the sidewalk, two
 parked scooters (mint and red, no brands). **Props are solid:** their footprint blocks Luigi,
 enemies, pizzas, insults and the boss's flyers, so they work as cover. Enemies steer around them;
-a charging cop that hits one crashes and is dazed longer. Lady Bufala (head and tentacles) is pushed sideways out of
-any prop too.
+a charging cop that hits one crashes and is dazed longer. Lady Bufala (head and tentacles) never overlaps a prop: she rises
+above the fountain to get past it, and is pushed sideways out of anything else.
 
 **Rideable scooters ✅:** next to a parked scooter, press Space twice quickly to get on. Luigi rides
 1.7× faster and can still throw pizzas. The first hit breaks the scooter instead of costing a heart,
 and Luigi is back on foot. A new scooter (random colour: mint, red, sky blue, yellow, orange, cream)
-appears in a free spot 15–25 s after one is used; at most 2 parked. Tuning: `SCOOTER` in config. Enemies from the top step out of the
+appears in a free spot 15–25 s after one is used; at most 2 parked. Tuning: `SCOOTER` in config.
+
+**Auto blu ✅:** the dark-blue official car of the privileged (generic sedan, no brand, blue light on
+the roof; navy or midnight). Same controls and speed as the scooter, Luigi visible through the
+window, but it **takes 2 hits**: the first dents it and it starts smoking, the second destroys it.
+One parked at the start, at most one at a time, a new one 30–45 s after it's used. Tuning: `CAR`. Enemies from the top step out of the
 Colosseum arches.
 
 **Colour comes back:** the piazza starts at 10% colour; each cleared wave restores more; defeating
@@ -77,7 +82,7 @@ the boss restores it fully.
 | Aim | Mouse | Direction of movement |
 | Throw | Click | Space |
 | Pause | Esc / P | Esc / P |
-| Ride a scooter (next to it) | Space ×2 | Space ×2 |
+| Ride a scooter / auto blu (next to it) | Space ×2 | Space ×2 |
 | Mute | M | M |
 | Language (menu) | L | L |
 

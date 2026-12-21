@@ -42,6 +42,21 @@ export const SCOOTER = {
   ],
 };
 
+/** Rideable "auto blu" (official car): same controls as the scooter, but takes 2 hits. */
+export const CAR = {
+  hp: 2,
+  speedMul: 1.7,
+  mountRange: 80,
+  respawnMs: [30000, 45000],
+  maxParked: 1,
+  spots: [
+    [830, 335],
+    [140, 325],
+    [790, 525],
+    [250, 515],
+  ],
+};
+
 /** Cop charge tuning. */
 export const COP_CHARGE = {
   range: 280, // starts winding up when Luigi is this close (px)

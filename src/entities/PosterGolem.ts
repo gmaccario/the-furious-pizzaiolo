@@ -70,6 +70,12 @@ const MOUTH_OFFSET = {
 const BODY_OFFSET_Y = 30 * ART_SCALE;
 const HOVER_MIN_Y = FACADE_H * ART_SCALE + 70;
 const HOVER_MAX_Y = 300;
+/** Boss footprint (head + tentacles) around the sprite centre, for prop collisions. */
+const FOOT_HALF_W = 58;
+const FOOT_TOP = 56;
+const FOOT_BOTTOM = BODY_OFFSET_Y + 34;
+/** Highest she may rise to pass over a prop. */
+const HOVER_OVER_MIN_Y = 120;
 
 export const POSTER_COUNT = POSTER_SLOTS.length;
 
@@ -127,7 +133,7 @@ export class PosterGolem {
     // Entrance: drop down from the sky, then start fighting
     scene.tweens.add({
       targets: this.sprite,
-      y: 220, // lands on the street, below the facades
+      y: 150, // lands above the fountain, in front of the Colosseum
       duration: 1800,
       ease: 'Bounce.easeOut',
       onComplete: () => {
@@ -146,12 +152,29 @@ export class PosterGolem {
     return Math.min(BOSS_HP - this.hp, BOSS_SPEED.length - 1);
   }
 
+  /**
+   * To get past a prop that lies between her and Luigi, she rises above it (in front of the
+   * Colosseum) instead of going through it. Returns the hover height to aim for.
+   */
+  private hoverOverProps(tx: number, ty: number): number {
+    const s = this.sprite;
+    const minX = Math.min(s.x, tx) - FOOT_HALF_W;
+    const maxX = Math.max(s.x, tx) + FOOT_HALF_W;
+    for (const r of this.avoid()) {
+      const across = maxX > r.x && minX < r.right;
+      if (!across || ty + FOOT_BOTTOM <= r.y) continue;
+      const above = r.y - FOOT_BOTTOM - 4;
+      if (above >= HOVER_OVER_MIN_Y) ty = Math.min(ty, above); // too tall (corner tables): the side push handles it
+    }
+    return ty;
+  }
+
   /** Props are solid for the boss too: slide her sideways out of any prop she overlaps. */
   private keepOutOfProps(): void {
     const s = this.sprite;
-    const halfW = 58;
-    const top = 56; // head above the sprite centre
-    const bottom = BODY_OFFSET_Y + 34; // tentacle tips below it
+    const halfW = FOOT_HALF_W;
+    const top = FOOT_TOP;
+    const bottom = FOOT_BOTTOM;
     const footprint = (x: number) => new Phaser.Geom.Rectangle(x - halfW, s.y - top, halfW * 2, top + bottom);
     let x = s.x;
     for (const r of this.avoid()) {
@@ -184,7 +207,8 @@ export class PosterGolem {
 
     // Float above Luigi, bobbing, instead of walking into him
     const tx = this.target.x;
-    const ty = Phaser.Math.Clamp(this.target.y - 160, HOVER_MIN_Y, HOVER_MAX_Y) + Math.sin(time / 300) * 18;
+    const hover = Phaser.Math.Clamp(this.target.y - 160, HOVER_MIN_Y, HOVER_MAX_Y) + Math.sin(time / 300) * 18;
+    const ty = this.hoverOverProps(tx, hover);
     if (Phaser.Math.Distance.Between(this.sprite.x, this.sprite.y, tx, ty) > 6) {
       this.scene.physics.moveTo(this.sprite, tx, ty, BOSS_SPEED[this.phase]);
     } else {

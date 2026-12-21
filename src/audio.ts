@@ -216,6 +216,13 @@ export const sfx = {
       tone({ type: 'square', freq: 655, dur: 0.11, vol: 0.06, at, filter: 2200 });
     }
   },
+  /** Auto blu horn: a deeper, longer "honk-honk". */
+  carHorn(): void {
+    for (const at of [0, 0.22]) {
+      tone({ type: 'sawtooth', freq: 330, dur: 0.17, vol: 0.07, at, filter: 1400 });
+      tone({ type: 'sawtooth', freq: 415, dur: 0.17, vol: 0.05, at, filter: 1400 });
+    }
+  },
   /** Scooter breaks under Luigi. */
   crash(): void {
     noise({ dur: 0.35, vol: 0.22, type: 'lowpass', freq: 2500, to: 300 });

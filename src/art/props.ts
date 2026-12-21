@@ -29,6 +29,16 @@ export const PROP_PALETTE: Record<string, string> = {
   R: '#d62828', // parasol stripes
   W: '#f6f3ea',
   w: '#c9c2b1',
+  N: '#1f3566', // auto blu body
+  n: '#142347',
+  h: '#3d5c9e',
+  D: '#17233f', // darker auto blu
+  d: '#0e1630',
+  H: '#2c4372',
+  g: '#8fb8d0', // car glass
+  G: '#e0f1fa',
+  L: '#4cc9ff', // blue roof light
+  l: '#1e88c7',
   t: '#e9e4d8', // table top
   m: '#8a8f99', // metal legs
 };
@@ -72,6 +82,43 @@ export const CAFE_TABLE = [
   '.K..K...KmmK...K..K.',
   '.K..K..KKKKKK..K..K.',
 ];
+
+/**
+ * "Auto blu": the dark-blue official car of the privileged (generic sedan, no brand),
+ * side view facing right, with a blue light on the roof.
+ */
+export const AUTO_BLU = [
+  '.....................KKKK...................',
+  '....................KlLLLK..................',
+  '................KKKKKLLLlKKKKK..............',
+  '...............KNNNNNNNNNNNNNNK.............',
+  '..............KNgGgggggNgGggggNK............',
+  '.............KNgGggggggNGggggggNK...........',
+  '............KNgggggggggNggggggggNK..........',
+  '....KKKKKKKKNNgggggggggNggggggggNNKKKKKKK...',
+  '..KKNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNK..',
+  '.KNhhhhhhhhhhhhhhhhhhhhnhhhhhhhhhhhhhhhhhNK.',
+  'KRNNNNNNNNNNNNNNNNqNNNNnNNNNqNNNNNNNNNNNNNcK',
+  'KRNNNNNNNNNNNNNNNNNNNNNnNNNNNNNNNNNNNNNNNNcK',
+  'KNNNNNnnQQQnnNNNNNNNNNNnNNNNNNNnnQQQnnNNNNNK',
+  'KqqqqqnQQQQQnnnnnnnnnnnnnnnnnnnnQQQQQnqqqqqK',
+  '.KnnnnQQqqqQQnnnnnnnnnnnnnnnnnnQQqqqQQnnnnK.',
+  '..KKKKQQqqqQQKKKKKKKKKKKKKKKKKKQQqqqQQKKKK..',
+  '.....KQQqqqQQK................KQQqqqQQK.....',
+  '......KQQQQQK..................KQQQQQK......',
+  '.......KQQQK....................KQQQK.......',
+  '........KKK......................KKK........',
+];
+
+/** Auto blu shades: navy and a darker midnight blue. */
+export const CAR_COLOURS: Record<string, Record<string, string>> = {
+  navy: {},
+  midnight: { N: 'D', n: 'd', h: 'H' },
+};
+
+/** Parked car (glass windows) or the one Luigi drives (driver's windows see-through). */
+export const carGrid = (colour: string, riding = false): string[] =>
+  recolorGrid(AUTO_BLU, { ...CAR_COLOURS[colour], ...(riding ? { g: '.', G: '.' } : {}) });
 
 /** Scooter colour variants: name → [body, body shade] palette letters. */
 export const SCOOTER_COLOURS: Record<string, [string, string]> = {
