@@ -352,7 +352,7 @@ export class GameScene extends Phaser.Scene {
     this.vehicles = [];
     this.ride = undefined;
     this.parkVehicle('scooter', 'scooter-mint', 60, 430, false);
-    this.parkVehicle('car', 'car-navy', 830, 335, true);
+    this.scheduleVehicle('car'); // the auto blu shows up later, not at the start
   }
 
   // ---------- Heart pickup ----------

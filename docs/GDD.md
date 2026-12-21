@@ -64,7 +64,8 @@ appears in a free spot 15–25 s after one is used; at most 2 parked. Tuning: `S
 **Auto blu ✅:** the dark-blue official car of the privileged (generic sedan, no brand, blue light on
 the roof; navy or midnight). Same controls and speed as the scooter, Luigi visible through the
 window, but it **takes 2 hits**: the first dents it and it starts smoking, the second destroys it.
-One parked at the start, at most one at a time, a new one 30–45 s after it's used. Tuning: `CAR`. Enemies from the top step out of the
+Not there at the start (only one scooter is): it first appears after 30–45 s, at most one at a
+time, and a new one 30–45 s after it's used. Tuning: `CAR`. Enemies from the top step out of the
 Colosseum arches.
 
 **Colour comes back:** the piazza starts at 10% colour; each cleared wave restores more; defeating
