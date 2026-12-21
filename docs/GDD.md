@@ -1,57 +1,131 @@
-# Kill a Racist — Game Design Document (draft v0.1)
+# Kill a Racist — Game Design Document (v0.2)
 
-> Working title. Status: brainstorming. Last update: 2026-12-21.
+> Working title. Status: **Rome vertical slice playable** (5 waves + boss).
+> Last update: 2026-12-21. This document describes what is built (✅) and what is planned (🔜).
 
 ## 1. Pitch
-A cartoon pixel-art action game. Luigi, a Calabrian pizzaiolo living in Milan, travels across
-European cities to dismantle **La Rete**, a fictional hate network. Each city is a different
-gameplay style. Racists divide, Luigi unites.
+A cartoon pixel-art action game. Luigi, a Calabrian pizzaiolo, travels across European cities to
+dismantle **La Rete**, a fictional hate network. Each city plays differently. Racists divide,
+Luigi unites — and every victory brings the colour back to the city.
 
 ## 2. Pillars
-1. **Cartoon, not gore** — defeated enemies run away crying, poof into pigeons, etc.
-2. **Variety** — every level plays differently.
-3. **Culture as a weapon** — weapons come from Luigi's culture and from the allies he meets.
-4. **Satire of mechanisms, not people** — bosses are original archetypes (propaganda, fear,
-   social media), never real politicians, lookalikes, nicknames or catchphrases; no real party symbols.
+1. **Cartoon, not gore** — defeated enemies poof into pigeons and fly away.
+2. **Colour comes back** — cities start grey under La Rete and regain colour as Luigi frees them.
+3. **Variety** — every level plays differently.
+4. **Culture as a weapon** — weapons come from Luigi's culture and from the allies he meets.
+5. **Fiction, not real people** — enemies and bosses are original characters. No real people,
+   lookalikes, nicknames or catchphrases; no real party symbols, insignia or lettering.
 
 ## 3. Decisions
 | Topic | Decision |
 |---|---|
-| Engine | Phaser (Vite + TypeScript) |
-| Tone | Cartoon |
-| Visual | Pixel art |
-| Language | English first, Italian later — multilanguage from day one (all text in locale files, no hardcoded strings) |
-| Platform | Desktop browser first (keyboard + mouse, optional gamepad) |
+| Engine | Phaser 4 (Vite + TypeScript) |
+| Tone | Cartoon satire |
+| Visual | Pixel art, "fumetto" style (big heads, thick outlines), ¾ view |
+| Resolution | Art drawn at 480×270, shown at 960×540 (×2) |
+| Assets | All art and audio generated in code — no external files, no licences |
+| Language | English + Italian (all text in `src/locales/*.json`) |
+| Platform | Desktop browser (keyboard + mouse) |
 
 ## 4. Story
-Luigi's pizzeria in Milan is vandalized ("Terroni go home"). He discovers La Rete, spreading
-city to city, and sets off to stop it. In each city he meets a victim of prejudice who becomes
-an ally. The final source is online: the Algorithm that amplifies hate.
+Luigi's pizzeria is vandalised ("Terroni go home"). He discovers La Rete, spreading city to city,
+and sets off to stop it. In each city he meets a victim of prejudice who becomes an ally. The final
+source is online: the Algorithm that amplifies hate.
 
 ## 5. Levels
-| # | City | Theme | Gameplay | Ally | Boss (fictional) |
-|---|---|---|---|---|---|
-| 1 | Milan | Anti-southern prejudice | Beat 'em up | — | The Megaphone (a demagogue whose megaphone grows with every lie) |
-| 2 | Rome | Propaganda & institutions | Top-down shooter | Senegalese street vendor | The Poster Golem (made of propaganda posters; tear them off to expose its weak spot) |
-| 3 | Amsterdam | Anti-immigrant | Bike chase on canals | Moroccan kebab maker | The Wall Builder (turns fear into brick walls across the canals) |
-| 4 | Paris | Inherited nationalism | Platformer | Romanian builder | The Border Gate (a living customs gate that slams shut and multiplies) |
-| 5 | Online | The source | Bullet hell | All | The Algorithm (AI made of hate comments; feeds on attention) |
+| # | City | Theme | Gameplay | Ally | Boss | Status |
+|---|---|---|---|---|---|---|
+| 1 | Milan | Anti-southern prejudice | Beat 'em up | — | The Megaphone | 🔜 |
+| 2 | **Rome** | Propaganda | **Top-down shooter** | Senegalese street vendor | **The Poster Golem** | ✅ slice |
+| 3 | Amsterdam | Anti-immigrant | Bike chase on canals | Moroccan kebab maker | The Wall Builder | 🔜 |
+| 4 | Paris | Inherited nationalism | Platformer | Romanian builder | The Border Gate | 🔜 |
+| 5 | Online | The source | Bullet hell | All | The Algorithm | 🔜 |
 
-## 6. Weapons & abilities
-**Luigi:** pizza peel (melee spin), spinning pizza (boomerang), exploding moka (grenade),
-peperoncino (flamethrower power-up), "Ma che vuoi?!" gesture (stun), Nonna with slipper (screen clear).
+## 6. Rome (built)
+
+### 6.1 Flow
+Menu → 5 waves → boss → **Level complete** (Play again / End game) or **Game over** (retry / menu).
+
+### 6.2 Setting
+A Roman piazza in front of the **Colosseum** (curved arcades, the broken side with the brick inner
+ring), a travertine sidewalk and *sampietrini* cobblestones. Enemies from the top step out of the
+Colosseum arches.
+
+**Colour comes back:** the piazza starts at 10% colour; each cleared wave restores more; defeating
+the boss restores it fully.
+
+### 6.3 Luigi
+- Red bandana, moustache, white pizzaiolo shirt, green neckerchief (red-white-green).
+- 3 hearts; 1 s invulnerability after a hit (flash), red flash + knockback when hurt.
+- Weapon ✅: **spinning pizza** (4 per second, straight line).
+
+### 6.4 Controls
+| Action | Mouse + keyboard | Keyboard only |
+|---|---|---|
+| Move | WASD | Arrows |
+| Aim | Mouse | Direction of movement |
+| Throw | Click | Space |
+| Pause | Esc / P | Esc / P |
+| Mute | M | M |
+| Language (menu) | L | L |
+
+### 6.5 Enemies (all fictional, all shaved heads)
+| Type | Look | HP | Points | Share of every wave |
+|---|---|---|---|---|
+| Riot cop | Helmet (visor up), baton; two colour schemes: blue/black or black with red trouser stripes | 3 | 30 | 10% |
+| Black hoodie | Bulky hoodie, white drawstrings, red print | 2 | 20 | 30% |
+| Black shirt | Slim, short sleeves, buttons, belt | 1 | 10 | 30% |
+| Tattooed | Bare torso with blue ink | 1 | 10 | 30% (fills the rounding) |
+
+- They walk straight at Luigi; touching him costs a heart (and removes that enemy).
+- Non-lethal hits: white flash + knockback.
+- Waves are an **exact mix** (shuffled), growing 6 → 10 → 14 → 18 → 22 enemies, faster each wave.
+- Wave clear bonus: 50 × wave number.
+
+### 6.6 Boss: The Poster Golem ✅
+**Look:** an original character — a giant floating **concrete head** with **hair made of torn
+propaganda posters**, a furious screaming expression (feminine features: arched brows, lashes,
+lipstick), glowing yellow eyes, on a small body with **six octopus tentacles**. Cracks spread across
+the face as it takes damage; expressions switch between snarling, screaming and hurt.
+
+**Rules**
+1. Six posters are glued on its hair. Tear them off with pizzas (+5 each).
+2. When a set is gone it glues on **a second set** (`BOSS_POSTER_ROUNDS = 2`).
+3. Then the **mouth opens** and the weak spot glows inside for 3.5 s.
+4. **One hit in the mouth defeats it** and completes the level (+1000). Miss the window and one set
+   of posters grows back.
+
+**Attacks**
+- **Flyer volleys** spat from the mouth (fan of 3).
+- **Tentacle slam** every ~4.5 s: a red shadow marks where Luigi stands, a tentacle rises, then
+  smashes down after 0.9 s. Keep moving to dodge.
+- **Summons racists** from the start, never more than **3** on screen.
+- Touching the head costs a heart.
+
+The HUD shows a boss bar: name, HP and one icon per poster.
+
+### 6.7 Game feel ✅
+Tomato splats on hits, paper shreds on poster rips, dust puffs, floating score numbers, short
+hit-stop on big hits and when Luigi is hurt, screen shake, soft shadows under characters, pause menu.
+
+### 6.8 Audio ✅
+Synthesised in code (Web Audio). Music: an original chiptune **tarantella** in A minor (6/8) with a
+mandolin-like tremolo lead; the boss gets a faster, darker version. Effects for throws, hits,
+defeats, rips, the boss's scream, slam warning and impact, jingles. Mute with M (remembered).
+
+## 7. Weapons & abilities (planned 🔜)
+**Luigi:** pizza peel (melee spin), exploding moka (grenade), peperoncino (rapid fire power-up),
+"Ma che vuoi?!" gesture (stun), **Nonna** with slipper (screen clear, filled by kills).
 
 **Allies:** djembe (sound waves), döner skewer (lance), more TBD.
 
-**Fusion mechanic (idea):** combining ingredients/abilities from different cultures creates
-stronger attacks — the theme expressed as a mechanic.
+**Fusion mechanic (idea):** combining abilities from different cultures creates stronger attacks.
 
-## 7. Open questions
+## 8. Open questions
 - [ ] Final title (EN / IT)
-- [ ] Boss personalities & visual design (original characters)
-- [ ] Ally for Paris / final level; are allies playable or support-only?
-- [ ] Progression: upgrades between levels? Hub (Luigi's pizzeria)?
-- [ ] Lives / continues / difficulty
-- [ ] Art source: make pixel art, buy asset packs, or mix
-- [ ] Music & SFX direction
-- [ ] Scope of a first vertical slice (suggest: Level 2 Rome, top-down shooter — simplest)
+- [ ] Enemy behaviours beyond HP (cop charges? tattooed run faster? hoodies shout from range?)
+- [ ] Power-ups and the Nonna special
+- [ ] Allies: playable or support-only?
+- [ ] Progression between levels (hub = Luigi's pizzeria?)
+- [ ] Pixel font; final art for posters, flyers and the weak spot
+- [ ] Publishing (itch.io / GitHub Pages)
