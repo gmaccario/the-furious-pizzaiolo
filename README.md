@@ -190,7 +190,7 @@ src/
   scenes/
     BootScene.ts        Builds all textures
     MenuScene.ts        Title screen
-    CrawlScene.ts       The story so far, as an opening crawl, before each city
+    StoryScene.ts       Luigi's postcard home (the story so far) before each city
     GameScene.ts        Starts a Game, keys, pause
     PauseScene.ts       Pause overlay
     GameOverScene.ts    Game over / level complete / next level

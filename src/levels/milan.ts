@@ -75,6 +75,6 @@ export const MILAN: LevelDef = {
     exposed: 'buffone.exposed',
     shouts: numberedKeys('buffone.shout.', 15),
   },
-  intro: { episode: 'crawl.milan.episode', title: 'crawl.milan.title', body: 'crawl.milan.body' },
+  intro: { heading: 'story.milan.heading', letter: 'story.milan.letter' },
   winSubtitle: 'win.subtitle.milan',
 };

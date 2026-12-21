@@ -174,22 +174,22 @@ Synthesised in code (Web Audio). Music: an original chiptune **tarantella** in A
 mandolin-like tremolo lead; the boss gets a faster, darker version. Effects for throws, hits,
 defeats, rips, the boss's scream, slam warning and impact, jingles. Mute with M (remembered).
 
-## 6a. Story crawls ✅
+## 6a. Postcards home ✅
 
 Before each city (from the menu, or when moving on to the next city; not on a retry, not with
-`?boss`), an original parody of the classic space-opera opening crawl: a blue line ("Not so long
-ago, in a country not so far away...."), the game title shrinking into the stars with a brass
-fanfare, then yellow text receding in perspective. Any key or click skips it.
+`?boss`), Luigi's postcard to his mamma lands on a red-and-white pizzeria tablecloth. The front
+says **SALUTI DA ROMA! / SALUTI DA MILANO!** over the city's square; it flips over and his letter
+writes itself out in blue ink, next to a pizza stamp, a postmark and Mamma's address in Calabria.
+Mandolin jingle, pen ticks. A key or click: flip → finish the letter → play.
 
-- **Episode I: A New Dough** (Rome): Luigi leaves Calabria for Rome, where his cugino gets him
-  a job at the pizzeria *Il Magna Magna*. He votes for the nationalists, the promises vanish,
-  prices double, and the racists take the piazzas behind Lady Bufala.
-- **Episode II: The North Strikes Back** (Milan; IT: *Il Nord colpisce ancora*): Rome is free but
-  his pockets are empty; his cugino tells him Milan pays better. Under the Duomo the old enemy
-  waits in new clothes: the camicie verdi, up from the metro and out of the fog, led by the
-  Court Jester.
+- **Rome:** his cugino got him a job at the pizzeria *Il Magna Magna* ("everybody eats, nobody
+  pays the bill"); he voted for those who promised safe streets and "Italians first"; they lied,
+  prices doubled, the racists fill the piazzas behind Lady Bufala.
+- **Milan:** Rome is free but his pockets are empty; his cugino found him a better job in Milan;
+  fog, and the racists are there too in new clothes: camicie verdi up from the metro, led by the
+  Court Jester. "The ovens are hot. Kisses to Nonna."
 
-Texts: `crawl.*` in the locales; each level points to its own in `intro`.
+Texts: `story.*` in the locales; each level points to its own in `intro`.
 
 ## 6b. Milan (built)
 

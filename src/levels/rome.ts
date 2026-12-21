@@ -50,7 +50,7 @@ export const ROME: LevelDef = {
     rearm: 'bufala.rearm',
     shouts: numberedKeys('bufala.shout.', 15),
   },
-  intro: { episode: 'crawl.rome.episode', title: 'crawl.rome.title', body: 'crawl.rome.body' },
+  intro: { heading: 'story.rome.heading', letter: 'story.rome.letter' },
   winSubtitle: 'win.subtitle',
   next: 'milan',
 };

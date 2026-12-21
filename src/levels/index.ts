@@ -40,11 +40,11 @@ export function skipToBoss(): boolean {
 }
 
 /**
- * Scene that starts a level freshly entered (from the menu or the previous city): the opening
- * crawl, unless the address skips straight to the boss (then straight to the game).
+ * Scene that starts a level freshly entered (from the menu or the previous city): Luigi's
+ * postcard home, unless the address skips straight to the boss (then straight to the game).
  */
-export function levelEntryScene(): 'Crawl' | 'Game' {
-  return progress.skipToBoss ? 'Game' : 'Crawl';
+export function levelEntryScene(): 'Story' | 'Game' {
+  return progress.skipToBoss ? 'Game' : 'Story';
 }
 
 /** Menu → play: first level, score from zero. */

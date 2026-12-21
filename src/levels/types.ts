@@ -95,8 +95,8 @@ export interface LevelDef {
   /** Extra places racists come into the square from, besides the screen edges (Milan's metro). */
   entrances?: Entrances;
   boss: BossDef;
-  /** The opening crawl before the level: episode number, title and story (see CrawlScene). */
-  intro: { episode: TextKey; title: TextKey; body: TextKey };
+  /** The postcard Luigi sends home before the level (see StoryScene): front heading, letter. */
+  intro: { heading: TextKey; letter: TextKey };
   /** Subtitle of the "level complete" screen. */
   winSubtitle: TextKey;
   next?: LevelId;

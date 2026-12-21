@@ -81,12 +81,10 @@
   "buffone.shout.15": "Polenta, risotto, panettone, altra polenta!",
   "fog.banner": "NEBBIA! Arriva il nebbione…",
   "buffone.exposed": "Qual è quello vero? Colpisci il naso giusto!",
-  "crawl.intro": "Non molto tempo fa, in un paese\nnon molto lontano....",
-  "crawl.skip": "Premi un tasto per saltare",
-  "crawl.rome.episode": "EPISODIO I",
-  "crawl.rome.title": "UN NUOVO IMPASTO",
-  "crawl.rome.body": "Da un piccolo paese della Calabria, nel profondo sud assolato, un giovane pizzaiolo di nome LUIGI mise in valigia la pala e la ricetta della nonna e prese il treno per ROMA.\n\nSuo cugino era già lì, e gli trovò un posto da IL MAGNA MAGNA, una pizzeria dove mangiano tutti e il conto non lo paga mai nessuno.\n\nStanco dei prezzi alti e delle tasche vuote, Luigi credette alle promesse e votò i nazionalisti: strade sicure, \"prima gli italiani\", un governo forte che avrebbe sistemato tutto.\n\nInvece i prezzi raddoppiarono, le promesse sparirono il giorno dopo le elezioni e i razzisti si presero le piazze, guidati dalla grande bugiarda, LADY BUFALA.\n\nOra Luigi è arrabbiato. Molto arrabbiato. E ha un sacco di pizze....",
-  "crawl.milan.episode": "EPISODIO II",
-  "crawl.milan.title": "IL NORD COLPISCE ANCORA",
-  "crawl.milan.body": "Roma è libera e i colori sono tornati. Ma le tasche di Luigi sono ancora vuote.\n\nSuo cugino chiama dal nord: a MILANO le pizzerie pagano meglio, e la città non si ferma mai. Così Luigi prende il treno di notte con la sua pala, la bandana e tanta speranza.\n\nMa sotto il Duomo il vecchio nemico lo aspetta, vestito in modo nuovo: camicie nere, felpe e le lente, cornute CAMICIE VERDI, che salgono dalla metro e sbucano dalla nebbia.\n\nA guidarli, il BUFFONE DI CORTE urla liste infinite e promesse che nessuno ricorda.\n\nLuigi si stringe la bandana. I forni sono caldi...."
+  "story.skip": "Un tasto: continua",
+  "story.rome.heading": "SALUTI DA ROMA!",
+  "story.rome.letter": "Cara mamma,\n\nRoma è grande e rumorosa. Mio cugino mi ha trovato un posto da IL MAGNA MAGNA: mangiano tutti, il conto non lo paga nessuno.\n\nHo votato quelli che promettevano strade sicure e \"prima gli italiani\". Mamma, mentivano. I prezzi sono raddoppiati e ora i razzisti riempiono le piazze, guidati da una bugiarda di nome LADY BUFALA.\n\nNon ti preoccupare. Ho la mia pala e un sacco di pizze.\n\nTuo Luigi",
+  "story.milan.heading": "SALUTI DA MILANO!",
+  "story.milan.letter": "Cara mamma,\n\nRoma è libera! Ma le tasche sono ancora vuote, così mio cugino mi ha trovato un lavoro migliore a MILANO. La città non si ferma mai, e c'è una nebbia che non si vede il Duomo.\n\nE indovina: i razzisti ci sono anche qui, vestiti in modo nuovo. Camicie verdi, elmi con le corna, su dalla metro! Il loro capo è un pagliaccio, il BUFFONE DI CORTE.\n\nI forni sono caldi. Baci alla nonna.\n\nTuo Luigi",
+  "story.address": "Alla mia mamma\nVia dei Limoni 7\nCALABRIA"
 }

@@ -276,17 +276,21 @@ export const sfx = {
       tone({ type: 'sawtooth', freq: 415, dur: 0.17, vol: 0.05, at, filter: 1400 });
     }
   },
-  /** Brass fanfare for the opening crawl (original tune, A minor). */
-  fanfare(): void {
-    const notes: [number, number, number][] = [
-      [57, 0, 0.2], [64, 0.2, 0.2], [69, 0.4, 0.5], [72, 0.95, 0.2], [71, 1.15, 0.2], [69, 1.35, 0.2], [76, 1.6, 1.4],
-    ];
-    for (const [n, at, dur] of notes) {
+  /** The postcard lands on the table: a little mandolin tremolo phrase (A minor). */
+  postcard(): void {
+    const phrase: [number, number, number][] = [[69, 0, 0.3], [72, 0.3, 0.3], [76, 0.6, 0.3], [74, 0.9, 0.3], [72, 1.2, 0.6]];
+    for (const [n, at, dur] of phrase) {
       const freq = 440 * 2 ** ((n - 69) / 12);
-      tone({ type: 'sawtooth', freq, dur, vol: 0.07, at, filter: 2200, attack: 0.03 });
-      tone({ type: 'sawtooth', freq: freq / 2, dur, vol: 0.04, at, filter: 1200, attack: 0.03 });
+      for (let k = 0; k < dur / 0.06; k++) tone({ type: 'triangle', freq, dur: 0.05, vol: 0.06, at: at + k * 0.06 }); // tremolo
     }
-    tone({ type: 'triangle', freq: 110, dur: 1.6, vol: 0.12, at: 1.6 }); // low A under the last note
+  },
+  /** The card turns over. */
+  flip(): void {
+    noise({ dur: 0.18, vol: 0.1, type: 'bandpass', freq: 3000, to: 900, q: 1.5 });
+  },
+  /** Pen scratching on the card. */
+  penTick(): void {
+    noise({ dur: 0.025, vol: 0.05, type: 'highpass', freq: 4000 });
   },
   /** Rome's motorcade is coming: a two-tone siren. */
   siren(): void {

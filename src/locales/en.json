@@ -81,12 +81,10 @@
   "buffone.shout.15": "Polenta, risotto, panettone, more polenta!",
   "fog.banner": "NEBBIA! The fog rolls in…",
   "buffone.exposed": "Which one is real? Hit the right nose!",
-  "crawl.intro": "Not so long ago, in a country\nnot so far away....",
-  "crawl.skip": "Press any key to skip",
-  "crawl.rome.episode": "EPISODE I",
-  "crawl.rome.title": "A NEW DOUGH",
-  "crawl.rome.body": "From a small village in Calabria, deep in the sunny south of Italy, a young pizzaiolo named LUIGI packed his pizza peel and his nonna's recipe and took the train to ROME.\n\nHis cugino was already there, and found him a job at IL MAGNA MAGNA, a pizzeria where everybody eats and nobody ever pays the bill.\n\nTired of high prices and empty pockets, Luigi believed the promises and voted for the nationalists: safe streets, \"Italians first\", a strong government that would fix everything.\n\nInstead, prices doubled, the promises vanished the day after the election, and the racists took over the piazzas, led by the great liar, LADY BUFALA.\n\nNow Luigi is angry. Very angry. And he has a lot of pizzas....",
-  "crawl.milan.episode": "EPISODE II",
-  "crawl.milan.title": "THE NORTH STRIKES BACK",
-  "crawl.milan.body": "Rome is free, and the colours are back. But Luigi's pockets are still empty.\n\nHis cugino calls from up north: in MILAN the pizzerias pay better, and the city never stops. So Luigi takes the night train with his peel, his bandana and a lot of hope.\n\nBut under the Duomo the old enemy is waiting, in new clothes: blackshirts, hoodies, and the slow, horned CAMICIE VERDI, coming up from the metro and out of the fog.\n\nAt their head, the COURT JESTER shouts endless lists and promises that nobody remembers.\n\nLuigi ties his bandana tighter. The ovens are hot...."
+  "story.skip": "Any key: continue",
+  "story.rome.heading": "SALUTI DA ROMA!",
+  "story.rome.letter": "Dear Mamma,\n\nRome is big and noisy. My cugino got me a job at IL MAGNA MAGNA: everybody eats, nobody pays the bill.\n\nI voted for the ones who promised safe streets and \"Italians first\". Mamma, they lied. Prices doubled, and now the racists fill the piazzas, led by a liar called LADY BUFALA.\n\nDon't worry. I have my peel and a lot of pizzas.\n\nYour Luigi",
+  "story.milan.heading": "SALUTI DA MILANO!",
+  "story.milan.letter": "Dear Mamma,\n\nRome is free! But my pockets are still empty, so my cugino found me a better job in MILAN. The city never stops, and the fog is so thick I can't see the Duomo.\n\nAnd guess what: the racists are here too, in new clothes. Green shirts, horned helmets, up from the metro! Their boss is a clown, the COURT JESTER.\n\nThe ovens are hot. Kisses to Nonna.\n\nYour Luigi",
+  "story.address": "To my Mamma\nVia dei Limoni 7\nCALABRIA, ITALY"
 }
