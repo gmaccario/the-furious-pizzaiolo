@@ -21,8 +21,9 @@ Now Luigi is angry. Very angry. And he has a lot of pizzas.
 
 **Playable now:** Rome — 5 waves in front of the Colosseum, then the boss, *Lady Bufala*, who has been selling false promises for years.
 
-All art and audio are generated in code: there are no image or sound files and no third-party
-assets to license.
+All art and audio are generated in code: there are no image or sound files. The only bundled
+asset is the pixel font, *Press Start 2P* by CodeMan38, licensed under the
+[SIL Open Font License 1.1](public/fonts/OFL.txt).
 
 ## Run it
 
@@ -89,6 +90,7 @@ src/
     GameScene.ts        Waves, enemies, boss fight, HUD, effects
     PauseScene.ts       Pause overlay
     GameOverScene.ts    Game over / level complete
+public/fonts/           Press Start 2P pixel font + its licence (OFL.txt)
 tools/                  Art preview scripts (used by npm run art:preview)
 docs/
   GDD.md                Game design document

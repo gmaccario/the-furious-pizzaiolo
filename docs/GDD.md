@@ -23,7 +23,7 @@ Luigi unites — and every victory brings the colour back to the city.
 | Tone | Cartoon satire |
 | Visual | Pixel art, "fumetto" style (big heads, thick outlines), ¾ view |
 | Resolution | Art drawn at 480×270, shown at 960×540 (×2) |
-| Assets | All art and audio generated in code — no external files, no licences |
+| Assets | All art and audio generated in code; one bundled font: Press Start 2P (SIL OFL 1.1) |
 | Language | English + Italian (all text in `src/locales/*.json`) |
 | Platform | Desktop browser (keyboard + mouse) |
 

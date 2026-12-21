@@ -3,7 +3,31 @@ import { sfx, toggleMute } from './audio';
 import { GAME_WIDTH } from './config';
 import { t } from './i18n';
 
-/** Shared look for all on-screen text (swap for a pixel font later). */
+/** Pixel font for all text (Press Start 2P, SIL Open Font License: public/fonts/OFL.txt). */
+export const FONT_FAMILY = '"Press Start 2P", monospace';
+
+/**
+ * Maps the requested size to the pixel font's sharp sizes (multiples of 8): at 16 px one font
+ * pixel is exactly one art pixel (ART_SCALE 2). The font is wide, so sizes shrink a little.
+ */
+export function pixelFontSize(size: number): number {
+  if (size >= 48) return 32;
+  if (size >= 36) return 24;
+  if (size >= 16) return 16;
+  return 8;
+}
+
+/** Shrinks a text's font (by sharp steps) until it fits in `maxWidth`. */
+export function fitText(text: Phaser.GameObjects.Text, maxWidth: number): Phaser.GameObjects.Text {
+  let size = parseInt(String(text.style.fontSize), 10);
+  while (text.width > maxWidth && size > 8) {
+    size -= 8;
+    text.setFontSize(size);
+  }
+  return text;
+}
+
+/** Shared look for all on-screen text. */
 export function addText(
   scene: Phaser.Scene,
   x: number,
@@ -13,7 +37,12 @@ export function addText(
   color = '#ffffff',
 ): Phaser.GameObjects.Text {
   return scene.add
-    .text(x, y, text, { fontFamily: 'monospace', fontSize: `${size}px`, color })
+    .text(x, y, text, {
+      fontFamily: FONT_FAMILY,
+      fontSize: `${pixelFontSize(size)}px`,
+      color,
+      padding: { y: 2 }, // room for accents on capitals (È, À)
+    })
     .setShadow(2, 2, '#000', 0);
 }
 

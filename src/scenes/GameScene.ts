@@ -39,7 +39,7 @@ import { BossHealthBar } from '../hud/BossHealthBar';
 import { t, type TextKey } from '../i18n';
 import { music, sfx } from '../audio';
 import { DEPTH_FX, popText, spray } from '../fx';
-import { addText, bindMuteKey } from '../ui';
+import { addText, bindMuteKey, fitText } from '../ui';
 import type { GameOverData } from './GameOverScene';
 
 /** Number of boss.promise.N keys in the locale files. */
@@ -628,7 +628,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Big centered text that pops in, holds, and fades out. */
   private banner(text: string, durationMs: number, color = '#ffffff'): void {
-    const b = addText(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 - 60, text, 40, color)
+    const b = fitText(addText(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 - 60, text, 40, color), GAME_WIDTH - 60)
       .setOrigin(0.5)
       .setDepth(DEPTH_HUD + 1)
       .setScale(0.5)
@@ -1084,13 +1084,15 @@ export class GameScene extends Phaser.Scene {
     const n = Phaser.Math.Between(1, PROMISE_COUNT);
     const text = t(`boss.promise.${n}` as TextKey);
     this.promiseText?.destroy();
-    const x = Phaser.Math.Clamp(mx, 140, GAME_WIDTH - 140);
-    const p = addText(this, x, my - 120, text, 20, '#ffffff')
+    const p = fitText(addText(this, mx, my - 120, text, 20, '#ffffff'), GAME_WIDTH - 60)
       .setOrigin(0.5)
       .setStroke('#a8203a', 6)
       .setDepth(DEPTH_HUD - 1)
       .setScale(0.4)
       .setAngle(Phaser.Math.Between(-6, 6));
+    // Keep the whole promise on screen
+    const half = p.width / 2 + 16;
+    p.setX(Phaser.Math.Clamp(mx, half, GAME_WIDTH - half));
     this.promiseText = p;
     this.tweens.chain({
       targets: p,
