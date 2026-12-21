@@ -118,9 +118,9 @@ Share = Rome / Milan (each level has its own mix, `enemyMix` in `src/levels/`).
 |---|---|---|---|---|---|
 | Riot cop | Helmet (visor up), baton; blue/black or black with red trouser stripes | 3 | 30 | 10% / 10% | **Charger + pepper spray:** within ~280 px, stops, shows "!" and trembles (0.55 s), then charges in a straight line to where Luigi was; dazed afterwards. Within ~130 px, shakes the can (0.45 s) and sprays an orange cone (reach 125 px, ±24°) that hurts Luigi |
 | Black hoodie | Bulky hoodie, white drawstrings, red print | 2 | 20 | 30% / 20% | **Shouter:** keeps ~230 px away, circles Luigi, shouts insults (grawlix speech bubbles) every ~2.4 s; pizzas pop the bubbles |
-| Black shirt | Slim, short sleeves, buttons, belt | 1 | 10 | 30% / 15% | **Walker:** straight at Luigi |
-| Tattooed | Bare torso with blue ink | 1 | 10 | 30% / 15% | **Fast walker:** 1.5× speed |
-| Camicie verdi (Milan only) | Green shirt, viking-style helmet with two horns (no emblems) | 2 | 15 | — / 40% | **Slow walker:** 0.65× speed, but they come in crowds: 27 of Milan's 70 racists |
+| Black shirt | Slim, short sleeves, buttons, belt | 1 | 10 | 30% / 30% | **Walker:** straight at Luigi |
+| Tattooed (Rome only) | Bare torso with blue ink | 1 | 10 | 30% / — | **Fast walker:** 1.5× speed |
+| Camicie verdi (Milan only) | Green shirt, viking-style helmet with two horns (no emblems) | 2 | 15 | — / 40% | **Slow walker:** 0.65× speed, but they come in crowds: 28 of Milan's 70 racists |
 
 - Touching Luigi costs a heart (and removes that enemy); a speech bubble also costs a heart.
 - Non-lethal hits: white flash + knockback.

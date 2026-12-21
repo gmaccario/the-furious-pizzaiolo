@@ -50,7 +50,7 @@ export const ENEMY_KINDS = {
   hoodie: { hp: 2, score: 20, speedMul: 0.9, behavior: 'shouter', looks: ['hoodie'] },
   // Basic: walks straight at Luigi
   blackshirt: { hp: 1, score: 10, speedMul: 1, behavior: 'walker', looks: ['blackshirt'] },
-  // Fast walker
+  // Fast walker (Rome)
   tattoo: { hp: 1, score: 10, speedMul: 1.5, behavior: 'walker', looks: ['tattoo'] },
   // Camicie verdi (Milan): slow, takes 2 hits, comes in crowds
   greenshirt: { hp: 2, score: 15, speedMul: 0.65, behavior: 'walker', looks: ['greenshirt'] },
