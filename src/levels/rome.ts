@@ -6,6 +6,7 @@ export const ROME: LevelDef = {
   id: 'rome',
   name: 'level.rome',
   background: 'piazza-rome',
+  enemyMix: { cop: 0.1, hoodie: 0.3, blackshirt: 0.3, tattoo: 0.3 },
   props: [
     // Trevi-style fountain in the middle (SPQR inlay just below it), water animated
     {

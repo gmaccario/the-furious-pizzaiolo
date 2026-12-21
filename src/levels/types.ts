@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { BossCallbacks, FinalBoss } from '../entities/bosses/FinalBoss';
+import type { EnemyKind } from '../config';
 import type { TextKey } from '../i18n';
 
 export type LevelId = 'rome' | 'milan';
@@ -23,6 +24,9 @@ export interface PropPlacement {
   frames?: string[];
   frameMs?: number;
 }
+
+/** Exact fraction of every wave for each kind of racist (adds up to 1). Kinds left out never come. */
+export type EnemyMix = Partial<Record<EnemyKind, number>>;
 
 /** Spots inside the square where racists appear (e.g. coming up the metro stairs). */
 export interface Entrances {
@@ -50,6 +54,8 @@ export interface LevelDef {
   background: string;
   /** The central monument first, then the smaller decor. */
   props: PropPlacement[];
+  /** Who the racists are in this city, and how many of each. */
+  enemyMix: EnemyMix;
   /** Extra places racists come into the square from, besides the screen edges (Milan's metro). */
   entrances?: Entrances;
   boss: BossDef;

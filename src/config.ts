@@ -40,18 +40,20 @@ export const PIZZA = {
 // ---------- Enemies ----------
 
 /**
- * Enemy kinds (all fictional). `share` = exact fraction of every wave.
+ * Enemy kinds (all fictional). How many of each come in a wave is up to the level (`enemyMix`).
  * Shares must add up to 1; the last kind absorbs any rounding.
  */
 export const ENEMY_KINDS = {
   // Charges in a straight line after a "!" wind-up, pepper-sprays up close
-  cop: { hp: 3, score: 30, share: 0.1, speedMul: 0.9, behavior: 'charger', looks: ['cop-blue', 'cop-black'] },
+  cop: { hp: 3, score: 30, speedMul: 0.9, behavior: 'charger', looks: ['cop-blue', 'cop-black'] },
   // Keeps its distance and shouts insults (speech-bubble projectiles)
-  hoodie: { hp: 2, score: 20, share: 0.3, speedMul: 0.9, behavior: 'shouter', looks: ['hoodie'] },
+  hoodie: { hp: 2, score: 20, speedMul: 0.9, behavior: 'shouter', looks: ['hoodie'] },
   // Basic: walks straight at Luigi
-  blackshirt: { hp: 1, score: 10, share: 0.3, speedMul: 1, behavior: 'walker', looks: ['blackshirt'] },
+  blackshirt: { hp: 1, score: 10, speedMul: 1, behavior: 'walker', looks: ['blackshirt'] },
   // Fast walker
-  tattoo: { hp: 1, score: 10, share: 0.3, speedMul: 1.5, behavior: 'walker', looks: ['tattoo'] },
+  tattoo: { hp: 1, score: 10, speedMul: 1.5, behavior: 'walker', looks: ['tattoo'] },
+  // Camicie verdi (Milan): slow, takes 2 hits, comes in crowds
+  greenshirt: { hp: 2, score: 15, speedMul: 0.65, behavior: 'walker', looks: ['greenshirt'] },
 } as const;
 export type EnemyKind = keyof typeof ENEMY_KINDS;
 export type EnemyBehavior = (typeof ENEMY_KINDS)[EnemyKind]['behavior'];
@@ -139,7 +141,7 @@ export const BOSS = {
  * racist around. Chili / garlic: for a few seconds Luigi throws them instead of pizzas, much faster.
  */
 export const POWERUPS = {
-  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06 } satisfies Record<EnemyKind, number>,
+  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08 } satisfies Record<EnemyKind, number>,
   weights: { moka: 0.3, chili: 0.35, garlic: 0.35 },
   lifetimeMs: 8000, // on the ground
   blinkMs: 3000,

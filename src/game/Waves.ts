@@ -1,5 +1,6 @@
 import { sfx } from '../audio';
-import { BOSS, ENEMY_KINDS, WAVE_CURVE, WAVES, type EnemyKind } from '../config';
+import { BOSS, WAVE_CURVE, WAVES, type EnemyKind } from '../config';
+import type { EnemyMix } from '../levels';
 import { t } from '../i18n';
 import type { GameContext } from './GameContext';
 
@@ -37,7 +38,8 @@ export class Waves {
     this.wave = n;
     this.toSpawn = spec.count;
     enemies.setPace(spec);
-    const queue = waveComposition(spec.count);
+    const mix = this.game.level.enemyMix;
+    const queue = waveComposition(spec.count, mix);
     hud.setWave(n);
     hud.banner(t('hud.wave', { n }), WAVES.bannerMs, '#ffd166');
     sfx.waveStart();
@@ -49,7 +51,7 @@ export class Waves {
         startAt: spec.spawnMs, // first enemy right away
         callback: () => {
           if (this.game.isOver) return;
-          enemies.spawn(queue.pop() ?? randomKind());
+          enemies.spawn(queue.pop() ?? randomKind(mix));
           this.toSpawn--;
         },
       });
@@ -88,12 +90,15 @@ export class Waves {
   }
 }
 
-/** Exact mix for a wave of `count` enemies, shuffled. E.g. 10 → 1 cop, 3 hoodies, 3 black shirts, 3 tattooed. */
-export function waveComposition(count: number): EnemyKind[] {
-  const kinds = Object.keys(ENEMY_KINDS) as EnemyKind[];
+/**
+ * Exact mix for a wave of `count` enemies, shuffled. The last kind takes the rounding.
+ * E.g. Rome, 10 → 1 cop, 3 hoodies, 3 black shirts, 3 tattooed.
+ */
+export function waveComposition(count: number, mix: EnemyMix): EnemyKind[] {
+  const kinds = Object.keys(mix) as EnemyKind[];
   const list: EnemyKind[] = [];
   kinds.forEach((kind, i) => {
-    const n = i === kinds.length - 1 ? count - list.length : Math.round(count * ENEMY_KINDS[kind].share);
+    const n = i === kinds.length - 1 ? count - list.length : Math.round(count * (mix[kind] ?? 0));
     for (let j = 0; j < n; j++) list.push(kind);
   });
   // Fisher-Yates shuffle so the types arrive mixed
@@ -104,11 +109,10 @@ export function waveComposition(count: number): EnemyKind[] {
   return list;
 }
 
-/** Random kind weighted by share (for boss minions). */
-export function randomKind(): EnemyKind {
+/** One kind at random, weighted by the mix (for boss minions). */
+export function randomKind(mix: EnemyMix): EnemyKind {
+  const entries = Object.entries(mix) as [EnemyKind, number][];
   let r = Math.random();
-  for (const [kind, { share }] of Object.entries(ENEMY_KINDS) as [EnemyKind, { share: number }][]) {
-    if ((r -= share) < 0) return kind;
-  }
-  return 'tattoo';
+  for (const [kind, share] of entries) if ((r -= share) < 0) return kind;
+  return entries[entries.length - 1][0];
 }

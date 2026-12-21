@@ -73,7 +73,7 @@ export class BossFight {
       onSummon: (n) => {
         // Only top up to the cap: the boss is the star of this fight
         const room = BOSS.maxMinions - enemies.count;
-        for (let i = 0; i < Math.min(n, room); i++) enemies.spawn(randomKind());
+        for (let i = 0; i < Math.min(n, room); i++) enemies.spawn(randomKind(game.level.enemyMix));
       },
       onExposed: () => hud.banner(t('boss.exposed'), 1200, '#ff006e'),
       onHpChanged: (hp) => this.bar?.setHp(hp),

@@ -9,6 +9,8 @@ export const MILAN: LevelDef = {
   id: 'milan',
   name: 'level.milan',
   background: 'piazza-milan',
+  // The camicie verdi outnumber everyone here
+  enemyMix: { cop: 0.1, hoodie: 0.2, blackshirt: 0.15, tattoo: 0.15, greenshirt: 0.4 },
   props: [
     // Vittorio Emanuele II on horseback in the middle (MILANO inlay below it)
     {

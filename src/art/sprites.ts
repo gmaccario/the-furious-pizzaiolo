@@ -50,6 +50,13 @@ export const PALETTE: Record<string, string> = {
   // Pizza
   C: '#e9c46a', // crust
   c: '#fff3b0', // cheese / highlight
+  // Camicie verdi
+  A: '#4f7a3c', // green shirt
+  a: '#33522a',
+  I: '#9aa0a6', // horned helmet (iron)
+  i: '#6b7178',
+  h: '#efe6d2', // horns
+  k: '#c2b38f',
 };
 
 export type Facing = 'down' | 'up' | 'side';
@@ -368,9 +375,51 @@ const COP_TORSO: Record<Facing, string[]> = {
 };
 
 
+// Camicie verdi: a viking-style helmet with two horns (generic: no emblems or lettering).
+const HORNED_HELMET: Record<Facing, string[]> = {
+  down: [
+    'Kh............hK',
+    'Khk...KKKK...khK',
+    '.Khk.KIIIIK.khK.',
+    '..KhKIIIIIIKhK..',
+    '..KIIIIIIIIIIK..',
+    '..KiiiiiiiiiiK..', // helmet rim
+    '..KPKKPPPPKKPK..', // angry brows
+    '..KPPKPppPKPPK..',
+    '..KPPKMMMMKPPK..', // shouting
+    '...KPPKKKKPPK...',
+  ],
+  up: [
+    'Kh............hK',
+    'Khk...KKKK...khK',
+    '.Khk.KIIIIK.khK.',
+    '..KhKIIIIIIKhK..',
+    '..KIIIIIIIIIIK..',
+    '..KiiiiiiiiiiK..',
+    '..KPPPPPPPPPPK..',
+    '..KpPPPPPPPPpK..',
+    '..KpppPPPPpppK..', // neck folds
+    '...KPPPPPPPPK...',
+  ],
+  side: [
+    '...Kh.....hK....',
+    '...KhkKKKKkhK...',
+    '....KkIIIIIkK...',
+    '...KIIIIIIIIIK..',
+    '...KiiiiiiiiiK..',
+    '...KpPPPPKKPK...',
+    '...KPPPPPPKPPK..',
+    '...KPPPPPPPPK...',
+    '...KPPPPPKMMK...',
+    '....KpPPPPKK....',
+  ],
+};
+
 export const HOODIE = outfit(HOODIE_TORSO);
 export const BLACKSHIRT = outfit(BLACKSHIRT_TORSO);
 export const TATTOO = outfit(TATTOO_TORSO);
+/** Camicie verdi: the black shirt's cut, in green, under a horned helmet. */
+export const GREENSHIRT = recolor(outfit(BLACKSHIRT_TORSO, HORNED_HELMET), { N: 'A', n: 'a' });
 /** Swap palette characters across every frame of a character. */
 function recolor(art: CharacterArt, map: Record<string, string>): CharacterArt {
   const sw = (rows: string[]) => rows.map((r) => [...r].map((ch) => map[ch] ?? ch).join(''));

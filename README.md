@@ -22,7 +22,7 @@ Now Luigi is angry. Very angry. And he has a lot of pizzas.
 **Playable now:**
 
 1. **Rome**: 5 waves in front of the Colosseum, then the boss, *Lady Bufala*, who has been selling false promises for years.
-2. **Milan**: 5 waves under the Duomo, then *Il Buffone*, a grotesque fish-bodied clown who throws cream pies and shouts endless lists.
+2. **Milan**: 5 waves under the Duomo, where the horned *camicie verdi* come in crowds, then *Il Buffone di corte* (The Court Jester), a grotesque fish-bodied clown who throws cream pies and shouts endless lists.
 
 All art and audio are generated in code: there are no image or sound files. The only bundled
 asset is the pixel font, *Press Start 2P* by CodeMan38, licensed under the
@@ -70,7 +70,7 @@ Add these to the address (e.g. `http://localhost:5173/?boss=2`), handy for testi
 | `?level=1` | Start level 1 (Rome), from wave 1 |
 | `?level=2` | Start level 2 (Milan), from wave 1 |
 | `?boss=1` | Skip the waves: straight to the Rome boss (Lady Bufala) |
-| `?boss=2` | Skip the waves: straight to the Milan boss (Il Buffone) |
+| `?boss=2` | Skip the waves: straight to the Milan boss (Il Buffone di corte) |
 | `?level=2&boss` | Same as `?boss=2` |
 | `?lang=it` | Start in Italian (`?lang=en` for English) |
 
@@ -140,7 +140,7 @@ src/
   levels/
     types.ts            What a level is (LevelDef): background, props, boss, texts
     rome.ts             Level 1: Trevi-style fountain, café tables, Lady Bufala
-    milan.ts            Level 2: Vittorio Emanuele II monument, metro entrance, vedovelle, Il Buffone
+    milan.ts            Level 2: monument, metro entrance, vedovelle, camicie verdi, Il Buffone di corte
     index.ts            The level list and the run's progress (current level, carried score)
   game/
     Game.ts             One play of a level: builds and runs the systems, scoring, game over
@@ -200,9 +200,10 @@ docs/
 
 ## Tweaking the game
 
-- **Balance**: everything lives in `src/config.ts`: Luigi (`PLAYER`), enemy HP, points and share
-  per wave (`ENEMY_KINDS`), the difficulty curve (`WAVE_CURVE`), the boss (`BOSS`), power-ups,
+- **Balance**: everything lives in `src/config.ts`: Luigi (`PLAYER`), enemy HP, points and speed
+  (`ENEMY_KINDS`), the difficulty curve (`WAVE_CURVE`), the boss (`BOSS`), power-ups,
   combo, Nonna, vehicles.
+- **Who comes in each city**: `enemyMix` in the level file (`src/levels/rome.ts`, `milan.ts`).
 - **A new city**: draw its pavement and skyline in `src/art/city/`, register the background in
   `src/art/textures.ts`, write a level file in `src/levels/` and link it with `next`.
 - **A new boss**: extend `FinalBoss` (see `LadyBufala.ts` or `IlBuffone.ts`), draw it in

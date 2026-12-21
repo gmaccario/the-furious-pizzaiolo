@@ -36,7 +36,7 @@ source is online: the Algorithm that amplifies hate.
 | # | City | Theme | Gameplay | Ally | Boss | Status |
 |---|---|---|---|---|---|---|
 | 1 | **Rome** | Propaganda | **Top-down shooter** | Senegalese street vendor | **Lady Bufala** | ✅ |
-| 2 | **Milan** | Anti-southern prejudice, empty slogans | **Top-down shooter** (same rules as Rome) | — | **Il Buffone** | ✅ |
+| 2 | **Milan** | Anti-southern prejudice, empty slogans | **Top-down shooter** (same rules as Rome) | — | **Il Buffone di corte** (EN: The Court Jester) | ✅ |
 | 3 | Amsterdam | Anti-immigrant | Bike chase on canals | Moroccan kebab maker | The Wall Builder | 🔜 |
 | 4 | Paris | Inherited nationalism | Platformer | Romanian builder | The Border Gate | 🔜 |
 | 5 | Online | The source | Bullet hell | All | The Algorithm | 🔜 |
@@ -111,16 +111,19 @@ the boss restores it fully.
 | Language (menu) | L | L |
 
 ### 6.5 Enemies (all fictional, all shaved heads)
+Share = Rome / Milan (each level has its own mix, `enemyMix` in `src/levels/`).
+
 | Type | Look | HP | Points | Share | Behaviour |
 |---|---|---|---|---|---|
-| Riot cop | Helmet (visor up), baton; blue/black or black with red trouser stripes | 3 | 30 | 10% | **Charger + pepper spray:** within ~280 px, stops, shows "!" and trembles (0.55 s), then charges in a straight line to where Luigi was; dazed afterwards. Within ~130 px, shakes the can (0.45 s) and sprays an orange cone (reach 125 px, ±24°) that hurts Luigi |
-| Black hoodie | Bulky hoodie, white drawstrings, red print | 2 | 20 | 30% | **Shouter:** keeps ~230 px away, circles Luigi, shouts insults (grawlix speech bubbles) every ~2.4 s; pizzas pop the bubbles |
-| Black shirt | Slim, short sleeves, buttons, belt | 1 | 10 | 30% | **Walker:** straight at Luigi |
-| Tattooed | Bare torso with blue ink | 1 | 10 | 30% (fills the rounding) | **Fast walker:** 1.5× speed |
+| Riot cop | Helmet (visor up), baton; blue/black or black with red trouser stripes | 3 | 30 | 10% / 10% | **Charger + pepper spray:** within ~280 px, stops, shows "!" and trembles (0.55 s), then charges in a straight line to where Luigi was; dazed afterwards. Within ~130 px, shakes the can (0.45 s) and sprays an orange cone (reach 125 px, ±24°) that hurts Luigi |
+| Black hoodie | Bulky hoodie, white drawstrings, red print | 2 | 20 | 30% / 20% | **Shouter:** keeps ~230 px away, circles Luigi, shouts insults (grawlix speech bubbles) every ~2.4 s; pizzas pop the bubbles |
+| Black shirt | Slim, short sleeves, buttons, belt | 1 | 10 | 30% / 15% | **Walker:** straight at Luigi |
+| Tattooed | Bare torso with blue ink | 1 | 10 | 30% / 15% | **Fast walker:** 1.5× speed |
+| Camicie verdi (Milan only) | Green shirt, viking-style helmet with two horns (no emblems) | 2 | 15 | — / 40% | **Slow walker:** 0.65× speed, but they come in crowds: 27 of Milan's 70 racists |
 
 - Touching Luigi costs a heart (and removes that enemy); a speech bubble also costs a heart.
 - Non-lethal hits: white flash + knockback.
-- Waves are an **exact mix** (shuffled), growing 6 → 10 → 14 → 18 → 22 enemies, faster each wave.
+- Waves are an **exact mix** (shuffled; the last kind of the mix takes the rounding), growing 6 → 10 → 14 → 18 → 22 enemies, faster each wave.
 - Wave clear bonus: 50 × wave number.
 - Tuning: `ENEMY_KINDS`, `COP_CHARGE`, `COP_SPRAY`, `HOODIE_SHOUT` in `src/config.ts`.
 
@@ -183,7 +186,7 @@ score it started with.
   walking in from the edges (not while Luigi stands right in front of it). Rome has no such entrance.
 - **Centrepiece:** the equestrian monument to Vittorio Emanuele II on its pedestal (bronze relief
   band, stone lion at the base). It is solid, like the fountain.
-- **Boss: Il Buffone** (`entities/bosses/IlBuffone.ts`): an original grotesque clown head (rolled-up eyes
+- **Boss: Il Buffone di corte** (English: *The Court Jester*; `entities/bosses/IlBuffone.ts`): an original grotesque clown head (rolled-up eyes
   under heavy lids, wild bushy brows, waxed curly strongman moustache, big pouting lipstick mouth,
   sagging jowls, a wart, gap teeth and sweat when he shouts, red nose, frizzy orange hair, tiny hat)
   on a fat spotted fish body with a flapping tail. Same fight as Lady Bufala:

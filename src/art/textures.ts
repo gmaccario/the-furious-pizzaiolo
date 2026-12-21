@@ -53,6 +53,7 @@ import { CHILI, GARLIC, MOKA, POWERUP_PALETTE } from './powerups';
 import { AUTO_BLU, CAFE_TABLE, CAR_COLOURS, carGrid, PROP_PALETTE, SCOOTER, SCOOTER_COLOURS, scooterGrid } from './props';
 import {
   BLACKSHIRT,
+  GREENSHIRT,
   BUBBLE,
   characterFrame,
   COP_BLACK,
@@ -145,6 +146,7 @@ function registerCharacters(scene: Phaser.Scene): void {
     ['hoodie', HOODIE],
     ['blackshirt', BLACKSHIRT],
     ['tattoo', TATTOO],
+    ['greenshirt', GREENSHIRT],
     ['cop-blue', COP_BLUE],
     ['cop-black', COP_BLACK],
   ] as const;
