@@ -15,5 +15,12 @@
   "gameover.best": "Best: {score}",
   "gameover.newBest": "New record!",
   "gameover.retry": "Space / Click: try again",
-  "gameover.menu": "Esc: main menu"
+  "gameover.menu": "Esc: main menu",
+  "boss.name": "The Poster Golem",
+  "boss.warning": "Something big is coming…",
+  "boss.exposed": "Weak spot! Hit it!",
+  "boss.hint": "Tear off the posters!",
+  "win.title": "ROME IS FREE!",
+  "win.subtitle": "The Poster Golem has been torn to pieces",
+  "win.retry": "Space / Click: play again"
 }

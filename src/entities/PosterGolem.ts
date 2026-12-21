@@ -1,0 +1,250 @@
+import Phaser from 'phaser';
+import {
+  BOSS_EXPOSED_MS,
+  BOSS_FLYER_SPEED,
+  BOSS_HP,
+  BOSS_SPEED,
+  BOSS_SPREAD_DEG,
+  BOSS_SUMMON_COUNT,
+  BOSS_SUMMON_MS,
+  BOSS_THROW_MS,
+  BOSS_VOLLEY,
+  GAME_HEIGHT,
+  GAME_WIDTH,
+} from '../config';
+
+type Sprite = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
+type Image = Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
+
+export interface GolemCallbacks {
+  onSummon(count: number): void;
+  onExposed(): void;
+  onHpChanged(hp: number): void;
+  onDefeated(x: number, y: number): void;
+}
+
+/** Where posters sit on the body, relative to its centre (2 columns x 3 rows). */
+const POSTER_SLOTS = [
+  [-12, -22], [12, -22],
+  [-12, 6], [12, 6],
+  [-12, 34], [12, 34],
+] as const;
+
+/**
+ * Level 2 boss. Armoured by propaganda posters: tear them all off with pizzas
+ * to expose the core, then hit the core. Each core hit starts a harder phase.
+ */
+export class PosterGolem {
+  readonly sprite: Sprite;
+  readonly posters: Phaser.Physics.Arcade.Group;
+  readonly flyers: Phaser.Physics.Arcade.Group;
+  private readonly core: Phaser.GameObjects.Image;
+
+  hp = BOSS_HP;
+  exposed = false;
+  dead = false;
+  private entering = true;
+  private nextThrow = 0;
+  private nextSummon = 0;
+  private exposureId = 0;
+
+  constructor(
+    private readonly scene: Phaser.Scene,
+    private readonly target: Phaser.GameObjects.Components.Transform,
+    private readonly cb: GolemCallbacks,
+  ) {
+    const x = GAME_WIDTH / 2;
+    this.sprite = scene.physics.add.sprite(x, -60, 'golem').setDepth(4);
+    this.sprite.setImmovable(true);
+
+    this.core = scene.add.image(x, -60, 'core').setDepth(5).setVisible(false);
+    this.posters = scene.physics.add.group();
+    this.flyers = scene.physics.add.group({ defaultKey: 'flyer', maxSize: 60 });
+    this.armUp();
+
+    // Entrance: stomp down from the top, then start fighting
+    scene.tweens.add({
+      targets: this.sprite,
+      y: 140,
+      duration: 1800,
+      ease: 'Bounce.easeOut',
+      onComplete: () => {
+        this.entering = false;
+        scene.cameras.main.shake(250, 0.015);
+        this.nextThrow = scene.time.now + 800;
+        this.nextSummon = scene.time.now + BOSS_SUMMON_MS;
+      },
+    });
+  }
+
+  /** 0-based phase index, rises with every core hit. */
+  get phase(): number {
+    return Math.min(BOSS_HP - this.hp, BOSS_SPEED.length - 1);
+  }
+
+  update(time: number): void {
+    if (this.dead) return;
+    this.followBody();
+    this.cullFlyers();
+    if (this.entering) return;
+
+    this.scene.physics.moveToObject(this.sprite, this.target, BOSS_SPEED[this.phase]);
+
+    if (time >= this.nextThrow) {
+      this.throwVolley();
+      this.nextThrow = time + BOSS_THROW_MS[this.phase];
+    }
+    if (this.phase >= 1 && time >= this.nextSummon) {
+      this.cb.onSummon(BOSS_SUMMON_COUNT);
+      this.nextSummon = time + BOSS_SUMMON_MS;
+    }
+  }
+
+  // ---------- Called by GameScene on collisions ----------
+
+  /** A pizza hit a poster: rip it off. */
+  tearPoster(poster: Image): void {
+    if (!poster.active || this.dead || this.entering) return;
+    poster.setActive(false);
+    poster.body.enable = false;
+
+    const dir = poster.x < this.sprite.x ? -1 : 1;
+    this.scene.tweens.add({
+      targets: poster,
+      x: poster.x + dir * Phaser.Math.Between(60, 120),
+      y: poster.y + Phaser.Math.Between(40, 100),
+      angle: dir * Phaser.Math.Between(90, 270),
+      alpha: 0,
+      duration: 700,
+      ease: 'Quad.easeOut',
+      onComplete: () => poster.destroy(),
+    });
+
+    if (this.posters.countActive(true) === 0) this.expose();
+  }
+
+  /** A pizza hit the body. Returns true if it damaged the core. */
+  hitBody(): boolean {
+    if (this.dead || this.entering) return false;
+    if (!this.exposed) {
+      this.flash(0xffffff, 60); // "tink": armoured
+      return false;
+    }
+
+    this.hp--;
+    this.exposed = false;
+    this.core.setVisible(false);
+    this.scene.tweens.killTweensOf(this.core);
+    this.flash(0xff0000, 150);
+    this.scene.cameras.main.shake(200, 0.012);
+    this.cb.onHpChanged(this.hp);
+
+    if (this.hp <= 0) {
+      this.die();
+    } else {
+      // Angrier: roar, re-arm, next phase
+      this.scene.tweens.add({ targets: this.sprite, scale: 1.2, duration: 150, yoyo: true });
+      this.scene.time.delayedCall(500, () => !this.dead && this.armUp());
+    }
+    return true;
+  }
+
+  // ---------- Internals ----------
+
+  private armUp(): void {
+    POSTER_SLOTS.forEach(([dx, dy], slot) => {
+      const p = this.posters.create(this.sprite.x + dx, this.sprite.y + dy, 'poster') as Image;
+      p.setData('slot', slot).setDepth(6).setAngle(Phaser.Math.Between(-8, 8));
+      p.body.moves = false; // positioned by followBody(), not by physics
+    });
+  }
+
+  private expose(): void {
+    this.exposed = true;
+    this.core.setVisible(true).setScale(1);
+    this.scene.tweens.add({ targets: this.core, scale: 1.3, duration: 250, yoyo: true, repeat: -1 });
+    this.cb.onExposed();
+
+    // If the window is missed, the posters come back (same phase)
+    const id = ++this.exposureId;
+    this.scene.time.delayedCall(BOSS_EXPOSED_MS, () => {
+      if (this.dead || !this.exposed || id !== this.exposureId) return;
+      this.exposed = false;
+      this.core.setVisible(false);
+      this.scene.tweens.killTweensOf(this.core);
+      this.armUp();
+    });
+  }
+
+  private throwVolley(): void {
+    const count = BOSS_VOLLEY[this.phase];
+    const speed = BOSS_FLYER_SPEED[this.phase];
+    const aim = Phaser.Math.Angle.Between(this.sprite.x, this.sprite.y, this.target.x, this.target.y);
+    const spread = Phaser.Math.DegToRad(BOSS_SPREAD_DEG);
+
+    for (let i = 0; i < count; i++) {
+      const f = this.flyers.get(this.sprite.x, this.sprite.y) as Image | null;
+      if (!f) return;
+      f.setActive(true).setVisible(true).setDepth(3);
+      f.body.enable = true;
+      f.body.reset(this.sprite.x, this.sprite.y);
+      const angle = aim + (i - (count - 1) / 2) * spread;
+      this.scene.physics.velocityFromRotation(angle, speed, f.body.velocity);
+      f.setAngularVelocity(400);
+    }
+    // Little wind-up squash so the player can read the attack
+    this.scene.tweens.add({ targets: this.sprite, scaleY: 0.9, duration: 80, yoyo: true });
+  }
+
+  /** Keep posters and core glued to the moving body. */
+  private followBody(): void {
+    const { x, y } = this.sprite;
+    for (const p of this.posters.getMatching('active', true) as Image[]) {
+      const [dx, dy] = POSTER_SLOTS[p.getData('slot') as number];
+      p.setPosition(x + dx, y + dy);
+    }
+    this.core.setPosition(x, y + 6);
+  }
+
+  private cullFlyers(): void {
+    const m = 40;
+    for (const f of this.flyers.getMatching('active', true) as Image[]) {
+      if (f.x < -m || f.x > GAME_WIDTH + m || f.y < -m || f.y > GAME_HEIGHT + m) disable(f);
+    }
+  }
+
+  private flash(color: number, ms: number): void {
+    this.sprite.setTint(color).setTintMode(Phaser.TintModes.FILL);
+    this.scene.time.delayedCall(ms, () => {
+      if (this.sprite.active) this.sprite.clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+    });
+  }
+
+  private die(): void {
+    this.dead = true;
+    this.sprite.body.stop();
+    this.sprite.body.enable = false;
+    for (const f of this.flyers.getMatching('active', true) as Image[]) disable(f);
+
+    // Shake apart, then poof
+    this.scene.tweens.add({
+      targets: this.sprite,
+      x: this.sprite.x + 4,
+      duration: 40,
+      yoyo: true,
+      repeat: 15,
+      onComplete: () => {
+        const { x, y } = this.sprite;
+        this.sprite.destroy();
+        this.core.destroy();
+        this.cb.onDefeated(x, y);
+      },
+    });
+  }
+}
+
+export function disable(obj: Image | Sprite): void {
+  obj.setActive(false).setVisible(false);
+  obj.body.stop();
+  obj.body.enable = false;
+}

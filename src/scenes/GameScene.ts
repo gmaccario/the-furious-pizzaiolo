@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import {
+  BOSS_HP,
+  BOSS_SCORE,
   ENEMY_SCORE,
   GAME_HEIGHT,
   GAME_WIDTH,
@@ -9,12 +11,15 @@ import {
   PIZZA_SPEED,
   PLAYER_LIVES,
   PLAYER_SPEED,
+  POSTER_SCORE,
+  WAVES_BEFORE_BOSS,
   WAVE_BANNER_MS,
   WAVE_BREAK_MS,
   WAVE_CLEAR_BONUS,
   getWave,
   type WaveSpec,
 } from '../config';
+import { PosterGolem, disable } from '../entities/PosterGolem';
 import { t } from '../i18n';
 import { addText } from '../ui';
 import type { GameOverData } from './GameOverScene';
@@ -24,6 +29,7 @@ type Keys = Record<
   Phaser.Input.Keyboard.Key
 >;
 type Body = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
+type Image = Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
 
 export class GameScene extends Phaser.Scene {
   private luigi!: Body;
@@ -35,6 +41,8 @@ export class GameScene extends Phaser.Scene {
   private hearts: Phaser.GameObjects.Image[] = [];
   private scoreText!: Phaser.GameObjects.Text;
   private waveText!: Phaser.GameObjects.Text;
+  private bossBar?: Phaser.GameObjects.Graphics;
+  private boss?: PosterGolem;
 
   // Per-run state, reset in init() so scene.restart() starts clean
   private lastShot = 0;
@@ -62,6 +70,8 @@ export class GameScene extends Phaser.Scene {
     this.gameOver = false;
     this.hearts = [];
     this.aimMode = 'mouse';
+    this.boss = undefined;
+    this.bossBar = undefined;
   }
 
   create(): void {
@@ -98,7 +108,14 @@ export class GameScene extends Phaser.Scene {
     this.input.on('pointermove', () => (this.aimMode = 'mouse'));
 
     this.createHud();
-    this.startWave(1);
+
+    // Dev shortcut: open the game with ?boss in the URL to skip straight to the boss
+    if (new URLSearchParams(location.search).has('boss')) {
+      this.wave = WAVES_BEFORE_BOSS;
+      this.startBoss();
+    } else {
+      this.startWave(1);
+    }
   }
 
   update(time: number): void {
@@ -116,6 +133,8 @@ export class GameScene extends Phaser.Scene {
     for (const e of this.enemies.getMatching('active', true) as Body[]) {
       this.physics.moveToObject(e, this.luigi, e.getData('speed') as number);
     }
+
+    this.boss?.update(time);
   }
 
   // ---------- HUD ----------
@@ -227,7 +246,7 @@ export class GameScene extends Phaser.Scene {
 
   /** Call after any enemy is removed. Wave ends when all spawned and none left. */
   private checkWaveCleared(): void {
-    if (this.gameOver || this.toSpawn > 0) return;
+    if (this.gameOver || this.boss || this.toSpawn > 0) return;
     if (this.enemies.countActive(true) > 0) return;
 
     this.toSpawn = -1; // guard: don't clear the same wave twice
@@ -236,8 +255,8 @@ export class GameScene extends Phaser.Scene {
     this.updateScore();
     this.banner(t('wave.cleared', { bonus }), WAVE_BREAK_MS - 200, '#80ed99');
 
-    // Step 4: after WAVES_BEFORE_BOSS, spawn the boss here instead. For now waves are endless.
-    this.time.delayedCall(WAVE_BREAK_MS, () => !this.gameOver && this.startWave(this.wave + 1));
+    const next = () => (this.wave >= WAVES_BEFORE_BOSS ? this.startBoss() : this.startWave(this.wave + 1));
+    this.time.delayedCall(WAVE_BREAK_MS, () => !this.gameOver && next());
   }
 
   private spawnEnemy(): void {
@@ -290,21 +309,116 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  // ---------- Boss ----------
+
+  private startBoss(): void {
+    this.banner(t('boss.warning'), 2000, '#e63946');
+    this.cameras.main.shake(2000, 0.004);
+    this.waveText.setText(t('boss.name'));
+    this.waveSpec = getWave(3); // speed of the minions it summons
+
+    this.time.delayedCall(2000, () => {
+      if (this.gameOver) return;
+      const boss = new PosterGolem(this, this.luigi, {
+        onSummon: (n) => {
+          for (let i = 0; i < n; i++) this.spawnEnemy();
+        },
+        onExposed: () => this.banner(t('boss.exposed'), 1200, '#ff006e'),
+        onHpChanged: () => this.drawBossBar(),
+        onDefeated: (x, y) => this.onBossDefeated(x, y),
+      });
+      this.boss = boss;
+
+      // Single sprite first: Phaser passes (sprite, groupMember) to the callback
+      this.physics.add.overlap(this.pizzas, boss.posters, (pizza, poster) => {
+        if (!(pizza as Body).active || !(poster as Image).active) return;
+        this.disable(pizza as Body);
+        boss.tearPoster(poster as Image);
+        this.score += POSTER_SCORE;
+        this.updateScore();
+      });
+      this.physics.add.overlap(boss.sprite, this.pizzas, (_golem, pizza) => {
+        if (!(pizza as Body).active) return;
+        this.disable(pizza as Body);
+        boss.hitBody();
+      });
+      this.physics.add.overlap(this.pizzas, boss.flyers, (pizza, flyer) => {
+        if (!(pizza as Body).active || !(flyer as Image).active) return;
+        this.disable(pizza as Body);
+        disable(flyer as Image); // pizzas can swat flyers out of the air
+      });
+      this.physics.add.overlap(this.luigi, boss.flyers, (_luigi, flyer) => {
+        if (!(flyer as Image).active) return;
+        if (this.hurtLuigi()) disable(flyer as Image);
+      });
+      this.physics.add.overlap(this.luigi, boss.sprite, () => this.hurtLuigi());
+
+      this.bossBar = this.add.graphics().setDepth(10);
+      this.drawBossBar();
+      this.time.delayedCall(1900, () => !this.gameOver && this.banner(t('boss.hint'), 1500));
+    });
+  }
+
+  private drawBossBar(): void {
+    if (!this.bossBar || !this.boss) return;
+    const w = 300;
+    const x = (GAME_WIDTH - w) / 2;
+    const y = 36;
+    this.bossBar.clear();
+    this.bossBar.fillStyle(0x000000, 0.6).fillRect(x - 2, y - 2, w + 4, 14);
+    this.bossBar.fillStyle(0xe63946).fillRect(x, y, (w * this.boss.hp) / BOSS_HP, 10);
+  }
+
+  private onBossDefeated(x: number, y: number): void {
+    this.bossBar?.destroy();
+    this.score += BOSS_SCORE;
+    this.updateScore();
+    this.cameras.main.shake(400, 0.02);
+    this.cameras.main.flash(300, 255, 255, 255);
+
+    // Remaining minions give up too
+    for (const e of this.enemies.getMatching('active', true) as Body[]) this.defeat(e);
+
+    // The golem bursts into a flock of pigeons and paper
+    for (let i = 0; i < 12; i++) {
+      const pigeon = this.add.image(x, y, i % 3 ? 'pigeon' : 'poster').setDepth(7);
+      const angle = Phaser.Math.FloatBetween(0, Math.PI * 2);
+      const dist = Phaser.Math.Between(150, 350);
+      this.tweens.add({
+        targets: pigeon,
+        x: x + Math.cos(angle) * dist,
+        y: y + Math.sin(angle) * dist - 100,
+        angle: Phaser.Math.Between(-360, 360),
+        alpha: 0,
+        duration: 1400,
+        ease: 'Quad.easeOut',
+        onComplete: () => pigeon.destroy(),
+      });
+    }
+
+    this.time.delayedCall(1500, () => this.endGame(true));
+  }
+
   // ---------- Damage & game over ----------
 
   private onLuigiHit(enemy: Body): void {
-    if (!enemy.active || this.gameOver || this.time.now < this.invulnerableUntil) return;
-
+    if (!enemy.active || !this.hurtLuigi()) return;
     this.defeat(enemy); // the one that touched you is gone, no double hits
+    this.checkWaveCleared();
+  }
+
+  /** Takes a life unless Luigi is invulnerable. Returns true if he was hurt. */
+  private hurtLuigi(): boolean {
+    if (this.gameOver || this.time.now < this.invulnerableUntil) return false;
+
     this.lives--;
     this.hearts[this.lives]?.setVisible(false);
     this.cameras.main.shake(150, 0.01);
 
     if (this.lives <= 0) {
-      this.endGame();
-      return;
+      this.endGame(false);
+      return true;
     }
-    this.checkWaveCleared();
 
     this.invulnerableUntil = this.time.now + INVULNERABLE_MS;
     this.tweens.add({
@@ -315,23 +429,23 @@ export class GameScene extends Phaser.Scene {
       repeat: Math.floor(INVULNERABLE_MS / 200) - 1,
       onComplete: () => this.luigi.setAlpha(1),
     });
+    return true;
   }
 
-  private endGame(): void {
+  private endGame(won: boolean): void {
+    if (this.gameOver) return;
     this.gameOver = true;
     this.physics.pause();
-    this.luigi.setTint(0x555555);
+    if (!won) this.luigi.setTint(0x555555);
     this.cameras.main.fadeOut(800, 0, 0, 0);
 
-    const data: GameOverData = { score: this.score, wave: this.wave };
+    const data: GameOverData = { score: this.score, wave: this.wave, won };
     this.time.delayedCall(900, () => this.scene.start('GameOver', data));
   }
 
   // ---------- Helpers ----------
 
   private disable(obj: Body): void {
-    obj.setActive(false).setVisible(false);
-    obj.body.stop();
-    obj.body.enable = false;
+    disable(obj);
   }
 }

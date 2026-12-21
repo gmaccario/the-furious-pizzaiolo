@@ -15,5 +15,12 @@
   "gameover.best": "Record: {score}",
   "gameover.newBest": "Nuovo record!",
   "gameover.retry": "Spazio / Click: riprova",
-  "gameover.menu": "Esc: menu principale"
+  "gameover.menu": "Esc: menu principale",
+  "boss.name": "Il Golem dei Manifesti",
+  "boss.warning": "Sta arrivando qualcosa di grosso…",
+  "boss.exposed": "Punto debole! Colpiscilo!",
+  "boss.hint": "Strappa i manifesti!",
+  "win.title": "ROMA È LIBERA!",
+  "win.subtitle": "Il Golem dei Manifesti è stato fatto a pezzi",
+  "win.retry": "Spazio / Click: gioca ancora"
 }

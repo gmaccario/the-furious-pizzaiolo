@@ -34,3 +34,16 @@ export function getWave(n: number): WaveSpec {
     speedMax: 110 + 12 * i,
   };
 }
+
+// ---------- Boss: The Poster Golem ----------
+export const BOSS_HP = 3; // core hits to win; each hit starts a harder phase
+export const BOSS_SPEED = [40, 55, 70]; // per phase
+export const BOSS_THROW_MS = [2000, 1600, 1200]; // time between volleys, per phase
+export const BOSS_VOLLEY = [3, 5, 7]; // flyers per volley, per phase
+export const BOSS_FLYER_SPEED = [200, 240, 280];
+export const BOSS_SPREAD_DEG = 14; // angle between flyers in a volley
+export const BOSS_SUMMON_MS = 5000; // from phase 2: spawns minions this often
+export const BOSS_SUMMON_COUNT = 2;
+export const BOSS_EXPOSED_MS = 3500; // weak spot window after all posters are torn off
+export const POSTER_SCORE = 5;
+export const BOSS_SCORE = 1000;
