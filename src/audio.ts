@@ -301,6 +301,22 @@ export const sfx = {
     tone({ type: 'sine', freq: 600, to: 140, dur: 0.12, vol: 0.14 });
     noise({ dur: 0.45, vol: 0.14, type: 'lowpass', freq: 2500, to: 400, at: 0.05 });
   },
+  /** Luigi slips into the urinal: a zip and a clank of the iron screen. */
+  hideIn(): void {
+    noise({ dur: 0.18, vol: 0.12, type: 'bandpass', freq: 900, to: 3500, q: 3 });
+    tone({ type: 'square', freq: 330, to: 260, dur: 0.06, vol: 0.06, at: 0.16, filter: 1200 });
+  },
+  /** Inside, Luigi whistles a little tune, innocent. */
+  whistle(): void {
+    [79, 83, 86, 83, 79, 76].forEach((n, i) =>
+      tone({ type: 'sine', freq: midi(n), to: midi(n) * 1.02, dur: 0.16, vol: 0.07, at: 0.35 + i * 0.2 }),
+    );
+  },
+  /** Out he comes: the flush. */
+  hideOut(): void {
+    noise({ dur: 0.7, vol: 0.13, type: 'lowpass', freq: 3000, to: 300 });
+    tone({ type: 'sine', freq: 500, to: 180, dur: 0.25, vol: 0.06, at: 0.3 });
+  },
   /** Slipper slap. */
   slap(): void {
     noise({ dur: 0.06, vol: 0.25, type: 'highpass', freq: 1500 });

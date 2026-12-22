@@ -179,7 +179,8 @@ src/
     Hud.ts              Score, wave, hearts, banners
     Player.ts           Luigi: move, aim, throw, get hurt
     TouchControls.ts    Phone controls: two thumbsticks, moka / Nonna / ride / pause / sound buttons
-    Vehicles.ts         Scooters and the auto blu: parking, riding, crashing
+    Vehicles.ts         Scooters and the auto blu: random free parking, riding, crashing
+    Hideouts.ts         Amsterdam's krul urinals: hide for up to 5 s, the racists lose you
     Crossing.ts         Traffic racing along the bottom lane: Rome's motorcade, Milan's tram
     Fog.ts              Milan's nebbia: only a circle around Luigi stays clear
     Wind.ts             Amsterdam's gusts: pizzas drift sideways

@@ -16,7 +16,7 @@ function rushHour(): string[] {
 /**
  * Level 3: Amsterdam, a canal-side square. The canal cuts it in two (cross on the bridges), the
  * fatbike thugs circle and throw fireworks, rush hour sweeps the bike lane, and from wave 3 the
- * wind pushes the pizzas. Boss: The Polder Devil.
+ * wind pushes the pizzas. Two krul urinals to hide in for a few seconds. Boss: The Polder Devil.
  */
 export const AMSTERDAM: LevelDef = {
   id: 'amsterdam',
@@ -53,6 +53,11 @@ export const AMSTERDAM: LevelDef = {
       frames: ['windmill-0', 'windmill-1', 'windmill-2', 'windmill-3'],
       frameMs: 170,
     },
+  ],
+  // Two krul urinals (where the manholes were): the way in faces the middle of the square
+  hideouts: [
+    { x: 80, y: 240 },
+    { x: 870, y: 420, doorLeft: true },
   ],
   boss: {
     create: (scene, target, cb) => new PolderDevil(scene, target, cb),

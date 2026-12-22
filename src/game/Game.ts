@@ -12,6 +12,7 @@ import { Fog } from './Fog';
 import { Enemies } from './enemies/Enemies';
 import type { Body, GameContext, KillSource } from './GameContext';
 import { HeartPickup } from './HeartPickup';
+import { Hideouts } from './Hideouts';
 import { Hud } from './Hud';
 import { Nonna } from './Nonna';
 import { TouchControls } from './TouchControls';
@@ -42,6 +43,7 @@ export class Game implements GameContext {
   readonly fireworks: Fireworks;
   readonly player: Player;
   readonly touch: TouchControls;
+  readonly hideouts: Hideouts;
   readonly vehicles: Vehicles;
   readonly powerUps: PowerUps;
   readonly combo: Combo;
@@ -69,6 +71,7 @@ export class Game implements GameContext {
     this.crossing = new Crossing(this);
     this.touch = new TouchControls(scene);
     this.player = new Player(this);
+    this.hideouts = new Hideouts(this); // before the vehicles: they don't park on it
     this.vehicles = new Vehicles(this);
     this.powerUps = new PowerUps(this);
     this.combo = new Combo(this);
@@ -103,6 +106,7 @@ export class Game implements GameContext {
     if (this.over) return;
     this.touch.update();
     this.player.update(time);
+    this.hideouts.update(time);
     this.vehicles.update(time);
     this.crossing.update();
     this.enemies.update(time);

@@ -11,6 +11,9 @@ import {
   WINDMILL_FRAMES,
   WINDMILL_H,
   WINDMILL_W,
+  generateUrinal,
+  URINAL_H,
+  URINAL_W,
 } from './city/amsterdam';
 import {
   BLOOD_H,
@@ -246,7 +249,7 @@ function registerCities(scene: Phaser.Scene): void {
   }
 }
 
-/** Amsterdam: the fatbike thugs and their fireworks, rush-hour cyclists, the windmill. */
+/** Amsterdam: the fatbike thugs and their fireworks, rush-hour cyclists, the windmill, the krul urinals. */
 function registerAmsterdam(scene: Phaser.Scene): void {
   for (let f = 0; f < FATBIKE_FRAMES; f++) bufferTexture(scene, `fatbike-${f}`, generateFatbike(f), FATBIKE_W, FATBIKE_H);
   bufferTexture(scene, 'fatbike-empty', generateFatbike(0, false), FATBIKE_W, FATBIKE_H);
@@ -254,6 +257,8 @@ function registerAmsterdam(scene: Phaser.Scene): void {
   bufferTexture(scene, 'banger', generateBanger(), BANGER_W, BANGER_H);
   for (let v = 0; v < CYCLIST_VARIANTS; v++) colourAndGrey(scene, `cyclist-${v}`, generateCyclist(v), CYCLIST_W, CYCLIST_H);
   for (let f = 0; f < WINDMILL_FRAMES; f++) colourAndGrey(scene, `windmill-${f}`, generateWindmill(f), WINDMILL_W, WINDMILL_H);
+  colourAndGrey(scene, 'urinal', generateUrinal(false), URINAL_W, URINAL_H);
+  colourAndGrey(scene, 'urinal-busy', generateUrinal(true), URINAL_W, URINAL_H);
 }
 
 /** Amsterdam's boss: every expression × frame ('devil-shout-1', ...), wing pieces, fireball, blood stains. */

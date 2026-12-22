@@ -8,6 +8,7 @@ import type { Enemies } from './enemies/Enemies';
 import type { Fireworks } from './Fireworks';
 import type { Fog } from './Fog';
 import type { HeartPickup } from './HeartPickup';
+import type { Hideouts } from './Hideouts';
 import type { Hud } from './Hud';
 import type { Nonna } from './Nonna';
 import type { Player } from './Player';
@@ -35,6 +36,7 @@ export type KillSource = 'pizza' | 'moka' | 'nonna' | 'traffic' | 'canal';
  *   fog, wind   Milan's nebbia, Amsterdam's gusts
  *   fireworks   the fatbike thugs' rockets and bangers
  *   vehicles    scooters and the auto blu
+ *   hideouts    places Luigi can hide in for a few seconds (Amsterdam's urinals)
  *   enemies     racists: spawning, behaviours, insults
  *   waves       wave order, then the boss
  *   bossFight   the level's final boss
@@ -54,6 +56,7 @@ export interface GameContext {
   /** The phone's thumbsticks and buttons (inactive with a keyboard and mouse). */
   readonly touch: TouchInput;
   readonly vehicles: Vehicles;
+  readonly hideouts: Hideouts;
   readonly enemies: Enemies;
   readonly waves: Waves;
   readonly bossFight: BossFight;

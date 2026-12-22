@@ -1,12 +1,12 @@
 import Phaser from 'phaser';
 import { CAR_COLOURS, SCOOTER_COLOURS } from '../art/props';
 import { sfx } from '../audio';
-import { CAR, DEPTH, DOUBLE_TAP_MS, SCOOTER, type VehicleTuning } from '../config';
+import { CAR, DEPTH, DOUBLE_TAP_MS, GAME_HEIGHT, GAME_WIDTH, SCOOTER, type VehicleTuning } from '../config';
 import { popText, spray } from '../fx';
 import { t } from '../i18n';
 import { addText } from '../ui';
 import { flash } from './animation';
-import type { Prop } from './City';
+import { STREET_TOP, type Prop } from './City';
 import type { GameContext } from './GameContext';
 
 type VehicleKind = 'scooter' | 'car';
@@ -65,7 +65,8 @@ interface Ride {
 /**
  * Scooters and the "auto blu" Luigi can ride: two quick Space presses next to one = get on.
  * Riding is faster, and the vehicle takes hits instead of Luigi (scooter: 1, car: 2).
- * Parked ones are solid props; new ones show up now and then in free spots.
+ * Parked ones are solid props; new ones show up now and then in a random free spot of the square
+ * (never on a prop, a urinal, another vehicle, the canal or the traffic lane).
  */
 export class Vehicles {
   private parked: Parked[] = [];
@@ -79,7 +80,9 @@ export class Vehicles {
       .setOrigin(0.5)
       .setDepth(DEPTH.hud - 2)
       .setVisible(false);
-    this.park('scooter', 'scooter-mint', 60, 430, false); // a single scooter at the start
+    // A single scooter at the start, somewhere free
+    const start = this.freeSpot('scooter');
+    if (start) this.park('scooter', 'scooter-mint', start.x, start.y, Math.random() < 0.5);
     this.scheduleNext('car'); // the auto blu shows up later
   }
 
@@ -230,22 +233,15 @@ export class Vehicles {
 
   /** A new vehicle of this kind shows up later in a free spot (if full or no room: try again later). */
   private scheduleNext(kind: VehicleKind): void {
-    const { tuning, solid, textures } = VEHICLES[kind];
+    const { tuning, textures } = VEHICLES[kind];
     const [min, max] = tuning.respawnMs;
     this.game.scene.time.delayedCall(Phaser.Math.Between(min, max), () => {
       if (this.game.isOver) return;
       if (this.parked.filter((v) => v.kind === kind).length >= tuning.maxParked) return this.scheduleNext(kind);
 
-      const feet = this.game.player.feet;
-      const free = tuning.spots.filter(
-        ([x, y]) =>
-          !this.game.crossing.blocksParking(y) &&
-          !this.game.city.isWater(x, y - 20, 40) &&
-          Phaser.Math.Distance.Between(x, y, feet.x, feet.y) > 110 &&
-          this.parked.every((v) => Math.abs(x - v.x) > (solid.w + VEHICLES[v.kind].solid.w) / 2 + 10 || Math.abs(y - v.y) > 45),
-      );
-      if (free.length === 0) return this.scheduleNext(kind);
-      const [x, y] = Phaser.Utils.Array.GetRandom(free);
+      const spot = this.freeSpot(kind);
+      if (!spot) return this.scheduleNext(kind);
+      const { x, y } = spot;
       // A random colour, different from the parked ones if possible
       const fresh = textures.filter((k) => !this.parked.some((v) => v.key === k));
       const key = Phaser.Utils.Array.GetRandom(fresh.length ? fresh : textures);
@@ -257,5 +253,40 @@ export class Vehicles {
       spray(this.game.scene, x, y - 10, ['fx-dust', 'fx-spark'], { count: 8, speed: 30 });
       VEHICLES[kind].honk();
     });
+  }
+
+  /**
+   * A random spot (base point) where this kind of vehicle fits: on the street, dry, off the
+   * traffic lane, clear of the props, the urinals, the entrances and the other vehicles, and not on Luigi.
+   * Undefined if no free spot turns up.
+   */
+  private freeSpot(kind: VehicleKind): { x: number; y: number } | undefined {
+    const { city, crossing, hideouts, player } = this.game;
+    const { solid } = VEHICLES[kind];
+    const w = solid.w + 24; // room around it, to walk between
+    const h = 54; // the picture's height, roughly
+    const taken = [
+      ...city.propBounds,
+      ...hideouts.bounds(),
+      // where racists come out (Milan's metro stairs)
+      ...(this.game.level.entrances?.points ?? []).map((p) => new Phaser.Geom.Rectangle(p.x - 40, p.y - 30, 80, 70)),
+      // their footprints from where they stand (one just appearing is still scaling up)
+      ...this.parked.map((v) => {
+        const vw = VEHICLES[v.kind].solid.w + 24;
+        return new Phaser.Geom.Rectangle(v.x - vw / 2, v.y - h, vw, h + 6);
+      }),
+    ];
+    const feet = player.feet;
+    for (let i = 0; i < 40; i++) {
+      const x = Phaser.Math.Between(w / 2 + 10, GAME_WIDTH - w / 2 - 10);
+      const y = Phaser.Math.Between(STREET_TOP + h + 10, GAME_HEIGHT - 12);
+      const box = new Phaser.Geom.Rectangle(x - w / 2, y - h, w, h + 6);
+      if (crossing.blocksParking(y)) continue;
+      if (city.isWater(x - solid.w / 2, y - 6, 30) || city.isWater(x + solid.w / 2, y - 6, 30) || city.isWater(x, y - h, 10)) continue;
+      if (Phaser.Math.Distance.Between(x, y, feet.x, feet.y) < 110) continue;
+      if (taken.some((r) => Phaser.Geom.Rectangle.Overlaps(r, box))) continue;
+      return { x, y };
+    }
+    return undefined;
   }
 }

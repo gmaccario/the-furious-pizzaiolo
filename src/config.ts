@@ -240,8 +240,20 @@ export interface VehicleTuning {
   mountRange: number; // how close Luigi must be to get on (px)
   respawnMs: [number, number]; // a new one appears this long after one is taken
   maxParked: number;
-  spots: [number, number][]; // where a new one can appear [x, y (base)]
 }
+
+/**
+ * Amsterdam's krul urinals: walk into the way in and Luigi hides inside. Unseen and safe; the
+ * racists lose him and wander. Out by himself after hideMs, or earlier by throwing. The urinal
+ * is then busy for a while.
+ */
+export const HIDEOUT = {
+  hideMs: 5000,
+  minMs: 600, // inside at least this long before throwing gets him out
+  busyMs: 10000, // after he comes out, that urinal can't be used again for this long
+  enterRange: 24, // how close his feet must get to the way in (px)
+  wanderMs: 1400, // the racists pick a new spot to search this often
+};
 
 /** Two quick Space presses next to a vehicle = get on. */
 export const DOUBLE_TAP_MS = 350;
@@ -252,7 +264,6 @@ export const SCOOTER: VehicleTuning = {
   mountRange: 60,
   respawnMs: [15000, 25000],
   maxParked: 2,
-  spots: [[60, 430], [880, 470], [340, 520], [690, 525], [60, 330], [910, 320]],
 };
 
 /** The "auto blu" (official car): like the scooter, but takes 2 hits. */
@@ -262,5 +273,4 @@ export const CAR: VehicleTuning = {
   mountRange: 80,
   respawnMs: [30000, 45000],
   maxParked: 1,
-  spots: [[830, 335], [140, 325], [790, 525], [250, 515]],
 };

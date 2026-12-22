@@ -36,6 +36,10 @@ export class Player {
   private lastShot = 0;
   private shotId = 0;
   private lastThrowSfx = 0;
+  /** Hiding (in a urinal): unseen, untouchable, not moving. */
+  private hiding = false;
+  /** Where the racists think Luigi is while he's hiding. */
+  private decoy?: { x: number; y: number };
 
   constructor(private readonly game: GameContext) {
     const { scene } = game;
@@ -88,11 +92,51 @@ export class Player {
     return this.sprite.body.velocity.lengthSq() > 1;
   }
 
+  get hidden(): boolean {
+    return this.hiding;
+  }
+
+  /** Where the racists go after: Luigi, or while he hides, wherever they're searching. */
+  get seen(): { x: number; y: number } {
+    return this.decoy ?? { x: this.sprite.x, y: this.sprite.y };
+  }
+
+  /** Into a hideout: gone from view, no collisions, no hits. The racists search `decoy` instead. */
+  hide(ms: number, decoy: { x: number; y: number }): void {
+    this.hiding = true;
+    this.decoy = decoy;
+    this.sprite.setVisible(false).setVelocity(0, 0);
+    this.sprite.body.enable = false;
+    this.protectFor(ms + 100);
+  }
+
+  /** The racists search somewhere else. */
+  searchAt(decoy: { x: number; y: number }): void {
+    if (this.hiding) this.decoy = decoy;
+  }
+
+  /** Out of the hideout, standing at (x, y), blinking safe for a moment. */
+  unhide(x: number, y: number): void {
+    this.hiding = false;
+    this.decoy = undefined;
+    this.sprite.body.reset(x, y);
+    this.sprite.body.enable = true;
+    this.sprite.setVisible(true);
+    this.startInvulnerable();
+  }
+
+  /** Throw held down (mouse, Space or the right thumb). */
+  get firing(): boolean {
+    const pointer = this.game.scene.input.activePointer;
+    return (pointer.isDown && !pointer.wasTouch && pointer.leftButtonDown()) || this.keys.fire.isDown || this.game.touch.firing;
+  }
+
   get isInvulnerable(): boolean {
     return this.game.scene.time.now < this.invulnerableUntil;
   }
 
   update(time: number): void {
+    if (this.hiding) return;
     this.move(time);
     this.aim();
     this.fire(time);
@@ -140,8 +184,7 @@ export class Player {
   }
 
   private fire(time: number): void {
-    const pointer = this.game.scene.input.activePointer;
-    const firing = (pointer.isDown && !pointer.wasTouch && pointer.leftButtonDown()) || this.keys.fire.isDown || this.game.touch.firing;
+    const firing = this.firing;
     const weapon = this.game.powerUps.weapon(time);
     if (firing && time - this.lastShot > weapon.cooldownMs) this.throwPizza(time, weapon.texture);
   }

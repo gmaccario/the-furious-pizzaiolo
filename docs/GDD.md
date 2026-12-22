@@ -64,7 +64,8 @@ above the fountain to get past it, and is pushed sideways out of anything else.
 **Rideable scooters ✅:** next to a parked scooter, press Space twice quickly to get on. Luigi rides
 1.7× faster and can still throw pizzas. The first hit breaks the scooter instead of costing a heart,
 and Luigi is back on foot. A new scooter (random colour: mint, red, sky blue, yellow, orange, cream)
-appears in a free spot 15–25 s after one is used; at most 2 parked. Tuning: `SCOOTER` in config.
+appears in a random free spot 15–25 s after one is used (never on a prop, a urinal, another
+vehicle, the canal, the traffic lane or an entrance; the first one too); at most 2 parked. Tuning: `SCOOTER` in config.
 
 **Auto blu ✅:** the dark-blue official car of the privileged (generic sedan, no brand, blue light on
 the roof; navy or midnight). Same controls and speed as the scooter, Luigi visible through the
@@ -283,6 +284,12 @@ with a green spire, red-brown brick paving, the GODVERDOMME inlay (the Dutch "go
   (omafietsen, and a bakfiets full of tulips) sweeps the lane every 10–15 s.
 - **Wind** from wave 3: gusts of 3.5 s every 5–8 s push pizzas and insults sideways (banner
   "← WIND!" / "WIND! →", white streaks). Calm between waves and for the boss.
+- **Krul urinals ✅** (2, where the manholes were): the green cast-iron curl screens. Walk into
+  the way in and Luigi hides inside (hat over the rim, trousers and shoes in the gap below, an
+  innocent whistle). Nobody can see or hurt him; the racists lose him ("?") and search the
+  square, and they don't throw or shout at him. A ring above it counts down: he comes out by
+  himself after 5 s (flush, "AAAH!", a moment of blinking safety), or earlier by throwing. Then
+  that urinal is busy for 10 s (darker). Tuning: `HIDEOUT`.
 
 ### Boss: The Polder Devil (IT: Il Diavolo del Polder) ✅
 

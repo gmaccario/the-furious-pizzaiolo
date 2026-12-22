@@ -25,6 +25,14 @@ export interface PropPlacement {
   frameMs?: number;
 }
 
+/** A hideout: its base (bottom centre) and which side the way in is on. */
+export interface HideoutDef {
+  x: number;
+  y: number;
+  /** The way in faces left (the picture is flipped). Default: right. */
+  doorLeft?: boolean;
+}
+
 /** Exact fraction of every wave for each kind of racist (adds up to 1). Kinds left out never come. */
 export type EnemyMix = Partial<Record<EnemyKind, number>>;
 
@@ -137,6 +145,8 @@ export interface LevelDef {
   background: string;
   /** The central monument first, then the smaller decor. */
   props: PropPlacement[];
+  /** Places Luigi can hide in for a few seconds (Amsterdam's urinals). See HIDEOUT. */
+  hideouts?: HideoutDef[];
   /** Who the racists are in this city, and how many of each. */
   enemyMix: EnemyMix;
   /** Traffic crossing the square along the bottom lane (see CROSSING_LANE). */

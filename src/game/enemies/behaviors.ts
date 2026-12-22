@@ -13,7 +13,7 @@ export type Behavior = (game: GameContext, e: Body, s: EnemyState, time: number)
 
 /** Each enemy kind's behaviour (see ENEMY_KINDS in config). */
 export const BEHAVIORS: Record<EnemyBehavior, Behavior> = {
-  walker: (game, e, s) => walkToward(e, game.city, game.player.x, game.player.y, s.speed),
+  walker: (game, e, s) => walkToward(e, game.city, game.player.seen.x, game.player.seen.y, s.speed),
   charger: updateCharger,
   shouter: updateShouter,
   rider: updateRider,
@@ -27,7 +27,8 @@ export const BEHAVIORS: Record<EnemyBehavior, Behavior> = {
  * Both are aimed where Luigi WAS at the end of the wind-up: sidestep them.
  */
 function updateCharger(game: GameContext, e: Body, s: EnemyState, time: number): void {
-  const { scene, player } = game;
+  const { scene } = game;
+  const player = game.player.seen; // where they think Luigi is (he may be hiding)
   const dist = Phaser.Math.Distance.Between(e.x, e.y, player.x, player.y);
   const aimAtLuigi = () => Phaser.Math.Angle.Between(e.x, e.y, player.x, player.y);
   const onStreet = e.y > STREET_TOP;
@@ -128,7 +129,7 @@ function sprayPepper(game: GameContext, e: Body, angle: number, time: number): v
   }
   const dist = Phaser.Math.Distance.Between(nx, ny, player.x, player.y);
   const off = Math.abs(Phaser.Math.Angle.Wrap(Phaser.Math.Angle.Between(nx, ny, player.x, player.y) - angle));
-  if (dist < COP_SPRAY.reach && off < cone) player.hurt(e);
+  if (dist < COP_SPRAY.reach && off < cone) game.player.hurt(e);
 }
 
 function enter(s: EnemyState, mode: EnemyState['mode'], until: number): void {
@@ -140,7 +141,7 @@ function enter(s: EnemyState, mode: EnemyState['mode'], until: number): void {
 
 /** Hoodie: hold a distance from Luigi, circle him, and shout insults (bubbles) at him. */
 function updateShouter(game: GameContext, e: Body, s: EnemyState, time: number): void {
-  const { player } = game;
+  const player = game.player.seen;
   const dx = player.x - e.x;
   const dy = player.y - e.y;
   const dist = Math.hypot(dx, dy);
@@ -163,7 +164,7 @@ function updateShouter(game: GameContext, e: Body, s: EnemyState, time: number):
   dir = avoidObstacles(e, game.city.obstacles, dir);
   e.body.velocity.set(dir.x * s.speed, dir.y * s.speed);
 
-  if (onScreen && dist < HOODIE_SHOUT.range && time >= s.nextAction) {
+  if (onScreen && dist < HOODIE_SHOUT.range && time >= s.nextAction && !game.player.hidden) {
     game.enemies.shoutInsult(e);
     s.nextAction = time + HOODIE_SHOUT.everyMs + Phaser.Math.Between(0, 800);
     if (Math.random() < 0.3) s.strafe = -s.strafe; // change direction sometimes
@@ -180,7 +181,8 @@ const RIDER_SHOUTS: TextKey[] = ['fatbike.shout.1', 'fatbike.shout.2', 'fatbike.
  * Knocked off the bike (see dismount), he walks at Luigi like a walker, slower.
  */
 function updateRider(game: GameContext, e: Body, s: EnemyState, time: number): void {
-  const { player, city, scene } = game;
+  const { city, scene } = game;
+  const player = game.player.seen;
   if (s.mode !== 'ride') {
     walkToward(e, city, player.x, player.y, s.speed * FATBIKE.footSpeedMul);
     return;
@@ -201,7 +203,7 @@ function updateRider(game: GameContext, e: Body, s: EnemyState, time: number): v
   scene.physics.velocityFromRotation(s.angle, FATBIKE.speed, e.body.velocity);
 
   const dist = Phaser.Math.Distance.Between(e.x, e.y, player.x, player.y);
-  if (onScreen && time >= s.nextAction && dist < FATBIKE.fireRange) {
+  if (onScreen && time >= s.nextAction && dist < FATBIKE.fireRange && !game.player.hidden) {
     s.nextAction = time + Phaser.Math.Between(...FATBIKE.fireEveryMs);
     if (Math.random() < 0.6) game.fireworks.rocket(e.x, e.y - 20, player.x, player.y + 16);
     else game.fireworks.banger(e.x - Math.cos(s.angle) * 26, e.y + 18 - Math.sin(s.angle) * 10);

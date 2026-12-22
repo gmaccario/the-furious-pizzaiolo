@@ -24,10 +24,7 @@ export const AMSTERDAM_ART: CityArt = {
   },
   skyline: drawAmsterdamSkyline,
   inlay: 'GODVERDOMME',
-  manholes: [
-    [430, 205],
-    [36, 112],
-  ],
+  manholes: [], // the krul urinals stand there instead (see the level's hideouts)
 };
 
 const A = {
@@ -460,6 +457,82 @@ export function generateWindmill(frame: number): Uint8ClampedArray {
     }
   }
   cv.ellipse(hub.x, hub.y, 2.5, 2.5, hex('#2b2b2e'));
+  cv.outline();
+  return cv.px;
+}
+
+// ---------- The krul: Amsterdam's green cast-iron street urinal ----------
+
+export const URINAL_W = 24;
+export const URINAL_H = 34;
+
+/**
+ * A "krul" (curl) urinal, seen from the front: a dark green cast-iron screen that curls round on
+ * itself, open at the top, raised on short legs, an openwork band along the top, a lamp-post
+ * finial in the middle, and the way in on the right (flip the image for the left).
+ * Occupied: Luigi's red hat shows over the rim and his shoes in the gap under the screen.
+ */
+export function generateUrinal(occupied: boolean): Uint8ClampedArray {
+  const cv = canvas(URINAL_W, URINAL_H);
+  const cx = 11;
+  const base = URINAL_H - 1;
+  const iron = hex('#2f5a43');
+  const ironLight = hex('#4f8a68');
+  const ironDark = hex('#1d3a2b');
+  const inside = hex('#13241b');
+  const rimY = 10; // top edge of the screen
+  const bottomY = base - 6; // the screen stops here: legs and a gap below
+  const hw = 9; // half width
+  const openFrom = cx + 4; // the way in: from here to the right edge
+
+  // Drain plate on the ground
+  cv.ellipse(cx + 1, base - 1, 11, 2.5, hex('#6c6f72'));
+  cv.ellipse(cx + 1, base - 1, 6, 1.2, hex('#4a4d50'));
+  // The inside, seen through the open top and the way in (the back of the curl)
+  cv.ellipse(cx, rimY, hw, 3, inside);
+  for (let x = openFrom; x <= cx + hw; x++) {
+    // the inner face of the curl, catching a little light towards the far edge
+    const k = (x - openFrom) / (cx + hw - openFrom);
+    cv.rect(x, rimY, 1, bottomY - rimY, mix(inside, ironDark, k * 0.9));
+  }
+  // Occupied: the shoes under the screen, the hat over the rim
+  if (occupied) {
+    cv.rect(cx - 3, bottomY, 2, 4, hex('#2b3a67')); // trousers
+    cv.rect(cx + 1, bottomY, 2, 4, hex('#2b3a67'));
+    cv.rect(cx - 4, bottomY + 4, 3, 2, hex('#3b2a20')); // shoes
+    cv.rect(cx + 1, bottomY + 4, 3, 2, hex('#3b2a20'));
+    cv.ellipse(cx - 1, rimY - 1, 5, 3.5, (x, y) => (y < rimY - 3 && x < cx - 2 ? hex('#ff6b6b') : y < rimY ? hex('#e63946') : hex('#9d0208')));
+  }
+  // Short cast-iron legs
+  for (const lx of [cx - 8, openFrom - 1, cx + hw]) cv.rect(lx, bottomY, 1, 5, ironDark);
+  // The front of the screen: a curved sheet, lit from the left
+  for (let y = rimY; y < bottomY; y++) {
+    for (let x = cx - hw; x < openFrom; x++) {
+      const k = (x - (cx - hw)) / (openFrom - (cx - hw));
+      let c = k < 0.25 ? ironLight : k > 0.8 ? ironDark : iron;
+      if ((x - cx) % 3 === 0 && y > rimY + 5) c = shade(c, 0.85); // cast ribs
+      cv.set(x, y, c);
+    }
+  }
+  // The edge where the curl turns in (the far side of the way in)
+  cv.rect(cx + hw, rimY + 1, 1, bottomY - rimY - 1, ironDark);
+  cv.rect(openFrom, rimY + 1, 1, bottomY - rimY - 1, ironLight); // the lip of the curl
+  // Openwork band along the top: little holes you can see into
+  for (let x = cx - hw + 1; x < openFrom - 1; x += 2) {
+    cv.set(x, rimY + 2, inside);
+    cv.set(x, rimY + 4, inside);
+    if (x % 4 === 0) cv.set(x, rimY + 3, inside);
+  }
+  cv.rect(cx - hw, rimY + 5, openFrom - (cx - hw), 1, ironLight); // moulding under the band
+  cv.rect(cx - hw, bottomY - 1, openFrom - (cx - hw), 1, ironDark); // and along the bottom
+  // The rim, round the open top
+  for (let a = Math.PI; a <= Math.PI * 2.0001; a += 0.05) {
+    cv.set(Math.round(cx + Math.cos(a) * hw), Math.round(rimY + Math.sin(a) * 3), ironLight);
+  }
+  // Lamp-post finial in the middle (behind the hat when occupied, so off to the back)
+  cv.rect(cx + 4, 3, 1, rimY - 4, ironDark);
+  cv.rect(cx + 3, 1, 3, 2, ironLight);
+  cv.set(cx + 4, 0, hex('#ffd166'));
   cv.outline();
   return cv.px;
 }
