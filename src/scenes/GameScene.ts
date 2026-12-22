@@ -48,7 +48,7 @@ export class GameScene extends Phaser.Scene {
       nonna: () => nonna.call(),
       ride: () => vehicles.tryMount(),
       pause: () => this.pause(),
-      state: () => ({ mokas: powerUps.mokaCount, nonnaReady: nonna.ready, canRide: vehicles.canMount }),
+      state: () => ({ mokas: powerUps.mokaCount, nonnaReady: nonna.ready, rideAt: vehicles.mountSpot }),
     });
   }
 

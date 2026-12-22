@@ -109,6 +109,12 @@ export class Vehicles {
     return !this.ride && !this.game.isOver && !!this.nearby();
   }
 
+  /** Where the touch screen's RIDE button floats: just above the vehicle Luigi can get on. */
+  get mountSpot(): { x: number; y: number } | undefined {
+    const v = this.canMount ? this.nearby() : undefined;
+    return v && { x: v.x, y: v.y - VEHICLES[v.kind].hintY - 6 };
+  }
+
   /** RIDE button: get on the nearest vehicle. */
   tryMount(): void {
     const v = this.canMount ? this.nearby() : undefined;

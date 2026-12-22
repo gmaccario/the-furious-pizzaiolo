@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { isMuted, toggleMute } from '../audio';
 import { DEPTH, GAME_HEIGHT, GAME_WIDTH } from '../config';
-import { isTouch } from '../touch';
+import { canFullscreen, isFullscreen, isTouch, toggleFullscreen } from '../touch';
 
 /** What the touch screen says this frame (read by the Player). */
 export interface TouchInput {
@@ -20,8 +20,8 @@ export interface TouchActions {
   nonna(): void;
   ride(): void;
   pause(): void;
-  /** For the buttons' looks: what's available right now. */
-  state(): { mokas: number; nonnaReady: boolean; canRide: boolean };
+  /** For the buttons' looks: what's available right now; where the RIDE button floats, if Luigi can get on. */
+  state(): { mokas: number; nonnaReady: boolean; rideAt?: { x: number; y: number } };
 }
 
 const STICK_R = 56;
@@ -65,7 +65,9 @@ export class TouchControls implements TouchInput {
   private mokaCount!: Phaser.GameObjects.Text;
   private nonna!: Button;
   private ride!: Button;
+  private rideLabel!: Phaser.GameObjects.Text;
   private speaker!: Phaser.GameObjects.Graphics;
+  private fullscreenIcon?: Phaser.GameObjects.Graphics;
 
   constructor(private readonly scene: Phaser.Scene) {
     this.left = this.stick(130, GAME_HEIGHT - 120);
@@ -93,8 +95,11 @@ export class TouchControls implements TouchInput {
     this.nonna = this.button(GAME_WIDTH - 70, GAME_HEIGHT - 95, 32, () => actions.nonna());
     this.addParts(this.nonna, icon('nonna-0', this.nonna, 0.9));
 
-    this.ride = this.button(GAME_WIDTH - 150, GAME_HEIGHT - 260, 30, () => actions.ride());
-    this.addParts(this.ride, this.text(this.ride.x, this.ride.y, 'RIDE', 12));
+    // RIDE floats right above the scooter or car Luigi is next to (see update); tap it or the vehicle
+    this.ride = this.button(0, 0, 32, () => actions.ride());
+    this.ride.ring.setFillStyle(0x2a9d8f, 0.85);
+    this.rideLabel = this.text(0, 0, 'RIDE', 12);
+    this.addParts(this.ride, this.rideLabel);
     s.tweens.add({ targets: this.ride.ring, scale: 1.12, duration: 350, yoyo: true, repeat: -1 });
 
     const pause = this.button(GAME_WIDTH - 34, 62, 22, () => actions.pause());
@@ -109,17 +114,35 @@ export class TouchControls implements TouchInput {
     this.speaker = s.add.graphics();
     this.addParts(sound, this.speaker);
     this.drawSpeaker(sound);
+
+    // Full screen, where the browser allows it (not on iPhones; inside a page that allows it)
+    if (canFullscreen()) {
+      const full = this.button(GAME_WIDTH - 138, 62, 22, () => toggleFullscreen());
+      this.fullscreenIcon = s.add.graphics();
+      this.addParts(full, this.fullscreenIcon);
+      this.drawFullscreen(full);
+      const redraw = () => this.drawFullscreen(full);
+      document.addEventListener('fullscreenchange', redraw);
+      s.events.once('shutdown', () => document.removeEventListener('fullscreenchange', redraw));
+    }
     this.setActive(this.active);
   }
 
   /** Each frame: dim what can't be used now, show RIDE only next to a vehicle. */
   update(): void {
     if (!this.active || !this.actions) return;
-    const { mokas, nonnaReady, canRide } = this.actions.state();
+    const { mokas, nonnaReady, rideAt } = this.actions.state();
     this.setAlpha(this.moka, mokas > 0 ? 1 : 0.35);
     this.mokaCount.setText(mokas > 0 ? String(mokas) : '');
     this.setAlpha(this.nonna, nonnaReady ? 1 : 0.35);
-    for (const o of [this.ride.ring, ...this.ride.parts]) (o as unknown as Phaser.GameObjects.Components.Visible).setVisible(canRide);
+    for (const o of [this.ride.ring, ...this.ride.parts]) (o as unknown as Phaser.GameObjects.Components.Visible).setVisible(!!rideAt);
+    if (rideAt) {
+      const y = Math.max(rideAt.y, 110); // not under the HUD
+      this.ride.x = rideAt.x;
+      this.ride.y = y;
+      this.ride.ring.setPosition(rideAt.x, y);
+      this.rideLabel.setPosition(rideAt.x, y);
+    }
   }
 
   // ---------- Fingers ----------
@@ -127,7 +150,7 @@ export class TouchControls implements TouchInput {
   private down(p: Phaser.Input.Pointer): void {
     if (!p.wasTouch) return;
     if (!this.active) this.setActive(true); // a touch on a desktop: show the controls from now on
-    const b = this.buttons.find((b) => this.visible(b) && Phaser.Math.Distance.Between(p.x, p.y, b.x, b.y) <= b.r + 8);
+    const b = this.buttons.find((b) => this.visible(b) && this.hits(b, p));
     if (b) {
       this.scene.tweens.add({ targets: b.ring, scale: 0.85, duration: 60, yoyo: true });
       b.onTap();
@@ -217,6 +240,23 @@ export class TouchControls implements TouchInput {
 
   private setAlpha(b: Button, a: number): void {
     for (const o of [b.ring, ...b.parts]) (o as unknown as Phaser.GameObjects.Components.Alpha).setAlpha(a);
+  }
+
+  /** A finger on the button (a little bigger than it looks). RIDE also takes a tap on the vehicle under it. */
+  private hits(b: Button, p: Phaser.Input.Pointer): boolean {
+    if (Phaser.Math.Distance.Between(p.x, p.y, b.x, b.y) <= b.r + 10) return true;
+    return b === this.ride && Math.abs(p.x - b.x) < 50 && p.y > b.y && p.y < b.y + 80;
+  }
+
+  private drawFullscreen(b: Button): void {
+    const g = this.fullscreenIcon!.clear().lineStyle(3, 0xffffff, 0.9);
+    const k = isFullscreen() ? -1 : 1; // corners pointing out (go full screen) or in (leave it)
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const cx = b.x + sx * (k > 0 ? 8 : 3);
+      const cy = b.y + sy * (k > 0 ? 8 : 3);
+      g.lineBetween(cx, cy, cx - sx * k * 5, cy);
+      g.lineBetween(cx, cy, cx, cy - sy * k * 5);
+    }
   }
 
   private visible(b: Button): boolean {

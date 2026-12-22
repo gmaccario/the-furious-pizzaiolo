@@ -111,12 +111,15 @@ The build uses relative paths, so `dist/` runs from any folder or host.
 | Use a moka (area bomb) | Right-click or M | M | Moka button |
 | Nonna special (when the meter is full) | N | N | Nonna button |
 | Pause | Esc / P | Esc / P | Pause button (top right) |
-| Ride a scooter / auto blu (next to it) | Space ×2 | Space ×2 | RIDE button (shows next to one) |
+| Ride a scooter / auto blu (next to it) | Space ×2 | Space ×2 | RIDE button (floats over the vehicle: tap it, or the vehicle) |
 | Mute | V | V | Speaker button (top right) |
+| Full screen | (browser) | (browser) | Full screen button (top right; not on iPhones) |
 | Language (menu) | L | L | Tap the language line |
 
-On a phone, play it sideways (the game asks you to turn the phone) and, where the browser allows
-it, it goes full screen on the first touch.
+On a phone, play it sideways (the game asks you to turn the phone). On its own page it goes full
+screen on the first touch, where the browser allows it; inside another page (itch.io) it leaves
+that to the page's own button, and to the full screen button at the top right. iPhones don't let
+web pages go full screen: on itch.io, *Mobile friendly* opens the game filling the window instead.
 
 ## How the code is organised
 
@@ -158,7 +161,7 @@ src/
   main.ts               Phaser game config, scene list
   config.ts             All gameplay numbers: Luigi, pizzas, enemies, waves, boss, power-ups, vehicles
   urlOptions.ts         Reads ?level= ?boss= ?lang= from the address
-  touch.ts              Is it a touch screen? Full screen on the first touch
+  touch.ts              Is it a touch screen? Full screen (first touch on its own page; the button)
   i18n.ts               t('key', { vars }) translation helper
   locales/en.json       English text
   locales/it.json       Italian text
