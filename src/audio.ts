@@ -317,6 +317,16 @@ export const sfx = {
     noise({ dur: 0.7, vol: 0.13, type: 'lowpass', freq: 3000, to: 300 });
     tone({ type: 'sine', freq: 500, to: 180, dur: 0.25, vol: 0.06, at: 0.3 });
   },
+  /** Pizza on a boat: a wooden thunk. */
+  boatHit(): void {
+    tone({ type: 'triangle', freq: 180, to: 110, dur: 0.1, vol: 0.14 });
+    noise({ dur: 0.08, vol: 0.08, type: 'lowpass', freq: 900 });
+  },
+  /** A boat goes down: glug, glug, glug. */
+  sink(): void {
+    for (let i = 0; i < 4; i++) tone({ type: 'sine', freq: 320 - i * 40, to: 120 - i * 15, dur: 0.12, vol: 0.12, at: 0.15 + i * 0.2 });
+    noise({ dur: 0.9, vol: 0.1, type: 'lowpass', freq: 1800, to: 250 });
+  },
   /** Slipper slap. */
   slap(): void {
     noise({ dur: 0.06, vol: 0.25, type: 'highpass', freq: 1500 });

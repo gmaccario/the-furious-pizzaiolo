@@ -287,6 +287,13 @@ with a green spire, red-brown brick paving, the GODVERDOMME inlay (the Dutch "go
   Luigi kicks up dust leaning into it), with it a bit faster (×1.15), across it unchanged: Luigi,
   the racists and the fatbikes alike. Calm between waves and for the boss. Tuning: the level's
   `wind` (`strength`, `against`, `along`).
+- **Boats ✅** on the canal, one lane each way, every 7–12 s (2 at most), passing under the
+  bridges: a **rowboat** (one racist in a balaclava; 1 hit), a **motor sloop** (two racists who
+  shout insults at Luigi; 3 hits) and the **tour boat** under its glass roof, full of tourists
+  (6 hits). Pizzas thunk into them (they also block shots across the canal); enough hits and
+  GLUG GLUG, it tilts and sinks. A racists' boat scores (20 / 50, × the combo; Nonna's meter) and
+  its crew flies off as pigeons. The tour boat gives nothing: the tourists ("OH NEE!") swim to
+  the quay in orange life rings. Tuning: `BOATS`.
 - **Krul urinals ✅** (2, where the manholes were): the green cast-iron curl screens. Walk into
   the way in and Luigi hides inside (hat over the rim, trousers and shoes in the gap below, an
   innocent whistle). Nobody can see or hurt him; the racists lose him ("?") and search the

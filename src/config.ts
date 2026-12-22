@@ -255,6 +255,23 @@ export const HIDEOUT = {
   wanderMs: 1400, // the racists pick a new spot to search this often
 };
 
+/**
+ * Amsterdam's boats: they sail along the canal (under the bridges) and sink when hit enough.
+ * Small: a rowboat, one racist. Medium: a motor sloop, two racists who shout insults at Luigi.
+ * Big: a tour boat full of tourists: it sinks too, but gives nothing (they swim to the quay).
+ */
+export const BOATS = {
+  firstMs: 5000,
+  everyMs: [7000, 12000] as [number, number],
+  maxAtOnce: 2,
+  sinkMs: 1400,
+  kinds: {
+    small: { weight: 0.45, hp: 1, speed: [60, 80] as [number, number], score: 20 },
+    medium: { weight: 0.35, hp: 3, speed: [75, 95] as [number, number], score: 50, shoutEveryMs: [2500, 4000] as [number, number] },
+    big: { weight: 0.2, hp: 6, speed: [40, 50] as [number, number], score: 0 },
+  },
+};
+
 /** Two quick Space presses next to a vehicle = get on. */
 export const DOUBLE_TAP_MS = 350;
 

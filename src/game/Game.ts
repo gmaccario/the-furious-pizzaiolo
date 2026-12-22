@@ -3,6 +3,7 @@ import { music, sfx } from '../audio';
 import { ENEMY_KINDS, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { popText } from '../fx';
 import type { LevelDef } from '../levels';
+import { Boats } from './Boats';
 import { BossFight } from './BossFight';
 import { City, STREET_TOP } from './City';
 import { Combo } from './Combo';
@@ -44,6 +45,7 @@ export class Game implements GameContext {
   readonly player: Player;
   readonly touch: TouchControls;
   readonly hideouts: Hideouts;
+  readonly boats: Boats;
   readonly vehicles: Vehicles;
   readonly powerUps: PowerUps;
   readonly combo: Combo;
@@ -80,6 +82,7 @@ export class Game implements GameContext {
     this.waves = new Waves(this);
     this.bossFight = new BossFight(this);
     this.heart = new HeartPickup(this);
+    this.boats = new Boats(this);
     this.shadows = new Shadows(this);
     this.fog = new Fog(this);
     this.wind = new Wind(this);
@@ -107,6 +110,7 @@ export class Game implements GameContext {
     this.touch.update();
     this.player.update(time);
     this.hideouts.update(time);
+    this.boats.update(time);
     this.vehicles.update(time);
     this.crossing.update();
     this.enemies.update(time);

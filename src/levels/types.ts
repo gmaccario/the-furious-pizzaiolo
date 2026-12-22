@@ -158,6 +158,8 @@ export interface LevelDef {
   /** Fog that hides the square except around Luigi (Milan's nebbia). */
   fog?: FogDef;
   canal?: CanalDef;
+  /** Boats sail along the canal and sink when hit (see BOATS). Needs a canal. */
+  boats?: boolean;
   wind?: WindDef;
   /** Extra places racists come into the square from, besides the screen edges (Milan's metro). */
   entrances?: Entrances;

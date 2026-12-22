@@ -14,6 +14,12 @@ import {
   generateUrinal,
   URINAL_H,
   URINAL_W,
+  BOAT_SIZE,
+  generateBoat,
+  generateSwimmer,
+  SWIMMER_H,
+  SWIMMER_W,
+  type BoatKind,
 } from './city/amsterdam';
 import {
   BLOOD_H,
@@ -249,7 +255,7 @@ function registerCities(scene: Phaser.Scene): void {
   }
 }
 
-/** Amsterdam: the fatbike thugs and their fireworks, rush-hour cyclists, the windmill, the krul urinals. */
+/** Amsterdam: the fatbike thugs and their fireworks, rush-hour cyclists, the windmill, the krul urinals, the boats. */
 function registerAmsterdam(scene: Phaser.Scene): void {
   for (let f = 0; f < FATBIKE_FRAMES; f++) bufferTexture(scene, `fatbike-${f}`, generateFatbike(f), FATBIKE_W, FATBIKE_H);
   bufferTexture(scene, 'fatbike-empty', generateFatbike(0, false), FATBIKE_W, FATBIKE_H);
@@ -259,6 +265,11 @@ function registerAmsterdam(scene: Phaser.Scene): void {
   for (let f = 0; f < WINDMILL_FRAMES; f++) colourAndGrey(scene, `windmill-${f}`, generateWindmill(f), WINDMILL_W, WINDMILL_H);
   colourAndGrey(scene, 'urinal', generateUrinal(false), URINAL_W, URINAL_H);
   colourAndGrey(scene, 'urinal-busy', generateUrinal(true), URINAL_W, URINAL_H);
+  for (const kind of ['small', 'medium', 'big'] as BoatKind[]) {
+    const { w, h } = BOAT_SIZE[kind];
+    colourAndGrey(scene, `boat-${kind}`, generateBoat(kind), w, h);
+  }
+  for (let i = 0; i < 3; i++) bufferTexture(scene, `swimmer-${i}`, generateSwimmer(i), SWIMMER_W, SWIMMER_H);
 }
 
 /** Amsterdam's boss: every expression × frame ('devil-shout-1', ...), wing pieces, fireball, blood stains. */

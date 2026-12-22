@@ -536,3 +536,129 @@ export function generateUrinal(occupied: boolean): Uint8ClampedArray {
   cv.outline();
   return cv.px;
 }
+
+// ---------- Boats on the canal (side view, heading right; flip the image to go left) ----------
+
+export type BoatKind = 'small' | 'medium' | 'big';
+
+export const BOAT_SIZE: Record<BoatKind, { w: number; h: number }> = {
+  small: { w: 30, h: 17 },
+  medium: { w: 46, h: 19 },
+  big: { w: 92, h: 24 },
+};
+
+const BOAT = {
+  wood: hex('#8a5a34'),
+  woodLight: hex('#b07a48'),
+  woodDark: hex('#5e3a20'),
+  white: hex('#eef1f3'),
+  blue: hex('#24406e'),
+  blueLight: hex('#3a63a3'),
+  glass: hex('#a9d6e5'),
+  glassDark: hex('#6fa8bd'),
+  skin: ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac'].map(hex),
+  hair: ['#2b1d14', '#e8c872', '#a0522d', '#d9d9d9', '#1b1b1f', '#c0392b'].map(hex),
+  black: hex('#1b1b1f'),
+  shirt: hex('#2b2b2e'),
+  hood: hex('#6c7480'),
+  orange: hex('#ff7b00'),
+};
+
+/** A hull: flat deck line at `deck`, bow rising to the right, rounded stern, down to the waterline. */
+function hull(cv: ReturnType<typeof canvas>, w: number, deck: number, water: number, colour: RGB, light: RGB, dark: RGB): void {
+  for (let y = deck; y <= water; y++) {
+    const t = (y - deck) / Math.max(1, water - deck);
+    const left = Math.round(1 + t * 3); // rounded stern
+    const right = Math.round(w - 2 - t * t * 8); // the bow sweeps back under the water
+    for (let x = left; x <= right; x++) cv.set(x, y, y === deck ? light : y >= water - 1 ? dark : colour);
+  }
+  cv.rect(w - 4, deck - 2, 2, 2, light); // the bow rising a little
+}
+
+/** A seated passenger's head and shoulders, centred on x, the shoulders' top at y. */
+function sitter(cv: ReturnType<typeof canvas>, x: number, y: number, look: 'balaclava' | 'blackshirt' | 'hoodie' | number): void {
+  if (typeof look === 'number') {
+    // a tourist: skin and hair from the look number, sometimes a cap
+    const skin = BOAT.skin[look % BOAT.skin.length];
+    const hair = BOAT.hair[(look * 3 + 1) % BOAT.hair.length];
+    cv.rect(x - 2, y, 5, 3, hex(['#e63946', '#2a9d8f', '#ffd166', '#8338ec', '#f4a261'][look % 5])); // T-shirt
+    cv.rect(x - 1, y - 4, 3, 4, skin);
+    cv.rect(x - 1, y - 5, 3, 1, hair);
+    if (look % 4 === 1) cv.rect(x - 2, y - 5, 5, 1, hex('#f1faee')); // sun hat
+    return;
+  }
+  const torso = look === 'hoodie' ? BOAT.hood : BOAT.shirt;
+  cv.rect(x - 3, y, 7, 4, torso);
+  if (look === 'balaclava') {
+    cv.rect(x - 2, y - 5, 5, 5, BOAT.black);
+    cv.rect(x - 1, y - 3, 3, 1, BOAT.skin[0]); // the eye slit
+    cv.rect(x - 3, y + 1, 7, 1, BOAT.white); // the black-and-white jacket
+  } else if (look === 'hoodie') {
+    cv.rect(x - 2, y - 5, 5, 5, BOAT.hood);
+    cv.rect(x - 1, y - 4, 3, 3, BOAT.skin[1]);
+  } else {
+    cv.rect(x - 2, y - 5, 5, 5, BOAT.skin[4]); // shaved head
+    cv.rect(x - 2, y - 5, 5, 1, shade(BOAT.skin[4], 0.85));
+  }
+}
+
+/**
+ * Small: a wooden rowboat, one racist (balaclava) at the oars. Medium: a white motor sloop, two
+ * racists. Big: a canal tour boat, long and low, a glass roof, full of tourists, the skipper at
+ * the back.
+ */
+export function generateBoat(kind: BoatKind): Uint8ClampedArray {
+  const { w, h } = BOAT_SIZE[kind];
+  const cv = canvas(w, h);
+  const water = h - 1;
+  if (kind === 'small') {
+    sitter(cv, 14, 7, 'balaclava');
+    hull(cv, w, 10, water, BOAT.wood, BOAT.woodLight, BOAT.woodDark);
+    for (let x = 4; x < w - 6; x += 5) cv.set(x, 12, BOAT.woodDark); // planks
+    // the oars, out over each side, dipping into the water
+    for (let i = 0; i < 8; i++) cv.set(17 + i, 9 + Math.floor(i * 0.8), shade(BOAT.woodLight, 1.15));
+    for (let i = 0; i < 8; i++) cv.set(11 - i, 9 + Math.floor(i * 0.8), shade(BOAT.woodLight, 1.15));
+    cv.rect(23, 15, 3, 1, BOAT.woodLight); // the blades
+    cv.rect(3, 15, 3, 1, BOAT.woodLight);
+  } else if (kind === 'medium') {
+    sitter(cv, 15, 8, 'blackshirt');
+    sitter(cv, 26, 8, 'hoodie');
+    cv.rect(34, 6, 6, 4, BOAT.glass); // little windscreen
+    hull(cv, w, 11, water, BOAT.white, BOAT.white, BOAT.blue);
+    cv.rect(3, 13, w - 10, 1, BOAT.blueLight); // the stripe
+    cv.rect(0, 9, 3, 8, BOAT.black); // the outboard motor at the stern
+    cv.rect(1, 8, 2, 1, BOAT.orange);
+  } else {
+    // Glass-roofed cabin along most of the boat, tourists at every window
+    const top = 5;
+    const deck = 15;
+    cv.rect(8, top, w - 22, deck - top, BOAT.glassDark);
+    cv.rect(8, top, w - 22, 2, BOAT.glass); // the curved glass roof catching the light
+    for (let i = 0; i < 9; i++) sitter(cv, 13 + i * 7, deck - 3, i);
+    for (let x = 8; x <= w - 14; x += 7) cv.rect(x, top, 1, deck - top, BOAT.white); // window frames
+    cv.rect(w - 14, top + 2, 6, deck - top - 2, BOAT.glass); // the front window
+    cv.rect(2, deck - 6, 6, 6, BOAT.white); // the skipper's spot at the back
+    cv.rect(3, deck - 10, 3, 4, BOAT.skin[2]);
+    cv.rect(2, deck - 11, 5, 2, BOAT.blue); // his cap
+    hull(cv, w, deck, water, BOAT.blue, BOAT.blueLight, shade(BOAT.blue, 0.7));
+    cv.rect(4, deck + 2, w - 14, 1, BOAT.white); // white band along the hull
+    for (let x = 12; x < w - 16; x += 14) cv.ellipse(x, deck + 5, 1.5, 1.5, BOAT.orange); // life rings
+  }
+  cv.outline();
+  return cv.px;
+}
+
+export const SWIMMER_W = 10;
+export const SWIMMER_H = 9;
+
+/** A tourist from the sunk tour boat, swimming in an orange-and-white life ring. */
+export function generateSwimmer(look: number): Uint8ClampedArray {
+  const cv = canvas(SWIMMER_W, SWIMMER_H);
+  cv.ellipse(4.5, 6, 4.5, 2.2, (x) => (Math.floor(x / 2) % 2 ? BOAT.white : BOAT.orange));
+  cv.ellipse(4.5, 6, 2, 0.8, hex('#2f585c'));
+  cv.rect(3, 1, 3, 4, BOAT.skin[look % BOAT.skin.length]);
+  cv.rect(3, 0, 3, 1, BOAT.hair[(look * 3 + 1) % BOAT.hair.length]);
+  cv.rect(1, 2, 1, 2, BOAT.skin[look % BOAT.skin.length]); // waving arm
+  cv.outline();
+  return cv.px;
+}

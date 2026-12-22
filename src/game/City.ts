@@ -52,11 +52,13 @@ export class City {
   readonly propBounds: Phaser.Geom.Rectangle[] = [];
   private colourLayers: Phaser.GameObjects.Image[] = [];
   private readonly canal?: CanalDef;
+  private readonly backgroundKey: string;
 
   constructor(
     private readonly scene: Phaser.Scene,
     level: LevelDef,
   ) {
+    this.backgroundKey = level.background;
     scene.add.image(0, 0, `${level.background}-grey`).setOrigin(0);
     this.colourLayers.push(scene.add.image(0, 0, level.background).setOrigin(0).setAlpha(START_COLOUR));
     this.obstacles = scene.physics.add.staticGroup();
@@ -119,6 +121,18 @@ export class City {
     this.shadows.push(shadow);
     const zones = solids.map((box) => this.addSolid(x, y, box));
     return { grey, colour, zones, shadow };
+  }
+
+  /**
+   * A piece of the background drawn again on top, at `depth`: things passing "under" it (boats
+   * under the bridges) disappear behind it. `rect` is in screen px.
+   */
+  addOverlay(rect: Phaser.Geom.Rectangle, depth: number): void {
+    const key = this.backgroundKey;
+    const grey = this.scene.add.image(0, 0, `${key}-grey`).setOrigin(0).setDepth(depth);
+    const colour = this.scene.add.image(0, 0, key).setOrigin(0).setDepth(depth).setAlpha(this.colourAlpha);
+    for (const img of [grey, colour]) img.setCrop(rect.x, rect.y, rect.width, rect.height);
+    this.colourLayers.push(colour);
   }
 
   removeProp(prop: Prop): void {

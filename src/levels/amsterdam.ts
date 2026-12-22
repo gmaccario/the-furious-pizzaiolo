@@ -29,6 +29,8 @@ export const AMSTERDAM: LevelDef = {
     bottom: (CANAL.bottom - 2) * ART_SCALE,
     bridges: BRIDGES.map((b) => ({ x: b.x * ART_SCALE, w: (b.w - 6) * ART_SCALE })), // between the railings
   },
+  // Rowboats, motor sloops and the tour boat sail along it, under the bridges
+  boats: true,
   // Rush hour on the red bike lane: a pack of cyclists, fast, bells ringing
   crossing: {
     convoy: rushHour,
