@@ -5,6 +5,7 @@ import type { City } from './City';
 import type { Combo } from './Combo';
 import type { Crossing } from './Crossing';
 import type { Enemies } from './enemies/Enemies';
+import type { Fireworks } from './Fireworks';
 import type { Fog } from './Fog';
 import type { HeartPickup } from './HeartPickup';
 import type { Hud } from './Hud';
@@ -13,6 +14,7 @@ import type { Player } from './Player';
 import type { PowerUps } from './PowerUps';
 import type { Vehicles } from './Vehicles';
 import type { Waves } from './Waves';
+import type { Wind } from './Wind';
 
 /** Physics sprite / image with a dynamic body (characters, projectiles). */
 export type Body = Phaser.Types.Physics.Arcade.SpriteWithDynamicBody;
@@ -28,7 +30,9 @@ export type KillSource = 'pizza' | 'moka' | 'nonna' | 'traffic' | 'canal';
  * Systems:
  *   city        background, props, solid obstacles, colour coming back
  *   player      Luigi: moving, aiming, throwing, lives
- *   crossing    traffic racing along the bottom lane (motorcade, tram)
+ *   crossing    traffic racing along the bottom lane (motorcade, tram, cyclists)
+ *   fog, wind   Milan's nebbia, Amsterdam's gusts
+ *   fireworks   the fatbike thugs' rockets and bangers
  *   vehicles    scooters and the auto blu
  *   enemies     racists: spawning, behaviours, insults
  *   waves       wave order, then the boss
@@ -43,6 +47,8 @@ export interface GameContext {
   readonly city: City;
   readonly crossing: Crossing;
   readonly fog: Fog;
+  readonly wind: Wind;
+  readonly fireworks: Fireworks;
   readonly player: Player;
   readonly vehicles: Vehicles;
   readonly enemies: Enemies;

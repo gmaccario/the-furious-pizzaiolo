@@ -1,4 +1,5 @@
-import { hex, mix, shade, type FillRect, type RGB, type SetPixel } from '../pixels.ts';
+import { line, wheel } from '../fatbike.ts';
+import { canvas, hex, mix, shade, type FillRect, type RGB, type SetPixel } from '../pixels.ts';
 import { CROSSING_LANE, PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, STONE, type CityArt, type PiazzaPainter } from './piazza.ts';
 
 /**
@@ -336,4 +337,129 @@ function drawCanalHouse(
   rect(dx - 1, bottom - 1, 6, 1, STONE.travertineDark);
   rect(dx + 6, bottom - 7, w - 10, 5, trim);
   rect(dx + 7, bottom - 6, w - 12, 3, rand() < 0.4 ? A.glassLit : A.glass);
+}
+
+// ---------------------------------------------------------------- Cyclists (rush hour)
+
+export const CYCLIST_W = 34;
+export const CYCLIST_H = 34;
+export const CYCLIST_VARIANTS = 4;
+
+/** Who rides by: coat colour, hair colour, and whether it's a cargo bike (bakfiets). */
+const RIDERS = [
+  { coat: '#2d4a7a', hair: '#e9c46a', bakfiets: false, bike: '#1b1b1f' },
+  { coat: '#d62828', hair: '#5a3a22', bakfiets: false, bike: '#2f4a3a' },
+  { coat: '#f4a261', hair: '#1b1b1f', bakfiets: false, bike: '#5c6b78' },
+  { coat: '#2a9d8f', hair: '#c9772e', bakfiets: true, bike: '#1b1b1f' },
+];
+
+/** An Amsterdammer on an upright omafiets (or a bakfiets with a box of flowers), side view. */
+export function generateCyclist(variant: number): Uint8ClampedArray {
+  const r = RIDERS[variant % RIDERS.length];
+  const cv = canvas(CYCLIST_W, CYCLIST_H);
+  const bike = hex(r.bike);
+  const coat = hex(r.coat);
+  const rear = { x: 7, y: 28 };
+  const front = r.bakfiets ? { x: 29, y: 30 } : { x: 25, y: 28 };
+  wheel(cv, rear.x, rear.y, 5.5, 1.5, 0);
+  wheel(cv, front.x, front.y, r.bakfiets ? 3.5 : 5.5, 1.5, 0);
+  // Upright frame, chain guard, rear carrier
+  line(cv, rear.x, rear.y, 14, 27, bike, 1);
+  line(cv, 14, 27, 11, 17, bike, 1);
+  line(cv, rear.x, rear.y, 11, 17, bike, 1);
+  line(cv, 14, 27, 20, 16, bike, 1);
+  line(cv, 20, 16, r.bakfiets ? 22 : front.x, r.bakfiets ? 27 : front.y, bike, 1);
+  line(cv, 19, 12, 20, 16, bike, 1); // stem
+  line(cv, 17, 12, 20, 12, bike, 1); // swept-back handlebar
+  cv.rect(3, 20, 8, 1, bike); // carrier
+  cv.rect(9, 16, 4, 1, hex('#5a3a22')); // saddle
+  if (r.bakfiets) {
+    cv.rect(20, 20, 13, 8, hex('#b07a45')); // the wooden box
+    cv.rect(20, 20, 13, 1, hex('#d19a62'));
+    for (const [fx, fc] of [[22, '#e63946'], [25, '#ffd166'], [28, '#e63946'], [31, '#f1ede4']] as const) {
+      cv.rect(fx, 17, 2, 3, hex('#3f6b3a'));
+      cv.set(fx, 16, hex(fc)); // tulips!
+      cv.set(fx + 1, 16, hex(fc));
+    }
+  }
+  // Rider sitting up straight: legs, long coat, arm to the handlebar
+  line(cv, 11, 16, 15, 20, hex('#3a3c44'), 2);
+  line(cv, 15, 20, 15, 26, hex('#3a3c44'), 2);
+  cv.rect(14, 26, 3, 1, hex('#5a3a22'));
+  cv.rect(9, 6, 5, 11, coat);
+  cv.rect(9, 6, 1, 11, shade(coat, 1.15));
+  line(cv, 13, 8, 17, 12, coat, 2);
+  cv.set(18, 12, hex('#f2c29b'));
+  // Head and hair
+  cv.ellipse(12, 3, 3, 3, hex('#f2c29b'));
+  cv.rect(9, 0, 5, 2, hex(r.hair));
+  cv.rect(9, 0, 2, 6, hex(r.hair));
+  cv.set(14, 3, hex('#1b1b1f'));
+  cv.outline();
+  return cv.px;
+}
+
+// ---------------------------------------------------------------- Windmill
+
+export const WINDMILL_W = 72;
+export const WINDMILL_H = 100;
+export const WINDMILL_FRAMES = 4;
+
+/**
+ * A smock mill in the middle of the square: tapered green wooden tower on a brick base, white
+ * windows, a stage all round, a thatched cap and four lattice sails (each frame turns them 22.5°).
+ */
+export function generateWindmill(frame: number): Uint8ClampedArray {
+  const cv = canvas(WINDMILL_W, WINDMILL_H);
+  const cx = WINDMILL_W / 2;
+  const base = WINDMILL_H - 1;
+  // Brick base
+  cv.rect(cx - 17, base - 12, 34, 12, hex('#8c4a36'));
+  for (let y = base - 12; y < base; y += 3) for (let x = cx - 17 + ((y / 3) % 2) * 3; x < cx + 17; x += 6) cv.set(x, y, hex('#5a2e22'));
+  cv.rect(cx - 4, base - 9, 8, 9, hex('#1f3d2e')); // door
+  cv.rect(cx - 4, base - 10, 8, 1, A.trim);
+  // Tapered tower: dark green planks, light from the left
+  const top = 34;
+  for (let y = top; y < base - 12; y++) {
+    const t = (y - top) / (base - 12 - top);
+    const hw = Math.round(9 + t * 7);
+    for (let x = cx - hw; x < cx + hw; x++) {
+      const k = (x - (cx - hw)) / (hw * 2);
+      let c = k < 0.3 ? hex('#4f7a5e') : k > 0.75 ? hex('#2a4636') : hex('#3b5e4a');
+      if ((x - cx + 20) % 4 === 0) c = shade(c, 0.85); // planks
+      cv.set(x, y, c);
+    }
+  }
+  for (const [wy, wx] of [[46, cx - 2], [62, cx - 6], [62, cx + 3]] as const) {
+    cv.rect(wx - 1, wy - 1, 5, 6, A.trim);
+    cv.rect(wx, wy, 3, 4, A.glass);
+  }
+  // The stage (gallery) with its railing
+  cv.rect(cx - 22, base - 26, 44, 2, hex('#6b4a2e'));
+  for (let x = cx - 22; x <= cx + 22; x += 4) cv.rect(x, base - 31, 1, 5, hex('#6b4a2e'));
+  cv.rect(cx - 22, base - 31, 44, 1, A.trim);
+  // Cap: thatched, rounded
+  cv.ellipse(cx, top, 12, 7, (x, y) => (y < top - 3 ? hex('#5a5048') : (x + y) % 3 === 0 ? hex('#3f3832') : hex('#4a423b')));
+  // Sails turning around the hub
+  const hub = { x: cx, y: top + 1 };
+  const angle0 = (frame / WINDMILL_FRAMES) * (Math.PI / 2);
+  for (let k = 0; k < 4; k++) {
+    const a = angle0 + (k * Math.PI) / 2;
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    const vx = -uy; // across the sail
+    const vy = ux;
+    line(cv, hub.x, hub.y, hub.x + ux * 33, hub.y + uy * 33, hex('#5a3a22'), 1); // the stock
+    for (let d = 6; d <= 33; d++) {
+      for (let w = 1; w <= 6; w++) {
+        const x = hub.x + ux * d + vx * w;
+        const y = hub.y + uy * d + vy * w;
+        const lattice = d % 4 === 0 || w === 6;
+        cv.set(x, y, lattice ? hex('#6b4a2e') : hex('#efe6d2'));
+      }
+    }
+  }
+  cv.ellipse(hub.x, hub.y, 2.5, 2.5, hex('#2b2b2e'));
+  cv.outline();
+  return cv.px;
 }

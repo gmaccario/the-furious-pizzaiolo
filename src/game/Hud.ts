@@ -26,7 +26,7 @@ export class Hud {
     private readonly scene: Phaser.Scene,
     levelName: TextKey,
   ) {
-    addText(scene, 12, 10, `${t('game.title')} — ${t(levelName)}`).setDepth(DEPTH.hud);
+    addText(scene, 12, 10, t(levelName)).setDepth(DEPTH.hud); // just the city: the game's name no longer fits beside the wave
     this.waveText = addText(scene, GAME_WIDTH / 2, 10, '').setOrigin(0.5, 0).setDepth(DEPTH.hud);
     this.scoreText = addText(scene, GAME_WIDTH - 12, 10, '').setOrigin(1, 0).setDepth(DEPTH.hud);
     for (let i = 0; i < PLAYER.lives; i++) {

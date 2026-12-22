@@ -232,6 +232,59 @@ export const sfx = {
     tone({ type: 'sawtooth', freq: 1100, to: 800, dur: 0.25, vol: 0.05, at: 0.35, filter: 2500, vibrato: { rate: 18, depth: 30 } });
     noise({ dur: 0.5, vol: 0.08, type: 'bandpass', freq: 800, to: 2500, q: 1 });
   },
+  /** Rush hour is coming: two quick bike bells. */
+  bikeBell(): void {
+    for (const at of [0, 0.16, 0.6, 0.76]) {
+      tone({ type: 'sine', freq: 2350, dur: 0.12, vol: 0.06, at });
+      tone({ type: 'sine', freq: 3120, dur: 0.1, vol: 0.03, at });
+    }
+  },
+  /** A pack of cyclists whooshing past, a last bell. */
+  bikesBy(): void {
+    noise({ dur: 1.1, vol: 0.08, type: 'bandpass', freq: 600, to: 1800, q: 0.8 });
+    tone({ type: 'sine', freq: 2350, dur: 0.1, vol: 0.04, at: 0.5 });
+  },
+  /** A rocket goes up: rising whistle. */
+  rocket(): void {
+    tone({ type: 'sine', freq: 900, to: 2600, dur: 0.7, vol: 0.04 });
+    noise({ dur: 0.7, vol: 0.04, type: 'highpass', freq: 3000 });
+  },
+  /** A banger's fuse fizzing. */
+  fuse(): void {
+    noise({ dur: 1, vol: 0.05, type: 'highpass', freq: 5000 });
+  },
+  /** Firework bang. */
+  boom(): void {
+    noise({ dur: 0.5, vol: 0.3, type: 'lowpass', freq: 1800, to: 120 });
+    tone({ type: 'sine', freq: 110, to: 40, dur: 0.3, vol: 0.2 });
+    noise({ dur: 0.4, vol: 0.05, type: 'highpass', freq: 5000, at: 0.08 }); // crackle
+  },
+  /** A fatbike thug crashes off his bike. */
+  bikeCrash(): void {
+    noise({ dur: 0.25, vol: 0.2, type: 'bandpass', freq: 1200, q: 1 });
+    tone({ type: 'square', freq: 160, to: 60, dur: 0.18, vol: 0.06, filter: 900 });
+  },
+  /** A gust of wind: a long airy whoosh. */
+  gust(): void {
+    noise({ dur: 1.6, vol: 0.09, type: 'bandpass', freq: 400, to: 1200, q: 0.7 });
+  },
+  /** The Polder Devil roars. */
+  devilRoar(): void {
+    tone({ type: 'sawtooth', freq: 120, to: 70, dur: 0.6, vol: 0.09, filter: 700, vibrato: { rate: 9, depth: 12 } });
+    noise({ dur: 0.6, vol: 0.06, type: 'lowpass', freq: 900 });
+  },
+  /** Fire bursting out of the ground (the fire line). */
+  fireWhoosh(): void {
+    noise({ dur: 0.7, vol: 0.16, type: 'lowpass', freq: 600, to: 2400 });
+  },
+  /** A wing tears. */
+  wingRip(): void {
+    noise({ dur: 0.18, vol: 0.15, type: 'bandpass', freq: 2200, to: 700, q: 2 });
+  },
+  /** A fireball goes out. */
+  fizzle(): void {
+    noise({ dur: 0.2, vol: 0.1, type: 'highpass', freq: 2500 });
+  },
   /** Someone falls into the canal: a plop and a burst of water. */
   splash(): void {
     tone({ type: 'sine', freq: 600, to: 140, dur: 0.12, vol: 0.14 });

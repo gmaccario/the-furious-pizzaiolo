@@ -7,6 +7,7 @@ import { BossFight } from './BossFight';
 import { City, STREET_TOP } from './City';
 import { Combo } from './Combo';
 import { Crossing } from './Crossing';
+import { Fireworks } from './Fireworks';
 import { Fog } from './Fog';
 import { Enemies } from './enemies/Enemies';
 import type { Body, GameContext, KillSource } from './GameContext';
@@ -18,6 +19,7 @@ import { PowerUps } from './PowerUps';
 import { Shadows } from './Shadows';
 import { Vehicles } from './Vehicles';
 import { Waves } from './Waves';
+import { Wind } from './Wind';
 
 export interface GameResult {
   won: boolean;
@@ -35,6 +37,8 @@ export class Game implements GameContext {
   readonly hud: Hud;
   readonly crossing: Crossing;
   readonly fog: Fog;
+  readonly wind: Wind;
+  readonly fireworks: Fireworks;
   readonly player: Player;
   readonly vehicles: Vehicles;
   readonly powerUps: PowerUps;
@@ -72,6 +76,8 @@ export class Game implements GameContext {
     this.heart = new HeartPickup(this);
     this.shadows = new Shadows(this);
     this.fog = new Fog(this);
+    this.wind = new Wind(this);
+    this.fireworks = new Fireworks(this);
     this.hud.setScore(this.score);
   }
 
@@ -99,6 +105,7 @@ export class Game implements GameContext {
     this.bossFight.update(time);
     this.shadows.draw();
     this.fog.update();
+    this.wind.update(time, this.scene.game.loop.delta);
   }
 
   hitStop(ms: number): void {

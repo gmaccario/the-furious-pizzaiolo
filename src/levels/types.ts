@@ -49,6 +49,17 @@ export interface CanalDef {
   bridges: { x: number; w: number }[];
 }
 
+/** Gusts that push everything that flies sideways (Amsterdam). */
+export interface WindDef {
+  /** First windy wave (calm between waves and for the boss). */
+  fromWave: number;
+  /** Time between gusts, random in this range (ms). */
+  everyMs: [number, number];
+  gustMs: number;
+  /** Sideways push on pizzas and insults (px/s²). */
+  strength: number;
+}
+
 /** Spots inside the square where racists appear (e.g. coming up the metro stairs). */
 export interface Entrances {
   points: { x: number; y: number }[];
@@ -86,6 +97,8 @@ export interface BossDef {
   exposed?: TextKey;
   /** Banner when a fresh set of armour comes back. */
   rearm: TextKey;
+  /** Who the boss calls in (default: the level's enemyMix). */
+  minions?: EnemyMix;
   /** What the boss shouts during volleys, picked at random. */
   shouts: TextKey[];
 }
@@ -129,6 +142,7 @@ export interface LevelDef {
   /** Fog that hides the square except around Luigi (Milan's nebbia). */
   fog?: FogDef;
   canal?: CanalDef;
+  wind?: WindDef;
   /** Extra places racists come into the square from, besides the screen edges (Milan's metro). */
   entrances?: Entrances;
   boss: BossDef;

@@ -1,8 +1,8 @@
 import type { EnemyKind, EnemyLook } from '../../config';
 import type { Body } from '../GameContext';
 
-/** What a charger (cop) is doing right now. Walkers and shouters stay in 'walk'. */
-export type EnemyMode = 'walk' | 'windup' | 'charge' | 'recover' | 'sprayWindup' | 'spray';
+/** What a charger (cop) is doing right now; 'ride': a fatbike thug still on his bike. Others stay in 'walk'. */
+export type EnemyMode = 'walk' | 'windup' | 'charge' | 'recover' | 'sprayWindup' | 'spray' | 'ride';
 
 /** Per-enemy AI state, stored on the sprite (pooled sprites get a fresh one on spawn). */
 export interface EnemyState {
@@ -19,7 +19,7 @@ export interface EnemyState {
   nextSpray: number;
   /** Which way it circles / sidesteps: 1 or -1. */
   strafe: number;
-  /** Locked direction of the current charge or spray (radians). */
+  /** Locked direction of the current charge or spray; a rider's heading (radians). */
   angle: number;
 }
 

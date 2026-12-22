@@ -54,11 +54,28 @@ export const ENEMY_KINDS = {
   tattoo: { hp: 1, score: 10, speedMul: 1.5, behavior: 'walker', looks: ['tattoo'] },
   // Camicie verdi (Milan): slow, takes 2 hits, comes in crowds
   greenshirt: { hp: 2, score: 15, speedMul: 0.65, behavior: 'walker', looks: ['greenshirt'] },
+  // Fatbike thugs (Amsterdam): ride fast in wide curves, throw fireworks. First hit: off the bike
+  fatbike: { hp: 2, score: 25, speedMul: 1, behavior: 'rider', looks: ['fatbike'] },
+  // The Polder Devil's imps: small, quick, only come with him
+  imp: { hp: 1, score: 10, speedMul: 1.35, behavior: 'walker', looks: ['imp'] },
 } as const;
 export type EnemyKind = keyof typeof ENEMY_KINDS;
 export type EnemyBehavior = (typeof ENEMY_KINDS)[EnemyKind]['behavior'];
 /** Sprite set names (one per look). */
-export type EnemyLook = (typeof ENEMY_KINDS)[EnemyKind]['looks'][number];
+export type EnemyLook = (typeof ENEMY_KINDS)[EnemyKind]['looks'][number] | 'balaclava'; // + the fatbike thug on foot
+
+/** Amsterdam's fatbike thugs. */
+export const FATBIKE = {
+  speed: 210, // riding
+  turnRate: 2.2, // rad/s: how sharply they can steer (wide curves)
+  circlePx: 170, // they circle Luigi at about this distance
+  footSpeedMul: 0.7, // knocked off the bike: walks, slower
+  fireEveryMs: [2200, 3600] as [number, number],
+  fireRange: 420,
+  rocket: { flightMs: 900, radius: 34 }, // aimed where Luigi is; red ring where it lands
+  banger: { fuseMs: 1100, radius: 40 }, // dropped behind the bike
+  shoutChance: 0.35, // racist line with each firework
+};
 
 /** A non-lethal pizza hit pushes the enemy back. */
 export const ENEMY_HIT = {
@@ -145,6 +162,14 @@ export const PIE_RAIN = {
   spreadPx: 150, // how far around Luigi the others land
 };
 
+/** The Polder Devil's ground attack: a line of fire across the square, through Luigi. */
+export const FIRE_LINE = {
+  count: [1, 2, 3], // lines per attack, per phase (a cross from phase 2)
+  warnMs: 1000, // the line glows on the ground first
+  burnMs: 650,
+  halfWidth: 20, // Luigi this close to the line gets burnt
+};
+
 /** The Court Jester's trick when his nose is exposed: copies of himself, shuffled. */
 export const JESTER_DECOYS = {
   copies: 2,
@@ -161,7 +186,7 @@ export const JESTER_DECOYS = {
  * racist around. Chili / garlic: for a few seconds Luigi throws them instead of pizzas, much faster.
  */
 export const POWERUPS = {
-  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08 } satisfies Record<EnemyKind, number>,
+  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08, fatbike: 0.12, imp: 0.04 } satisfies Record<EnemyKind, number>,
   weights: { moka: 0.3, chili: 0.35, garlic: 0.35 },
   lifetimeMs: 8000, // on the ground
   blinkMs: 3000,

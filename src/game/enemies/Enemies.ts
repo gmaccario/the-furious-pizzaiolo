@@ -6,7 +6,7 @@ import { animateCharacter, depthByY, flash } from '../animation';
 import { STREET_TOP } from '../City';
 import type { Body, GameContext, Projectile } from '../GameContext';
 import { activeMembers, isOffscreen, recycle, recycleAll, takeFrom } from '../pool';
-import { BEHAVIORS, crashIntoProp, fallIntoCanal } from './behaviors';
+import { BEHAVIORS, crashIntoProp, dismount, fallIntoCanal } from './behaviors';
 import { setState, stateOf } from './EnemyState';
 
 /** Speed range of newly spawned enemies (from the current wave). */
@@ -80,9 +80,9 @@ export class Enemies {
     return stateOf(enemy).kind;
   }
 
-  /** Spawns one enemy just outside a random edge, or at one of the level's entrances. */
-  spawn(kind: EnemyKind): void {
-    const { x, y, emerge } = this.entryPoint();
+  /** Spawns one enemy just outside a random edge, at one of the level's entrances, or at `at`. */
+  spawn(kind: EnemyKind, at?: { x: number; y: number }): void {
+    const { x, y, emerge } = at ? { ...at, emerge: true } : this.entryPoint();
     const enemy = takeFrom<Body>(this.group, x, y);
     if (!enemy) return;
     const now = this.game.scene.time.now;
@@ -102,13 +102,22 @@ export class Enemies {
       strafe: Math.random() < 0.5 ? 1 : -1,
       angle: 0,
     });
-    enemy.setTexture(`${look}-down-0`).clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
+    enemy.setTexture(def.behavior === 'rider' ? 'fatbike-0' : `${look}-down-0`).clearTint().setTintMode(Phaser.TintModes.MULTIPLY);
     enemy.setAlpha(1).setScale(1).setAngle(0);
     enemy.body.setSize(20, 30).setOffset(6, 8);
+    if (def.behavior === 'rider') {
+      // On the fatbike: side view, heading for the middle of the square
+      const s = stateOf(enemy);
+      s.mode = 'ride';
+      s.angle = Phaser.Math.Angle.Between(x, y, GAME_WIDTH / 2, (STREET_TOP + GAME_HEIGHT) / 2);
+      enemy.body.setSize(50, 30).setOffset(11, 28);
+    }
+    if (kind === 'imp') enemy.setScale(0.75); // the Devil's little helpers
     if (emerge) {
       // Coming out of a door or up the metro stairs: fade in instead of walking through walls
-      enemy.setAlpha(0).setScale(0.85);
-      this.game.scene.tweens.add({ targets: enemy, alpha: 1, scale: 1, duration: 350 });
+      const scale = enemy.scale;
+      enemy.setAlpha(0).setScale(scale * 0.85);
+      this.game.scene.tweens.add({ targets: enemy, alpha: 1, scale, duration: 350 });
     }
   }
 
@@ -134,6 +143,10 @@ export class Enemies {
     for (const e of this.active()) {
       const s = stateOf(e);
       if (time >= s.stunUntil) BEHAVIORS[ENEMY_KINDS[s.kind].behavior](this.game, e, s, time);
+      if (s.mode === 'ride') {
+        animateRider(e, s.angle, time);
+        continue;
+      }
       const v = e.body.velocity;
       const moving = v.lengthSq() > 1;
       const facing = moving ? v.angle() : Phaser.Math.Angle.Between(e.x, e.y, player.x, player.y);
@@ -208,6 +221,12 @@ export class Enemies {
 
     const s = stateOf(enemy);
     s.hp--;
+    if (s.hp > 0 && s.mode === 'ride') {
+      // Fatbike thug: knocked off the bike
+      flash(scene, enemy, 0xffffff, 90);
+      dismount(this.game, enemy, s);
+      return;
+    }
     if (s.hp > 0) {
       // Survived: flash white, get pushed back, keep coming
       flash(scene, enemy, 0xffffff, 90);
@@ -236,6 +255,15 @@ export class Enemies {
 }
 
 /** A point just outside a random edge of the screen (top: at the building doors). */
+/** A fatbike thug riding: side view, wheels turning, facing where he's heading. */
+function animateRider(e: Body, angle: number, time: number): void {
+  if (e.anims.isPlaying) e.anims.stop(); // a pooled sprite may still be walking
+  const key = `fatbike-${Math.floor(time / 90) % 2}`;
+  if (e.texture.key !== key) e.setTexture(key);
+  e.setFlipX(Math.cos(angle) < 0);
+  depthByY(e);
+}
+
 function randomEdgePoint(): { x: number; y: number } {
   const m = 30;
   switch (Phaser.Math.Between(0, 3)) {

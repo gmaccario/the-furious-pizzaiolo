@@ -415,12 +415,128 @@ const HORNED_HELMET: Record<Facing, string[]> = {
   ],
 };
 
+// Amsterdam's fatbike thug on foot, knocked off his bike: balaclava slid askew.
+const BALACLAVA_HEAD: Record<Facing, string[]> = {
+  down: [
+    '................',
+    '....KKKKKKKK....',
+    '...KEEEEEEEEK...',
+    '..KEEEEEEEEEEK..',
+    '..KEEEEEEEEEEK..',
+    '..KEEEPPPPPPPK..', // the eye slit slid sideways
+    '..KEEEPKPPPKPK..',
+    '..KEEEEEEEEEEK..',
+    '..KEEEEEPPPEEK..', // mouth hole off-centre
+    '...KEEEEEEEEK...',
+  ],
+  up: [
+    '................',
+    '....KKKKKKKK....',
+    '...KEEEEEEEEK...',
+    '..KEEEEEEEEEEK..',
+    '..KEEEEEEEEEEK..',
+    '..KEEEEEEEEEEK..',
+    '..KEEEEEEEEEEK..',
+    '..KeEEEEEEEEeK..',
+    '..KeeeEEEEeeeK..',
+    '...KEEEEEEEEK...',
+  ],
+  side: [
+    '................',
+    '.....KKKKKKK....',
+    '....KEEEEEEEK...',
+    '...KEEEEEEEEK...',
+    '...KEEEEEEEEK...',
+    '...KEEEEEPPPK...',
+    '...KEEEEEEPKPK..',
+    '...KEEEEEEEEK...',
+    '...KEEEEEEPPK...',
+    '....KEEEEEEK....',
+  ],
+};
+
+// The Polder Devil's imps (duiveltjes): small red devils with horns and a wicked grin.
+const IMP_HEAD: Record<Facing, string[]> = {
+  down: [
+    '.hk..........kh.',
+    '..hk.KKKKKK.kh..',
+    '...KKRRRRRRKK...',
+    '..KRRRRRRRRRRK..',
+    '..KRKKRRRRKKRK..',
+    '..KRCKRRRRKCRK..', // yellow eyes
+    '..KRRRRRRRRRRK..',
+    '..KRKWKWKWKWRK..', // grin
+    '...KRRKKKKRRK...',
+    '....KKRRRRKK....',
+  ],
+  up: [
+    '.hk..........kh.',
+    '..hk.KKKKKK.kh..',
+    '...KKRRRRRRKK...',
+    '..KRRRRRRRRRRK..',
+    '..KRRRRRRRRRRK..',
+    '..KRRRRRRRRRRK..',
+    '..KRRRRRRRRRRK..',
+    '..KrRRRRRRRRrK..',
+    '..KrrrRRRRrrrK..',
+    '...KRRRRRRRRK...',
+  ],
+  side: [
+    '.....kh.........',
+    '.....KhKKKKK....',
+    '....KRRRRRRRK...',
+    '...KRRRRRRRRK...',
+    '...KRRRRRKKRK...',
+    '...KRRRRRRKCRK..',
+    '...KRRRRRRRRK...',
+    '...KRRRRRKWWK...',
+    '....KrRRRRKK....',
+    '................',
+  ],
+};
+
+const IMP_TORSO: Record<Facing, string[]> = {
+  down: [
+    '...KKRRRRRRKK...',
+    '..KRRRRRRRRRRK..',
+    '..KRRrRRRRrRRK..',
+    '..KRRRrrrrRRRK..', // round belly
+    '..KRKKKKKKKKRK..',
+    '...KrrrrrrrrK...',
+    '...KrrrKKrrrK...',
+  ],
+  up: [
+    '...KKRRRRRRKK...',
+    '..KRRRRRRRRRRK..',
+    '..KRRRRRRRRRRK..',
+    '..KRRRRRRRRRRK..',
+    '..KRKKKKKKKKRK..',
+    '...KrrrrrrrrK...',
+    '...KrrrKKrrrK...',
+  ],
+  side: [
+    '....KRRRRRK.....',
+    '...KRRRRRRRKK...',
+    '...KRRRRRRKhK...', // little pitchfork
+    '...KRRRRRRRKhK..',
+    '...KKKKKKKKKKK..',
+    '....KrrrrrK.....',
+    '....KrrrrrK.....',
+  ],
+};
+
 export const HOODIE = outfit(HOODIE_TORSO);
 export const BLACKSHIRT = outfit(BLACKSHIRT_TORSO);
 export const TATTOO = outfit(TATTOO_TORSO);
 /** Camicie verdi: the black shirt's cut, in green, under a horned helmet. */
 /** Luigi's cugino: same pizzaiolo, blue bandana and neckerchief (story snapshots). */
 export const CUGINO = recolor(LUIGI, { R: 'U', r: 'Z' });
+
+/** Fatbike thug on foot: black-and-white jacket (no symbols), balaclava askew. */
+export const BALACLAVA = recolor(outfit(BLACKSHIRT_TORSO, BALACLAVA_HEAD), { N: 'X', n: 'W', l: 'W' });
+
+/** The Polder Devil's imps (shown smaller in the game). */
+export const IMP = outfit(IMP_TORSO, IMP_HEAD, enemyLegs('r', 'O'));
 
 export const GREENSHIRT = recolor(outfit(BLACKSHIRT_TORSO, HORNED_HELMET), { N: 'A', n: 'a' });
 /** Swap palette characters across every frame of a character. */

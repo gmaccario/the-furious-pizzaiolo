@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio';
-import { COP_CHARGE, COP_SPRAY, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, type EnemyBehavior } from '../../config';
+import { COP_CHARGE, COP_SPRAY, FATBIKE, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, type EnemyBehavior } from '../../config';
 import { popText, spray } from '../../fx';
+import { t, type TextKey } from '../../i18n';
 import { STREET_TOP } from '../City';
 import type { Body, GameContext } from '../GameContext';
 import type { EnemyState } from './EnemyState';
@@ -15,6 +16,7 @@ export const BEHAVIORS: Record<EnemyBehavior, Behavior> = {
   walker: (game, e, s) => walkToward(e, game.city, game.player.x, game.player.y, s.speed),
   charger: updateCharger,
   shouter: updateShouter,
+  rider: updateRider,
 };
 
 // ---------- Cop ----------
@@ -166,4 +168,81 @@ function updateShouter(game: GameContext, e: Body, s: EnemyState, time: number):
     s.nextAction = time + HOODIE_SHOUT.everyMs + Phaser.Math.Between(0, 800);
     if (Math.random() < 0.3) s.strafe = -s.strafe; // change direction sometimes
   }
+}
+
+// ---------- Fatbike thug ----------
+
+const RIDER_SHOUTS: TextKey[] = ['fatbike.shout.1', 'fatbike.shout.2', 'fatbike.shout.3', 'fatbike.shout.4', 'fatbike.shout.5', 'fatbike.shout.6'];
+
+/**
+ * Fatbike thug: rides fast in wide curves around Luigi (never stopping), keeps off the canal and
+ * the screen edges, and every few seconds fires a rocket at Luigi or drops a banger behind him.
+ * Knocked off the bike (see dismount), he walks at Luigi like a walker, slower.
+ */
+function updateRider(game: GameContext, e: Body, s: EnemyState, time: number): void {
+  const { player, city, scene } = game;
+  if (s.mode !== 'ride') {
+    walkToward(e, city, player.x, player.y, s.speed * FATBIKE.footSpeedMul);
+    return;
+  }
+  // Aim for a point on a circle around Luigi, a little ahead in his circling direction
+  const around = Phaser.Math.Angle.Between(player.x, player.y, e.x, e.y) + s.strafe * 0.8;
+  const goal = city.route(e.x, e.y, player.x + Math.cos(around) * FATBIKE.circlePx, player.y + Math.sin(around) * FATBIKE.circlePx);
+  let wanted = Phaser.Math.Angle.Between(e.x, e.y, goal.x, goal.y);
+  const ahead = (d: number) => ({ x: e.x + Math.cos(s.angle) * d, y: e.y + 16 + Math.sin(s.angle) * d });
+  const a = ahead(50);
+  const inArena = a.x > 30 && a.x < GAME_WIDTH - 30 && a.y > STREET_TOP + 24 && a.y < GAME_HEIGHT - 10;
+  const onScreen = e.x > 0 && e.x < GAME_WIDTH && e.y > STREET_TOP && e.y < GAME_HEIGHT;
+  if (city.isWater(a.x, a.y, 6)) wanted = s.angle + s.strafe * Math.PI * 0.6; // swerve away from the canal
+  else if (onScreen && !inArena) wanted = Phaser.Math.Angle.Between(e.x, e.y, GAME_WIDTH / 2, (STREET_TOP + GAME_HEIGHT) / 2);
+  wanted = avoidObstacles(e, city.obstacles, new Phaser.Math.Vector2(Math.cos(wanted), Math.sin(wanted))).angle();
+  const dt = scene.game.loop.delta / 1000;
+  s.angle = Phaser.Math.Angle.RotateTo(s.angle, wanted, FATBIKE.turnRate * dt);
+  scene.physics.velocityFromRotation(s.angle, FATBIKE.speed, e.body.velocity);
+
+  const dist = Phaser.Math.Distance.Between(e.x, e.y, player.x, player.y);
+  if (onScreen && time >= s.nextAction && dist < FATBIKE.fireRange) {
+    s.nextAction = time + Phaser.Math.Between(...FATBIKE.fireEveryMs);
+    if (Math.random() < 0.6) game.fireworks.rocket(e.x, e.y - 20, player.x, player.y + 16);
+    else game.fireworks.banger(e.x - Math.cos(s.angle) * 26, e.y + 18 - Math.sin(s.angle) * 10);
+    if (Math.random() < FATBIKE.shoutChance) {
+      popText(scene, e.x, e.y - 44, t(Phaser.Utils.Array.GetRandom(RIDER_SHOUTS)), '#ff8fa3', 12);
+    }
+  }
+  if (Math.random() < 0.03) s.strafe = Phaser.Math.Between(0, 30) === 0 ? -s.strafe : s.strafe; // now and then, the other way round
+}
+
+/** First pizza hit: knocked off the bike. The bike skids away (into the canal, if it's there). */
+export function dismount(game: GameContext, e: Body, s: EnemyState): void {
+  const { scene, city } = game;
+  const { x, y } = e;
+  s.mode = 'walk';
+  s.look = 'balaclava';
+  e.setTexture('balaclava-down-0').setFlipX(false);
+  e.body.setSize(20, 30).setOffset(6, 8);
+  e.body.stop();
+  s.stunUntil = scene.time.now + 500;
+  popText(scene, x, y - 40, 'CRASH!', '#ffd166', 18);
+  sfx.bikeCrash();
+  spray(scene, x, y + 16, ['fx-dust', 'fx-spark'], { count: 10, speed: 50, duration: 400 });
+
+  const dir = Math.cos(s.angle) >= 0 ? 1 : -1;
+  const bike = scene.add.image(x, y + 6, 'fatbike-empty').setFlipX(dir < 0).setDepth(y + 6);
+  const tx = x + dir * 110;
+  scene.tweens.add({
+    targets: bike,
+    x: tx,
+    angle: dir * 80,
+    duration: 650,
+    ease: 'Quad.easeOut',
+    onComplete: () => {
+      if (city.isWater(tx, y + 20)) {
+        sfx.splash();
+        spray(scene, tx, y + 20, ['fx-water', 'fx-water'], { count: 12, speed: 60, angle: -Math.PI / 2, spread: 1.2 });
+        bike.destroy();
+        return;
+      }
+      scene.tweens.add({ targets: bike, alpha: 0, delay: 1500, duration: 500, onComplete: () => bike.destroy() });
+    },
+  });
 }

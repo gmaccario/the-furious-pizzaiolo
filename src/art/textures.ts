@@ -1,6 +1,39 @@
 import Phaser from 'phaser';
 import { ART_SCALE } from '../config';
-import { AMSTERDAM_ART } from './city/amsterdam';
+import {
+  AMSTERDAM_ART,
+  CYCLIST_H,
+  CYCLIST_VARIANTS,
+  CYCLIST_W,
+  generateCyclist,
+  generateWindmill,
+  WINDMILL_FRAMES,
+  WINDMILL_H,
+  WINDMILL_W,
+} from './city/amsterdam';
+import {
+  DEVIL_H,
+  DEVIL_W,
+  FIREBALL_SIZE,
+  generateDevil,
+  generateFireball,
+  generateWing,
+  WING_H,
+  WING_PIECES,
+  WING_W,
+} from './bosses/polderDevil';
+import {
+  BANGER_H,
+  BANGER_W,
+  FATBIKE_FRAMES,
+  FATBIKE_H,
+  FATBIKE_W,
+  generateBanger,
+  generateFatbike,
+  generateRocket,
+  ROCKET_H,
+  ROCKET_W,
+} from './fatbike';
 import { BOSS_MOODS, CORE_SIZE, generateCore } from './bosses/common';
 import {
   BALLOON_COLOURS,
@@ -54,7 +87,9 @@ import { CHILI, GARLIC, MOKA, POWERUP_PALETTE } from './powerups';
 import { AUTO_BLU, CAFE_TABLE, CAR_COLOURS, carGrid, PROP_PALETTE, SCOOTER, SCOOTER_COLOURS, scooterGrid } from './props';
 import {
   BLACKSHIRT,
+  BALACLAVA,
   CUGINO,
+  IMP,
   GREENSHIRT,
   BUBBLE,
   characterFrame,
@@ -89,6 +124,8 @@ export function registerArt(scene: Phaser.Scene): void {
   registerCities(scene);
   registerProps(scene);
   registerStory(scene);
+  registerAmsterdam(scene);
+  registerPolderDevil(scene);
   registerLadyBufala(scene);
   registerIlBuffone(scene);
   bufferTexture(scene, 'core', generateCore(), CORE_SIZE, CORE_SIZE);
@@ -152,6 +189,8 @@ function registerCharacters(scene: Phaser.Scene): void {
     ['blackshirt', BLACKSHIRT],
     ['tattoo', TATTOO],
     ['greenshirt', GREENSHIRT],
+    ['balaclava', BALACLAVA],
+    ['imp', IMP],
     ['cop-blue', COP_BLUE],
     ['cop-black', COP_BLACK],
   ] as const;
@@ -197,6 +236,25 @@ function registerCities(scene: Phaser.Scene): void {
   for (const [key, art] of Object.entries(CITY_BACKGROUNDS)) {
     colourAndGrey(scene, key, generatePiazza(art), PIAZZA_W, PIAZZA_H);
   }
+}
+
+/** Amsterdam: the fatbike thugs and their fireworks, rush-hour cyclists, the windmill. */
+function registerAmsterdam(scene: Phaser.Scene): void {
+  for (let f = 0; f < FATBIKE_FRAMES; f++) bufferTexture(scene, `fatbike-${f}`, generateFatbike(f), FATBIKE_W, FATBIKE_H);
+  bufferTexture(scene, 'fatbike-empty', generateFatbike(0, false), FATBIKE_W, FATBIKE_H);
+  bufferTexture(scene, 'rocket', generateRocket(), ROCKET_W, ROCKET_H);
+  bufferTexture(scene, 'banger', generateBanger(), BANGER_W, BANGER_H);
+  for (let v = 0; v < CYCLIST_VARIANTS; v++) colourAndGrey(scene, `cyclist-${v}`, generateCyclist(v), CYCLIST_W, CYCLIST_H);
+  for (let f = 0; f < WINDMILL_FRAMES; f++) colourAndGrey(scene, `windmill-${f}`, generateWindmill(f), WINDMILL_W, WINDMILL_H);
+}
+
+/** Amsterdam's boss: every expression × flame frame ('devil-shout-1', ...), wing pieces, fireball. */
+function registerPolderDevil(scene: Phaser.Scene): void {
+  for (const mood of BOSS_MOODS) {
+    for (const frame of [0, 1]) bufferTexture(scene, `devil-${mood}-${frame}`, generateDevil(mood, frame), DEVIL_W, DEVIL_H);
+  }
+  for (let p = 0; p < WING_PIECES; p++) bufferTexture(scene, `devil-wing-${p}`, generateWing(p), WING_W, WING_H);
+  bufferTexture(scene, 'fireball', generateFireball(), FIREBALL_SIZE, FIREBALL_SIZE);
 }
 
 /** Backdrops of the story snapshots (StoryScene). */

@@ -138,4 +138,5 @@ export const MILAN: LevelDef = {
     },
   ],
   winSubtitle: 'win.subtitle.milan',
+  next: 'amsterdam',
 };

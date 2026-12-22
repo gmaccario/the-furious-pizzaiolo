@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { music, sfx } from '../audio';
-import { BOSS, DEPTH, GAME_WIDTH } from '../config';
+import { BOSS, DEPTH, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { BossCallbacks, FinalBoss } from '../entities/bosses/FinalBoss';
 import { popText, spray } from '../fx';
 import { BossHealthBar } from '../hud/BossHealthBar';
+import { STREET_TOP } from './City';
 import { t } from '../i18n';
 import { addText, fitText } from '../ui';
 import type { Body, GameContext, Projectile } from './GameContext';
@@ -65,6 +66,15 @@ export class BossFight {
 
   // ---------- Internals ----------
 
+  /** Minions that come out of the boss himself (the Devil's imps) appear under him, if it's dry. */
+  private minionSpot(): { x: number; y: number } | undefined {
+    const { boss, game } = this;
+    if (!boss || !game.level.boss.minions) return undefined;
+    const x = Phaser.Math.Clamp(boss.sprite.x + Phaser.Math.Between(-50, 50), 40, GAME_WIDTH - 40);
+    const y = Phaser.Math.Clamp(boss.sprite.y + 80, STREET_TOP + 30, GAME_HEIGHT - 60);
+    return game.city.isWater(x, y, 30) ? undefined : { x, y };
+  }
+
   /** What happens in the game when the boss does something. */
   private callbacks(): BossCallbacks {
     const { game } = this;
@@ -73,7 +83,8 @@ export class BossFight {
       onSummon: (n) => {
         // Only top up to the cap: the boss is the star of this fight
         const room = BOSS.maxMinions - enemies.count;
-        for (let i = 0; i < Math.min(n, room); i++) enemies.spawn(randomKind(game.level.enemyMix));
+        const mix = game.level.boss.minions ?? game.level.enemyMix;
+        for (let i = 0; i < Math.min(n, room); i++) enemies.spawn(randomKind(mix), this.minionSpot());
       },
       onExposed: () => hud.banner(t(game.level.boss.exposed ?? 'boss.exposed'), 1400, '#ff006e'),
       onHpChanged: (hp) => this.bar?.setHp(hp),
@@ -82,8 +93,8 @@ export class BossFight {
       onVolley: (mx, my) => this.shout(mx, my),
       onSlam: (x, y, radius, light) => {
         if (light) {
-          // A pie lands: splat
-          sfx.slap();
+          // A light hit (a pie, a lick of fire)
+          this.boss!.style.shotHitSfx();
           scene.cameras.main.shake(60, 0.004);
           spray(scene, x, y, this.boss!.style.shotBits, { count: 10, speed: 45, duration: 450 });
         } else {

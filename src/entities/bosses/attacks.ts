@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio';
 import { FACADE_H } from '../../art/city/piazza';
-import { ART_SCALE, BOSS, DEPTH, GAME_HEIGHT, GAME_WIDTH, PIE_RAIN } from '../../config';
+import { ART_SCALE, BOSS, DEPTH, FIRE_LINE, GAME_HEIGHT, GAME_WIDTH, PIE_RAIN } from '../../config';
 
 /** Top of the walkable street (screen px). */
 const STREET_TOP = FACADE_H * ART_SCALE;
@@ -188,5 +188,101 @@ export class PieRain implements GroundAttack {
   destroy(): void {
     this.shadows.destroy();
     for (const d of this.drops) d.pie.destroy();
+  }
+}
+
+// ---------- Fire line (the Polder Devil) ----------
+
+/** Luigi's feet are this far below his sprite's centre. */
+const FEET = 16;
+
+interface Line {
+  horizontal: boolean;
+  /** y of a horizontal line, x of a vertical one (screen px). */
+  pos: number;
+}
+
+/**
+ * A line of fire across the square, through where Luigi stands: it glows on the ground first
+ * (FIRE_LINE.warnMs: step off it!), then bursts into flames along its whole length. From phase 2
+ * a second line crosses it, from phase 3 a third runs parallel.
+ */
+export class FireLine implements GroundAttack {
+  private readonly lines: Line[];
+  private readonly g: Phaser.GameObjects.Graphics;
+  private burning = false;
+  private hit = false;
+
+  constructor(
+    private readonly host: AttackHost,
+    private readonly start: number,
+  ) {
+    const { x, y } = host.target;
+    const feetY = Phaser.Math.Clamp(y + FEET, STREET_TOP + 20, GAME_HEIGHT - 20);
+    const first: Line = Math.random() < 0.5 ? { horizontal: true, pos: feetY } : { horizontal: false, pos: x };
+    this.lines = [first];
+    const count = FIRE_LINE.count[host.phase] ?? 1;
+    if (count > 1) this.lines.push({ horizontal: !first.horizontal, pos: first.horizontal ? x : feetY });
+    if (count > 2) {
+      const offset = first.horizontal ? (feetY > (STREET_TOP + GAME_HEIGHT) / 2 ? -130 : 130) : x > GAME_WIDTH / 2 ? -180 : 180;
+      this.lines.push({ horizontal: first.horizontal, pos: first.pos + offset });
+    }
+    this.g = host.scene.add.graphics().setDepth(DEPTH.ground + 1);
+    host.shout(FIRE_LINE.warnMs);
+  }
+
+  update(time: number): boolean {
+    const t = time - this.start;
+    const { warnMs, burnMs, halfWidth } = FIRE_LINE;
+    if (t >= warnMs + burnMs) return true;
+    const g = this.g.clear();
+    if (t < warnMs) {
+      // Glowing warning: pulses faster as it gets closer
+      const pulse = 0.35 + 0.35 * Math.abs(Math.sin(t / (90 - (t / warnMs) * 50)));
+      for (const l of this.lines) this.band(g, l, halfWidth * 0.6, 0xff2244, pulse);
+      return false;
+    }
+    if (!this.burning) {
+      this.burning = true;
+      sfx.fireWhoosh();
+      this.host.scene.cameras.main.shake(120, 0.006);
+    }
+    // Flames: hot core, flickering edges, sparks along the line
+    const fade = 1 - (t - warnMs) / burnMs;
+    for (const l of this.lines) {
+      this.band(g, l, halfWidth, 0xff6b1a, 0.55 * fade);
+      this.band(g, l, halfWidth * 0.5, 0xffd166, 0.8 * fade);
+      if (Math.random() < 0.6) this.sparks(l);
+    }
+    // Luigi on a line gets burnt (once per attack)
+    const { x, y } = this.host.target;
+    const feet = y + FEET;
+    for (const l of this.lines) {
+      const d = l.horizontal ? Math.abs(feet - l.pos) : Math.abs(x - l.pos);
+      if (!this.hit && d < halfWidth) {
+        this.hit = true;
+        this.host.impact(l.horizontal ? x : l.pos, l.horizontal ? l.pos : feet, halfWidth + 6, true);
+      }
+    }
+    return false;
+  }
+
+  destroy(): void {
+    this.g.destroy();
+  }
+
+  private band(g: Phaser.GameObjects.Graphics, l: Line, half: number, color: number, alpha: number): void {
+    g.fillStyle(color, alpha);
+    if (l.horizontal) g.fillRect(0, l.pos - half / 2, GAME_WIDTH, half);
+    else g.fillRect(l.pos - half / 2, STREET_TOP, half, GAME_HEIGHT - STREET_TOP);
+  }
+
+  private sparks(l: Line): void {
+    const along = l.horizontal ? Phaser.Math.Between(0, GAME_WIDTH) : Phaser.Math.Between(STREET_TOP, GAME_HEIGHT);
+    const x = l.horizontal ? along : l.pos;
+    const y = l.horizontal ? l.pos : along;
+    const scene = this.host.scene;
+    const bit = scene.add.image(x, y, Math.random() < 0.5 ? 'fx-fire' : 'fx-cheese').setDepth(DEPTH.fx - 10).setScale(2);
+    scene.tweens.add({ targets: bit, y: y - Phaser.Math.Between(20, 50), alpha: 0, duration: 400, onComplete: () => bit.destroy() });
   }
 }
