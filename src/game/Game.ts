@@ -88,6 +88,10 @@ export class Game implements GameContext {
     return this.over;
   }
 
+  get currentScore(): number {
+    return this.score;
+  }
+
   /** Wave 1, or straight to the boss. */
   begin(skipToBoss: boolean): void {
     music.play('level');

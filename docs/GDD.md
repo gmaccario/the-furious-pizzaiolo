@@ -221,7 +221,9 @@ address plays it straight away.
 Level 2 uses Rome's rules: 5 waves, colour comes back, the same enemies, vehicles, power-ups, combo
 and Nonna. The score made in Rome carries over. Winning Rome offers **Next: Milan**; winning Milan
 ends the game (**GAME COMPLETE!**). Retrying after a game over replays the same level, with the
-score it started with.
+score it started with. **Boss checkpoint ✅:** lost at the boss, you can retry straight from the
+boss (full hearts, the score you had when it arrived) or the whole city; the save keeps the
+checkpoint, so *Continue* starts at the boss too.
 
 - **Skyline** (`art/city/milan.ts`): sunset sky; skyscrapers on the horizon (a spire tower, two
   green "vertical forest" towers, a twisted tower, a curved crown); rooftops over house fronts painted in *i colori di Milano* (coral, red, burgundy, mustard, mint, sky blue, blush, white); a modern building clad in coloured glass panels next to the Duomo; the Galleria's

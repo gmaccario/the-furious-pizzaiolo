@@ -65,6 +65,7 @@ export interface GameContext {
 
   /** True once the level is won or lost: systems stop reacting. */
   readonly isOver: boolean;
+  readonly currentScore: number;
   /** Freeze the action for a few ms: makes big hits feel heavy. */
   hitStop(ms: number): void;
   addScore(points: number): void;

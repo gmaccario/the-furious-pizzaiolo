@@ -86,6 +86,10 @@ With `?level` or `?boss` the saved game is neither offered nor changed.
 then offers *Continue: <city>* or *New game* (which replaces the save); the map ticks the cities
 already freed. Finishing the last city clears the save.
 
+**Boss checkpoint:** when a city's boss arrives, the score is saved as a checkpoint. A game over
+at the boss offers *Try the boss again* (straight to the boss, full hearts, the checkpoint score),
+*Restart <city> from wave 1* or *Main menu*; *Continue* on the title screen also starts at the boss.
+
 ## Publishing
 
 The build uses relative paths, so `dist/` runs from any folder or host.

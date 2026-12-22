@@ -36,10 +36,10 @@ export class MenuScene extends Phaser.Scene {
 
     if (save) {
       addMenu(this, lx, 388, [
-        { label: t('menu.continue', { city: t(save.level.name) }), action: () => continueGame() && this.scene.start('Game') },
+        { label: t(save.bossScore === undefined ? 'menu.continue' : 'menu.continueBoss', { city: t(save.level.name) }), action: () => continueGame() && this.scene.start('Game') },
         { label: t('menu.newGame'), action: () => this.newGame() },
       ], 150);
-      addText(this, lx, 466, t('menu.saved', { score: save.score }), 15, '#ffd166').setOrigin(0.5);
+      addText(this, lx, 466, t('menu.saved', { score: save.bossScore ?? save.score }), 15, '#ffd166').setOrigin(0.5);
     } else {
       const start = addText(this, lx, 400, t(isTouch() ? 'menu.startTap' : 'menu.start'), 18).setOrigin(0.5);
       start.setWordWrapWidth(380).setAlign('center');

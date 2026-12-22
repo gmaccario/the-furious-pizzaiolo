@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { GameResult } from '../game/Game';
 import { t } from '../i18n';
-import { advanceTo, currentLevel, levelCleared, levelEntryScene, LEVELS } from '../levels';
+import { advanceTo, currentLevel, hasBossCheckpoint, levelCleared, levelEntryScene, LEVELS, retryLevel } from '../levels';
 import { getBestScore, submitScore } from '../storage';
 import { addMenu, addText, onConfirm, type MenuItem } from '../ui';
 import { isTouch } from '../touch';
@@ -11,7 +11,8 @@ export type GameOverData = GameResult;
 
 /**
  * End of a level. Won: "Next: <city>" (score carried over); after the last city, the ending instead.
- * Lost: retry the same level (with the score it started with) or back to the menu.
+ * Lost: retry the same level (with the score it started with) or back to the menu. Lost at the
+ * boss: retry straight from the boss (the score it arrived with, full hearts), or the whole city.
  */
 export class GameOverScene extends Phaser.Scene {
   constructor() {
@@ -53,8 +54,19 @@ export class GameOverScene extends Phaser.Scene {
     const cx = GAME_WIDTH / 2;
     addText(this, cx, 130, t('gameover.title'), 56, '#e63946').setOrigin(0.5);
     addText(this, cx, 210, t('gameover.score', { score }), 26).setOrigin(0.5);
-    addText(this, cx, 250, t('gameover.wave', { n: wave }), 20).setOrigin(0.5);
+    const atBoss = hasBossCheckpoint();
+    addText(this, cx, 250, atBoss ? t('gameover.atBoss') : t('gameover.wave', { n: wave }), 20).setOrigin(0.5);
     this.showBest(295, isRecord);
+
+    if (atBoss) {
+      addMenu(this, cx, 360, [
+        { label: t('gameover.retryBoss'), action: () => this.retry(true) },
+        { label: t('gameover.retryCity', { city: t(currentLevel().name) }), action: () => this.retry(false) },
+        { label: t('pause.menu'), action: () => this.scene.start('Menu') },
+      ], 600);
+      this.input.keyboard!.once('keydown-ESC', () => this.scene.start('Menu'));
+      return;
+    }
 
     const touch = isTouch();
     addText(this, cx, 380, t(touch ? 'gameover.retryTap' : 'gameover.retry'), 18).setOrigin(0.5);
@@ -62,8 +74,14 @@ export class GameOverScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.scene.start('Menu'));
-    onConfirm(this, () => this.scene.start('Game'), 600); // same level, same starting score, no story again
+    onConfirm(this, () => this.retry(false), 600); // same level, same starting score, no story again
     this.input.keyboard!.once('keydown-ESC', () => this.scene.start('Menu'));
+  }
+
+  /** Play this city again: from its boss (checkpoint) or from wave 1. No story again either way. */
+  private retry(fromBoss: boolean): void {
+    retryLevel(fromBoss);
+    this.scene.start('Game');
   }
 
   private showBest(y: number, isRecord: boolean): void {

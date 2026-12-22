@@ -1,6 +1,6 @@
 import { sfx } from '../audio';
 import { BOSS, WAVE_CURVE, WAVES, type EnemyKind } from '../config';
-import type { EnemyMix } from '../levels';
+import { reachedBoss, type EnemyMix } from '../levels';
 import { t } from '../i18n';
 import type { GameContext } from './GameContext';
 
@@ -91,6 +91,7 @@ export class Waves {
   }
 
   private startBoss(): void {
+    reachedBoss(this.game.currentScore); // checkpoint: a game over can retry from here
     this.game.enemies.setPace(waveSpec(BOSS.minionWave)); // how fast the minions it calls walk
     this.game.bossFight.start();
   }
