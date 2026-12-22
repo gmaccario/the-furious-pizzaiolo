@@ -258,3 +258,15 @@ docs/
 ## Design
 
 See [docs/GDD.md](docs/GDD.md). All enemies and bosses are original, fictional characters.
+
+## License
+
+**Source available, noncommercial.** The game is under the
+[PolyForm Noncommercial License 1.0.0](LICENSE.md): you may play it, read the code, change it and
+share it for any noncommercial purpose. Selling it, or using it in anything sold, is not allowed;
+the commercial rights stay with the author. The pixel font has its own licence (SIL OFL,
+`public/fonts/OFL.txt`).
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md), including the content rules and
+the licence you grant with a contribution.
+
