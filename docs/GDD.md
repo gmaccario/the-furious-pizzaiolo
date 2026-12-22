@@ -45,8 +45,12 @@ source is online: the Algorithm that amplifies hate.
 | 1 | **Rome** | Propaganda | **Top-down shooter** | Senegalese street vendor | **Lady Bufala** | ✅ |
 | 2 | **Milan** | Anti-southern prejudice, empty slogans | **Top-down shooter** (same rules as Rome) | — | **Il Buffone di corte** (EN: The Court Jester) | ✅ |
 | 3 | **Amsterdam** | Anti-immigrant | **Top-down shooter** with a canal and bridges | Moroccan kebab maker | **The Polder Devil** (IT: Il Diavolo del Polder) | ✅ |
-| 4 | Paris | Inherited nationalism | Platformer | Romanian builder | The Border Gate | 🔜 |
-| 5 | Online | The source | Bullet hell | All | The Algorithm | 🔜 |
+| 4 | **Paris** | "Only real French food" | **Top-down shooter**: mimes' invisible walls, rain | — | **Monsieur Rance** | 🔜 |
+| 5 | **Berlin** | Walls | **Top-down shooter**: techno pulses, rising walls | — | **Der Mauermeister** (The Wall Master) | 🔜 |
+| 6 | **Washington** | The media machine | **Top-down shooter**: TV spotlights, the rally | — | **The Broadcaster** | 🔜 |
+| 7 | **The secret datacenter** | The source | **Top-down shooter**, the finale | — | **The Algorithm** (replays every boss's attack) | 🔜 |
+
+The plan for levels 4–7 is in `docs/ROADMAP.md`.
 
 ## 6. Rome (built)
 

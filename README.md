@@ -244,6 +244,7 @@ tools/
   png.mts               Tiny PNG writer it uses
 docs/
   GDD.md                Game design document
+  ROADMAP.md            Next levels: Paris, Berlin, Washington, the datacenter (The Algorithm)
   PLAN-step5.md         Polish roadmap
 ```
 
