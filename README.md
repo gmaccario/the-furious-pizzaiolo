@@ -6,6 +6,10 @@ Luigi, a Calabrian pizzaiolo, fights **the Haters** (racists and nationalists, a
 across European cities, armed with spinning pizzas. Defeated Haters turn into pigeons, and every
 victory brings the colour back to the city.
 
+**▶ Play it in your browser (desktop or phone): [gmaccario.itch.io/the-furious-pizzaiolo](https://gmaccario.itch.io/the-furious-pizzaiolo)**
+
+![Luigi against the Polder Devil in Amsterdam](marketing/itch/04-amsterdam-polder-devil.png)
+
 ## Why is Luigi so angry?
 
 Luigi believed the promises. He voted for the fascists: safe streets, lower prices, a strong
