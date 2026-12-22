@@ -10,3 +10,31 @@ export function submitScore(score: number): boolean {
   localStorage.setItem(BEST_KEY, String(score));
   return true;
 }
+
+// ---------- Saved game: the city reached and the score carried into it ----------
+
+const SAVE_KEY = 'savedGame';
+
+export interface SavedGame {
+  level: string;
+  score: number;
+}
+
+/** The saved game, if there is a valid one (unchecked level id: the levels module validates it). */
+export function loadGame(): SavedGame | undefined {
+  try {
+    const data = JSON.parse(localStorage.getItem(SAVE_KEY) ?? 'null') as Partial<SavedGame> | null;
+    if (data && typeof data.level === 'string' && typeof data.score === 'number') return { level: data.level, score: data.score };
+  } catch {
+    // corrupt save: ignore it
+  }
+  return undefined;
+}
+
+export function saveGame(game: SavedGame): void {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(game));
+}
+
+export function clearSavedGame(): void {
+  localStorage.removeItem(SAVE_KEY);
+}

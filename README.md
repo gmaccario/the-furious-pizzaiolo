@@ -79,6 +79,11 @@ Add these to the address (e.g. `http://localhost:5173/?boss=2`), handy for testi
 
 Levels can also be named: `?level=milan`, `?boss=rome`. Every new game from the menu starts where the
 address says; after that boss, the game goes on to the next level normally.
+With `?level` or `?boss` the saved game is neither offered nor changed.
+
+**Saving:** beating a city saves the next one and your score (in the browser). The title screen
+then offers *Continue: <city>* or *New game* (which replaces the save); the map ticks the cities
+already freed. Finishing the last city clears the save.
 
 ## Controls
 

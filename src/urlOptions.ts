@@ -27,6 +27,8 @@ export const URL_OPTIONS = {
   level: parseLevel(params.get('boss')) ?? parseLevel(params.get('level')) ?? 'rome',
   /** Skip the waves of the starting level and go straight to its boss. */
   skipToBoss: params.has('boss'),
+  /** The address chose the level (testing): the saved game is neither offered nor changed. */
+  fromAddress: params.has('level') || params.has('boss'),
   /** Language from ?lang, if any. */
   lang: params.get('lang'),
 };

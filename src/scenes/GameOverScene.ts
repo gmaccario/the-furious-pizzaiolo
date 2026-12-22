@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { GameResult } from '../game/Game';
 import { t } from '../i18n';
-import { advanceTo, currentLevel, levelEntryScene, LEVELS, startNewGame } from '../levels';
+import { advanceTo, currentLevel, levelCleared, levelEntryScene, LEVELS, startNewGame } from '../levels';
 import { getBestScore, submitScore } from '../storage';
 import { addMenu, addText, onConfirm, type MenuItem } from '../ui';
 
@@ -28,6 +28,7 @@ export class GameOverScene extends Phaser.Scene {
     const cx = GAME_WIDTH / 2;
     const level = currentLevel();
     const next = level.next ? LEVELS[level.next] : undefined;
+    levelCleared(score); // saved now, so "End game" or closing the tab keeps the progress
 
     addText(this, cx, 100, t(next ? 'win.title' : 'win.gameTitle'), 56, '#80ed99').setOrigin(0.5);
     addText(this, cx, 160, t(level.winSubtitle), 24).setOrigin(0.5);

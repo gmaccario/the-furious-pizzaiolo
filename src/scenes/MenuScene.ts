@@ -3,13 +3,16 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { cycleLang, t } from '../i18n';
 import { getBestScore } from '../storage';
 import { music } from '../audio';
-import { addText, bindMuteKey, onConfirm } from '../ui';
-import { firstLevel, LEVELS, levelEntryScene, startNewGame } from '../levels';
+import { addMenu, addText, bindMuteKey, onConfirm } from '../ui';
+import { continueGame, firstLevel, LEVELS, levelEntryScene, savedGame, startNewGame } from '../levels';
 import type { LevelId } from '../levels/types';
 import { ART_SCALE } from '../config';
 import { MAP_PLACES, MAP_W, mapPoint } from '../art/map';
 
-/** Title screen: Luigi next to a map of Europe with his route through the cities; start, language (L), sound (M). */
+/**
+ * Title screen: Luigi next to a map of Europe with his route through the cities (the ones already
+ * freed ticked). Start, or with a saved game: continue / new game. Language (L), sound (M).
+ */
 export class MenuScene extends Phaser.Scene {
   constructor() {
     super('Menu');
@@ -18,10 +21,11 @@ export class MenuScene extends Phaser.Scene {
   create(): void {
     const cx = GAME_WIDTH / 2;
     const first = firstLevel();
+    const save = savedGame();
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d1a2b).setOrigin(0);
     addText(this, cx, 52, t('game.title'), 52, '#ffd166').setOrigin(0.5);
 
-    this.drawMap(56, 96, first.id);
+    this.drawMap(56, 96, save?.level.id ?? first.id);
 
     // Luigi on his own, breathing, ready to go
     const lx = 735;
@@ -29,12 +33,20 @@ export class MenuScene extends Phaser.Scene {
     const luigi = this.add.image(lx, 352, 'luigi-down-0').setOrigin(0.5, 1).setScale(4);
     this.tweens.add({ targets: luigi, scaleY: 4.12, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    const start = addText(this, lx, 400, t('menu.start'), 18).setOrigin(0.5);
-    start.setWordWrapWidth(380).setAlign('center');
-    this.tweens.add({ targets: start, alpha: 0.3, duration: 600, yoyo: true, repeat: -1 });
-
-    const best = getBestScore();
-    if (best > 0) addText(this, lx, 440, t('menu.best', { score: best }), 18, '#ffd166').setOrigin(0.5);
+    if (save) {
+      addMenu(this, lx, 388, [
+        { label: t('menu.continue', { city: t(save.level.name) }), action: () => continueGame() && this.scene.start('Game') },
+        { label: t('menu.newGame'), action: () => this.newGame() },
+      ], 150);
+      addText(this, lx, 466, t('menu.saved', { score: save.score }), 15, '#ffd166').setOrigin(0.5);
+    } else {
+      const start = addText(this, lx, 400, t('menu.start'), 18).setOrigin(0.5);
+      start.setWordWrapWidth(380).setAlign('center');
+      this.tweens.add({ targets: start, alpha: 0.3, duration: 600, yoyo: true, repeat: -1 });
+      const best = getBestScore();
+      if (best > 0) addText(this, lx, 440, t('menu.best', { score: best }), 18, '#ffd166').setOrigin(0.5);
+      onConfirm(this, () => this.newGame(), 150);
+    }
 
     addText(this, cx, GAME_HEIGHT - 50, t('hud.controls'), 14).setOrigin(0.5);
     addText(this, cx, GAME_HEIGHT - 26, t('menu.language', { lang: t('lang.name') }), 14).setOrigin(0.5);
@@ -46,10 +58,12 @@ export class MenuScene extends Phaser.Scene {
 
     music.play('level');
     bindMuteKey(this);
-    onConfirm(this, () => {
-      startNewGame(); // first city, score from zero
-      this.scene.start(levelEntryScene()); // the story first
-    }, 150);
+  }
+
+  /** First city, score from zero, the story first. */
+  private newGame(): void {
+    startNewGame();
+    this.scene.start(levelEntryScene());
   }
 
   /** The map, Luigi's route from home through the cities (dots appear one by one), a pin per city. */
@@ -76,14 +90,23 @@ export class MenuScene extends Phaser.Scene {
       }
     }
 
-    const pin = (p: { x: number; y: number }, label: string, color: number, pulse: boolean) => {
+    const pin = (p: { x: number; y: number }, label: string, color: number, pulse: boolean, done = false) => {
       const ring = this.add.circle(p.x, p.y, 7, color).setStrokeStyle(2, 0xffffff);
+      if (done) {
+        // A tick: freed already
+        const g = this.add.graphics().lineStyle(2, 0xffffff);
+        g.lineBetween(p.x - 3, p.y, p.x - 1, p.y + 3);
+        g.lineBetween(p.x - 1, p.y + 3, p.x + 4, p.y - 3);
+      }
       if (pulse) this.tweens.add({ targets: ring, scale: 1.5, duration: 500, yoyo: true, repeat: -1 });
       const right = p.x < x0 + (MAP_W * ART_SCALE) / 2 + 60;
       const tag = addText(this, p.x + (right ? 12 : -12), p.y, label, 15).setOrigin(right ? 0 : 1, 0.5);
       tag.setStroke('#1b1b1f', 4);
     };
     pin(at('home'), t('map.home'), 0x2a9d8f, false);
-    for (const id of route) pin(at(id), t(LEVELS[id].name), id === startId ? 0xffd166 : 0xc1121f, id === startId);
+    for (const id of route) {
+      const done = route.indexOf(id) < route.indexOf(startId); // freed already
+      pin(at(id), t(LEVELS[id].name), done ? 0x2d6a4f : id === startId ? 0xffd166 : 0xc1121f, id === startId, done);
+    }
   }
 }
