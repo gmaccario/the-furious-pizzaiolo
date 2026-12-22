@@ -18,11 +18,14 @@ interface Boat {
   sprite: Body;
   /** The colour picture on top of it: fades in with the city's colour. */
   colour: Phaser.GameObjects.Image;
+  /** Its dark reflection on the water, under the hull. */
+  reflection: Phaser.GameObjects.Ellipse;
   hp: number;
   /** Waterline (screen y): the boat's base sits on it. */
   water: number;
   sinking: boolean;
   nextShout: number;
+  nextWake: number;
 }
 
 /**
@@ -62,10 +65,9 @@ export class Boats {
         this.remove(boat);
         continue;
       }
-      if (time % 150 < 17) {
-        // a little wake at the stern
-        const stern = sprite.x - Math.sign(sprite.body.velocity.x) * (sprite.displayWidth / 2);
-        spray(this.game.scene, stern, boat.water - 2, ['fx-water'], { count: 1, speed: 12, duration: 400 });
+      if (time >= boat.nextWake) {
+        boat.nextWake = time + 140;
+        this.wake(boat);
       }
       if (boat.kind === 'medium' && time >= boat.nextShout && !this.game.isOver && !this.game.player.hidden) {
         boat.nextShout = time + Phaser.Math.Between(...BOATS.kinds.medium.shoutEveryMs);
@@ -102,16 +104,38 @@ export class Boats {
     sprite.body.setAllowGravity(false);
     sprite.setVelocityX(rightward ? speed : -speed);
     const colour = game.scene.add.image(0, 0, `boat-${kind}`).setOrigin(0.5, 1).setDepth(sprite.depth + 0.01);
-    const boat: Boat = { kind, sprite, colour, hp: BOATS.kinds[kind].hp, water, sinking: false, nextShout: game.scene.time.now + 1500 };
+    const reflection = game.scene.add.ellipse(0, 0, sprite.displayWidth * 0.92, 8, 0x0b1e22, 0.45).setDepth(BOAT_DEPTH - 0.05);
+    const boat: Boat = { kind, sprite, colour, reflection, hp: BOATS.kinds[kind].hp, water, sinking: false, nextShout: game.scene.time.now + 1500, nextWake: 0 };
     this.boats.push(boat);
     this.sync(boat);
   }
 
   /** The colour picture follows the grey one (place, flip, tilt, lean); sinking crops both. */
   private sync(boat: Boat): void {
-    const { sprite, colour } = boat;
+    const { sprite, colour, reflection } = boat;
+    reflection.setPosition(sprite.x, boat.water + 2);
     colour.setPosition(sprite.x, sprite.y).setFlipX(sprite.flipX).setAngle(sprite.angle).setScale(sprite.scaleX, sprite.scaleY);
     colour.setAlpha(this.game.city.colourAlpha * sprite.alpha);
+  }
+
+  /**
+   * The wake: two lines of foam spreading out behind the stern in a V, fading, and a ripple
+   * pushed ahead of the bow.
+   */
+  private wake(boat: Boat): void {
+    const { scene } = this.game;
+    const { sprite, water } = boat;
+    const dir = Math.sign(sprite.body.velocity.x) || 1;
+    const stern = sprite.x - dir * (sprite.displayWidth / 2 - 4);
+    const canal = this.game.level.canal!;
+    for (const side of [-1, 1]) {
+      const line = scene.add.rectangle(stern, water + (side < 0 ? -1 : 2), 8, 2, 0xdff3f5, 0.7).setDepth(BOAT_DEPTH - 0.04);
+      const ty = Phaser.Math.Clamp(water + side * 9, canal.top + 8, canal.bottom - 1);
+      scene.tweens.add({ targets: line, x: stern - dir * 34, y: ty, scaleX: 1.8, alpha: 0, duration: 900, ease: 'Sine.easeOut', onComplete: () => line.destroy() });
+    }
+    const bow = sprite.x + dir * (sprite.displayWidth / 2 - 2);
+    const ripple = scene.add.rectangle(bow, water + 1, 6, 2, 0xdff3f5, 0.6).setDepth(BOAT_DEPTH - 0.04);
+    scene.tweens.add({ targets: ripple, x: bow + dir * 6, scaleX: 0.3, alpha: 0, duration: 400, onComplete: () => ripple.destroy() });
   }
 
   private onHit(pizza: Body, sprite: Body): void {
@@ -151,6 +175,7 @@ export class Boats {
       this.swimAway(sprite.x, sprite.displayWidth, water);
     }
 
+    scene.tweens.add({ targets: boat.reflection, scaleX: 0.3, alpha: 0, duration: BOATS.sinkMs });
     // Down it goes: tilting, sinking below the waterline (the part under the water is cut off)
     const height = sprite.height;
     const tilt = (sprite.flipX ? -1 : 1) * Phaser.Math.Between(8, 14);
@@ -198,6 +223,7 @@ export class Boats {
     this.boats.splice(this.boats.indexOf(boat), 1);
     boat.sprite.destroy();
     boat.colour.destroy();
+    boat.reflection.destroy();
   }
 }
 

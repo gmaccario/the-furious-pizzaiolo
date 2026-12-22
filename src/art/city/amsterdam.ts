@@ -537,112 +537,252 @@ export function generateUrinal(occupied: boolean): Uint8ClampedArray {
   return cv.px;
 }
 
-// ---------- Boats on the canal (side view, heading right; flip the image to go left) ----------
+// ---------- Boats on the canal (¾ view like the square, heading right; flip to go left) ----------
 
 export type BoatKind = 'small' | 'medium' | 'big';
 
+/** Art size of each boat. The bottom row is the waterline (the game sits the boat on it). */
 export const BOAT_SIZE: Record<BoatKind, { w: number; h: number }> = {
-  small: { w: 30, h: 17 },
-  medium: { w: 46, h: 19 },
-  big: { w: 92, h: 24 },
+  small: { w: 40, h: 20 },
+  medium: { w: 56, h: 23 },
+  big: { w: 112, h: 32 },
 };
 
 const BOAT = {
-  wood: hex('#8a5a34'),
-  woodLight: hex('#b07a48'),
-  woodDark: hex('#5e3a20'),
   white: hex('#eef1f3'),
-  blue: hex('#24406e'),
-  blueLight: hex('#3a63a3'),
-  glass: hex('#a9d6e5'),
-  glassDark: hex('#6fa8bd'),
   skin: ['#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#ffdbac'].map(hex),
   hair: ['#2b1d14', '#e8c872', '#a0522d', '#d9d9d9', '#1b1b1f', '#c0392b'].map(hex),
+  shirts: ['#e63946', '#2a9d8f', '#ffd166', '#8338ec', '#f4a261', '#3a86ff'].map(hex),
   black: hex('#1b1b1f'),
   shirt: hex('#2b2b2e'),
   hood: hex('#6c7480'),
   orange: hex('#ff7b00'),
+  foam: hex('#dff3f5'),
 };
 
-/** A hull: flat deck line at `deck`, bow rising to the right, rounded stern, down to the waterline. */
-function hull(cv: ReturnType<typeof canvas>, w: number, deck: number, water: number, colour: RGB, light: RGB, dark: RGB): void {
-  for (let y = deck; y <= water; y++) {
-    const t = (y - deck) / Math.max(1, water - deck);
-    const left = Math.round(1 + t * 3); // rounded stern
-    const right = Math.round(w - 2 - t * t * 8); // the bow sweeps back under the water
-    for (let x = left; x <= right; x++) cv.set(x, y, y === deck ? light : y >= water - 1 ? dark : colour);
-  }
-  cv.rect(w - 4, deck - 2, 2, 2, light); // the bow rising a little
+interface HullColours {
+  side: RGB;
+  light: RGB;
+  dark: RGB;
+  gunwale: RGB;
+  inner: RGB;
+  floor: RGB;
 }
 
-/** A seated passenger's head and shoulders, centred on x, the shoulders' top at y. */
-function sitter(cv: ReturnType<typeof canvas>, x: number, y: number, look: 'balaclava' | 'blackshirt' | 'hoodie' | number): void {
-  if (typeof look === 'number') {
-    // a tourist: skin and hair from the look number, sometimes a cap
-    const skin = BOAT.skin[look % BOAT.skin.length];
-    const hair = BOAT.hair[(look * 3 + 1) % BOAT.hair.length];
-    cv.rect(x - 2, y, 5, 3, hex(['#e63946', '#2a9d8f', '#ffd166', '#8338ec', '#f4a261'][look % 5])); // T-shirt
-    cv.rect(x - 1, y - 4, 3, 4, skin);
-    cv.rect(x - 1, y - 5, 3, 1, hair);
-    if (look % 4 === 1) cv.rect(x - 2, y - 5, 5, 1, hex('#f1faee')); // sun hat
-    return;
-  }
-  const torso = look === 'hoodie' ? BOAT.hood : BOAT.shirt;
-  cv.rect(x - 3, y, 7, 4, torso);
-  if (look === 'balaclava') {
-    cv.rect(x - 2, y - 5, 5, 5, BOAT.black);
-    cv.rect(x - 1, y - 3, 3, 1, BOAT.skin[0]); // the eye slit
-    cv.rect(x - 3, y + 1, 7, 1, BOAT.white); // the black-and-white jacket
-  } else if (look === 'hoodie') {
-    cv.rect(x - 2, y - 5, 5, 5, BOAT.hood);
-    cv.rect(x - 1, y - 4, 3, 3, BOAT.skin[1]);
-  } else {
-    cv.rect(x - 2, y - 5, 5, 5, BOAT.skin[4]); // shaved head
-    cv.rect(x - 2, y - 5, 5, 1, shade(BOAT.skin[4], 0.85));
-  }
+interface HullShape {
+  x0: number;
+  x1: number;
+  water: number;
+  /** Height of the hull side at mid-ships. */
+  side: number;
+  /** How much of the inside shows (seen from a little above), at mid-ships. */
+  deck: number;
+  /** How much the gunwale rises at bow and stern. */
+  sheer: number;
 }
 
 /**
- * Small: a wooden rowboat, one racist (balaclava) at the oars. Medium: a white motor sloop, two
- * racists. Big: a canal tour boat, long and low, a glass roof, full of tourists, the skipper at
- * the back.
+ * A hull seen from the side and a little above: the near side (shaded top to bottom, rising at
+ * the ends, a raked bow on the right), and above it the inside, between the near gunwale and the
+ * far one. Returns where the near and far gunwales are, for the details.
+ */
+function drawHull(cv: ReturnType<typeof canvas>, h: HullShape, c: HullColours): { near: (x: number) => number; far: (x: number) => number } {
+  const mid = (h.x0 + h.x1) / 2;
+  const half = (h.x1 - h.x0) / 2;
+  const u = (x: number) => (x - mid) / half; // -1 stern … 1 bow
+  const near = (x: number) => {
+    const k = u(x);
+    return Math.round(h.water - h.side - h.sheer * k * k * (k > 0 ? 1.4 : 1));
+  };
+  const far = (x: number) => {
+    const k = Math.abs(u(x));
+    const lens = u(x) > 0 ? Math.sqrt(Math.max(0, 1 - k ** 1.7)) : Math.sqrt(Math.max(0, 1 - k ** 4));
+    return Math.round(near(x) - h.deck * lens);
+  };
+  for (let x = h.x0; x <= h.x1; x++) {
+    const k = u(x);
+    const top = near(x);
+    // The bottom rises at the bow (raked stem) and a little at the stern
+    const lift = k > 0.55 ? ((k - 0.55) / 0.45) ** 1.4 * (h.water - top) * 0.95 : k < -0.9 ? ((-k - 0.9) / 0.1) * 2 : 0;
+    const bottom = Math.round(h.water - lift);
+    for (let y = top; y <= bottom; y++) {
+      const t = (y - top) / Math.max(1, h.water - top);
+      cv.set(x, y, t < 0.25 ? c.light : t > 0.75 ? c.dark : c.side);
+    }
+    // The inside: the far side's inner face just under its gunwale, then the floor
+    const f = far(x);
+    for (let y = f; y < top; y++) cv.set(x, y, y <= f + 1 ? c.inner : c.floor);
+    if (f < top) cv.set(x, f, c.gunwale);
+    cv.set(x, top, c.gunwale);
+  }
+  return { near, far };
+}
+
+/** A line of pixels from (x0, y0) to (x1, y1). */
+function seg(cv: ReturnType<typeof canvas>, x0: number, y0: number, x1: number, y1: number, c: RGB): void {
+  const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+  for (let i = 0; i <= n; i++) cv.set(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), c);
+}
+
+/** Someone sitting in a boat, seen from the side and a little above: head on top, torso, the seat under. */
+function sitter(
+  canvasRef: ReturnType<typeof canvas>,
+  x: number,
+  seat: number,
+  look: 'balaclava' | 'blackshirt' | 'hoodie' | number,
+  hidden: (x: number) => number = () => Infinity,
+): void {
+  // Inside the boat: nothing shows below the near gunwale (`hidden` gives its y at each x)
+  const cv = {
+    set: (px: number, py: number, c: RGB) => py < hidden(px) && canvasRef.set(px, py, c),
+    rect: (rx: number, ry: number, w: number, h: number, c: RGB) => {
+      for (let yy = ry; yy < ry + h; yy++) for (let xx = rx; xx < rx + w; xx++) if (yy < hidden(xx)) canvasRef.set(xx, yy, c);
+    },
+  };
+  if (typeof look === 'number') {
+    const skin = BOAT.skin[look % BOAT.skin.length];
+    const hair = BOAT.hair[(look * 3 + 1) % BOAT.hair.length];
+    const top = BOAT.shirts[look % BOAT.shirts.length];
+    cv.rect(x - 2, seat - 4, 5, 4, top);
+    cv.rect(x - 2, seat - 4, 1, 4, shade(top, 1.2));
+    cv.rect(x - 1, seat - 8, 4, 4, skin);
+    cv.rect(x - 1, seat - 9, 4, 2, hair);
+    if (look % 4 === 1) cv.rect(x - 2, seat - 9, 6, 1, hex('#f1faee')); // a sun hat
+    if (look % 5 === 2) cv.set(x + 3, seat - 5, hex('#1b1b1f')); // a camera
+    return;
+  }
+  const torso = look === 'hoodie' ? BOAT.hood : BOAT.shirt;
+  cv.rect(x - 3, seat - 6, 7, 6, torso);
+  cv.rect(x - 3, seat - 6, 1, 6, shade(torso, 1.35));
+  if (look === 'balaclava') {
+    cv.rect(x - 3, seat - 4, 7, 1, BOAT.white); // the black-and-white jacket
+    cv.rect(x - 2, seat - 12, 5, 6, BOAT.black);
+    cv.rect(x - 1, seat - 10, 4, 1, BOAT.skin[0]); // the eye slit
+    cv.set(x, seat - 10, BOAT.black);
+  } else if (look === 'hoodie') {
+    cv.rect(x - 2, seat - 12, 6, 6, BOAT.hood);
+    cv.rect(x, seat - 11, 3, 4, BOAT.skin[1]);
+    cv.set(x + 1, seat - 10, BOAT.black);
+  } else {
+    cv.rect(x - 2, seat - 12, 5, 6, BOAT.skin[4]); // shaved head
+    cv.rect(x - 2, seat - 12, 5, 1, shade(BOAT.skin[4], 0.85));
+    cv.set(x + 1, seat - 10, BOAT.black);
+    cv.rect(x - 3, seat - 6, 7, 1, hex('#1b1b1f'));
+  }
+}
+
+/** White foam where the bow cuts the water. */
+function bowFoam(cv: ReturnType<typeof canvas>, x: number, water: number): void {
+  cv.rect(x - 5, water, 7, 1, BOAT.foam);
+  cv.rect(x - 2, water - 1, 3, 1, BOAT.foam);
+}
+
+/**
+ * Small: a varnished wooden rowboat, one racist (balaclava) at the oars. Medium: a white Amsterdam
+ * sloop with cushions and an outboard, two racists. Big: a long, low canal tour boat under a
+ * curved glass roof, full of tourists, the skipper up front.
  */
 export function generateBoat(kind: BoatKind): Uint8ClampedArray {
   const { w, h } = BOAT_SIZE[kind];
   const cv = canvas(w, h);
   const water = h - 1;
   if (kind === 'small') {
-    sitter(cv, 14, 7, 'balaclava');
-    hull(cv, w, 10, water, BOAT.wood, BOAT.woodLight, BOAT.woodDark);
-    for (let x = 4; x < w - 6; x += 5) cv.set(x, 12, BOAT.woodDark); // planks
-    // the oars, out over each side, dipping into the water
-    for (let i = 0; i < 8; i++) cv.set(17 + i, 9 + Math.floor(i * 0.8), shade(BOAT.woodLight, 1.15));
-    for (let i = 0; i < 8; i++) cv.set(11 - i, 9 + Math.floor(i * 0.8), shade(BOAT.woodLight, 1.15));
-    cv.rect(23, 15, 3, 1, BOAT.woodLight); // the blades
-    cv.rect(3, 15, 3, 1, BOAT.woodLight);
+    const wood = { side: hex('#9a5b2e'), light: hex('#c98a4b'), dark: hex('#6b3c1c'), gunwale: hex('#e8b273'), inner: hex('#b5743c'), floor: hex('#7a4a24') };
+    // The far oar first (behind the boat), out over the water
+    seg(cv, 21, 7, 31, 1, hex('#c98a4b'));
+    cv.rect(30, 0, 4, 2, hex('#e8b273'));
+    const hull = drawHull(cv, { x0: 2, x1: 38, water, side: 5, deck: 5, sheer: 2 }, wood);
+    for (let x = 4; x < 34; x++) if (x % 2 === 0) cv.set(x, hull.near(x) + 3, wood.dark); // lapstrake planks
+    // The thwart he sits on
+    cv.rect(18, hull.far(18), 3, hull.near(18) - hull.far(18), hex('#d79a5a'));
+    sitter(cv, 19, hull.near(19) + 2, 'balaclava', hull.near);
+    // The near oar, from his hands down into the water, with a splash
+    seg(cv, 17, hull.near(17) - 3, 8, water - 1, hex('#f0c48a'));
+    seg(cv, 18, hull.near(18) - 3, 9, water - 1, hex('#c98a4b'));
+    cv.rect(5, water - 1, 5, 1, hex('#e8b273'));
+    cv.rect(4, water, 7, 1, BOAT.foam);
+    bowFoam(cv, 37, water);
   } else if (kind === 'medium') {
-    sitter(cv, 15, 8, 'blackshirt');
-    sitter(cv, 26, 8, 'hoodie');
-    cv.rect(34, 6, 6, 4, BOAT.glass); // little windscreen
-    hull(cv, w, 11, water, BOAT.white, BOAT.white, BOAT.blue);
-    cv.rect(3, 13, w - 10, 1, BOAT.blueLight); // the stripe
-    cv.rect(0, 9, 3, 8, BOAT.black); // the outboard motor at the stern
-    cv.rect(1, 8, 2, 1, BOAT.orange);
+    const hullC = { side: hex('#e9eef2'), light: hex('#ffffff'), dark: hex('#aeb9c4'), gunwale: hex('#b07a48'), inner: hex('#c49a6c'), floor: hex('#a57a4c') };
+    // Outboard motor at the stern, behind the hull
+    cv.rect(0, water - 12, 5, 6, hex('#2b2b2e'));
+    cv.rect(0, water - 12, 5, 1, hex('#55555f'));
+    cv.rect(1, water - 11, 2, 1, BOAT.orange);
+    cv.rect(2, water - 6, 2, 6, hex('#55555f'));
+    const hull = drawHull(cv, { x0: 4, x1: 54, water, side: 7, deck: 7, sheer: 2 }, hullC);
+    for (let x = 6; x < 48; x++) cv.set(x, hull.near(x) + 3, hex('#24406e')); // navy stripe
+    for (let x = 6; x < 48; x++) cv.set(x, hull.near(x) + 4, hex('#24406e'));
+    // Navy cushions along the far side and across the stern
+    for (let x = 8; x < 44; x++) cv.rect(x, hull.far(x) + 1, 1, 2, x % 6 === 0 ? hex('#1a2e52') : hex('#2b4a80'));
+    cv.rect(7, hull.far(7) + 1, 4, hull.near(7) - hull.far(7) - 1, hex('#2b4a80'));
+    // Console with a little windscreen, up front
+    cv.rect(38, hull.near(38) - 6, 5, 5, hex('#d9dee3'));
+    cv.rect(38, hull.near(38) - 9, 6, 3, hex('#a9d6e5'));
+    cv.set(39, hull.near(38) - 9, BOAT.white);
+    // Stainless rail at the bow
+    for (let x = 45; x < 52; x++) cv.set(x, hull.near(x) - 2, hex('#cfd6dc'));
+    sitter(cv, 12, hull.near(12) + 3, 'blackshirt', hull.near); // at the tiller
+    sitter(cv, 28, hull.near(28) + 3, 'hoodie', hull.near);
+    bowFoam(cv, 54, water);
   } else {
-    // Glass-roofed cabin along most of the boat, tourists at every window
-    const top = 5;
-    const deck = 15;
-    cv.rect(8, top, w - 22, deck - top, BOAT.glassDark);
-    cv.rect(8, top, w - 22, 2, BOAT.glass); // the curved glass roof catching the light
-    for (let i = 0; i < 9; i++) sitter(cv, 13 + i * 7, deck - 3, i);
-    for (let x = 8; x <= w - 14; x += 7) cv.rect(x, top, 1, deck - top, BOAT.white); // window frames
-    cv.rect(w - 14, top + 2, 6, deck - top - 2, BOAT.glass); // the front window
-    cv.rect(2, deck - 6, 6, 6, BOAT.white); // the skipper's spot at the back
-    cv.rect(3, deck - 10, 3, 4, BOAT.skin[2]);
-    cv.rect(2, deck - 11, 5, 2, BOAT.blue); // his cap
-    hull(cv, w, deck, water, BOAT.blue, BOAT.blueLight, shade(BOAT.blue, 0.7));
-    cv.rect(4, deck + 2, w - 14, 1, BOAT.white); // white band along the hull
-    for (let x = 12; x < w - 16; x += 14) cv.ellipse(x, deck + 5, 1.5, 1.5, BOAT.orange); // life rings
+    const navy = { side: hex('#1f3357'), light: hex('#2f4c7d'), dark: hex('#14213a'), gunwale: hex('#eef1f3'), inner: hex('#1f3357'), floor: hex('#1f3357') };
+    const hull = drawHull(cv, { x0: 2, x1: 110, water, side: 7, deck: 0, sheer: 1.5 }, navy);
+    for (let x = 4; x < 104; x++) cv.set(x, hull.near(x) + 1, hex('#c1121f')); // thin red line
+    // Cabin: a wall of windows with the tourists behind the glass
+    const c0 = 12;
+    const c1 = 96;
+    const wallTop = hull.near(54) - 11;
+    for (let x = c0; x <= c1; x++) {
+      const base = hull.near(x);
+      for (let y = wallTop; y < base; y++) cv.set(x, y, mix(hex('#5f97ad'), hex('#a9d6e5'), (base - y) / 11));
+    }
+    for (let i = 0; i < 11; i++) {
+      const x = c0 + 5 + i * 7.4;
+      const look = i;
+      const skin = BOAT.skin[look % BOAT.skin.length];
+      const hair = BOAT.hair[(look * 3 + 1) % BOAT.hair.length];
+      const g = (c: RGB) => mix(c, hex('#a9d6e5'), 0.3); // behind the glass
+      const base = hull.near(Math.round(x));
+      cv.rect(Math.round(x) - 2, base - 4, 5, 4, g(BOAT.shirts[look % BOAT.shirts.length]));
+      cv.rect(Math.round(x) - 1, base - 8, 4, 4, g(skin));
+      cv.rect(Math.round(x) - 1, base - 9, 4, 2, g(hair));
+      if (look % 3 === 1) cv.set(Math.round(x) + 3, base - 6, g(hex('#1b1b1f'))); // camera up
+    }
+    for (let x = c0; x <= c1; x += 7) cv.rect(x, wallTop, 1, hull.near(x) - wallTop, hex('#dfe7ec')); // window posts
+    // The curved glass roof, seen from above: sky-blue, white streaks of reflected light
+    const roofDepth = 7;
+    for (let x = c0; x <= c1; x++) {
+      const k = (x - c0) / (c1 - c0);
+      const round = Math.sqrt(Math.max(0, 1 - ((k - 0.5) * 2) ** 8));
+      const top = Math.round(wallTop - roofDepth * round);
+      for (let y = top; y < wallTop; y++) {
+        const t = (y - top) / roofDepth;
+        let col = mix(hex('#e3f2f8'), hex('#8ec3d6'), t);
+        if ((x + (y - top) * 2) % 19 < 2) col = hex('#ffffff'); // reflections
+        cv.set(x, y, col);
+      }
+      if ((x - c0) % 7 === 0) for (let y = top; y < wallTop; y++) cv.set(x, y, hex('#c9d6de')); // roof ribs
+      cv.set(x, top, hex('#f1faee'));
+    }
+    cv.rect(c0, wallTop, c1 - c0 + 1, 1, hex('#f1faee')); // the roof's edge
+    // The wheelhouse up front: taller glass, the skipper in his cap
+    const wx = 98;
+    const wb = hull.near(wx + 3);
+    cv.rect(wx, wb - 14, 8, 14, hex('#eef1f3'));
+    cv.rect(wx + 1, wb - 12, 6, 6, hex('#a9d6e5'));
+    cv.set(wx + 1, wb - 12, BOAT.white);
+    cv.rect(wx + 3, wb - 10, 3, 3, BOAT.skin[2]);
+    cv.rect(wx + 2, wb - 12, 5, 2, hex('#1f3357'));
+    cv.rect(wx, wb - 15, 8, 1, hex('#1f3357'));
+    // Open deck at the stern, with a railing
+    for (let x = 3; x < c0; x++) cv.set(x, hull.near(x) - 3, hex('#dfe7ec'));
+    for (let x = 3; x < c0; x += 3) cv.rect(x, hull.near(x) - 3, 1, 3, hex('#dfe7ec'));
+    // Tyre fenders hanging along the side
+    for (let x = 18; x < 100; x += 16) {
+      cv.rect(x, hull.near(x) + 2, 3, 3, hex('#2b2b2e'));
+      cv.set(x + 1, hull.near(x) + 3, hex('#14213a'));
+    }
+    bowFoam(cv, 110, water);
   }
   cv.outline();
   return cv.px;

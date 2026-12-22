@@ -288,8 +288,9 @@ with a green spire, red-brown brick paving, the GODVERDOMME inlay (the Dutch "go
   the racists and the fatbikes alike. Calm between waves and for the boss. Tuning: the level's
   `wind` (`strength`, `against`, `along`).
 - **Boats ✅** on the canal, one lane each way, every 7–12 s (2 at most), passing under the
-  bridges: a **rowboat** (one racist in a balaclava; 1 hit), a **motor sloop** (two racists who
-  shout insults at Luigi; 3 hits) and the **tour boat** under its glass roof, full of tourists
+  bridges, drawn in ¾ view like the square (you see inside them), with a reflection, foam at the
+  bow and a V of wake behind: a varnished wooden **rowboat** (one racist in a balaclava at the oars; 1 hit), a white
+  **sloop** with navy cushions and an outboard (two racists who shout insults at Luigi; 3 hits) and the **tour boat** under its glass roof, full of tourists
   (6 hits). Pizzas thunk into them (they also block shots across the canal); enough hits and
   GLUG GLUG, it tilts and sinks. A racists' boat scores (20 / 50, × the combo; Nonna's meter) and
   its crew flies off as pigeons. The tour boat gives nothing: the tourists ("OH NEE!") swim to
