@@ -102,7 +102,10 @@ function drawManhole(set: SetPixel, cx: number, cy: number): void {
   }
 }
 
-/** 5×7 letters for the inlays (SPQR, MILANO, AMSTERDAM). */
+/**
+ * 5×7 letters for the inlays (SPQR, UÈ FIGA, GODVERDOMME). A letter with 8 rows has an accent:
+ * its first row is set just above the line.
+ */
 const LETTERS: Record<string, string[]> = {
   S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
   P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
@@ -117,10 +120,16 @@ const LETTERS: Record<string, string[]> = {
   T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
   E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
   D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
+  G: ['.####', '#....', '#....', '#..##', '#...#', '#...#', '.###.'],
+  V: ['#...#', '#...#', '#...#', '#...#', '.#.#.', '.#.#.', '..#..'],
+  È: ['.##..', '#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+  ' ': ['.....', '.....', '.....', '.....', '.....', '.....', '.....'],
 };
 
 /**
- * A word (SPQR, MILANO) set into the pavement in travertine blocks, inside a travertine frame.
+ * A word (SPQR, UÈ FIGA…) set into the pavement in travertine blocks, inside a travertine frame.
  * (cx, cy) is the centre of the plaque in logical pixels.
  */
 function drawInlay(set: SetPixel, rect: FillRect, word: string, cx: number, cy: number): void {
@@ -136,10 +145,11 @@ function drawInlay(set: SetPixel, rect: FillRect, word: string, cx: number, cy: 
 
   // Frame: a travertine border (cobbles stay visible inside)
   const pad = 8;
+  const accent = [...word].some((ch) => LETTERS[ch].length > 7) ? BLOCK + 2 : 0; // room for È's accent
   const fx = x0 - pad;
-  const fy = y0 - pad;
+  const fy = y0 - pad - accent;
   const fw = textW + pad * 2;
-  const fh = textH + pad * 2;
+  const fh = textH + pad * 2 + accent;
   const border = (x: number, y: number, w: number, h: number, c: RGB) => {
     rect(x - 1, y - 1, w + 2, h + 2, mortar);
     rect(x, y, w, h, c);
@@ -155,16 +165,19 @@ function drawInlay(set: SetPixel, rect: FillRect, word: string, cx: number, cy: 
   const mask = new Set<string>();
   [...word].forEach((ch, i) => {
     const lx = x0 + i * (5 + GAP) * BLOCK;
-    LETTERS[ch].forEach((row, ry) =>
+    const rows = LETTERS[ch];
+    const extra = rows.length - 7; // accent rows, drawn above the line with a small gap
+    rows.forEach((row, ri) => {
+      const top = ri < extra ? y0 - (extra - ri) * BLOCK - 2 : y0 + (ri - extra) * BLOCK;
       [...row].forEach((px, rx) => {
         if (px !== '#') return;
         for (let y = 0; y < BLOCK; y++)
-          for (let x = 0; x < BLOCK; x++) mask.add(`${lx + rx * BLOCK + x},${y0 + ry * BLOCK + y}`);
-      }),
-    );
+          for (let x = 0; x < BLOCK; x++) mask.add(`${lx + rx * BLOCK + x},${top + y}`);
+      });
+    });
   });
   const inLetter = (x: number, y: number) => mask.has(`${x},${y}`);
-  for (let y = y0 - 1; y <= y0 + textH; y++) {
+  for (let y = y0 - 1 - accent; y <= y0 + textH; y++) {
     for (let x = x0 - 1; x <= x0 + textW; x++) {
       if (inLetter(x, y)) {
         const lit = !inLetter(x, y - 1);

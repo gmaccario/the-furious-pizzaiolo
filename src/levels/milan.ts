@@ -26,7 +26,7 @@ export const MILAN: LevelDef = {
   // Nebbia: from wave 3 the fog rolls in, and Luigi only sees clearly around himself
   fog: { fromWave: 3, radius: 170, density: 0.9 },
   props: [
-    // Vittorio Emanuele II on horseback in the middle (MILANO inlay below it)
+    // Vittorio Emanuele II on horseback in the middle (UÈ FIGA inlay below it)
     {
       key: 'monument',
       x: 480,

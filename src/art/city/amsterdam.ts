@@ -5,7 +5,7 @@ import { CROSSING_LANE, PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, STONE, type CityArt,
 /**
  * Amsterdam (level 3): a canal-side square under a cloudy sky. Narrow gabled canal houses at the
  * top, red-brown brick paving, a canal across the middle with two bridges and a houseboat, the
- * AMSTERDAM inlay, and a red bike lane along the bottom (the crossing lane: packs of cyclists).
+ * GODVERDOMME inlay, and a red bike lane along the bottom (the crossing lane: packs of cyclists).
  */
 
 /** The canal across the square (art px): quay wall at the top edge, coping stone at the bottom. */
@@ -23,7 +23,7 @@ export const AMSTERDAM_ART: CityArt = {
     drawBikeLane(p);
   },
   skyline: drawAmsterdamSkyline,
-  inlay: 'AMSTERDAM',
+  inlay: 'GODVERDOMME',
   manholes: [
     [430, 205],
     [36, 112],

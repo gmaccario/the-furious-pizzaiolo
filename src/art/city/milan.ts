@@ -2,7 +2,7 @@ import { canvas, hex, mix, OUTLINE, shade, type FillRect, type SetPixel } from '
 import { CROSSING_LANE, PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, STONE, type CityArt, type PiazzaPainter } from './piazza.ts';
 
 /**
- * Milan (level 2): granite slabs with Piazza del Duomo style panels, a MILANO inlay, a sunset
+ * Milan (level 2): granite slabs with Piazza del Duomo style panels, a UÈ FIGA inlay, a sunset
  * skyline (skyscrapers, Galleria, Duomo, an orange tram), the Vittorio Emanuele II monument in the
  * middle of the square, green "vedovella" drinking fountains and a metro entrance around it.
  */
@@ -13,7 +13,7 @@ export const MILAN_ART: CityArt = {
     drawTramTracks(p);
   },
   skyline: drawMilanSkyline,
-  inlay: 'MILANO',
+  inlay: 'UÈ FIGA',
   manholes: [], // clean granite: nothing to break the lozenge panels
 };
 

@@ -230,7 +230,7 @@ checkpoint, so *Continue* starts at the boss too.
   triumphal arch with its glass dome on the left; the Duomo's marble façade with a forest of spires
   and the golden statue on top on the right; an orange tram under its overhead wire in front of the houses.
 - **Pavement:** big granite slabs instead of sampietrini, crossed by pale stone bands that draw
-  big panels with a pink-and-grey lozenge in each (Piazza del Duomo style); **MILANO** inlaid in travertine.
+  big panels with a pink-and-grey lozenge in each (Piazza del Duomo style); **UÈ FIGA** (the Milanese "hey, man!") inlaid in travertine.
 - **Vedovelle** instead of the café tables: 5 of Milan's green cast-iron drinking fountains
   (dragon-head tap, water always running into a grate), solid, clear of the vehicle parking spots.
 - **The tram:** rails run along the bottom of the square. Every 16–22 s the bell rings ("ding
@@ -266,7 +266,7 @@ checkpoint, so *Continue* starts at the boss too.
 
 A canal-side square under a cloudy sky: narrow gabled canal houses (step, bell, neck and spout
 gables, white frames, hoisting beams), elms and parked bikes along the sidewalk, a church tower
-with a green spire, red-brown brick paving, the AMSTERDAM inlay, a red bike lane at the bottom.
+with a green spire, red-brown brick paving, the GODVERDOMME inlay (the Dutch "goddammit"), a red bike lane at the bottom.
 **A windmill** turns in the middle of the north quay (solid at its base: cover).
 
 - **The canal** crosses the square, with a houseboat and two bridges (white railings, flower
