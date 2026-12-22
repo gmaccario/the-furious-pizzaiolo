@@ -42,7 +42,7 @@ export class PowerUps {
       const x = HUD_LAYOUT.left + i * HUD_LAYOUT.iconStep;
       this.mokaIcons.push(scene.add.image(x, HUD_LAYOUT.mokasY, 'pu-moka').setDepth(DEPTH.hud).setScale(0.8).setVisible(false));
     }
-    this.mokaKey = addText(scene, 14, HUD_LAYOUT.mokasY - 6, 'E', 14, '#c9ced6').setDepth(DEPTH.hud).setVisible(false);
+    this.mokaKey = addText(scene, 14, HUD_LAYOUT.mokasY - 6, 'M', 14, '#c9ced6').setDepth(DEPTH.hud).setVisible(false);
     this.rapidBar = scene.add.graphics().setDepth(DEPTH.fx + 5);
   }
 
@@ -77,7 +77,7 @@ export class PowerUps {
     return this.mokas;
   }
 
-  /** E / right-click: drop a moka at Luigi's feet; it bubbles, then blows up every racist around. */
+  /** M / right-click: drop a moka at Luigi's feet; it bubbles, then blows up every racist around. */
   useMoka(): void {
     const { game } = this;
     const { scene, player } = game;

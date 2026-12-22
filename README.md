@@ -104,11 +104,11 @@ The build uses relative paths, so `dist/` runs from any folder or host.
 | Move | WASD | Arrows | Left thumb (stick appears where you touch) |
 | Aim | Mouse | Direction of movement | Right thumb: drag towards the target |
 | Throw pizza | Click | Space | Hold the right thumb down |
-| Use a moka (area bomb) | Right-click or E | E | Moka button |
-| Nonna special (when the meter is full) | Q | Q | Nonna button |
+| Use a moka (area bomb) | Right-click or M | M | Moka button |
+| Nonna special (when the meter is full) | N | N | Nonna button |
 | Pause | Esc / P | Esc / P | Pause button (top right) |
 | Ride a scooter / auto blu (next to it) | Space ×2 | Space ×2 | RIDE button (shows next to one) |
-| Mute | M | M | Speaker button (top right) |
+| Mute | V | V | Speaker button (top right) |
 | Language (menu) | L | L | Tap the language line |
 
 On a phone, play it sideways (the game asks you to turn the phone) and, where the browser allows

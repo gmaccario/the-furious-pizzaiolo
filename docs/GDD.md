@@ -92,7 +92,7 @@ the boss restores it fully.
 - **Combo ✅:** kills less than 2.2 s apart chain into a combo: ×2 at 3 kills, ×3 at 6, ×4 at 10,
   ×5 at 15, with callouts (BRAVO!, MAMMA MIA!, CHE SPETTACOLO!, LEGGENDARIO!). Score per kill is
   multiplied. HUD counter + timer bar under the score; losing a heart ends it. Tuning: `COMBO`.
-- **Nonna special ✅:** a meter (under the mokas) filled by 20 kills (pizza or moka). When full, Q:
+- **Nonna special ✅:** a meter (under the mokas) filled by 20 kills (pizza or moka). When full, N:
   Nonna runs across the square (about 3 s) swinging her slipper; racists freeze in fear and each one she passes
   is slapped out (PAF! SBAM!), with combo points. Clears insults and flyers; Luigi is safe while she
   runs; Lady Bufala is not hurt. Her own kills don't refill the meter. Tuning: `NONNA`.
@@ -106,11 +106,11 @@ the boss restores it fully.
 | Move | WASD | Arrows |
 | Aim | Mouse | Direction of movement |
 | Throw | Click | Space |
-| Use a moka (area bomb) | Right-click or E | E |
-| Nonna special (when the meter is full) | Q | Q |
+| Use a moka (area bomb) | Right-click or M | M |
+| Nonna special (when the meter is full) | N | N |
 | Pause | Esc / P | Esc / P |
 | Ride a scooter / auto blu (next to it) | Space ×2 | Space ×2 |
-| Mute | M | M |
+| Mute | V | V |
 | Language (menu) | L | L |
 
 ### 6.5 Enemies (all fictional, all shaved heads)
@@ -181,7 +181,7 @@ hit-stop on big hits and when Luigi is hurt, screen shake, soft shadows under ch
 ### 6.8 Audio ✅
 Synthesised in code (Web Audio). Music: an original chiptune **tarantella** in A minor (6/8) with a
 mandolin-like tremolo lead; the boss gets a faster, darker version. Effects for throws, hits,
-defeats, rips, the boss's scream, slam warning and impact, jingles. Mute with M (remembered).
+defeats, rips, the boss's scream, slam warning and impact, jingles. Mute with V (remembered).
 
 ## 6a. The story: snapshots home ✅
 

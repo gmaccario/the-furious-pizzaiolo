@@ -217,7 +217,7 @@ export const COMBO = {
   thresholds: [3, 6, 10, 15], // kills needed for ×2, ×3, ×4, ×5
 };
 
-/** Nonna special: a meter filled by kills; Q sends her across the square with her slipper. */
+/** Nonna special: a meter filled by kills; N sends her across the square with her slipper. */
 export const NONNA = {
   killsToFill: 20,
   runMs: 3200, // time to cross the screen

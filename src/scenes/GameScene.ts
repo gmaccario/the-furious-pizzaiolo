@@ -36,8 +36,8 @@ export class GameScene extends Phaser.Scene {
       kb.on(`keydown-${key}`, (e: KeyboardEvent) => !e.repeat && action());
     const { vehicles, powerUps, nonna } = this.play;
     onPress('SPACE', () => vehicles.onSpaceTap()); // 2× Space next to a vehicle (Space also throws)
-    onPress('E', () => powerUps.useMoka());
-    onPress('Q', () => nonna.call());
+    onPress('M', () => powerUps.useMoka());
+    onPress('N', () => nonna.call());
     onPress('ESC', () => this.pause());
     onPress('P', () => this.pause());
     this.input.mouse?.disableContextMenu();

@@ -12,7 +12,7 @@ import { MAP_PLACES, MAP_W, mapPoint } from '../art/map';
 
 /**
  * Title screen: Luigi next to a map of Europe with his route through the cities (the ones already
- * freed ticked). Start, or with a saved game: continue / new game. Language (L), sound (M).
+ * freed ticked). Start, or with a saved game: continue / new game. Language (L), sound (V).
  */
 export class MenuScene extends Phaser.Scene {
   constructor() {

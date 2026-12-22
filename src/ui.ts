@@ -118,9 +118,9 @@ export function addMenu(scene: Phaser.Scene, x: number, y: number, items: MenuIt
   scene.time.delayedCall(delayMs, () => (enabled = true));
 }
 
-/** M toggles sound in this scene, with a small "Sound: on/off" toast. */
+/** V toggles sound in this scene, with a small "Sound: on/off" toast. */
 export function bindMuteKey(scene: Phaser.Scene): void {
-  scene.input.keyboard!.on('keydown-M', () => {
+  scene.input.keyboard!.on('keydown-V', () => {
     const muted = toggleMute();
     const toast = addText(scene, GAME_WIDTH - 12, 40, t(muted ? 'sound.off' : 'sound.on'), 14)
       .setOrigin(1, 0)

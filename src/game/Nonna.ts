@@ -12,7 +12,7 @@ const SLAPS = ['PAF!', 'SBAM!', 'TAC!', 'PEM!'];
 const BAR_W = 90;
 
 /**
- * Nonna, the special attack: kills fill her meter; when it's full, Q sends her running across
+ * Nonna, the special attack: kills fill her meter; when it's full, N sends her running across
  * the square with her slipper. Every racist freezes in fear, and each one she passes is slapped
  * out of the game. Insults and boss projectiles vanish; Luigi is safe meanwhile.
  * The boss is not hurt (only a pizza on the weak spot beats it).
@@ -42,7 +42,7 @@ export class Nonna {
     }
   }
 
-  /** Meter under the mokas; when full it reads "Q: NONNA!" and blinks. */
+  /** Meter under the mokas; when full it reads "N: NONNA!" and blinks. */
   update(time: number): void {
     const g = this.bar.clear();
     const x = 12;
@@ -53,7 +53,7 @@ export class Nonna {
     this.label.setText(t(this.ready ? 'nonna.ready' : 'hud.nonna')).setColor(this.ready ? '#ffd166' : '#dddddd');
   }
 
-  /** Q pressed. */
+  /** N pressed. */
   call(): void {
     const { game } = this;
     const { scene, player, enemies } = game;
