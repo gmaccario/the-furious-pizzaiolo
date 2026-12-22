@@ -86,6 +86,17 @@ With `?level` or `?boss` the saved game is neither offered nor changed.
 then offers *Continue: <city>* or *New game* (which replaces the save); the map ticks the cities
 already freed. Finishing the last city clears the save.
 
+## Publishing
+
+The build uses relative paths, so `dist/` runs from any folder or host.
+
+- **itch.io:** `npm run zip` builds the game and makes `the-furious-pizzaiolo.zip`. On itch.io:
+  *Create new project* → *Kind of project: HTML* → upload the zip → tick *This file will be
+  played in the browser* → viewport **960 × 540**, tick *Mobile friendly* (landscape) and
+  *Fullscreen button*.
+- **Any static host** (GitHub Pages, Netlify, Vercel, Cloudflare Pages): build command
+  `npm run build`, output folder `dist`.
+
 ## Controls
 
 | Action | Mouse + keyboard | Keyboard only | Phone / tablet |

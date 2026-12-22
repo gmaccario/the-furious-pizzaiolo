@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "art:preview": "node --experimental-strip-types --no-warnings tools/preview-art.mts"
+    "art:preview": "node --experimental-strip-types --no-warnings tools/preview-art.mts",
+    "zip": "npm run build && rm -f the-furious-pizzaiolo.zip && cd dist && zip -qr ../the-furious-pizzaiolo.zip ."
   },
   "dependencies": {
     "phaser": "^4.3.0"
