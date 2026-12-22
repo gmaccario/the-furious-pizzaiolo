@@ -9,6 +9,7 @@
   "menu.start": "Press Space or Click to start",
   "menu.language": "L: language — {lang}",
   "menu.best": "Best: {score}",
+  "map.home": "Calabria",
   "gameover.title": "GAME OVER",
   "gameover.score": "Score: {score}",
   "gameover.wave": "Reached wave {n}",

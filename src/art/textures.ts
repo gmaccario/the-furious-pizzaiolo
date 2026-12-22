@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { ART_SCALE } from '../config';
+import { generateMap, MAP_H, MAP_W } from './map';
 import {
   AMSTERDAM_ART,
   CYCLIST_H,
@@ -259,6 +260,7 @@ function registerPolderDevil(scene: Phaser.Scene): void {
 
 /** Backdrops of the story snapshots (StoryScene). */
 function registerStory(scene: Phaser.Scene): void {
+  bufferTexture(scene, 'title-map', generateMap(), MAP_W, MAP_H);
   bufferTexture(scene, 'story-calabria', generateCalabria(), SNAP_W, SNAP_H);
   bufferTexture(scene, 'story-pizzeria', generatePizzeria(), SNAP_W, SNAP_H);
   bufferTexture(scene, 'story-posters', generatePosterBoard(), SNAP_W, SNAP_H);

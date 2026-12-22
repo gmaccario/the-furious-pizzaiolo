@@ -195,12 +195,13 @@ src/
     bosses/ladyBufala.ts  Head, body, tentacles, posters, flyers
     bosses/ilBuffone.ts   Clown-fish, balloons, pie
     story.ts              Backdrops of the story snapshots (Calabria, pizzeria, election boards)
+    map.ts                Title screen's map of Europe (cities placed by longitude and latitude)
     textures.ts         Turns all the art into Phaser textures and animations (at boot)
   hud/
     BossHealthBar.ts    Boss name, HP and armour icons
   scenes/
     BootScene.ts        Builds all textures
-    MenuScene.ts        Title screen
+    MenuScene.ts        Title screen: Luigi and the map of his route
     StoryScene.ts       The story before each city, as snapshots Luigi sends home
     GameScene.ts        Starts a Game, keys, pause
     PauseScene.ts       Pause overlay

@@ -8,6 +8,7 @@
   "wave.cleared": "Ondata superata! +{bonus}",
   "menu.start": "Premi Spazio o Clicca per iniziare",
   "menu.language": "L: lingua — {lang}",
+  "map.home": "Calabria",
   "menu.best": "Record: {score}",
   "gameover.title": "GAME OVER",
   "gameover.score": "Punti: {score}",
