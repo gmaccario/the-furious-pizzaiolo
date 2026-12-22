@@ -13,6 +13,10 @@ import {
   WINDMILL_W,
 } from './city/amsterdam';
 import {
+  BLOOD_H,
+  BLOOD_VARIANTS,
+  BLOOD_W,
+  generateBloodStain,
   DEVIL_H,
   DEVIL_W,
   FIREBALL_SIZE,
@@ -249,13 +253,14 @@ function registerAmsterdam(scene: Phaser.Scene): void {
   for (let f = 0; f < WINDMILL_FRAMES; f++) colourAndGrey(scene, `windmill-${f}`, generateWindmill(f), WINDMILL_W, WINDMILL_H);
 }
 
-/** Amsterdam's boss: every expression × flame frame ('devil-shout-1', ...), wing pieces, fireball. */
+/** Amsterdam's boss: every expression × frame ('devil-shout-1', ...), wing pieces, fireball, blood stains. */
 function registerPolderDevil(scene: Phaser.Scene): void {
   for (const mood of BOSS_MOODS) {
     for (const frame of [0, 1]) bufferTexture(scene, `devil-${mood}-${frame}`, generateDevil(mood, frame), DEVIL_W, DEVIL_H);
   }
   for (let p = 0; p < WING_PIECES; p++) bufferTexture(scene, `devil-wing-${p}`, generateWing(p), WING_W, WING_H);
   bufferTexture(scene, 'fireball', generateFireball(), FIREBALL_SIZE, FIREBALL_SIZE);
+  for (let v = 0; v < BLOOD_VARIANTS; v++) bufferTexture(scene, `blood-${v}`, generateBloodStain(v), BLOOD_W, BLOOD_H);
 }
 
 /** Backdrops of the story snapshots (StoryScene). */

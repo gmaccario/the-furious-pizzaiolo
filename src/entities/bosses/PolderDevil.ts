@@ -1,12 +1,16 @@
 import Phaser from 'phaser';
 import type { BossMood } from '../../art/bosses/common';
-import { DEVIL_H, DEVIL_MOUTH, DEVIL_W, WING_PIECES } from '../../art/bosses/polderDevil';
+import { BLOOD_VARIANTS, DEVIL_H, DEVIL_MOUTH, DEVIL_W, WING_PIECES } from '../../art/bosses/polderDevil';
 import { sfx } from '../../audio';
+import { ART_SCALE, DEPTH } from '../../config';
 import { spray } from '../../fx';
 import { FireLine, type GroundAttack, type Point } from './attacks';
 import { artOffset, FinalBoss, type BossCallbacks, type BossSpec, type BossStyle } from './FinalBoss';
 
 type Image = Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
+
+/** He leaves a blood stain every this many px he moves. */
+const STAIN_STEP = 16;
 
 const toScreen = (p: Point) => artOffset(p, DEVIL_W, DEVIL_H);
 
@@ -27,8 +31,9 @@ const SPEC: BossSpec = {
 };
 
 /**
- * Amsterdam's boss: The Polder Devil / Il Diavolo del Polder, a gaunt red devil in a leather
- * robe with long white hair (original character). His stone gargoyle wings are his armour: smash
+ * Amsterdam's boss: The Polder Devil / Il Diavolo del Polder, a gaunt grey-faced devil in a
+ * leather robe with long white hair (original character), leaving blood stains where he goes. His
+ * red gargoyle wings are his armour: smash
  * them with pizzas. Then
  * he takes a deep breath to spit fire, and his glowing open mouth is the weak spot. He throws
  * fireballs, sets lines of fire across the square and calls his imps out of his flames.
@@ -36,7 +41,7 @@ const SPEC: BossSpec = {
 export class PolderDevil extends FinalBoss {
   readonly style: BossStyle = {
     armorIcon: 'devil-wing-0',
-    armorBits: ['fx-dust', 'fx-dust', 'fx-spark'],
+    armorBits: ['fx-tomato', 'fx-dust', 'fx-spark'],
     shotBits: ['fx-fire', 'fx-fire', 'fx-cheese'],
     burstBits: ['fx-fire', 'fx-spark', 'fx-cheese'],
     debris: ['devil-wing-0', 'devil-wing-1', 'devil-wing-2'],
@@ -63,7 +68,7 @@ export class PolderDevil extends FinalBoss {
   /** Smashed off: the stone piece tumbles down in a puff of dust and fades. */
   protected detachArmor(piece: Image): void {
     const side = (piece.getData('slot') as number) >= WING_PIECES ? 1 : -1;
-    spray(this.scene, piece.x, piece.y, ['fx-dust', 'fx-dust', 'fx-spark'], { count: 8, speed: 45 });
+    spray(this.scene, piece.x, piece.y, ['fx-tomato', 'fx-dust', 'fx-spark'], { count: 8, speed: 45 });
     this.scene.tweens.add({
       targets: piece,
       x: piece.x + side * 60,
@@ -91,11 +96,29 @@ export class PolderDevil extends FinalBoss {
     spray(this.scene, this.sprite.x, this.sprite.y - 40, ['fx-fire', 'fx-cheese'], { count: 16, speed: 70 });
   }
 
-  /** Expression + hair sway: faster when he's angry. */
+  /** Expression + hair sway: faster when he's angry. Blood drips on the ground as he moves. */
   protected updateLook(time: number, mood: BossMood): void {
     const frame = Math.floor(time / (mood === 'idle' ? 160 : 80)) % 2;
     const key = `devil-${mood}-${frame}`;
     if (this.sprite.texture.key !== key) this.sprite.setTexture(key);
+    this.dripBlood();
+  }
+
+  private lastStain = { x: 0, y: 0 };
+
+  /** Every STAIN_STEP px he moves, a stain under his feet or his claws; it dries and fades. */
+  private dripBlood(): void {
+    const { x, y } = this.sprite;
+    if (this.entering || Phaser.Math.Distance.Between(x, y, this.lastStain.x, this.lastStain.y) < STAIN_STEP) return;
+    this.lastStain = { x, y };
+    const feet = y + (DEVIL_H * ART_SCALE) / 2 - 4;
+    const spot = Phaser.Math.RND.pick([-36, -10, 0, 10, 36]);
+    const stain = this.scene.add
+      .image(x + spot + Phaser.Math.Between(-4, 4), feet + Phaser.Math.Between(-4, 4), `blood-${Phaser.Math.Between(0, BLOOD_VARIANTS - 1)}`)
+      .setDepth(DEPTH.ground + 1)
+      .setFlipX(Math.random() < 0.5)
+      .setAlpha(0.9);
+    this.scene.tweens.add({ targets: stain, alpha: 0, delay: 3500, duration: 1800, onComplete: () => stain.destroy() });
   }
 
   /** Fireballs flicker and leave sparks. */

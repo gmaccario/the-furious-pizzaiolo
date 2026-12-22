@@ -4,10 +4,10 @@ import type { BossMood } from './common.ts';
 
 /**
  * Amsterdam's boss: The Polder Devil / Il Diavolo del Polder (original character, no resemblance
- * to anyone real). A tall, gaunt red devil out of Amsterdam's torture museum: long white hair,
+ * to anyone real). A tall, gaunt grey-faced devil out of Amsterdam's torture museum: long white hair,
  * black horns, yellow slit eyes that glow orange when he's angry, a thin cruel smile. He wears a
  * long black leather robe with crossed straps and iron buckles, a chain across his waist and
- * broken shackles on his wrists. His stone gargoyle wings are his armour (separate pieces, see
+ * broken shackles on his wrists. His blood-red gargoyle wings are his armour (separate pieces, see
  * generateWing); his open, glowing mouth is the weak spot.
  */
 
@@ -18,9 +18,9 @@ const CX = 32;
 export const DEVIL_MOUTH = { x: CX, y: 26 };
 
 const D = {
-  red: hex('#c1121f'),
-  redLight: hex('#e5383b'),
-  redDark: hex('#7a0b14'),
+  skin: hex('#8e9095'),
+  skinLight: hex('#aeb0b5'),
+  skinDark: hex('#5d5f64'),
   hair: hex('#f4f1ea'),
   hairShade: hex('#cfc9bd'),
   hairDark: hex('#9e978a'),
@@ -67,11 +67,11 @@ export function generateDevil(mood: BossMood, frame: number): Uint8ClampedArray 
     const t = k / 18;
     const x = 44 + t * 14;
     const y = 60 - Math.sin(t * Math.PI) * 8 - t * 10 + sway;
-    rect(Math.round(x), Math.round(y), 2, 2, D.redDark);
+    rect(Math.round(x), Math.round(y), 2, 2, D.skinDark);
   }
-  rect(56, 48 + sway, 6, 1, D.redDark);
-  rect(57, 47 + sway, 4, 1, D.redDark);
-  rect(58, 46 + sway, 2, 1, D.redDark);
+  rect(56, 48 + sway, 6, 1, D.skinDark);
+  rect(57, 47 + sway, 4, 1, D.skinDark);
+  rect(58, 46 + sway, 2, 1, D.skinDark);
 
   // Long leather robe: narrow shoulders flaring to the hem
   for (let y = 30; y <= 62; y++) {
@@ -111,13 +111,15 @@ export function generateDevil(mood: BossMood, frame: number): Uint8ClampedArray 
     const hx = CX + side * 18;
     rect(hx - 2, 45, 4, 2, D.iron);
     rect(hx - 2, 46, 4, 1, D.ironDark);
-    ellipse(hx, 49, 2.5, 2, D.red);
+    ellipse(hx, 49, 2.5, 2, D.skin);
     for (let c = -1; c <= 1; c++) set(hx + c * side, 52, D.claw);
+    set(hx, 53 + sway, hex('#a4161a')); // a drop of blood from his claws
+    set(hx - side, 50, hex('#a4161a'));
     for (let k = 0; k < 3; k++) set(hx + side * 2, 47 + k * 2 + sway, k % 2 ? D.ironDark : D.iron);
   }
   // High stiff collar behind the neck
   for (const side of [-1, 1]) for (let k = 0; k < 5; k++) rect(CX + side * (6 + k) - (side < 0 ? 1 : 0), 27 + k, 2, 5 - k, D.leatherLight);
-  rect(CX - 3, 29, 6, 2, D.redDark); // neck
+  rect(CX - 3, 29, 6, 2, D.skinDark); // neck
 
   // Two long locks falling over his chest, ragged ends swaying
   for (const side of [-1, 1]) {
@@ -128,8 +130,8 @@ export function generateDevil(mood: BossMood, frame: number): Uint8ClampedArray 
     }
   }
   // Gaunt head with hollow cheeks and a long chin
-  ellipse(CX, 19, 9, 11, (x) => (x > CX + 5 ? D.redDark : x < CX - 6 ? D.redLight : D.red));
-  for (const side of [-1, 1]) rect(CX + side * 6 - (side > 0 ? 1 : 0), 22, 2, 3, D.redDark); // cheekbones
+  ellipse(CX, 19, 9, 11, (x) => (x > CX + 5 ? D.skinDark : x < CX - 6 ? D.skinLight : D.skin));
+  for (const side of [-1, 1]) rect(CX + side * 6 - (side > 0 ? 1 : 0), 22, 2, 3, D.skinDark); // cheekbones
   // Hair parted in the middle: the fringe sweeps down to the temples, locks frame the face
   for (let x = CX - 10; x <= CX + 10; x++) {
     const k = Math.abs(x - CX);
@@ -163,7 +165,7 @@ export function generateDevil(mood: BossMood, frame: number): Uint8ClampedArray 
     line(cv, ex - 3 * side, 13, ex + 3 * side, 15, D.brow, 1);
   }
   // Dark lines under the eyes
-  for (const side of [-1, 1]) rect(CX + side * 4 - 1, 20, 3, 1, D.redDark);
+  for (const side of [-1, 1]) rect(CX + side * 4 - 1, 20, 3, 1, D.skinDark);
 
   // Mouth
   const my = DEVIL_MOUTH.y;
@@ -195,14 +197,14 @@ export const WING_H = 26;
 export const WING_PIECES = 3;
 
 const STONE = {
-  base: hex('#8a8580'),
-  light: hex('#aaa59e'),
-  dark: hex('#5e5a56'),
-  crack: hex('#3a3734'),
-  moss: hex('#6b7f4a'),
+  base: hex('#9d0208'),
+  light: hex('#c1121f'),
+  dark: hex('#6a040f'),
+  crack: hex('#3d0a0a'),
+  moss: hex('#e5383b'),
 };
 
-/** One stone segment of his left gargoyle wing: a ridged spar, cracked membrane, scalloped edge. */
+/** One blood-red stone segment of his left gargoyle wing: a ridged spar, cracked membrane, scalloped edge. */
 export function generateWing(piece: number): Uint8ClampedArray {
   const cv = canvas(WING_W, WING_H);
   const r = rng(17 + piece * 31);
@@ -232,6 +234,26 @@ export function generateWing(piece: number): Uint8ClampedArray {
     if (cy <= bottomAt(cx) - 1) cv.set(cx, cy, STONE.crack);
   }
   cv.outline(STONE.crack);
+  return cv.px;
+}
+
+// ---------- Blood stains (left on the ground as he moves) ----------
+
+export const BLOOD_W = 13;
+export const BLOOD_H = 8;
+export const BLOOD_VARIANTS = 3;
+
+export function generateBloodStain(v: number): Uint8ClampedArray {
+  const cv = canvas(BLOOD_W, BLOOD_H);
+  const r = rng(101 + v * 13);
+  const dark = hex('#3d0306');
+  const mid = hex('#6a040f');
+  const wet = hex('#c1121f');
+  cv.ellipse(6, 4, 5 - v * 0.7, 2.6, dark);
+  cv.ellipse(6, 4, 3.6 - v * 0.6, 1.6, mid);
+  cv.set(4 + v, 3, wet);
+  cv.set(5 + v, 3, wet);
+  for (let k = 0; k < 3; k++) cv.set(Math.floor(r() * BLOOD_W), Math.floor(r() * BLOOD_H), dark); // spatters
   return cv.px;
 }
 
