@@ -28,8 +28,8 @@ The game is satire against racism. To keep it that way:
 
 - **No real people.** No real politicians, no lookalikes, no real names, catchphrases, quotes or
   party symbols, also not "just a bit". Bosses and enemies are original characters.
-- **The targets are racists and fascists**, never a nationality, an ethnic group, a religion or
-  migrants. Enemies shout generic racist lines; the game shows them as ridiculous.
+- **The targets are the Haters: racists, fascists and nationalists**, never a nationality, an
+  ethnic group, a religion or migrants. Enemies shout generic racist lines; the game shows them as ridiculous.
 - **No assets from other games** (art, music, characters, levels) and no blackface or similar
   caricatures.
 - Cartoon violence only: pizzas, slippers, mokas, pigeons.

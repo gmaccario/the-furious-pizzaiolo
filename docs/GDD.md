@@ -7,12 +7,17 @@ Title: **The Furious Pizzaiolo** (English) / **Il Pizzaiolo Furioso** (Italian).
 
 ## 1. Pitch
 A cartoon pixel-art action game. Luigi, a Calabrian pizzaiolo, travels across European cities to
-dismantle **La Rete**, a fictional hate network. Each city plays differently. Racists divide,
-Luigi unites — and every victory brings the colour back to the city.
+fight **the Haters** (IT: *gli Haters*): fictional racists and nationalists who hate anyone from
+elsewhere and turn every city grey. Each city plays differently. The Haters divide, Luigi unites,
+and every victory brings the colour back to the city.
+
+**Naming:** players see "the Haters" everywhere (story cards, ending, store pages). The first
+story card in Rome says once what they are ("racists and nationalists"), so the meaning stays
+clear. The code and these docs still say "racists" for the enemies internally.
 
 ## 2. Pillars
 1. **Cartoon, not gore** — defeated enemies poof into pigeons and fly away.
-2. **Colour comes back** — cities start grey under La Rete and regain colour as Luigi frees them.
+2. **Colour comes back** — cities start grey under the Haters and regain colour as Luigi frees them.
 3. **Variety** — every level plays differently.
 4. **Culture as a weapon** — weapons come from Luigi's culture and from the allies he meets.
 5. **Fiction, not real people** — enemies and bosses are original characters. No real people,

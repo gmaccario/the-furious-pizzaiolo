@@ -2,9 +2,9 @@
 
 *Il Pizzaiolo Furioso* in Italian. A cartoon pixel-art action game built with [Phaser 4](https://phaser.io/), TypeScript and Vite.
 
-Luigi, a Calabrian pizzaiolo, fights a fictional hate network across European cities armed with
-spinning pizzas. Defeated racists turn into pigeons, and every victory brings the colour back to
-the city.
+Luigi, a Calabrian pizzaiolo, fights **the Haters** (racists and nationalists, all fictional)
+across European cities, armed with spinning pizzas. Defeated Haters turn into pigeons, and every
+victory brings the colour back to the city.
 
 ## Why is Luigi so angry?
 
@@ -180,7 +180,7 @@ src/
     Player.ts           Luigi: move, aim, throw, get hurt
     TouchControls.ts    Phone controls: two thumbsticks, moka / Nonna / ride / pause / sound buttons
     Vehicles.ts         Scooters and the auto blu: random free parking, riding, crashing
-    Hideouts.ts         Amsterdam's krul urinals: hide for up to 5 s, the racists lose you
+    Hideouts.ts         Amsterdam's krul urinals: hide for up to 5 s, the Haters lose you
     Boats.ts            Amsterdam's boats on the canal: under the bridges, sink when hit
     Crossing.ts         Traffic racing along the bottom lane: Rome's motorcade, Milan's tram
     Fog.ts              Milan's nebbia: only a circle around Luigi stays clear
