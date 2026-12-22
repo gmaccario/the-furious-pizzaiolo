@@ -76,6 +76,7 @@ Add these to the address (e.g. `http://localhost:5173/?boss=2`), handy for testi
 | `?level=3` | Start level 3 (Amsterdam), from wave 1 |
 | `?boss=3` | Skip the waves: straight to the Amsterdam boss (The Polder Devil) |
 | `?lang=it` | Start in Italian (`?lang=en` for English) |
+| `?ending` | Watch the ending (snapshots home, then THE END) |
 
 Levels can also be named: `?level=milan`, `?boss=rome`. Every new game from the menu starts where the
 address says; after that boss, the game goes on to the next level normally.
@@ -212,6 +213,7 @@ src/
   scenes/
     BootScene.ts        Builds all textures
     MenuScene.ts        Title screen: Luigi and the map of his route
+    EndScene.ts         THE END: final score, thanks, play again
     StoryScene.ts       The story before each city, as snapshots Luigi sends home
     GameScene.ts        Starts a Game, keys, pause
     PauseScene.ts       Pause overlay

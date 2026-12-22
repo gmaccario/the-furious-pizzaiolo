@@ -3,6 +3,8 @@ import { music, sfx } from '../audio';
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { t, type TextKey } from '../i18n';
 import { currentLevel, type StorySnap } from '../levels';
+import { endingSnaps } from '../levels/ending';
+import type { EndData } from './EndScene';
 import { addText } from '../ui';
 
 /** The photo inside each snapshot (screen px), and the white frame around it. */
@@ -20,6 +22,7 @@ const PILE = 2;
  * pizzeria tablecloth, each a photo of exactly what its caption says. The current snapshot is
  * always straight, with a big dark caption, so it reads well; the older ones tilt away in a pile.
  * A key or click: next snapshot (or land the one sliding in) → after the last, play.
+ * With `ending` data: the end of the adventure, then the End screen.
  */
 export class StoryScene extends Phaser.Scene {
   private snaps: StorySnap[] = [];
@@ -28,13 +31,15 @@ export class StoryScene extends Phaser.Scene {
   private dealing?: Phaser.Tweens.Tween;
   private hint!: Phaser.GameObjects.Text;
   private leaving = false;
+  private ending?: EndData;
 
   constructor() {
     super('Story');
   }
 
-  create(): void {
-    this.snaps = currentLevel().story;
+  create(data?: { ending?: EndData }): void {
+    this.ending = data?.ending;
+    this.snaps = this.ending ? endingSnaps() : currentLevel().story;
     this.index = -1;
     this.pile = [];
     this.leaving = false;
@@ -97,7 +102,7 @@ export class StoryScene extends Phaser.Scene {
   private play(): void {
     this.leaving = true;
     this.cameras.main.fadeOut(350, 0, 0, 0);
-    this.time.delayedCall(370, () => this.scene.start('Game'));
+    this.time.delayedCall(370, () => (this.ending ? this.scene.start('End', this.ending) : this.scene.start('Game')));
   }
 
   // ---------- Drawing ----------
@@ -114,10 +119,17 @@ export class StoryScene extends Phaser.Scene {
 
     // The photo: scaled to the photo's width and cut to 2:1 (city backgrounds are 16:9)
     const photo = this.add.image(px, py, snap.photo).setOrigin(0);
-    const scale = PHOTO.w / photo.width;
-    const cropY = snap.cropY ?? 0;
-    photo.setScale(scale).setCrop(0, cropY, photo.width, PHOTO.h / scale);
-    photo.setY(py - cropY * scale);
+    if (snap.fit) {
+      // The whole picture, centred (the map)
+      parts.push(this.add.rectangle(px, py, PHOTO.w, PHOTO.h, 0x2b2420).setOrigin(0));
+      const scale = PHOTO.h / photo.height;
+      photo.setScale(scale).setX(px + (PHOTO.w - photo.width * scale) / 2);
+    } else {
+      const scale = PHOTO.w / photo.width;
+      const cropY = snap.cropY ?? 0;
+      photo.setScale(scale).setCrop(0, cropY, photo.width, PHOTO.h / scale);
+      photo.setY(py - cropY * scale);
+    }
     parts.push(photo);
 
     if (snap.sign) parts.push(addText(this, 0, py + 36, snap.sign, 16, '#ffd166').setOrigin(0.5));

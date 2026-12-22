@@ -72,7 +72,6 @@
   "buffone.rearm": "Altri palloncini!",
   "win.subtitle.milan": "Milano è libera dalle buffonate del Buffone di corte!",
   "win.next": "Prossimo: {city}",
-  "win.gameTitle": "GIOCO COMPLETATO!",
   "buffone.shout.1": "Lasagne, motorini, ciabatte, altre lasagne!",
   "buffone.shout.2": "Calmo, attento, confuso… e favoloso!",
   "buffone.shout.3": "Idraulici, pittori, poeti, mio cugino!",
@@ -129,5 +128,13 @@
   "story.amsterdam.2": "Amsterdam! Canali, bici, tulipani. \"Qui tutti sono i benvenuti\", dicono.",
   "story.amsterdam.3": "Pizzeria Gezellig: le pizze di Luigi finiscono ogni sera. Il cugino è fiero.",
   "story.amsterdam.4": "Poi arrivano i teppisti in fatbike: passamontagna, petardi e odio.",
-  "story.amsterdam.5": "Dietro di loro, il Diavolo del Polder sputa fuoco sulla città. I forni sono caldi."
+  "story.amsterdam.5": "Dietro di loro, il Diavolo del Polder sputa fuoco sulla città. I forni sono caldi.",
+  "ending.1": "L'ultima città è libera! La piazza si riempie di nuovo di musica, campanelli e piccioni.",
+  "ending.2": "Città dopo città, bugiardo dopo bugiardo: le pizze non sono mai finite.",
+  "ending.3": "Poi Luigi è tornato a casa, in Calabria. La nonna lo aspettava, naturalmente.",
+  "ending.4": "Ora ha la sua pizzeria. Tutti sono i benvenuti, da ovunque. Il forno è sempre caldo.",
+  "end.title": "FINE",
+  "end.thanks": "Grazie per aver giocato!",
+  "end.credits": "Pixel art, musica e suoni fatti nel codice",
+  "end.score": "Punteggio finale: {score}"
 }

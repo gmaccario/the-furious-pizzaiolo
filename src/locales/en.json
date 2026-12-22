@@ -72,7 +72,6 @@
   "buffone.rearm": "More balloons!",
   "win.subtitle.milan": "Milan is free from the Court Jester's nonsense!",
   "win.next": "Next: {city}",
-  "win.gameTitle": "GAME COMPLETE!",
   "buffone.shout.1": "Lasagna, scooters, slippers, more lasagna!",
   "buffone.shout.2": "Calm, careful, confused… and fabulous!",
   "buffone.shout.3": "Plumbers, painters, poets, my cousin!",
@@ -129,5 +128,13 @@
   "story.amsterdam.2": "Amsterdam! Canals, bikes, tulips. \"Here everybody is welcome,\" they say.",
   "story.amsterdam.3": "Pizzeria Gezellig: Luigi's pizzas sell out every night. The cugino is proud.",
   "story.amsterdam.4": "Then the fatbike thugs arrive: balaclavas, fireworks, and hate.",
-  "story.amsterdam.5": "Behind them, the Polder Devil spits fire on the city. The ovens are hot."
+  "story.amsterdam.5": "Behind them, the Polder Devil spits fire on the city. The ovens are hot.",
+  "ending.1": "The last city is free! The square fills with music, bells and pigeons again.",
+  "ending.2": "City after city, liar after liar: the pizzas never ran out.",
+  "ending.3": "Then Luigi went home to Calabria. Nonna was waiting, of course.",
+  "ending.4": "Now he has his own pizzeria. Everyone is welcome, from anywhere. The oven is always hot.",
+  "end.title": "THE END",
+  "end.thanks": "Thanks for playing!",
+  "end.credits": "Pixel art, music and sound made in code",
+  "end.score": "Final score: {score}"
 }

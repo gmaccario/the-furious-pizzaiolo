@@ -4,6 +4,7 @@ import { setupTouch } from './touch';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { BootScene } from './scenes/BootScene';
 import { StoryScene } from './scenes/StoryScene';
+import { EndScene } from './scenes/EndScene';
 import { GameOverScene } from './scenes/GameOverScene';
 import { GameScene } from './scenes/GameScene';
 import { MenuScene } from './scenes/MenuScene';
@@ -41,6 +42,6 @@ function startGame(): Phaser.Game {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, MenuScene, StoryScene, GameScene, PauseScene, GameOverScene],
+  scene: [BootScene, MenuScene, StoryScene, GameScene, PauseScene, GameOverScene, EndScene],
   });
 }

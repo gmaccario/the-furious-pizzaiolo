@@ -5,6 +5,7 @@
  *   ?level=3        start in Amsterdam     ?boss=3         Amsterdam's boss fight
  *   ?boss=1         Rome's boss fight      ?boss=2         Milan's boss fight
  *   ?level=2&boss   same as ?boss=2        ?lang=it        Italian (en / it)
+ *   ?ending         watch the ending (after the last city)
  *
  * Levels can also be named: ?level=milan, ?boss=rome.
  */
@@ -29,6 +30,8 @@ export const URL_OPTIONS = {
   skipToBoss: params.has('boss'),
   /** The address chose the level (testing): the saved game is neither offered nor changed. */
   fromAddress: params.has('level') || params.has('boss'),
+  /** Straight to the ending. */
+  ending: params.has('ending'),
   /** Language from ?lang, if any. */
   lang: params.get('lang'),
 };

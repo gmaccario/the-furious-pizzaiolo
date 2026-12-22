@@ -119,6 +119,8 @@ export interface StorySnap {
   photo: string;
   /** For city backgrounds: texture px cut off the top before the 2:1 crop. */
   cropY?: number;
+  /** Show the whole picture (fit to the photo's height, centred on a dark ground), not cropped. */
+  fit?: boolean;
   caption: TextKey;
   sprites?: StorySprite[];
   /** Text painted on the shop sign (the pizzeria). */

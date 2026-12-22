@@ -203,6 +203,19 @@ The slogans are generic on purpose: no real party's slogans ("Prima gli italiani
 Backdrops: `art/story.ts` (Calabrian coast, pizzeria, poster boards); the rest is the game's own
 art. Snapshots are data: `story` in each level; captions `story.*` in the locales.
 
+### The ending ✅
+After the last city's boss (Amsterdam for now) the win screen is replaced by **the ending**: four
+snapshots home that look back over the whole trip, so they still fit when new cities are added
+(`levels/ending.ts`):
+1. The last city free again (its own background).
+2. The map of Europe with a pizza on every city of the game and Luigi back in Calabria.
+3. Home in Calabria, Nonna waiting.
+4. His own pizzeria, *Da Luigi*: everyone welcome, the oven always hot.
+
+Then **THE END**: the final score (and "New record!"), thanks for playing, Luigi jumping for joy
+under a rain of pizzas, *Play again* / *Main menu*. The saved game is cleared. `?ending` in the
+address plays it straight away.
+
 ## 6b. Milan (built)
 
 Level 2 uses Rome's rules: 5 waves, colour comes back, the same enemies, vehicles, power-ups, combo
