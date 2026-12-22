@@ -135,6 +135,20 @@ export function generateBufalaHead(state: BossMood, cracks: number): Uint8Clampe
     line(17, 30, 22, 28, P.outline);
     line(39, 26, 34, 28, P.outline);
     line(39, 30, 34, 28, P.outline);
+  } else if (state === 'shout') {
+    // Wide open, glaring: big hot eyes, tiny pupils, heavy eyeliner
+    for (const [ex, dir] of [[20.5, 1], [35.5, -1]] as const) {
+      for (let i = -3; i <= 3; i++) {
+        const top = Math.abs(i) === 3 ? 28 : 27;
+        for (let y = top; y <= 30; y++) put(ex + i, y, y === 27 || Math.abs(i) === 3 ? P.eye : P.eyeHot);
+      }
+      put(ex + dir * 0.5, 28, P.outline); // pinprick pupil, staring at you
+      put(ex + dir * 0.5, 29, P.outline);
+      line(ex - 3, 26, ex + 3, 26, P.outline);
+      put(ex - 4 * dir, 26, P.outline);
+      put(ex - 5 * dir, 25, P.outline);
+      line(ex - 2, 31, ex + 2, 31, P.stoneShadow); // bags under the eyes
+    }
   } else {
     for (const [ex, dir] of [[20.5, 1], [35.5, -1]] as const) {
       // Narrowed glowing slit, tilted down towards the nose
@@ -155,11 +169,22 @@ export function generateBufalaHead(state: BossMood, cracks: number): Uint8Clampe
     }
   }
 
-  // ---- Brows: thin, arched, still plunging in anger ----
-  line(15, 22, 18, 20, P.outline, 2);
-  line(18, 20, 25, 24, P.outline, 2);
-  line(41, 22, 38, 20, P.outline, 2);
-  line(38, 20, 31, 24, P.outline, 2);
+  // ---- Brows: thin, arched, still plunging in anger (shouting: thick, steep, knotted) ----
+  if (state === 'shout') {
+    line(14, 20, 18, 19, P.outline, 2);
+    line(18, 19, 26, 25, P.outline, 3);
+    line(42, 20, 38, 19, P.outline, 2);
+    line(38, 19, 30, 25, P.outline, 3);
+    // Deep furrows between the brows and up the forehead
+    line(27, 21, 27, 26, P.stoneDeep);
+    line(29, 21, 29, 26, P.stoneDeep);
+    line(25, 18, 31, 18, P.stoneShadow);
+  } else {
+    line(15, 22, 18, 20, P.outline, 2);
+    line(18, 20, 25, 24, P.outline, 2);
+    line(41, 22, 38, 20, P.outline, 2);
+    line(38, 20, 31, 24, P.outline, 2);
+  }
 
   // ---- Nose: snarl ----
   // Small, neat nose with flared nostrils
@@ -169,11 +194,18 @@ export function generateBufalaHead(state: BossMood, cracks: number): Uint8Clampe
   line(27, 35, 29, 35, P.stoneLight);
   line(24, 35, 22, 38, P.stoneShadow); // faint snarl lines
   line(32, 35, 34, 38, P.stoneShadow);
+  if (state === 'shout') {
+    // Wrinkled nose, deep snarl lines down to the mouth
+    line(25, 30, 26, 31, P.stoneDeep);
+    line(31, 30, 30, 31, P.stoneDeep);
+    line(24, 34, 20, 40, P.stoneDeep);
+    line(32, 34, 36, 40, P.stoneDeep);
+  }
 
   // ---- Mouth: screaming, narrow at the top and wide at the bottom (corners pulled down) ----
   const wide = state !== 'idle';
-  const mw = wide ? 19 : 14;
-  const mh = wide ? 10 : 6;
+  const mw = state === 'shout' ? 23 : wide ? 19 : 14;
+  const mh = state === 'shout' ? 13 : wide ? 10 : 6;
   const mTop = MOUTH.y - Math.floor(mh / 2);
   for (let j = 0; j < mh; j++) {
     const t = j / (mh - 1);
@@ -240,6 +272,29 @@ export function generateBufalaHead(state: BossMood, cracks: number): Uint8Clampe
     }
   }
   return out;
+}
+
+// ---------------- Microphone (her sound-wave attack) ----------------
+
+export const MIC_W = 9;
+export const MIC_H = 20;
+
+/** A stage microphone: round grille on top, a silver band, a black handle with a red light. */
+export function generateMicrophone(): Uint8ClampedArray {
+  const cv = canvas(MIC_W, MIC_H);
+  const grille = hex('#4a4a55');
+  const mesh = hex('#8d8d96');
+  cv.ellipse(4, 4, 3.6, 3.6, (x, y) => ((x + y) % 2 === 0 ? mesh : grille));
+  cv.set(3, 2, hex('#e8e8ee')); // shine
+  cv.rect(2, 8, 5, 2, hex('#c9ced6'));
+  for (let y = 10; y < MIC_H - 1; y++) {
+    const w = y < 14 ? 4 : 3;
+    cv.rect(Math.floor((MIC_W - w) / 2), y, w, 1, P.outline);
+    cv.set(Math.floor((MIC_W - w) / 2), y, hex('#3a3a44'));
+  }
+  cv.set(5, 12, P.red);
+  cv.outline();
+  return cv.px;
 }
 
 // ---------------- Body & tentacles ----------------

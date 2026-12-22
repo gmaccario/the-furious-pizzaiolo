@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio';
 import { FACADE_H } from '../../art/city/piazza';
-import { ART_SCALE, BOSS, DEPTH, FIRE_LINE, GAME_HEIGHT, GAME_WIDTH, PIE_RAIN } from '../../config';
+import { ART_SCALE, BOSS, DEPTH, FIRE_LINE, GAME_HEIGHT, GAME_WIDTH, MIC_BLAST, PIE_RAIN } from '../../config';
 
 /** Top of the walkable street (screen px). */
 const STREET_TOP = FACADE_H * ART_SCALE;
@@ -284,5 +284,104 @@ export class FireLine implements GroundAttack {
     const scene = this.host.scene;
     const bit = scene.add.image(x, y, Math.random() < 0.5 ? 'fx-fire' : 'fx-cheese').setDepth(DEPTH.fx - 10).setScale(2);
     scene.tweens.add({ targets: bit, y: y - Phaser.Math.Between(20, 50), alpha: 0, duration: 400, onComplete: () => bit.destroy() });
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Mic blast: a microphone squeals, a cone towards Luigi glows, then sound waves fan out along it
+// ---------------------------------------------------------------------------------------------
+
+export class MicBlast implements GroundAttack {
+  private readonly g: Phaser.GameObjects.Graphics;
+  private readonly warnG: Phaser.GameObjects.Graphics;
+  private readonly mic: Phaser.GameObjects.Image;
+  private readonly half: number;
+  private readonly waves: number;
+  private aim = 0;
+  private from: Point;
+  private fired = 0;
+  private hit = false;
+
+  /** `mouth`: where the waves come from; `micAt`: where the microphone is held (both follow the boss). */
+  constructor(
+    private readonly host: AttackHost,
+    private readonly start: number,
+    private readonly mouth: () => Point,
+    private readonly micAt: () => Point,
+  ) {
+    const { scene, phase } = host;
+    this.half = MIC_BLAST.halfAngle[phase] ?? MIC_BLAST.halfAngle[0];
+    this.waves = MIC_BLAST.waves[phase] ?? MIC_BLAST.waves[0];
+    this.from = mouth();
+    this.warnG = scene.add.graphics().setDepth(DEPTH.ground + 1);
+    this.g = scene.add.graphics().setDepth(DEPTH.fx - 20);
+    const m = micAt();
+    this.mic = scene.add.image(m.x, m.y, 'microphone').setAngle(-25).setScale(0);
+    scene.tweens.add({ targets: this.mic, scale: 1.3, duration: 200, ease: 'Back.easeOut' });
+    // Shouting the whole time, until the last wave has gone
+    host.shout(MIC_BLAST.warnMs + (this.waves - 1) * MIC_BLAST.waveGapMs + (MIC_BLAST.range / MIC_BLAST.speed) * 1000);
+    sfx.micSqueal();
+  }
+
+  update(time: number): boolean {
+    const t = time - this.start;
+    const { warnMs, waveGapMs, speed, range, thickness } = MIC_BLAST;
+    const m = this.micAt();
+    this.mic.setPosition(m.x + Math.sin(t / 25) * (t < warnMs ? 1.5 : 0), m.y).setDepth(m.y + 3);
+
+    if (t < warnMs) {
+      // Aim at Luigi until the last moment, then lock: step sideways to dodge
+      this.from = this.mouth();
+      const feet = feetOf(this.host.target);
+      this.aim = Phaser.Math.Angle.Between(this.from.x, this.from.y, feet.x, feet.y);
+      const pulse = 0.18 + 0.2 * Math.abs(Math.sin(t / (80 - (t / warnMs) * 40)));
+      const w = this.warnG.clear().fillStyle(0xff2244, pulse);
+      w.slice(this.from.x, this.from.y, range, this.aim - this.half, this.aim + this.half, false).fillPath();
+      w.lineStyle(3, 0xff2244, pulse + 0.3);
+      for (const side of [-1, 1]) {
+        const a = this.aim + side * this.half;
+        w.lineBetween(this.from.x, this.from.y, this.from.x + Math.cos(a) * range, this.from.y + Math.sin(a) * range);
+      }
+      return false;
+    }
+    this.warnG.clear();
+
+    const sinceFirst = t - warnMs;
+    const due = Math.min(this.waves, Math.floor(sinceFirst / waveGapMs) + 1);
+    while (this.fired < due) {
+      this.fired++;
+      sfx.micWave();
+      this.host.scene.cameras.main.shake(60, 0.003);
+    }
+
+    // Draw every wave in flight; check Luigi against each
+    const g = this.g.clear();
+    const feet = feetOf(this.host.target);
+    const d = Phaser.Math.Distance.Between(this.from.x, this.from.y, feet.x, feet.y);
+    const off = Math.abs(Phaser.Math.Angle.Wrap(Phaser.Math.Angle.Between(this.from.x, this.from.y, feet.x, feet.y) - this.aim));
+    let alive = false;
+    for (let i = 0; i < this.fired; i++) {
+      const r = 30 + ((sinceFirst - i * waveGapMs) / 1000) * speed;
+      if (r > range) continue;
+      alive = true;
+      const fade = 1 - (r / range) ** 2;
+      // A thick glowing wave and a thinner echo just behind it
+      for (const [w, color, a, back] of [[18, 0xff9f1c, 0.55, 0], [8, 0xffffff, 1, 0], [6, 0xffd166, 0.7, 14]] as const) {
+        g.lineStyle(w, color, a * fade).beginPath();
+        g.arc(this.from.x, this.from.y, Math.max(4, r - back), this.aim - this.half, this.aim + this.half, false).strokePath();
+      }
+      if (!this.hit && off < this.half && Math.abs(d - r) < thickness) {
+        this.hit = true;
+        this.host.impact(feet.x, feet.y, 20, true);
+      }
+    }
+    return !alive && this.fired >= this.waves;
+  }
+
+  destroy(): void {
+    this.g.destroy();
+    this.warnG.destroy();
+    const mic = this.mic;
+    this.host.scene.tweens.add({ targets: mic, scale: 0, duration: 150, onComplete: () => mic.destroy() });
   }
 }

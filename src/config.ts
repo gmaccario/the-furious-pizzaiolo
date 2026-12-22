@@ -152,6 +152,17 @@ export const BOSS = {
   score: 1000,
 };
 
+/** Lady Bufala's other attack: she shouts into a microphone and sound waves fan out towards Luigi. */
+export const MIC_BLAST = {
+  warnMs: 900, // the mic squeals and the cone glows before the first wave
+  waves: [3, 4, 5], // per phase
+  waveGapMs: 240,
+  speed: 380, // px/s
+  range: 760,
+  halfAngle: [0.3, 0.36, 0.44], // half the cone's width (radians), per phase
+  thickness: 16, // a wave hurts Luigi if his feet are this close to it
+};
+
 /** The Court Jester's ground attack: pies falling from the sky. */
 export const PIE_RAIN = {
   count: [4, 6, 8], // pies per rain, per phase

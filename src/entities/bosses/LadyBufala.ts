@@ -4,7 +4,7 @@ import { HEAD_H, HEAD_W, MOUTH, POSTER_VARIANTS, tentaclePose } from '../../art/
 import { FACADE_H } from '../../art/city/piazza';
 import { sfx } from '../../audio';
 import { ART_SCALE, BOSS } from '../../config';
-import { SlamAttack, type GroundAttack, type Point, type SlamArm, type SlamPhase } from './attacks';
+import { MicBlast, SlamAttack, type GroundAttack, type Point, type SlamArm, type SlamPhase } from './attacks';
 import { artOffset, FinalBoss, type BossCallbacks, type BossSpec, type BossStyle } from './FinalBoss';
 
 type Image = Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
@@ -36,7 +36,7 @@ const SLAM = { strikeMs: 140, holdMs: 350, retractMs: 350 };
 /**
  * Rome's boss: Lady Bufala, a liar who has been selling false promises for years.
  * A giant floating concrete head with hair of campaign posters (her armour), spitting leaflets
- * and smashing the ground with a tentacle.
+ * smashing the ground with a tentacle and shouting sound waves into a microphone.
  */
 export class LadyBufala extends FinalBoss {
   readonly style: BossStyle = {
@@ -116,10 +116,21 @@ export class LadyBufala extends FinalBoss {
     shot.scaleX = Math.sign(flip || 1) * Math.max(0.4, Math.abs(flip));
   }
 
-  /** A tentacle rises from her body and smashes the ground where Luigi stands. */
+  private nextIsMic = false;
+
+  /**
+   * Taking turns: a tentacle smashes the ground where Luigi stands, or she grabs a microphone and
+   * shouts sound waves at him.
+   */
   protected createGroundAttack(time: number): GroundAttack {
-    const origin = () => ({ x: this.sprite.x, y: this.sprite.y + BODY_OFFSET_Y });
-    return new SlamAttack(this.host, time, new TentacleArm(this.scene), origin, SLAM);
+    this.nextIsMic = !this.nextIsMic;
+    if (!this.nextIsMic) {
+      const origin = () => ({ x: this.sprite.x, y: this.sprite.y + BODY_OFFSET_Y });
+      return new SlamAttack(this.host, time, new TentacleArm(this.scene), origin, SLAM);
+    }
+    const mouth = () => ({ x: this.sprite.x + MOUTH_OFFSET.x, y: this.sprite.y + MOUTH_OFFSET.y });
+    const micAt = () => ({ x: this.sprite.x + MOUTH_OFFSET.x + 26, y: this.sprite.y + MOUTH_OFFSET.y + 10 });
+    return new MicBlast(this.host, time, mouth, micAt);
   }
 
   protected destroyParts(): void {

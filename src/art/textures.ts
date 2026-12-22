@@ -58,6 +58,9 @@ import {
   FLYER_W,
   generateBufalaBody,
   generateBufalaHead,
+  generateMicrophone,
+  MIC_H,
+  MIC_W,
   generateFlyer,
   generatePoster,
   generateTentacleSegment,
@@ -298,6 +301,7 @@ function registerLadyBufala(scene: Phaser.Scene): void {
     }
   }
   bufferTexture(scene, 'bufala-body', generateBufalaBody(), BODY_W, BODY_H);
+  bufferTexture(scene, 'microphone', generateMicrophone(), MIC_W, MIC_H);
   for (const r of new Set(TENTACLE_RADII)) {
     const { px, size } = generateTentacleSegment(r);
     bufferTexture(scene, `tentacle-${r}`, px, size, size);

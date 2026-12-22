@@ -142,7 +142,9 @@ her head: "LOWER PRICES!", "SAFE STREETS!", "FREE PIZZA FOR EVERYONE!", "TRUST M
 **Look:** an original character — a giant floating **concrete head** with **hair made of torn
 propaganda posters**, a furious screaming expression (feminine features: arched brows, lashes,
 lipstick), glowing yellow eyes, on a small body with **six octopus tentacles**. Cracks spread across
-the face as it takes damage; expressions switch between snarling, screaming and hurt.
+the face as it takes damage; expressions switch between snarling, screaming and hurt. When she
+shouts she's at her angriest: eyes wide open with pinprick pupils, thick knotted brows, deep
+furrows, a wrinkled snarling nose and a huge open mouth.
 
 **Rules**
 1. Six posters are glued on its hair. Tear them off with pizzas (+5 each).
@@ -153,8 +155,13 @@ the face as it takes damage; expressions switch between snarling, screaming and 
 
 **Attacks**
 - **Flyer volleys** spat from the mouth (fan of 3).
-- **Tentacle slam** every ~4.5 s: a red shadow marks where Luigi stands, a tentacle rises, then
-  smashes down after 0.9 s. Keep moving to dodge.
+- **Ground attacks** every ~4.5 s, taking turns:
+  - **Microphone blast:** she grabs a stage microphone, it squeals with feedback, a red cone
+    glows from her mouth towards Luigi (aimed until the last moment), then sound waves fan out
+    along it (3 / 4 / 5 waves by phase, a wider cone each phase). Step out of the cone to dodge.
+    Tuning `MIC_BLAST`.
+  - **Tentacle slam:** a red shadow marks where Luigi stands, a tentacle rises, then smashes down
+    after 0.9 s. Keep moving to dodge.
 - **Summons racists** from the start, never more than **3** on screen.
 - Touching the head costs a heart.
 

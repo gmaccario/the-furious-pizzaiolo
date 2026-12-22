@@ -186,6 +186,16 @@ export const sfx = {
     tone({ type: 'square', freq: 330, to: 110, dur: 0.28, vol: 0.18 });
     noise({ dur: 0.15, vol: 0.18, freq: 700 });
   },
+  /** Microphone feedback: a rising, wobbling squeal. */
+  micSqueal(): void {
+    tone({ type: 'sine', freq: 2200, to: 3400, dur: 0.85, vol: 0.06, vibrato: { rate: 14, depth: 80 } });
+    tone({ type: 'square', freq: 1100, to: 1700, dur: 0.85, vol: 0.025, filter: 3000 });
+  },
+  /** One sound wave out of the speakers: a low thump with a buzz. */
+  micWave(): void {
+    tone({ type: 'sawtooth', freq: 180, to: 70, dur: 0.18, vol: 0.12, filter: 900 });
+    noise({ dur: 0.12, vol: 0.06, type: 'bandpass', freq: 900, q: 2 });
+  },
   /** The boss head screams (volleys, entrance, re-arming). */
   scream(long = false): void {
     const dur = long ? 1.0 : 0.45;
