@@ -283,7 +283,10 @@ with a green spire, red-brown brick paving, the GODVERDOMME inlay (the Dutch "go
 - **Rush hour** on the bike lane (the crossing): after two bike bells, a pack of 5–8 cyclists
   (omafietsen, and a bakfiets full of tulips) sweeps the lane every 10–15 s.
 - **Wind** from wave 3: gusts of 3.5 s every 5–8 s push pizzas and insults sideways (banner
-  "← WIND!" / "WIND! →", white streaks). Calm between waves and for the boss.
+  "← WIND!" / "WIND! →", white streaks). Walking or riding straight into a gust is slower (×0.7,
+  Luigi kicks up dust leaning into it), with it a bit faster (×1.15), across it unchanged: Luigi,
+  the racists and the fatbikes alike. Calm between waves and for the boss. Tuning: the level's
+  `wind` (`strength`, `against`, `along`).
 - **Krul urinals ✅** (2, where the manholes were): the green cast-iron curl screens. Walk into
   the way in and Luigi hides inside (hat over the rim, trousers and shoes in the gap below, an
   innocent whistle). Nobody can see or hurt him; the racists lose him ("?") and search the

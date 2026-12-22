@@ -168,8 +168,13 @@ export class Player {
     ).normalize(); // diagonal isn't faster
     if (touch.active && (touch.aim !== null || touch.move.lengthSq() > 0)) this.aimMode = 'touch';
 
-    const speed = PLAYER.speed * this.game.vehicles.speedMul;
+    const wind = this.game.wind.speedFactor(dir.x, dir.y); // slower into a gust, faster with it
+    const speed = PLAYER.speed * this.game.vehicles.speedMul * wind;
     this.sprite.setVelocity(dir.x * speed, dir.y * speed);
+    if (wind < 0.9 && time % 100 < 17) {
+      // Leaning into the wind: dust kicked back from his feet
+      spray(this.game.scene, this.sprite.x, this.sprite.y + 18, ['fx-dust'], { count: 1, speed: 25, angle: dir.angle() + Math.PI, spread: 0.5, duration: 300 });
+    }
 
     // Keyboard aim: face the direction of movement (keep the last facing when standing still).
     // Touch: the right thumb aims; without it, Luigi faces where he walks.

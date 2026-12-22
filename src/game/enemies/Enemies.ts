@@ -142,7 +142,15 @@ export class Enemies {
     const { player } = this.game;
     for (const e of this.active()) {
       const s = stateOf(e);
-      if (time >= s.stunUntil) BEHAVIORS[ENEMY_KINDS[s.kind].behavior](this.game, e, s, time);
+      if (time >= s.stunUntil) {
+        BEHAVIORS[ENEMY_KINDS[s.kind].behavior](this.game, e, s, time);
+        // Walking or riding into a gust is slower. Not while skidding to a stop (that velocity
+        // carries over from frame to frame, so it would compound).
+        if (s.mode !== 'recover') {
+          const v = e.body.velocity;
+          v.scale(this.game.wind.speedFactor(v.x, v.y));
+        }
+      }
       if (s.mode === 'ride') {
         animateRider(e, s.angle, time);
         continue;

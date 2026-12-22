@@ -8,7 +8,8 @@ import { activeMembers } from './pool';
 
 /**
  * Amsterdam's wind: from a given wave on, gusts blow across the square now and then and push
- * everything that flies (pizzas, insults) sideways: aim into the wind. Each gust is announced
+ * everything that flies (pizzas, insults) sideways: aim into the wind. Walking or riding into a
+ * gust is slower, with it a bit faster (Luigi, the racists, the fatbikes). Each gust is announced
  * with a banner and white streaks blowing the same way. Calm between waves and for the boss.
  */
 export class Wind {
@@ -47,6 +48,23 @@ export class Wind {
     for (const p of activeMembers<Projectile>(this.game.player.pizzas)) p.body.velocity.x += push;
     for (const b of activeMembers<Projectile>(this.game.enemies.bubbles)) b.body.velocity.x += push;
     if (Math.random() < 0.35) this.streak();
+  }
+
+  /**
+   * Speed factor for something moving with velocity (vx, vy): 1 when calm or moving across the
+   * wind, down to `against` straight into it, up to `along` straight with it.
+   */
+  speedFactor(vx: number, vy: number): number {
+    const def = this.game.level.wind;
+    const len = Math.hypot(vx, vy);
+    if (!def || !this.dir || len < 1) return 1;
+    const align = (vx / len) * this.dir; // -1 straight into the wind … 1 straight with it
+    return align < 0 ? 1 + align * (1 - def.against) : 1 + align * (def.along - 1);
+  }
+
+  /** Blowing right now (a gust). */
+  get blowing(): boolean {
+    return this.dir !== 0;
   }
 
   private schedule(ms: number): void {

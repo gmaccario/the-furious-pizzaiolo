@@ -66,6 +66,10 @@ export interface WindDef {
   gustMs: number;
   /** Sideways push on pizzas and insults (px/s²). */
   strength: number;
+  /** Walking or riding straight into a gust: speed × this (e.g. 0.7). Sideways: in between. */
+  against: number;
+  /** Straight along with a gust: speed × this (e.g. 1.15). */
+  along: number;
 }
 
 /** Spots inside the square where racists appear (e.g. coming up the metro stairs). */

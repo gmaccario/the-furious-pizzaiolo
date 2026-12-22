@@ -40,8 +40,8 @@ export const AMSTERDAM: LevelDef = {
     pass: () => sfx.bikesBy(),
     direction: 'random',
   },
-  // From wave 3, gusts push everything that flies sideways
-  wind: { fromWave: 3, everyMs: [5000, 8000], gustMs: 3500, strength: 260 },
+  // From wave 3, gusts push everything that flies sideways, and slow down whoever walks into them
+  wind: { fromWave: 3, everyMs: [5000, 8000], gustMs: 3500, strength: 260, against: 0.7, along: 1.15 },
   props: [
     // The windmill in the middle of the north quay; its sails keep turning
     {
