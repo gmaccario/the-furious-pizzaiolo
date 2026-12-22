@@ -27,19 +27,20 @@ const SPEC: BossSpec = {
 };
 
 /**
- * Amsterdam's boss: The Polder Devil / Il Diavolo del Polder, a fat red devil with flames for
- * hair (original character). His leathery wings are his armour: tear them off with pizzas. Then
+ * Amsterdam's boss: The Polder Devil / Il Diavolo del Polder, a gaunt red devil in a leather
+ * robe with long white hair (original character). His stone gargoyle wings are his armour: smash
+ * them with pizzas. Then
  * he takes a deep breath to spit fire, and his glowing open mouth is the weak spot. He throws
  * fireballs, sets lines of fire across the square and calls his imps out of his flames.
  */
 export class PolderDevil extends FinalBoss {
   readonly style: BossStyle = {
     armorIcon: 'devil-wing-0',
-    armorBits: ['fx-spark', 'fx-fire'],
+    armorBits: ['fx-dust', 'fx-dust', 'fx-spark'],
     shotBits: ['fx-fire', 'fx-fire', 'fx-cheese'],
     burstBits: ['fx-fire', 'fx-spark', 'fx-cheese'],
     debris: ['devil-wing-0', 'devil-wing-1', 'devil-wing-2'],
-    armorBreakSfx: () => sfx.wingRip(),
+    armorBreakSfx: () => sfx.stoneCrack(),
     shotHitSfx: () => sfx.fizzle(),
     shotBlockedSfx: () => sfx.fizzle(),
   };
@@ -59,10 +60,10 @@ export class PolderDevil extends FinalBoss {
     this.scene.tweens.add({ targets: piece, scale: 1, duration: 240, delay: (slot % WING_PIECES) * 70, ease: 'Back.easeOut' });
   }
 
-  /** Torn off: the piece flutters down, spinning, and fades. */
+  /** Smashed off: the stone piece tumbles down in a puff of dust and fades. */
   protected detachArmor(piece: Image): void {
     const side = (piece.getData('slot') as number) >= WING_PIECES ? 1 : -1;
-    spray(this.scene, piece.x, piece.y, ['fx-spark', 'fx-fire'], { count: 6, speed: 40 });
+    spray(this.scene, piece.x, piece.y, ['fx-dust', 'fx-dust', 'fx-spark'], { count: 8, speed: 45 });
     this.scene.tweens.add({
       targets: piece,
       x: piece.x + side * 60,
@@ -90,7 +91,7 @@ export class PolderDevil extends FinalBoss {
     spray(this.scene, this.sprite.x, this.sprite.y - 40, ['fx-fire', 'fx-cheese'], { count: 16, speed: 70 });
   }
 
-  /** Expression + flame flicker: the hair burns faster when he's angry. */
+  /** Expression + hair sway: faster when he's angry. */
   protected updateLook(time: number, mood: BossMood): void {
     const frame = Math.floor(time / (mood === 'idle' ? 160 : 80)) % 2;
     const key = `devil-${mood}-${frame}`;

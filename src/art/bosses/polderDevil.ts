@@ -1,13 +1,14 @@
 import { line } from '../fatbike.ts';
-import { canvas, hex, mix, type RGB } from '../pixels.ts';
+import { canvas, hex, mix, rng } from '../pixels.ts';
 import type { BossMood } from './common.ts';
 
 /**
  * Amsterdam's boss: The Polder Devil / Il Diavolo del Polder (original character, no resemblance
- * to anyone real). A fat red devil with curved horns, a crest of flames for hair (white-hot when
- * he's angry), yellow slit eyes, a crooked grin, an orange scarf, goat legs in wooden clogs and a
- * pointed tail. His leathery wings are his armour (separate pieces, see generateWing); his open,
- * glowing mouth is the weak spot.
+ * to anyone real). A tall, gaunt red devil out of Amsterdam's torture museum: long white hair,
+ * black horns, yellow slit eyes that glow orange when he's angry, a thin cruel smile. He wears a
+ * long black leather robe with crossed straps and iron buckles, a chain across his waist and
+ * broken shackles on his wrists. His stone gargoyle wings are his armour (separate pieces, see
+ * generateWing); his open, glowing mouth is the weak spot.
  */
 
 export const DEVIL_W = 64;
@@ -17,133 +18,170 @@ const CX = 32;
 export const DEVIL_MOUTH = { x: CX, y: 26 };
 
 const D = {
-  red: hex('#d62828'),
-  redLight: hex('#ef5350'),
-  redDark: hex('#8f1b1b'),
-  belly: hex('#e8625a'),
-  horn: hex('#efe6d2'),
-  hornDark: hex('#b9ab8c'),
+  red: hex('#c1121f'),
+  redLight: hex('#e5383b'),
+  redDark: hex('#7a0b14'),
+  hair: hex('#f4f1ea'),
+  hairShade: hex('#cfc9bd'),
+  hairDark: hex('#9e978a'),
+  horn: hex('#3a3236'),
+  hornDark: hex('#141114'),
   eye: hex('#ffd23f'),
+  eyeHot: hex('#ff7b00'),
   pupil: hex('#1b1b1f'),
-  brow: hex('#2b0d0d'),
-  mouth: hex('#3d0a0a'),
+  brow: hex('#3d0a0a'),
+  mouth: hex('#2b0507'),
   tooth: hex('#f6f1dc'),
   tongue: hex('#ff8fa3'),
-  scarf: hex('#f4a261'),
-  scarfDark: hex('#c9772e'),
-  fur: hex('#6b4a2e'),
-  furDark: hex('#4a321f'),
-  clog: hex('#f2c14e'),
-  clogDark: hex('#c8962a'),
+  leather: hex('#2a2327'),
+  leatherLight: hex('#4a3f45'),
+  leatherDark: hex('#151114'),
+  strap: hex('#5c4a3d'),
+  iron: hex('#9a9a9e'),
+  ironDark: hex('#5c5c62'),
+  claw: hex('#efe6d2'),
   flame: [hex('#d62828'), hex('#ff6b1a'), hex('#ffb703'), hex('#fff1a8'), hex('#ffffff')],
 };
 
 export function generateDevil(mood: BossMood, frame: number): Uint8ClampedArray {
   const cv = canvas(DEVIL_W, DEVIL_H);
   const { set, rect, ellipse } = cv;
+  const angry = mood !== 'idle';
+  const sway = frame ? 1 : 0;
 
-  // Tail behind him, curling up on the right, with an arrow tip
-  for (let k = 0; k <= 20; k++) {
-    const t = k / 20;
-    const x = 40 + t * 16;
-    const y = 52 - Math.sin(t * Math.PI) * 10 - t * 6 + (frame ? 1 : 0);
+  // Long white hair behind him: a rounded crown, then strands falling past the shoulders with
+  // ragged ends that sway between frames
+  for (let x = CX - 14; x <= CX + 14; x++) {
+    const k = Math.abs(x - CX);
+    const top = Math.round(19 - Math.sqrt(Math.max(0, 1 - (k / 14.5) ** 2)) * 13);
+    const len = 37 + Math.round(Math.sin(x * 2.1) * 2.5) - Math.round(k / 6);
+    for (let y = top; y <= len; y++) {
+      const dx = y > 30 ? sway * (x < CX ? -1 : 1) : 0;
+      const c = k > 12 || (x + 1) % 3 === 0 ? D.hairShade : y > len - 3 ? D.hairDark : D.hair;
+      set(x + dx, y, c);
+    }
+  }
+
+  // Tail from under the robe, curling up on the right, with an arrow tip
+  for (let k = 0; k <= 18; k++) {
+    const t = k / 18;
+    const x = 44 + t * 14;
+    const y = 60 - Math.sin(t * Math.PI) * 8 - t * 10 + sway;
     rect(Math.round(x), Math.round(y), 2, 2, D.redDark);
   }
-  for (let k = 0; k < 4; k++) rect(55 - k, 34 + k, 1 + k * 2 - k, 1, D.redDark);
-  rect(53, 34, 6, 1, D.redDark);
-  rect(54, 33, 4, 1, D.redDark);
-  rect(55, 32, 2, 1, D.redDark);
+  rect(56, 48 + sway, 6, 1, D.redDark);
+  rect(57, 47 + sway, 4, 1, D.redDark);
+  rect(58, 46 + sway, 2, 1, D.redDark);
 
-  // Goat legs and clogs
-  for (const side of [-1, 1]) {
-    const lx = CX + side * 7;
-    ellipse(lx, 54, 4, 4, D.fur);
-    rect(lx - 2 + side, 56, 4, 5, D.furDark);
-    // Wooden clog, pointy toe outwards
-    rect(lx - 4, 60, 9, 5, D.clog);
-    rect(lx - 4, 63, 9, 2, D.clogDark);
-    rect(side < 0 ? lx - 6 : lx + 5, 62, 2, 2, D.clog);
+  // Long leather robe: narrow shoulders flaring to the hem
+  for (let y = 30; y <= 62; y++) {
+    const half = Math.round(10 + ((y - 30) / 32) * 7);
+    for (let x = CX - half; x <= CX + half; x++) {
+      const edge = x - (CX - half);
+      const c = edge < 2 ? D.leatherLight : x > CX + half - 3 ? D.leatherDark : (x - CX) % 6 === 0 && y > 44 ? D.leatherDark : D.leather;
+      set(x, y, c);
+    }
   }
+  // Split at the front, showing red legs, and pointed black boots
+  for (let y = 50; y <= 62; y++) set(CX, y, D.leatherDark);
+  for (const side of [-1, 1]) {
+    const bx = CX + side * 5;
+    rect(bx - 3, 63, 7, 2, D.leatherDark);
+    rect(side < 0 ? bx - 5 : bx + 4, 64, 2, 1, D.leatherDark);
+  }
+  // Crossed straps with iron buckles, studs on the shoulders
+  line(cv, CX - 10, 31, CX + 9, 49, D.strap, 2);
+  line(cv, CX + 10, 31, CX - 9, 49, D.strap, 2);
+  rect(CX - 2, 39, 4, 4, D.iron);
+  rect(CX - 1, 40, 2, 2, D.leatherDark);
+  for (const sx of [-9, -6, 6, 9]) set(CX + sx, 31, D.iron);
+  // Chain hanging across the waist
+  for (let x = -12; x <= 12; x++) {
+    const y = 49 + Math.round((1 - (x * x) / 144) * 4);
+    set(CX + x, y, x % 2 === 0 ? D.iron : D.ironDark);
+  }
+  // A meat hook hanging from the chain
+  rect(CX + 7, 53, 1, 3, D.ironDark);
+  set(CX + 6, 56, D.iron);
+  set(CX + 5, 55, D.iron);
 
-  // Pot belly
-  ellipse(CX, 41, 15, 13, (x) => (x > CX + 8 ? D.redDark : x < CX - 9 ? D.redLight : D.red));
-  ellipse(CX, 44, 9, 8, D.belly);
-  set(CX, 46, D.redDark); // navel
-  // Little arms with claws
+  // Long sleeves, red clawed hands, broken shackles with a dangling chain
   for (const side of [-1, 1]) {
-    line(cv, CX + side * 13, 34, CX + side * 18, 42, D.red, 3);
-    for (let c = 0; c < 3; c++) set(CX + side * (17 + c), 45, D.horn);
+    line(cv, CX + side * 11, 32, CX + side * 17, 46, D.leather, 4);
+    const hx = CX + side * 18;
+    rect(hx - 2, 45, 4, 2, D.iron);
+    rect(hx - 2, 46, 4, 1, D.ironDark);
+    ellipse(hx, 49, 2.5, 2, D.red);
+    for (let c = -1; c <= 1; c++) set(hx + c * side, 52, D.claw);
+    for (let k = 0; k < 3; k++) set(hx + side * 2, 47 + k * 2 + sway, k % 2 ? D.ironDark : D.iron);
   }
-  // Orange scarf with an end hanging down
-  rect(CX - 10, 28, 20, 3, D.scarf);
-  rect(CX - 10, 30, 20, 1, D.scarfDark);
-  rect(CX + 4, 31, 4, 7, D.scarf);
-  rect(CX + 4, 37, 4, 1, D.scarfDark);
+  // High stiff collar behind the neck
+  for (const side of [-1, 1]) for (let k = 0; k < 5; k++) rect(CX + side * (6 + k) - (side < 0 ? 1 : 0), 27 + k, 2, 5 - k, D.leatherLight);
+  rect(CX - 3, 29, 6, 2, D.redDark); // neck
 
-  // Head
-  ellipse(CX, 19, 12, 10, (x) => (x > CX + 7 ? D.redDark : D.red));
-  // Pointy ears
+  // Two long locks falling over his chest, ragged ends swaying
   for (const side of [-1, 1]) {
-    for (let k = 0; k < 5; k++) rect(CX + side * (11 + k) - (side < 0 ? 1 : 0), 16 - k, 2, 3 - Math.floor(k / 2), D.red);
+    for (let k = 0; k < 4; k++) {
+      const x = CX + side * (7 + k);
+      const end = 42 - k + Math.round(Math.sin(x * 1.9) * 2);
+      for (let y = 26; y <= end; y++) set(x + (y > 36 ? sway * side : 0), y, k === 3 || (y + k) % 4 === 0 ? D.hairShade : y > end - 2 ? D.hairDark : D.hair);
+    }
   }
-  // Curved horns
+  // Gaunt head with hollow cheeks and a long chin
+  ellipse(CX, 19, 9, 11, (x) => (x > CX + 5 ? D.redDark : x < CX - 6 ? D.redLight : D.red));
+  for (const side of [-1, 1]) rect(CX + side * 6 - (side > 0 ? 1 : 0), 22, 2, 3, D.redDark); // cheekbones
+  // Hair parted in the middle: the fringe sweeps down to the temples, locks frame the face
+  for (let x = CX - 10; x <= CX + 10; x++) {
+    const k = Math.abs(x - CX);
+    const top = Math.round(19 - Math.sqrt(Math.max(0, 1 - (k / 11) ** 2)) * 12);
+    const bottom = k >= 8 ? 30 - (k === 8 ? 4 : 0) : 9 + Math.round(k / 1.6);
+    for (let y = top; y <= bottom; y++) set(x, y, k === 0 || (x + y) % 4 === 0 ? D.hairShade : D.hair);
+  }
+  if (mood === 'hurt') for (const [x, y] of [[CX - 12, 6], [CX - 11, 7], [CX + 11, 6], [CX + 12, 5], [CX - 3, 6], [CX + 4, 6]]) set(x, y, D.hair); // messed up
+
+  // Black horns curving up through the hair
   for (const side of [-1, 1]) {
     for (let k = 0; k <= 10; k++) {
       const t = k / 10;
-      const x = CX + side * (7 + t * 7 + Math.sin(t * 2) * 2);
-      const y = 11 - t * 10;
-      const w = Math.max(1, Math.round(3 - t * 2));
-      rect(Math.round(x) - (side < 0 ? w - 1 : 0), Math.round(y), w, 1, t > 0.6 ? D.hornDark : D.horn);
+      const x = CX + side * (6 + t * 3 + t * t * 6);
+      const y = 9 - t * 9 + t * t * 2;
+      const w = Math.max(1, Math.round(4 - t * 3));
+      rect(Math.round(x) - (side < 0 ? w - 1 : 0), Math.round(y), w, 1, t > 0.5 ? D.hornDark : D.horn);
     }
   }
 
-  // Crest of flames for hair: hotter (whiter) when he's angry; flickers between frames
-  const angry = mood !== 'idle';
-  for (let x = CX - 7; x <= CX + 7; x++) {
-    const k = x - (CX - 7);
-    const h = 6 + Math.round(Math.abs(Math.sin(k * 1.3 + frame * 1.7)) * 5) - Math.abs(x - CX) / 3;
-    for (let y = 0; y < h; y++) {
-      const level = Math.min(4, Math.floor((y / h) * 4) + (angry ? 1 : 0));
-      set(x, 11 - y, D.flame[level]);
-    }
-  }
-
-  // Eyes: yellow, slit pupils, heavy angled brows
+  // Devil's eyes: yellow with slit pupils (glowing orange when angry), sharp angled brows
   for (const side of [-1, 1]) {
-    const ex = CX + side * 5;
+    const ex = CX + side * 4;
     if (mood === 'hurt') {
       line(cv, ex - 2, 15, ex + 2, 19, D.pupil, 1); // squeezed X
       line(cv, ex - 2, 19, ex + 2, 15, D.pupil, 1);
       continue;
     }
-    ellipse(ex, 17, 2.6, 2, D.eye);
-    rect(ex + (side < 0 ? 1 : -1), 16, 1, 3, D.pupil); // sly side-glance
+    ellipse(ex, 17, 2.4, 1.6, angry ? D.eyeHot : D.eye);
+    rect(ex, 16, 1, 3, D.pupil); // vertical slit
     line(cv, ex - 3 * side, 13, ex + 3 * side, 15, D.brow, 1);
   }
+  // Dark lines under the eyes
+  for (const side of [-1, 1]) rect(CX + side * 4 - 1, 20, 3, 1, D.redDark);
 
   // Mouth
   const my = DEVIL_MOUTH.y;
   if (mood === 'idle') {
-    // Smug crooked grin, a few teeth showing
-    for (let x = -6; x <= 6; x++) {
-      const y = my + 1 - Math.round((x * x) / 12) - (x > 0 ? 1 : 0); // corners up: a smirk, higher on one side
-      set(CX + x, y, D.mouth);
-      if (Math.abs(x) < 5) set(CX + x, y - 1, x % 3 === 0 ? D.mouth : D.tooth);
-    }
+    // Thin cruel smile, corners curled up
+    for (let x = -5; x <= 5; x++) set(CX + x, my - Math.round((x * x) / 10), D.mouth);
+    set(CX - 2, my + 1, D.tooth);
+    set(CX + 2, my + 1, D.tooth);
   } else {
     // Wide open: fangs, tongue, the fire inside glowing
-    ellipse(CX, my, 6, mood === 'hurt' ? 3 : 4, D.mouth);
+    ellipse(CX, my, 5, mood === 'hurt' ? 3 : 4, D.mouth);
     ellipse(CX, my + 1, 3, 2, mix(D.mouth, hex('#ff6b1a'), mood === 'shout' ? 0.7 : 0.2));
-    set(CX - 4, my - 3, D.tooth);
-    set(CX - 4, my - 2, D.tooth);
-    set(CX + 4, my - 3, D.tooth);
-    set(CX + 4, my - 2, D.tooth);
+    set(CX - 3, my - 3, D.tooth);
+    set(CX - 3, my - 2, D.tooth);
+    set(CX + 3, my - 3, D.tooth);
+    set(CX + 3, my - 2, D.tooth);
     rect(CX - 1, my + 2, 3, 1, D.tongue);
   }
-  // Pointed goatee
-  rect(CX - 2, 29, 5, 1, D.brow);
-  rect(CX - 1, 30, 3, 2, D.brow);
-  set(CX, 32, D.brow);
 
   cv.outline();
   return cv.px;
@@ -156,28 +194,44 @@ export const WING_H = 26;
 /** Three pieces per side: top (by the shoulder), middle, tip. Drawn for the LEFT wing. */
 export const WING_PIECES = 3;
 
-/** One leathery segment of his left wing: a bone spar on top, red membrane, scalloped edge. */
+const STONE = {
+  base: hex('#8a8580'),
+  light: hex('#aaa59e'),
+  dark: hex('#5e5a56'),
+  crack: hex('#3a3734'),
+  moss: hex('#6b7f4a'),
+};
+
+/** One stone segment of his left gargoyle wing: a ridged spar, cracked membrane, scalloped edge. */
 export function generateWing(piece: number): Uint8ClampedArray {
   const cv = canvas(WING_W, WING_H);
+  const r = rng(17 + piece * 31);
   // Tapered: shallow at the outer tip (x = 0), deep by his body, the edge scalloped between the fingers
-  const membrane = (x: number, y: number): RGB | null => {
-    const t = x / (WING_W - 1);
-    const top = 4 + Math.round((1 - t) * piece);
-    const bottom = 7 + t * (16 - piece * 2) - Math.abs(Math.sin(((x + 2) / 8) * Math.PI)) * 4;
-    if (y < top || y > bottom) return null;
-    return (x * 2 + y) % 9 === 0 ? hex('#b5121b') : y > bottom - 1.5 ? hex('#6a040f') : hex('#9d0208');
-  };
+  const bottomAt = (x: number) =>
+    7 + (x / (WING_W - 1)) * (16 - piece * 2) - Math.abs(Math.sin(((x + 2) / 8) * Math.PI)) * 4;
   for (let y = 0; y < WING_H; y++)
     for (let x = 0; x < WING_W; x++) {
-      const c = membrane(x, y);
-      if (c) cv.set(x, y, c);
+      const top = 4 + Math.round((1 - x / (WING_W - 1)) * piece);
+      const bottom = bottomAt(x);
+      if (y < top || y > bottom) continue;
+      const n = r();
+      const c = y > bottom - 1.5 ? STONE.dark : y < top + 2 ? STONE.light : n < 0.08 ? STONE.dark : n > 0.94 ? STONE.light : STONE.base;
+      cv.set(x, y, n > 0.985 && y > bottom - 3 ? STONE.moss : c);
     }
-  // Bone along the top with a claw at the outer end; veins fanning down
-  line(cv, 0, 4 + piece, WING_W - 1, 3, hex('#5a1414'), 2);
-  cv.set(0, 2 + piece, hex('#efe6d2'));
-  cv.set(1, 3 + piece, hex('#efe6d2'));
-  for (const vx of [6, 14, 22]) line(cv, vx, 4, vx - 2, 7 + (vx / (WING_W - 1)) * (16 - piece * 2) - 1, hex('#5a1414'), 1); // finger bones
-  cv.outline();
+  // Thick stone spar on top with a claw at the outer end; finger ridges fanning down
+  line(cv, 0, 4 + piece, WING_W - 1, 3, STONE.dark, 2);
+  cv.set(0, 2 + piece, STONE.crack);
+  cv.set(1, 3 + piece, STONE.crack);
+  for (const vx of [6, 14, 22]) line(cv, vx, 4, vx - 2, bottomAt(vx) - 1, STONE.dark, 1);
+  // Cracks
+  let cx = 9 + piece * 3;
+  let cy = 6;
+  for (let k = 0; k < 7; k++) {
+    cx += r() < 0.5 ? 1 : 0;
+    cy += 1;
+    if (cy <= bottomAt(cx) - 1) cv.set(cx, cy, STONE.crack);
+  }
+  cv.outline(STONE.crack);
   return cv.px;
 }
 

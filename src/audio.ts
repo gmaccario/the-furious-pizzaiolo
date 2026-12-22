@@ -277,9 +277,10 @@ export const sfx = {
   fireWhoosh(): void {
     noise({ dur: 0.7, vol: 0.16, type: 'lowpass', freq: 600, to: 2400 });
   },
-  /** A wing tears. */
-  wingRip(): void {
-    noise({ dur: 0.18, vol: 0.15, type: 'bandpass', freq: 2200, to: 700, q: 2 });
+  /** A stone wing piece cracks off. */
+  stoneCrack(): void {
+    tone({ type: 'square', freq: 110, to: 45, dur: 0.12, vol: 0.12 });
+    noise({ dur: 0.3, vol: 0.18, type: 'lowpass', freq: 1800, to: 300 });
   },
   /** A fireball goes out. */
   fizzle(): void {

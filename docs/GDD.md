@@ -264,11 +264,13 @@ with a green spire, red-brown brick paving, the AMSTERDAM inlay, a red bike lane
 
 ### Boss: The Polder Devil (IT: Il Diavolo del Polder) ✅
 
-A fat red devil with curved horns, a crest of flames for hair (white-hot when angry), yellow slit
-eyes, a smug crooked grin, an orange scarf, goat legs in wooden clogs and a pointed tail.
+A tall, gaunt red devil straight out of Amsterdam's torture museum: long white hair, black horns,
+yellow slit eyes (glowing orange when angry), a thin cruel smile. Long black leather robe with
+crossed straps and iron buckles, a chain and a hook at the waist, broken shackles on his wrists,
+pointed boots, a tail.
 Original character: no resemblance to any real person, no real quotes.
 
-- **Armour: his wings**, 3 pieces a side, flapping. Pizzas tear them off.
+- **Armour: his stone gargoyle wings**, 3 pieces a side, flapping. Pizzas smash them off in a puff of dust.
 - **Weak spot: his mouth.** With the wings gone he stops and takes a deep breath (chest
   swelling), the mouth open and glowing: hit it.
 - **Fireballs** in volleys; **fire line** (ground attack): a line across the square through Luigi
