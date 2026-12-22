@@ -101,6 +101,17 @@ export class Vehicles {
     return this.parked.map((v) => v.prop.grey.getBounds());
   }
 
+  /** Next to a parked vehicle, on foot (the touch screen's RIDE button shows). */
+  get canMount(): boolean {
+    return !this.ride && !this.game.isOver && !!this.nearby();
+  }
+
+  /** RIDE button: get on the nearest vehicle. */
+  tryMount(): void {
+    const v = this.canMount ? this.nearby() : undefined;
+    if (v) this.mount(v);
+  }
+
   /** Space pressed: two quick taps next to a vehicle = get on. */
   onSpaceTap(): void {
     const now = this.game.scene.time.now;
@@ -114,7 +125,7 @@ export class Vehicles {
   /** Each frame: the vehicle follows Luigi; the "2× SPACE" hint shows next to a parked one. */
   update(time: number): void {
     const near = this.ride ? undefined : this.nearby();
-    this.hint.setVisible(!!near);
+    this.hint.setVisible(!!near && !this.game.touch.active); // on a phone the RIDE button shows instead
     if (near) this.hint.setPosition(near.x, near.y - VEHICLES[near.kind].hintY);
 
     const r = this.ride;

@@ -87,17 +87,20 @@ already freed. Finishing the last city clears the save.
 
 ## Controls
 
-| Action | Mouse + keyboard | Keyboard only |
-|---|---|---|
-| Move | WASD | Arrows |
-| Aim | Mouse | Direction of movement |
-| Throw pizza | Click | Space |
-| Use a moka (area bomb) | Right-click or E | E |
-| Nonna special (when the meter is full) | Q | Q |
-| Pause | Esc / P | Esc / P |
-| Ride a scooter / auto blu (next to it) | Space ×2 | Space ×2 |
-| Mute | M | M |
-| Language (menu) | L | L |
+| Action | Mouse + keyboard | Keyboard only | Phone / tablet |
+|---|---|---|---|
+| Move | WASD | Arrows | Left thumb (stick appears where you touch) |
+| Aim | Mouse | Direction of movement | Right thumb: drag towards the target |
+| Throw pizza | Click | Space | Hold the right thumb down |
+| Use a moka (area bomb) | Right-click or E | E | Moka button |
+| Nonna special (when the meter is full) | Q | Q | Nonna button |
+| Pause | Esc / P | Esc / P | Pause button (top right) |
+| Ride a scooter / auto blu (next to it) | Space ×2 | Space ×2 | RIDE button (shows next to one) |
+| Mute | M | M | Speaker button (top right) |
+| Language (menu) | L | L | Tap the language line |
+
+On a phone, play it sideways (the game asks you to turn the phone) and, where the browser allows
+it, it goes full screen on the first touch.
 
 ## How the code is organised
 
@@ -139,6 +142,7 @@ src/
   main.ts               Phaser game config, scene list
   config.ts             All gameplay numbers: Luigi, pizzas, enemies, waves, boss, power-ups, vehicles
   urlOptions.ts         Reads ?level= ?boss= ?lang= from the address
+  touch.ts              Is it a touch screen? Full screen on the first touch
   i18n.ts               t('key', { vars }) translation helper
   locales/en.json       English text
   locales/it.json       Italian text
@@ -158,6 +162,7 @@ src/
     City.ts             Background, props and their solid parts, the canal (water + bridge routing), colour coming back
     Hud.ts              Score, wave, hearts, banners
     Player.ts           Luigi: move, aim, throw, get hurt
+    TouchControls.ts    Phone controls: two thumbsticks, moka / Nonna / ride / pause / sound buttons
     Vehicles.ts         Scooters and the auto blu: parking, riding, crashing
     Crossing.ts         Traffic racing along the bottom lane: Rome's motorcade, Milan's tram
     Fog.ts              Milan's nebbia: only a circle around Luigi stays clear

@@ -59,7 +59,8 @@ export function onConfirm(scene: Phaser.Scene, action: () => void, delayMs = 400
     action();
   };
   scene.time.delayedCall(delayMs, () => {
-    scene.input.once('pointerdown', fire);
+    // A tap anywhere, except on something tappable of its own (a language switch, a menu link)
+    scene.input.on('pointerdown', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => over.length === 0 && fire());
     scene.input.keyboard!.on('keydown-SPACE', (e: KeyboardEvent) => !e.repeat && fire());
     scene.input.keyboard!.on('keydown-ENTER', (e: KeyboardEvent) => !e.repeat && fire());
   });

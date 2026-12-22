@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME_HEIGHT, GAME_WIDTH, PLAYER } from '../config';
 import { t, type TextKey } from '../i18n';
+import { isTouch } from '../touch';
 import { addText, fitText } from '../ui';
 
 /** Where the HUD's rows sit (top-left column): hearts, mokas, Nonna meter. */
@@ -32,7 +33,7 @@ export class Hud {
     for (let i = 0; i < PLAYER.lives; i++) {
       this.hearts.push(scene.add.image(heartX(i), HUD_LAYOUT.heartsY, 'heart').setDepth(DEPTH.hud));
     }
-    addText(scene, 12, GAME_HEIGHT - 28, t('hud.controls'), 14).setDepth(DEPTH.hud);
+    if (!isTouch()) addText(scene, 12, GAME_HEIGHT - 28, t('hud.controls'), 14).setDepth(DEPTH.hud); // a phone has the thumbsticks
   }
 
   setScore(score: number): void {

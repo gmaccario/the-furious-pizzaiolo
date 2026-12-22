@@ -43,6 +43,13 @@ export class GameScene extends Phaser.Scene {
     this.input.mouse?.disableContextMenu();
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => p.rightButtonDown() && powerUps.useMoka());
     bindMuteKey(this);
+    this.play.touch.bind({
+      moka: () => powerUps.useMoka(),
+      nonna: () => nonna.call(),
+      ride: () => vehicles.tryMount(),
+      pause: () => this.pause(),
+      state: () => ({ mokas: powerUps.mokaCount, nonnaReady: nonna.ready, canRide: vehicles.canMount }),
+    });
   }
 
   private pause(): void {

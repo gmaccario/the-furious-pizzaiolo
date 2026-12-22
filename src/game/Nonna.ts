@@ -28,7 +28,7 @@ export class Nonna {
     this.bar = game.scene.add.graphics().setDepth(DEPTH.hud);
   }
 
-  private get ready(): boolean {
+  get ready(): boolean {
     return this.charge >= NONNA.killsToFill;
   }
 

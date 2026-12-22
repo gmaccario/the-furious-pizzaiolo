@@ -2,16 +2,26 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>The Furious Pizzaiolo</title>
     <style>
       html, body { margin: 0; height: 100%; background: #111; }
       body { display: flex; align-items: center; justify-content: center; }
-      canvas { image-rendering: pixelated; }
+      canvas { image-rendering: pixelated; touch-action: none; }
+      body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+      #rotate { display: none; position: fixed; inset: 0; z-index: 10; background: #1d1a2b; color: #ffd166;
+        font: 16px/1.8 monospace; text-align: center; align-items: center; justify-content: center; flex-direction: column; }
+      #rotate .phone { width: 46px; height: 80px; border: 4px solid #ffd166; border-radius: 8px; margin-bottom: 24px;
+        animation: turn 1.6s ease-in-out infinite; }
+      @keyframes turn { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(90deg); } }
+      @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
     </style>
   </head>
   <body>
     <div id="game"></div>
+    <div id="rotate"><div class="phone"></div>Turn your phone sideways<br />Gira il telefono</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -4,6 +4,7 @@ import { cycleLang, t } from '../i18n';
 import { getBestScore } from '../storage';
 import { music } from '../audio';
 import { addMenu, addText, bindMuteKey, onConfirm } from '../ui';
+import { isTouch } from '../touch';
 import { continueGame, firstLevel, LEVELS, levelEntryScene, savedGame, startNewGame } from '../levels';
 import type { LevelId } from '../levels/types';
 import { ART_SCALE } from '../config';
@@ -40,7 +41,7 @@ export class MenuScene extends Phaser.Scene {
       ], 150);
       addText(this, lx, 466, t('menu.saved', { score: save.score }), 15, '#ffd166').setOrigin(0.5);
     } else {
-      const start = addText(this, lx, 400, t('menu.start'), 18).setOrigin(0.5);
+      const start = addText(this, lx, 400, t(isTouch() ? 'menu.startTap' : 'menu.start'), 18).setOrigin(0.5);
       start.setWordWrapWidth(380).setAlign('center');
       this.tweens.add({ targets: start, alpha: 0.3, duration: 600, yoyo: true, repeat: -1 });
       const best = getBestScore();
@@ -48,13 +49,18 @@ export class MenuScene extends Phaser.Scene {
       onConfirm(this, () => this.newGame(), 150);
     }
 
-    addText(this, cx, GAME_HEIGHT - 50, t('hud.controls'), 14).setOrigin(0.5);
-    addText(this, cx, GAME_HEIGHT - 26, t('menu.language', { lang: t('lang.name') }), 14).setOrigin(0.5);
+    const touch = isTouch();
+    addText(this, cx, GAME_HEIGHT - 50, t(touch ? 'menu.touchControls' : 'hud.controls'), 14).setOrigin(0.5);
+    const lang = addText(this, cx, GAME_HEIGHT - 26, t(touch ? 'menu.languageTap' : 'menu.language', { lang: t('lang.name') }), 14)
+      .setOrigin(0.5)
+      .setInteractive({ useHandCursor: true });
 
-    this.input.keyboard!.on('keydown-L', () => {
+    const switchLang = () => {
       cycleLang();
       this.scene.restart(); // redraw all text in the new language
-    });
+    };
+    this.input.keyboard!.on('keydown-L', switchLang);
+    lang.on('pointerdown', switchLang);
 
     music.play('level');
     bindMuteKey(this);

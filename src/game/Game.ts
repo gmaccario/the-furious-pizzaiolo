@@ -14,6 +14,7 @@ import type { Body, GameContext, KillSource } from './GameContext';
 import { HeartPickup } from './HeartPickup';
 import { Hud } from './Hud';
 import { Nonna } from './Nonna';
+import { TouchControls } from './TouchControls';
 import { Player } from './Player';
 import { PowerUps } from './PowerUps';
 import { Shadows } from './Shadows';
@@ -40,6 +41,7 @@ export class Game implements GameContext {
   readonly wind: Wind;
   readonly fireworks: Fireworks;
   readonly player: Player;
+  readonly touch: TouchControls;
   readonly vehicles: Vehicles;
   readonly powerUps: PowerUps;
   readonly combo: Combo;
@@ -65,6 +67,7 @@ export class Game implements GameContext {
     this.city = new City(scene, level);
     this.hud = new Hud(scene, level.name);
     this.crossing = new Crossing(this);
+    this.touch = new TouchControls(scene);
     this.player = new Player(this);
     this.vehicles = new Vehicles(this);
     this.powerUps = new PowerUps(this);
@@ -94,6 +97,7 @@ export class Game implements GameContext {
 
   update(time: number): void {
     if (this.over) return;
+    this.touch.update();
     this.player.update(time);
     this.vehicles.update(time);
     this.crossing.update();

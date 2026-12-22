@@ -14,6 +14,7 @@ import type { Player } from './Player';
 import type { PowerUps } from './PowerUps';
 import type { Vehicles } from './Vehicles';
 import type { Waves } from './Waves';
+import type { TouchInput } from './TouchControls';
 import type { Wind } from './Wind';
 
 /** Physics sprite / image with a dynamic body (characters, projectiles). */
@@ -50,6 +51,8 @@ export interface GameContext {
   readonly wind: Wind;
   readonly fireworks: Fireworks;
   readonly player: Player;
+  /** The phone's thumbsticks and buttons (inactive with a keyboard and mouse). */
+  readonly touch: TouchInput;
   readonly vehicles: Vehicles;
   readonly enemies: Enemies;
   readonly waves: Waves;

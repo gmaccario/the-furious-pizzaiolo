@@ -15,8 +15,9 @@ type MoveKeys = Record<
 const BODY_BOX = { w: 20, h: 30, x: 6, y: 8 };
 
 /**
- * Luigi: moves with WASD / arrows, aims with the mouse (or where he walks, with the arrows),
- * throws pizzas with the left button / Space, has PLAYER.lives hearts.
+ * Luigi: moves with WASD / arrows or the left thumbstick, aims with the mouse, the right thumbstick
+ * (or where he walks, with the arrows), throws pizzas with the left button / Space / right thumb
+ * held down, has PLAYER.lives hearts.
  */
 export class Player {
   readonly sprite: Body;
@@ -26,7 +27,7 @@ export class Player {
 
   private readonly keys: MoveKeys;
   /** The mouse aims while it's being used; the arrow keys switch to aiming where Luigi walks. */
-  private aimMode: 'mouse' | 'keys' = 'mouse';
+  private aimMode: 'mouse' | 'keys' | 'touch' = 'mouse';
   /** Direction Luigi aims and throws (radians). */
   private aimAngle = Math.PI / 2;
   private invulnerableUntil = 0;
@@ -57,7 +58,7 @@ export class Player {
       fire: K.SPACE,
     }) as MoveKeys;
     kb.addCapture('UP,DOWN,LEFT,RIGHT,SPACE'); // don't scroll the page
-    scene.input.on('pointermove', () => (this.aimMode = 'mouse'));
+    scene.input.on('pointermove', (p: Phaser.Input.Pointer) => !p.wasTouch && (this.aimMode = 'mouse'));
 
     // Props are solid; pizzas splat on them
     scene.physics.add.collider(this.sprite, game.city.obstacles);
@@ -116,16 +117,20 @@ export class Player {
     );
     if (arrows.lengthSq() > 0) this.aimMode = 'keys';
 
+    const touch = this.game.touch;
     const dir = new Phaser.Math.Vector2(
-      Number(k.right.isDown || k.arrowRight.isDown) - Number(k.left.isDown || k.arrowLeft.isDown),
-      Number(k.down.isDown || k.arrowDown.isDown) - Number(k.up.isDown || k.arrowUp.isDown),
+      Number(k.right.isDown || k.arrowRight.isDown) - Number(k.left.isDown || k.arrowLeft.isDown) + touch.move.x,
+      Number(k.down.isDown || k.arrowDown.isDown) - Number(k.up.isDown || k.arrowUp.isDown) + touch.move.y,
     ).normalize(); // diagonal isn't faster
+    if (touch.active && (touch.aim !== null || touch.move.lengthSq() > 0)) this.aimMode = 'touch';
 
     const speed = PLAYER.speed * this.game.vehicles.speedMul;
     this.sprite.setVelocity(dir.x * speed, dir.y * speed);
 
-    // Keyboard aim: face the direction of movement (keep the last facing when standing still)
-    if (this.aimMode === 'keys' && dir.lengthSq() > 0) this.aimAngle = dir.angle();
+    // Keyboard aim: face the direction of movement (keep the last facing when standing still).
+    // Touch: the right thumb aims; without it, Luigi faces where he walks.
+    if (this.aimMode === 'touch' && touch.aim !== null) this.aimAngle = touch.aim;
+    else if (this.aimMode !== 'mouse' && dir.lengthSq() > 0) this.aimAngle = dir.angle();
   }
 
   private aim(): void {
@@ -136,7 +141,7 @@ export class Player {
 
   private fire(time: number): void {
     const pointer = this.game.scene.input.activePointer;
-    const firing = (pointer.isDown && pointer.leftButtonDown()) || this.keys.fire.isDown;
+    const firing = (pointer.isDown && !pointer.wasTouch && pointer.leftButtonDown()) || this.keys.fire.isDown || this.game.touch.firing;
     const weapon = this.game.powerUps.weapon(time);
     if (firing && time - this.lastShot > weapon.cooldownMs) this.throwPizza(time, weapon.texture);
   }

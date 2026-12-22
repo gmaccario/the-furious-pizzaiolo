@@ -73,6 +73,10 @@ export class PowerUps {
     this.drawRapidBar(time);
   }
 
+  get mokaCount(): number {
+    return this.mokas;
+  }
+
   /** E / right-click: drop a moka at Luigi's feet; it bubbles, then blows up every racist around. */
   useMoka(): void {
     const { game } = this;

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { setupAudioUnlock } from './audio';
+import { setupTouch } from './touch';
 import { GAME_HEIGHT, GAME_WIDTH } from './config';
 import { BootScene } from './scenes/BootScene';
 import { StoryScene } from './scenes/StoryScene';
@@ -9,6 +10,7 @@ import { MenuScene } from './scenes/MenuScene';
 import { PauseScene } from './scenes/PauseScene';
 
 setupAudioUnlock(); // sound starts on the first click / key press
+setupTouch(); // phones: thumbsticks, full screen
 
 /** Load the pixel font first, so the first screen never flashes the fallback font. */
 async function loadFont(): Promise<void> {
@@ -30,6 +32,7 @@ function startGame(): Phaser.Game {
   height: GAME_HEIGHT,
   backgroundColor: '#c9a66b',
   pixelArt: true,
+  input: { activePointers: 3 }, // two thumbs (and a spare) on a phone
   physics: {
     default: 'arcade',
     arcade: { debug: false },

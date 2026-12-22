@@ -5,6 +5,7 @@ import { t } from '../i18n';
 import { advanceTo, currentLevel, levelCleared, levelEntryScene, LEVELS, startNewGame } from '../levels';
 import { getBestScore, submitScore } from '../storage';
 import { addMenu, addText, onConfirm, type MenuItem } from '../ui';
+import { isTouch } from '../touch';
 
 export type GameOverData = GameResult;
 
@@ -49,8 +50,12 @@ export class GameOverScene extends Phaser.Scene {
     addText(this, cx, 250, t('gameover.wave', { n: wave }), 20).setOrigin(0.5);
     this.showBest(295, isRecord);
 
-    addText(this, cx, 380, t('gameover.retry'), 18).setOrigin(0.5);
-    addText(this, cx, 410, t('gameover.menu'), 16, '#bbbbbb').setOrigin(0.5);
+    const touch = isTouch();
+    addText(this, cx, 380, t(touch ? 'gameover.retryTap' : 'gameover.retry'), 18).setOrigin(0.5);
+    addText(this, cx, 418, t(touch ? 'gameover.menuTap' : 'gameover.menu'), 16, '#bbbbbb')
+      .setOrigin(0.5)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => this.scene.start('Menu'));
     onConfirm(this, () => this.scene.start('Game'), 600); // same level, same starting score, no story again
     this.input.keyboard!.once('keydown-ESC', () => this.scene.start('Menu'));
   }
