@@ -123,6 +123,10 @@ the boss restores it fully.
 | Mute | V | V |
 | Language (menu) | L | L |
 
+On phones and tablets: two thumbsticks (left moves, right aims and throws while held) and
+buttons for moka, Nonna, RIDE, pause and sound. On phones the screen widens to the phone's
+shape and the controls rest in the strips beside the arena, so the thumbs never cover the play.
+
 ### 6.5 Enemies (all fictional, all shaved heads)
 Share = Rome / Milan (each level has its own mix, `enemyMix` in `src/levels/`).
 

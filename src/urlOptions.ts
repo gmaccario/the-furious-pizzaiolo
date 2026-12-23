@@ -6,6 +6,7 @@
  *   ?boss=1         Rome's boss fight      ?boss=2         Milan's boss fight
  *   ?level=2&boss   same as ?boss=2        ?lang=it        Italian (en / it)
  *   ?ending         watch the ending (after the last city)
+ *   ?phone          phone layout and touch controls on a desktop (try it in the browser's phone preview)
  *
  * Levels can also be named: ?level=milan, ?boss=rome.
  */
@@ -32,6 +33,8 @@ export const URL_OPTIONS = {
   fromAddress: params.has('level') || params.has('boss'),
   /** Straight to the ending. */
   ending: params.has('ending'),
+  /** Act as a phone: touch controls from the start, even with a mouse. */
+  phone: params.has('phone'),
   /** Language from ?lang, if any. */
   lang: params.get('lang'),
 };

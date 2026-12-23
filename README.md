@@ -45,6 +45,7 @@ npm run dev        # then open http://localhost:5173
 | Script | What it does |
 |---|---|
 | `npm run dev` | Development server with hot reload |
+| `npm run dev:phone` | Same, open to the local network: open the `Network:` address it prints on a phone on the same Wi-Fi |
 | `npm run build` | Type-check, then build the final game into `dist/` |
 | `npm run preview` | Serve the `dist/` build locally, to test it before uploading |
 | `npm run typecheck` | Type-check only |
@@ -81,6 +82,7 @@ Add these to the address (e.g. `http://localhost:5173/?boss=2`), handy for testi
 | `?boss=3` | Skip the waves: straight to the Amsterdam boss (The Polder Devil) |
 | `?lang=it` | Start in Italian (`?lang=en` for English) |
 | `?ending` | Watch the ending (snapshots home, then THE END) |
+| `?phone` | Touch controls on a desktop (the mouse acts as one finger); try it in the browser's phone preview |
 
 Levels can also be named: `?level=milan`, `?boss=rome`. Every new game from the menu starts where the
 address says; after that boss, the game goes on to the next level normally.
@@ -114,16 +116,22 @@ The build uses relative paths, so `dist/` runs from any folder or host.
 | Throw pizza | Click | Space | Hold the right thumb down |
 | Use a moka (area bomb) | Right-click or M | M | Moka button |
 | Nonna special (when the meter is full) | N | N | Nonna button |
-| Pause | Esc / P | Esc / P | Pause button (top right) |
+| Pause | Esc / P | Esc / P | Pause button (top left on phones, top right on tablets) |
 | Ride a scooter / auto blu (next to it) | Space ×2 | Space ×2 | RIDE button (floats over the vehicle: tap it, or the vehicle) |
-| Mute | V | V | Speaker button (top right) |
-| Full screen | (browser) | (browser) | Full screen button (top right; not on iPhones) |
+| Mute | V | V | Speaker button (next to pause) |
+| Full screen | (browser) | (browser) | Full screen button (next to pause; not on iPhones) |
 | Language (menu) | L | L | Tap the language line |
 
 On a phone, play it sideways (the game asks you to turn the phone). On its own page it goes full
 screen on the first touch, where the browser allows it; inside another page (itch.io) it leaves
 that to the page's own button, and to the full screen button at the top right. iPhones don't let
 web pages go full screen: on itch.io, *Mobile friendly* opens the game filling the window instead.
+
+Phones are wider than 16:9, so on a phone the screen widens to the phone's shape (`src/screen.ts`):
+the arena stays 960×540 in the middle, and the strips beside it hold the controls, so the thumbs
+never cover the play. Left strip: pause, sound, full screen and the move stick; right strip: moka,
+Nonna and the aim stick. Each strip must be at least `SCREEN.minStrip` wide (`src/config.ts`);
+on tablets, which are nearly 16:9 or squarer, the controls go over the arena as before.
 
 ## How the code is organised
 
@@ -164,8 +172,9 @@ index.html              The page Vite serves; it loads src/main.ts
 src/
   main.ts               Phaser game config, scene list
   config.ts             All gameplay numbers: Luigi, pizzas, enemies, waves, boss, power-ups, vehicles
-  urlOptions.ts         Reads ?level= ?boss= ?lang= from the address
+  urlOptions.ts         Reads ?level= ?boss= ?lang= ?phone from the address
   touch.ts              Is it a touch screen? Full screen (first touch on its own page; the button)
+  screen.ts             Phones: the screen as wide as the phone, the arena centred in it
   i18n.ts               t('key', { vars }) translation helper
   locales/en.json       English text
   locales/it.json       Italian text

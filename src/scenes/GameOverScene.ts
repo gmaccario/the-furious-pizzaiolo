@@ -6,6 +6,7 @@ import { advanceTo, currentLevel, hasBossCheckpoint, levelCleared, levelEntrySce
 import { getBestScore, submitScore } from '../storage';
 import { addMenu, addText, onConfirm, type MenuItem } from '../ui';
 import { isTouch } from '../touch';
+import { centreArena } from '../screen';
 
 export type GameOverData = GameResult;
 
@@ -20,6 +21,7 @@ export class GameOverScene extends Phaser.Scene {
   }
 
   create(result: GameOverData): void {
+    centreArena(this); // phones: the arena in the middle of the wider screen
     const isRecord = submitScore(result.score);
     if (result.won && !currentLevel().next) {
       // The last city: the save is done with, then the ending and the End screen

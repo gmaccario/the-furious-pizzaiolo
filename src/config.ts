@@ -10,6 +10,14 @@ export const GAME_HEIGHT = 540;
 /** Every art pixel becomes ART_SCALE × ART_SCALE screen pixels (480×270 art on a 960×540 screen). */
 export const ART_SCALE = 2;
 
+/**
+ * Phones: the screen widens to the phone's shape (up to maxWidth). The arena stays 960×540 in the
+ * middle and the touch controls rest in the strips beside it, when each strip is at least minStrip
+ * wide (else they go over the arena, as on tablets). Strips of sideBySide or wider fit pause and
+ * sound next to each other.
+ */
+export const SCREEN = { maxWidth: 1600, minStrip: 80, sideBySide: 130, stripColour: 0x1d1a2b, edgeColour: 0x3a3550 };
+
 /** Draw order: characters use depth = their y (0..540); effects and HUD sit above them. */
 export const DEPTH = {
   ground: 1, // shadows, warning circles

@@ -6,6 +6,7 @@ import { currentLevel, type StorySnap } from '../levels';
 import { endingSnaps } from '../levels/ending';
 import type { EndData } from './EndScene';
 import { addText } from '../ui';
+import { centreArena } from '../screen';
 
 /** The photo inside each snapshot (screen px), and the white frame around it. */
 const PHOTO = { w: 600, h: 300 };
@@ -38,6 +39,7 @@ export class StoryScene extends Phaser.Scene {
   }
 
   create(data?: { ending?: EndData }): void {
+    centreArena(this); // phones: the arena in the middle of the wider screen
     this.ending = data?.ending;
     this.snaps = this.ending ? endingSnaps() : currentLevel().story;
     this.index = -1;

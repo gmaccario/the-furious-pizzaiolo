@@ -4,6 +4,7 @@ import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { t } from '../i18n';
 import { levelEntryScene, startNewGame } from '../levels';
 import { addMenu, addText } from '../ui';
+import { centreArena } from '../screen';
 
 export interface EndData {
   score: number;
@@ -20,6 +21,7 @@ export class EndScene extends Phaser.Scene {
   }
 
   create({ score, isRecord }: EndData): void {
+    centreArena(this); // phones: the arena in the middle of the wider screen
     const cx = GAME_WIDTH / 2;
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d1a2b).setOrigin(0).setDepth(-2);
     this.cameras.main.fadeIn(500, 0, 0, 0);

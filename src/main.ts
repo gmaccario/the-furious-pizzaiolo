@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { setupAudioUnlock } from './audio';
 import { setupTouch } from './touch';
-import { GAME_HEIGHT, GAME_WIDTH } from './config';
+import { GAME_HEIGHT } from './config';
 import { BootScene } from './scenes/BootScene';
 import { StoryScene } from './scenes/StoryScene';
 import { EndScene } from './scenes/EndScene';
@@ -9,6 +9,7 @@ import { GameOverScene } from './scenes/GameOverScene';
 import { GameScene } from './scenes/GameScene';
 import { MenuScene } from './scenes/MenuScene';
 import { PauseScene } from './scenes/PauseScene';
+import { followScreenShape, screenWidth } from './screen';
 
 setupAudioUnlock(); // sound starts on the first click / key press
 setupTouch(); // phones: thumbsticks, full screen
@@ -25,13 +26,13 @@ async function loadFont(): Promise<void> {
 
 loadFont().then(startGame);
 
-function startGame(): Phaser.Game {
-  return new Phaser.Game({
+function startGame(): void {
+  const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  width: GAME_WIDTH,
+  width: screenWidth(), // phones: as wide as the phone's shape (see screen.ts)
   height: GAME_HEIGHT,
-  backgroundColor: '#c9a66b',
+  backgroundColor: '#1d1a2b', // the strips beside the arena on phones
   pixelArt: true,
   input: { activePointers: 3 }, // two thumbs (and a spare) on a phone
   physics: {
@@ -44,4 +45,5 @@ function startGame(): Phaser.Game {
   },
   scene: [BootScene, MenuScene, StoryScene, GameScene, PauseScene, GameOverScene, EndScene],
   });
+  followScreenShape(game);
 }

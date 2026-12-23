@@ -9,6 +9,7 @@ import { continueGame, firstLevel, LEVELS, levelEntryScene, savedGame, startNewG
 import type { LevelId } from '../levels/types';
 import { ART_SCALE } from '../config';
 import { MAP_PLACES, MAP_W, mapPoint } from '../art/map';
+import { centreArena } from '../screen';
 
 /**
  * Title screen: Luigi next to a map of Europe with his route through the cities (the ones already
@@ -20,6 +21,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   create(): void {
+    centreArena(this); // phones: the arena in the middle of the wider screen
     const cx = GAME_WIDTH / 2;
     const first = firstLevel();
     const save = savedGame();

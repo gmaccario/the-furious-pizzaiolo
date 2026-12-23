@@ -3,6 +3,7 @@ import { Game } from '../game/Game';
 import { currentLevel, levelStartScore, skipToBoss } from '../levels';
 import { bindMuteKey } from '../ui';
 import type { GameOverData } from './GameOverScene';
+import { centreArena } from '../screen';
 
 /**
  * The playing screen: starts a Game for the current level (see src/levels), binds the action
@@ -17,6 +18,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
+    centreArena(this); // phones: the arena in the middle of the wider screen
     this.physics.resume(); // the world stays paused across a restart after a game over
     this.play = new Game(this, currentLevel(), levelStartScore(), (result) => {
       const data: GameOverData = result;

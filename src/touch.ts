@@ -1,13 +1,16 @@
+import { URL_OPTIONS } from './urlOptions';
+
 /**
  * Is the player using a touch screen? True on phones and tablets from the start (coarse pointer),
  * and on any device once a finger touches the screen; a mouse click on a desktop never turns it on.
  */
 let touched = false;
 
-const coarse = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+/** A finger is the main pointer (phones, tablets). */
+export const coarse = (): boolean => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
 export function isTouch(): boolean {
-  return touched || coarse();
+  return touched || coarse() || URL_OPTIONS.phone;
 }
 
 /** Running inside another page (itch.io's frame): that page has its own full screen button. */
