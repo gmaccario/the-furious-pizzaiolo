@@ -37,15 +37,39 @@ function init(): void {
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 }
 
-/** Call once at startup: audio starts on the first click or key press. */
+/** iPhones: sound plays even with the ring/silent switch on silent, like a game should (Safari 17+). */
+function playThroughSilentSwitch(): void {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = 'playback';
+}
+
+/**
+ * Call once at startup: audio starts on the first tap, click or key press.
+ *
+ * iPhones are strict: a pointerdown or touchstart doesn't count as a gesture (only the touchend
+ * or click that follows does), and the sound stops when the page is hidden or a call comes in
+ * ("interrupted"). So every gesture tries again until the sound runs, and again after any stop.
+ */
 export function setupAudioUnlock(): void {
+  playThroughSilentSwitch();
   const unlock = () => {
     init();
-    void ctx!.resume();
+    if (ctx!.state !== 'running') {
+      void ctx!.resume();
+      // Old iPhones also want a sound started inside the gesture: one silent sample
+      const blip = ctx!.createBufferSource();
+      blip.buffer = ctx!.createBuffer(1, 1, ctx!.sampleRate);
+      blip.connect(ctx!.destination);
+      blip.start();
+    }
     if (wantedTrack) music.play(wantedTrack);
   };
-  window.addEventListener('pointerdown', unlock, { once: true });
-  window.addEventListener('keydown', unlock, { once: true });
+  for (const type of ['pointerdown', 'touchend', 'click', 'keydown']) {
+    window.addEventListener(type, unlock, { passive: true });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running') void ctx.resume();
+  });
 }
 
 export function isMuted(): boolean {
