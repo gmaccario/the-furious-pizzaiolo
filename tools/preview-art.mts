@@ -6,6 +6,8 @@ import * as buffone from '../src/art/bosses/ilBuffone.ts';
 import * as bufala from '../src/art/bosses/ladyBufala.ts';
 import * as milan from '../src/art/city/milan.ts';
 import * as amsterdam from '../src/art/city/amsterdam.ts';
+import * as paris from '../src/art/city/paris.ts';
+import * as rancid from '../src/art/bosses/misterRancid.ts';
 import { generatePiazza, PIAZZA_H, PIAZZA_W } from '../src/art/city/piazza.ts';
 import * as rome from '../src/art/city/rome.ts';
 import { NONNA_FRAMES, NONNA_PALETTE, SLIPPER } from '../src/art/nonna.ts';
@@ -42,7 +44,7 @@ const pic = (name: string, px: Uint8ClampedArray, w: number, h: number): Picture
 
 // Characters: every look × facing × frame, plus small items
 const characters: Picture[] = [];
-const LOOKS = { luigi: sprites.LUIGI, hoodie: sprites.HOODIE, blackshirt: sprites.BLACKSHIRT, tattoo: sprites.TATTOO, greenshirt: sprites.GREENSHIRT, 'cop-blue': sprites.COP_BLUE, 'cop-black': sprites.COP_BLACK };
+const LOOKS = { luigi: sprites.LUIGI, hoodie: sprites.HOODIE, blackshirt: sprites.BLACKSHIRT, tattoo: sprites.TATTOO, greenshirt: sprites.GREENSHIRT, 'cop-blue': sprites.COP_BLUE, 'cop-black': sprites.COP_BLACK, beret: sprites.BERET, mime: sprites.MIME, shieldcop: sprites.SHIELDCOP, casseur: sprites.CASSEUR, revolutionary: sprites.REVOLUTIONARY };
 for (const [name, art] of Object.entries(LOOKS))
   for (const facing of ['down', 'up', 'side'] as const)
     for (const frame of [0, 1, 2] as const) characters.push(grid(`${name}-${facing}-${frame}`, sprites.characterFrame(art, facing, frame), sprites.PALETTE));
@@ -62,7 +64,7 @@ writeSheet(`${OUT}/characters.png`, characters, { scale: 4, maxWidth: 320 });
 
 // Cities: colour and grey
 const cities: Picture[] = [];
-for (const [name, art] of [['rome', rome.ROME_ART], ['milan', milan.MILAN_ART], ['amsterdam', amsterdam.AMSTERDAM_ART]] as const) {
+for (const [name, art] of [['rome', rome.ROME_ART], ['milan', milan.MILAN_ART], ['amsterdam', amsterdam.AMSTERDAM_ART], ['paris', paris.PARIS_ART]] as const) {
   const px = generatePiazza(art);
   cities.push(pic(name, px, PIAZZA_W, PIAZZA_H), pic(`${name}-grey`, toGrey(px), PIAZZA_W, PIAZZA_H));
 }
@@ -78,6 +80,15 @@ const propPics: Picture[] = [
   pic('metro', milan.generateMetroEntrance(), milan.METRO_W, milan.METRO_H),
   pic('tram', milan.generateTram(), milan.TRAM_W, milan.TRAM_H),
   grid('cafe-table', props.CAFE_TABLE, props.PROP_PALETTE),
+  pic('carousel-0', paris.generateCarousel(0), paris.CAROUSEL_W, paris.CAROUSEL_H),
+  pic('carousel-1', paris.generateCarousel(1), paris.CAROUSEL_W, paris.CAROUSEL_H),
+  pic('bistro', paris.generateBistroTable(), paris.BISTRO_W, paris.BISTRO_H),
+  pic('morris', paris.generateMorrisColumn(), paris.MORRIS_W, paris.MORRIS_H),
+  pic('sanisette', paris.generateSanisette(false), paris.SANISETTE_W, paris.SANISETTE_H),
+  pic('sanisette-busy', paris.generateSanisette(true), paris.SANISETTE_W, paris.SANISETTE_H),
+  pic('barricade-0', paris.generateBarricade(0), paris.BARRICADE_W, paris.BARRICADE_H),
+  pic('barricade-1', paris.generateBarricade(1), paris.BARRICADE_W, paris.BARRICADE_H),
+  grid('gas-can', paris.GAS_CAN, sprites.PALETTE),
   ...Object.keys(props.SCOOTER_COLOURS).map((c) => grid(`scooter-${c}`, props.scooterGrid(c), props.PROP_PALETTE)),
   ...Object.keys(props.CAR_COLOURS).flatMap((c) => [
     grid(`car-${c}`, props.carGrid(c), props.PROP_PALETTE),
@@ -107,6 +118,17 @@ bosses.push(
 );
 writeSheet(`${OUT}/bosses.png`, bosses, { scale: 4, maxWidth: 260 });
 
+// Mister Rancid (Paris): every expression × frame, his wax rind, his cheese
+const rancidPics: Picture[] = [];
+for (const mood of BOSS_MOODS)
+  for (const frame of [0, 1]) rancidPics.push(pic(`rancid-${mood}-${frame}`, rancid.generateRancid(mood, frame), rancid.RANCID_W, rancid.RANCID_H));
+for (let v = 0; v < rancid.RIND_VARIANTS; v++) rancidPics.push(pic(`rind-${v}`, rancid.generateRind(v), rancid.RIND_W, rancid.RIND_H));
+rancidPics.push(
+  pic('cheese-chunk', rancid.generateCheeseChunk(), rancid.CHUNK_W, rancid.CHUNK_H),
+  pic('cheese-wheel', rancid.generateCheeseWheel(), rancid.WHEEL_SIZE, rancid.WHEEL_SIZE),
+);
+writeSheet(`${OUT}/rancid.png`, rancidPics, { scale: 4, maxWidth: 3 * 68 + 8 });
+
 console.log(problems ? `${problems} grid problems` : 'all grids valid');
-console.log(`wrote ${OUT}/characters.png, cities.png, props.png, bosses.png`);
+console.log(`wrote ${OUT}/characters.png, cities.png, props.png, bosses.png, rancid.png`);
 process.exitCode = problems ? 1 : 0;

@@ -77,11 +77,56 @@ export const ENEMY_KINDS = {
   fatbike: { hp: 2, score: 25, speedMul: 1, behavior: 'rider', looks: ['fatbike'] },
   // The Polder Devil's imps: small, quick, only come with him
   imp: { hp: 1, score: 10, speedMul: 1.35, behavior: 'walker', looks: ['imp'] },
+  // Paris: striped shirt and beret, a quick walker
+  beret: { hp: 1, score: 10, speedMul: 1.15, behavior: 'walker', looks: ['beret'] },
+  // Paris's mimes: keep their distance and build invisible walls between them and Luigi
+  mime: { hp: 2, score: 25, speedMul: 0.85, behavior: 'mime', looks: ['mime'] },
+  // Paris's riot police: slow, a big shield that stops pizzas from the front, throws tear gas
+  shieldcop: { hp: 3, score: 35, speedMul: 0.6, behavior: 'shield', looks: ['shieldcop'] },
 } as const;
 export type EnemyKind = keyof typeof ENEMY_KINDS;
 export type EnemyBehavior = (typeof ENEMY_KINDS)[EnemyKind]['behavior'];
 /** Sprite set names (one per look). */
 export type EnemyLook = (typeof ENEMY_KINDS)[EnemyKind]['looks'][number] | 'balaclava'; // + the fatbike thug on foot
+
+/**
+ * Paris's shielded riot cop: walks at Luigi behind a big shield that turns slowly toward him
+ * (run round him to hit his side or back). Pizzas from the front bounce off. Now and then he
+ * lowers the shield to lob a tear-gas canister where Luigi stands.
+ */
+export const SHIELD_COP = {
+  turnRate: 1.3, // rad/s: how fast the shield turns to face Luigi
+  frontDeg: 70, // pizzas coming within this angle of straight at the shield are blocked
+  gasRange: 320,
+  gasEveryMs: [4500, 6500] as [number, number],
+  windupMs: 500, // shield down, arm back: hit him now!
+};
+
+/** The riot cops' tear gas: a canister arcs to where Luigi stood, then a cloud hangs there. */
+export const TEAR_GAS = {
+  flightMs: 800, // a ring marks where it will land
+  radius: 50, // ground ellipse (half width; height ×0.45)
+  lingerMs: 2600,
+};
+
+/**
+ * Paris's casseurs: not Haters, a third side. Now and then a band of them runs across the square
+ * (with their leader shouting), brawling with any riot cop in the way (he's knocked dizzy), and
+ * leaves a burning barricade behind: it hurts Luigi and burns racists who walk into it. They
+ * barge Luigi aside but don't hurt him; a pizza sends one packing (a few points).
+ */
+export const CASSEURS = {
+  fromWave: 2,
+  everyMs: [20000, 30000] as [number, number],
+  count: [3, 5] as [number, number],
+  speed: 170,
+  score: 5,
+  brawlRange: 50,
+  brawlStunMs: 1800,
+  barricadeMs: 6500,
+  barricadeRadius: 34, // the fire hurts this close to its centre (at the feet)
+  barge: 220, // push on Luigi when they run into him
+};
 
 /** Amsterdam's fatbike thugs. */
 export const FATBIKE = {
@@ -94,6 +139,41 @@ export const FATBIKE = {
   rocket: { flightMs: 900, radius: 34 }, // aimed where Luigi is; red ring where it lands
   banger: { fuseMs: 1100, radius: 40 }, // dropped behind the bike
   shoutChance: 0.35, // racist line with each firework
+};
+
+/**
+ * Paris's mimes: they circle Luigi at a distance; every few seconds one stops, presses his hands
+ * against the air, and an invisible wall appears between him and Luigi. Walls stop pizzas and
+ * Luigi (not the racists, nor their insults). A few pizza hits shatter one; they also fade away.
+ */
+export const MIME = {
+  keepDistance: 200,
+  buildEveryMs: [4500, 7000] as [number, number],
+  buildRange: 380, // only builds when Luigi is this close
+  windupMs: 700, // hands on the invisible wall: time to see it coming
+  maxWalls: 4, // never more walls than this in the square
+};
+
+export const MIME_WALL = {
+  long: 84, // px along the wall
+  thick: 12,
+  hp: 3, // pizza hits to break it
+  lifeMs: 9000,
+  fadeMs: 800, // fades out at the end of its life
+  minFromLuigi: 60, // never built on top of Luigi
+  score: 5, // for breaking one
+};
+
+/**
+ * Paris's rain: from the level's rain wave (LevelDef.rain) it pours, and stays for the rest of the level. On the wet
+ * cobbles Luigi slides a little when he changes direction (he no longer stops dead), puddles
+ * splash when he runs through them.
+ */
+export const RAIN = {
+  drops: 140, // raindrops on screen
+  grip: 7, // how fast Luigi's speed follows the keys when wet (per second; higher = less sliding)
+  puddles: 9,
+  splashEveryMs: 180, // splashing while running through a puddle
 };
 
 /** A non-lethal pizza hit pushes the enemy back. */
@@ -200,6 +280,26 @@ export const FIRE_LINE = {
   halfWidth: 20, // Luigi this close to the line gets burnt
 };
 
+/** Mister Rancid's stink clouds: green zones of rancid cheese stink; standing in one hurts. */
+export const STINK_CLOUD = {
+  count: [2, 3, 4], // clouds per attack, per phase (the first one where Luigi stands)
+  warnMs: 900, // a faint green ring first
+  lingerMs: 3200, // then the cloud hangs there
+  radius: 46, // ground ellipse (half width; height is ×0.45)
+  spreadPx: 170,
+  hurtEveryMs: 600, // checks while Luigi stands in it (he blinks safe after each hit anyway)
+};
+
+/** Mister Rancid's cheese wheels: they roll across the square along lanes. Sidestep them. */
+export const CHEESE_WHEEL = {
+  lanes: [1, 2, 3], // per phase (the first lane where Luigi's feet are)
+  warnMs: 1000, // the lane flashes yellow first
+  speed: 520, // px/s
+  radius: 22, // hurts Luigi if his feet are this close
+  laneGap: 90, // px between lanes
+  staggerMs: 260,
+};
+
 /** The Court Jester's trick when his nose is exposed: copies of himself, shuffled. */
 export const JESTER_DECOYS = {
   copies: 2,
@@ -216,7 +316,7 @@ export const JESTER_DECOYS = {
  * racist around. Chili / garlic: for a few seconds Luigi throws them instead of pizzas, much faster.
  */
 export const POWERUPS = {
-  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08, fatbike: 0.12, imp: 0.04 } satisfies Record<EnemyKind, number>,
+  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08, fatbike: 0.12, imp: 0.04, beret: 0.06, mime: 0.12, shieldcop: 0.2 } satisfies Record<EnemyKind, number>,
   weights: { moka: 0.3, chili: 0.35, garlic: 0.35 },
   lifetimeMs: 8000, // on the ground
   blinkMs: 3000,

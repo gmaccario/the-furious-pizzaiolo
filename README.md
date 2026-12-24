@@ -28,6 +28,7 @@ Now Luigi is angry. Very angry. And he has a lot of pizzas.
 1. **Rome**: 5 waves in front of the Colosseum, then the boss, *Lady Bufala*, who has been selling false promises for years.
 2. **Milan**: 5 waves under the Duomo, where the horned *camicie verdi* come in crowds, then *Il Buffone di corte* (The Court Jester), a grotesque fish-bodied clown who throws cream pies and shouts endless lists.
 3. **Amsterdam**: a canal cuts the square in two, fatbike thugs throw fireworks, rush hour sweeps the bike lane and the wind pushes your pizzas; then *The Polder Devil*, who spits fire and calls his imps.
+4. **Paris**: a square on the Seine with a carousel. Mimes build invisible walls that stop your pizzas, riot police hide behind shields and throw tear gas, the rain makes the cobbles slippery, and the casseurs run through brawling and leaving burning barricades; hide in a sanisette. Then *Mister Rancid*, who holds a press conference behind a mouldy cheese lectern, throws stink clouds and rolls cheese wheels at you.
 
 All art and audio are generated in code: there are no image or sound files. The only bundled
 asset is the pixel font, *Press Start 2P* by CodeMan38, licensed under the
@@ -80,6 +81,8 @@ Add these to the address (e.g. `http://localhost:5173/?boss=2`), handy for testi
 | `?level=2&boss` | Same as `?boss=2` |
 | `?level=3` | Start level 3 (Amsterdam), from wave 1 |
 | `?boss=3` | Skip the waves: straight to the Amsterdam boss (The Polder Devil) |
+| `?level=4` | Start level 4 (Paris), from wave 1 |
+| `?boss=4` | Skip the waves: straight to the Paris boss (Mister Rancid) |
 | `?lang=it` | Start in Italian (`?lang=en` for English) |
 | `?ending` | Watch the ending (snapshots home, then THE END) |
 | `?phone` | Touch controls on a desktop (the mouse acts as one finger); try it in the browser's phone preview |
@@ -190,6 +193,7 @@ src/
     rome.ts             Level 1: Trevi-style fountain, café tables, Lady Bufala
     milan.ts            Level 2: monument, metro entrance, vedovelle, camicie verdi, Il Buffone di corte
     amsterdam.ts        Level 3: canal, windmill, fatbike thugs, rush hour, wind, The Polder Devil
+    paris.ts            Level 4: carousel, Morris columns, café tables, sanisettes, mimes, riot police, rain, casseurs, Mister Rancid
     index.ts            The level list and the run's progress (current level, carried score)
   game/
     Game.ts             One play of a level: builds and runs the systems, scoring, game over
@@ -199,15 +203,19 @@ src/
     Player.ts           Luigi: move, aim, throw, get hurt
     TouchControls.ts    Phone controls: two thumbsticks, moka / Nonna / ride / pause / sound buttons
     Vehicles.ts         Scooters and the auto blu: random free parking, riding, crashing
-    Hideouts.ts         Amsterdam's krul urinals: hide for up to 5 s, the Haters lose you
+    Hideouts.ts         Amsterdam's krul urinals, Paris's sanisettes: hide for up to 5 s, the Haters lose you
     Boats.ts            Amsterdam's boats on the canal: under the bridges, sink when hit
     Crossing.ts         Traffic racing along the bottom lane: Rome's motorcade, Milan's tram
     Fog.ts              Milan's nebbia: only a circle around Luigi stays clear
     Wind.ts             Amsterdam's gusts: pizzas drift sideways
+    Rain.ts             Paris's rain: wet cobbles (Luigi slides), puddles that splash
+    MimeWalls.ts        Paris's invisible walls, built by the mimes: stop Luigi and his pizzas, break after a few hits
+    TearGas.ts          The riot cops' tear-gas canisters and the clouds they leave
+    Casseurs.ts         Paris's third side: they run across, brawl with the riot police, leave burning barricades
     Fireworks.ts        The fatbike thugs' rockets and bangers
     enemies/
       Enemies.ts        Spawning, hits, insults, the pigeon poof
-      behaviors.ts      How each kind moves: walker, charging cop, shouting hoodie
+      behaviors.ts      How each kind moves: walker, charging cop, shouting hoodie, fatbike rider, mime, shielded riot cop
       steering.ts       Walking around props
       EnemyState.ts     Typed per-enemy state
     Waves.ts            Wave flow, wave mix, then the boss
@@ -224,8 +232,9 @@ src/
     FinalBoss.ts        Abstract base: the rules every final boss shares
     LadyBufala.ts       Rome's boss: posters, mouth, flyers, tentacle slam
     PolderDevil.ts      Amsterdam's boss: wings, fiery mouth, fireballs, fire lines, imps
+    MisterRancid.ts     Paris's boss: wax rind on his cheese lectern, boasting mouth, cheese volleys, stink clouds, cheese wheels
     IlBuffone.ts        Milan's boss: balloons, red nose, cream pies, pie rain, decoys
-    attacks.ts          Ground attacks bosses can use: tentacle slam, pie rain, fire line
+    attacks.ts          Ground attacks bosses can use: tentacle slam, pie rain, fire line, mic blast, stink clouds, cheese wheels
   art/
     pixels.ts           Shared pixel helpers: colours, canvas, outline, grey
     sprites.ts          Characters and items as text pixel grids + palette
@@ -236,8 +245,10 @@ src/
     city/rome.ts        Rome skyline + sampietrini, the fountain
     city/milan.ts       Milan skyline + tram, granite slabs, monument, metro entrance, vedovelle
     city/amsterdam.ts   Canal houses, brick paving, canal with bridges and a houseboat, bike lane, cyclists, windmill
+    city/paris.ts       Haussmann buildings, Eiffel Tower, the Seine, fan cobbles, carousel, café table, Morris column, sanisette, barricade
     fatbike.ts            Fatbike thugs, rockets, bangers
     bosses/polderDevil.ts The Polder Devil, his wings, fireballs
+    bosses/misterRancid.ts Mister Rancid, his wax rind, cheese chunks, cheese wheel
     bosses/common.ts    Boss moods, glowing weak spot
     bosses/ladyBufala.ts  Head, body, tentacles, posters, flyers
     bosses/ilBuffone.ts   Clown-fish, balloons, pie
@@ -268,8 +279,10 @@ docs/
 
 - **Balance**: everything lives in `src/config.ts`: Luigi (`PLAYER`), enemy HP, points and speed
   (`ENEMY_KINDS`), the difficulty curve (`WAVE_CURVE`), the boss (`BOSS`), power-ups,
-  combo, Nonna, vehicles.
-- **Who comes in each city**: `enemyMix` in the level file (`src/levels/rome.ts`, `milan.ts`).
+  combo, Nonna, vehicles. City twists have their own groups too: Milan's fog is in its level,
+  Amsterdam has `FATBIKE`, `HIDEOUT`, `BOATS`; Paris has `MIME`, `MIME_WALL`, `SHIELD_COP`,
+  `TEAR_GAS`, `RAIN`, `CASSEURS`, and its boss's `STINK_CLOUD` and `CHEESE_WHEEL`.
+- **Who comes in each city**: `enemyMix` in the level file (`src/levels/rome.ts`, `milan.ts`, `amsterdam.ts`, `paris.ts`).
 - **A new city**: draw its pavement and skyline in `src/art/city/`, register the background in
   `src/art/textures.ts`, write a level file in `src/levels/` and link it with `next`.
 - **A new boss**: extend `FinalBoss` (see `LadyBufala.ts` or `IlBuffone.ts`), draw it in

@@ -45,7 +45,7 @@ source is online: the Algorithm that amplifies hate.
 | 1 | **Rome** | Propaganda | **Top-down shooter** | Senegalese street vendor | **Lady Bufala** | ✅ |
 | 2 | **Milan** | Anti-southern prejudice, empty slogans | **Top-down shooter** (same rules as Rome) | — | **Il Buffone di corte** (EN: The Court Jester) | ✅ |
 | 3 | **Amsterdam** | Anti-immigrant | **Top-down shooter** with a canal and bridges | Moroccan kebab maker | **The Polder Devil** (IT: Il Diavolo del Polder) | ✅ |
-| 4 | **Paris** | "Only real French food" | **Top-down shooter**: mimes' invisible walls, rain | — | **Monsieur Rance** | 🔜 |
+| 4 | **Paris** | "Only real French food" | **Top-down shooter**: mimes' invisible walls, shielded riot police, rain, the casseurs | — | **Mister Rancid** | ✅ |
 | 5 | **Berlin** | Walls | **Top-down shooter**: techno pulses, rising walls | — | **Der Mauermeister** (The Wall Master) | 🔜 |
 | 6 | **Washington** | The media machine | **Top-down shooter**: TV spotlights, the rally | — | **The Broadcaster** | 🔜 |
 | 7 | **The secret datacenter** | The source | **Top-down shooter**, the finale | — | **The Algorithm** (replays every boss's attack) | 🔜 |
@@ -218,7 +218,7 @@ Backdrops: `art/story.ts` (Calabrian coast, pizzeria, poster boards); the rest i
 art. Snapshots are data: `story` in each level; captions `story.*` in the locales.
 
 ### The ending ✅
-After the last city's boss (Amsterdam for now) the win screen is replaced by **the ending**: four
+After the last city's boss (Paris for now) the win screen is replaced by **the ending**: four
 snapshots home that look back over the whole trip, so they still fit when new cities are added
 (`levels/ending.ts`):
 1. The last city free again (its own background).
@@ -337,7 +337,75 @@ Original character: no resemblance to any real person, no real quotes.
 ### Story
 Milan is free; an old friend opens a pizzeria in Amsterdam → canals, bikes, "here everybody is
 welcome" → Pizzeria Gezellig sells out → the fatbike thugs arrive → the Polder Devil.
-Milan's win screen now leads on to Amsterdam; Amsterdam is the last city for now.
+Milan's win screen now leads on to Amsterdam, and Amsterdam's on to Paris.
+
+## 6d. Paris (built)
+
+A square on the Seine under a grey sky. Across the river, a row of **Haussmann buildings**
+(cream stone, wrought-iron balconies, zinc mansard roofs with dormers and chimney pots, arcades
+on the ground floor) and the **Eiffel Tower** among trees; a tour boat on the Seine; on our quay
+the bouquinistes' green boxes and lamp posts. Grey granite cobbles laid in fans (*pavés en
+éventail*) and the **OH LÀ LÀ, PUTAIN** inlay. Props (solid, cover): an old **carousel** in the
+middle (striped roof, gold finial, no flag; the horses go up and down), two **Morris columns**
+(wordless posters), four **café terrace tables** with rattan chairs. No crossing lane.
+
+- **Enemies** (mix: berets 40%, mimes 25%, shielded riot police 15%, cops 10%, hoodies 10%):
+  - **Berets**: Haters in striped shirts and black berets (no symbols); quick walkers (×1.15).
+  - **Mimes** (2 hits, 25 pts): white face paint, beret, striped shirt, white gloves. Silent.
+    They circle Luigi at ~200 px; every 4.5–7 s one stops, presses his hands on the air (0.7 s,
+    shimmering) and an **invisible wall** appears between him and Luigi: a faint shimmering
+    pane that stops Luigi and his pizzas (not the racists or their insults). 3 pizza hits shatter
+    it (+5), otherwise it fades after 9 s; at most 4 at once. Tuning: `MIME`, `MIME_WALL`.
+  - **Shielded riot police** (3 hits, 35 pts): all black, a big see-through shield (no
+    lettering, no insignia). The shield turns slowly toward Luigi (1.3 rad/s), so pizzas from
+    the front bounce off ("tink"): run round him and hit his side or back. Within ~320 px he
+    now and then lowers the shield ("!", 0.5 s: hit him now) and lobs a **tear-gas** canister
+    where Luigi stands (a ring marks it); a pale cloud hangs there for 2.6 s and hurts Luigi's
+    feet. Tuning: `SHIELD_COP`, `TEAR_GAS`.
+- **Rain** from wave 3, to the end of the level (boss included): a grey-blue veil, slanted
+  drops, ripples, puddles that splash when Luigi runs through them. On the wet cobbles Luigi
+  **slides**: his speed follows the keys a little late, so he drifts when he turns or stops.
+  Tuning: the level's `rain`, `RAIN`.
+- **Les casseurs** (a third side, *not* Haters, outside the waves): from wave 2, every 20–30 s
+  a band of 3–5 masked casseurs in black hoodies with backpacks runs across the square, their
+  leader **Le Révolutionnaire** (red beret) in front shouting silly lines ("Down with
+  everything! Home by eight, Maman's making gratin."). Any riot cop in their way gets into a
+  brawl ("BAGARRE!") and is left dizzy; halfway across they put up a **burning barricade** for
+  6.5 s that hurts Luigi and burns racists who walk into it (lure them in). They barge Luigi
+  aside without hurting him; a pizza sends one home (+5). Tuning: `CASSEURS`.
+- **Sanisettes ✅** (2): Paris's self-cleaning public toilets, with a sliding door on the side,
+  a green light (free) and a red one (busy). They work like Amsterdam's urinals: Luigi hides
+  inside for up to 5 s, the racists lose him and search the square. Tuning: `HIDEOUT`.
+
+### Boss: Mister Rancid ✅
+
+A pompous nationalist who holds every attack like a televised press conference. Round, ruddy
+face with jowls and a double chin, a dark lacquered comb-over swept into a crest, **huge
+electric-blue mirrored aviators**, an enormous grin with **one gold tooth**; an elegant
+royal-blue suit with satin lapels and padded shoulders, a crimson cravat, a carnation and a
+pocket square. He speaks from behind a **press lectern made of a mouldy cheese wheel**, with two
+microphones and an "on air" light. The humour comes from his vanity and hypocrisy.
+Original character: no resemblance to any real person, no real quotes or slogans.
+
+- **Armour: six chunks of red wax rind** coating his cheese lectern; pizzas knock them off (two
+  sets, as for every boss).
+- **Weak spot: his mouth**, when he stops and boasts, mouth wide open, the gold tooth glinting.
+- **Volleys** of mouldy cheese chunks.
+- **Ground attacks**, taking turns: **stink clouds** (green rings, then billowing clouds that
+  hurt while Luigi stands in them; 2 / 3 / 4 per phase; `STINK_CLOUD`) and **cheese wheels**
+  rolling across the square along lanes that flash yellow first (1 / 2 / 3 lanes; sidestep
+  them; `CHEESE_WHEEL`).
+- Minions: berets and mimes (his fan club).
+- Shouts: "Next question!", "No questions, only applause!", "Only real French cheese!", "My
+  cheese is older than your country!", "I smell wonderful, thank you!", "Crêpes? Too foreign!",
+  "I invented the baguette!", "Fake news! My tooth is real gold!", "Smile for the cameras!",
+  "Pizza is not invited!"
+
+### Story
+Amsterdam is free; the cugino's friend Margot needs help in Paris → the Eiffel Tower, the
+Seine, café terraces → Margot's crêperie in Montmartre sells out of pizza-crêpes → the Haters
+arrive: "Only real French food!" → Mister Rancid calls a press conference; Luigi brings the oven.
+Paris is the last city for now.
 
 ## 7. Weapons & abilities (planned 🔜)
 **Luigi:** pizza peel (melee spin),

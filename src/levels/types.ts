@@ -3,7 +3,7 @@ import type { BossCallbacks, FinalBoss } from '../entities/bosses/FinalBoss';
 import type { EnemyKind } from '../config';
 import type { TextKey } from '../i18n';
 
-export type LevelId = 'rome' | 'milan' | 'amsterdam';
+export type LevelId = 'rome' | 'milan' | 'amsterdam' | 'paris';
 
 /** A solid box at the base of a prop: nothing walks or flies through it. */
 export interface SolidBox {
@@ -151,6 +151,8 @@ export interface LevelDef {
   props: PropPlacement[];
   /** Places Luigi can hide in for a few seconds (Amsterdam's urinals). See HIDEOUT. */
   hideouts?: HideoutDef[];
+  /** Texture of the hideouts (default 'urinal'); `<key>-busy` while Luigi is inside. */
+  hideoutLook?: string;
   /** Who the racists are in this city, and how many of each. */
   enemyMix: EnemyMix;
   /** Traffic crossing the square along the bottom lane (see CROSSING_LANE). */
@@ -161,6 +163,10 @@ export interface LevelDef {
   /** Boats sail along the canal and sink when hit (see BOATS). Needs a canal. */
   boats?: boolean;
   wind?: WindDef;
+  /** Rain from this wave on (Paris): wet cobbles, Luigi slides. See RAIN. */
+  rain?: { fromWave: number };
+  /** The casseurs run across the square now and then (Paris). See CASSEURS. */
+  casseurs?: boolean;
   /** Extra places racists come into the square from, besides the screen edges (Milan's metro). */
   entrances?: Entrances;
   boss: BossDef;

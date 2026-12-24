@@ -57,6 +57,11 @@ export const PALETTE: Record<string, string> = {
   i: '#6b7178',
   h: '#efe6d2', // horns
   k: '#c2b38f',
+  // Paris: berets, striped shirts, mime face paint
+  F: '#2b2d42', // beret
+  f: '#17182a',
+  u: '#2f3d6b', // navy stripes
+  o: '#f4f4f0', // mime's white face paint
 };
 
 export type Facing = 'down' | 'up' | 'side';
@@ -537,6 +542,264 @@ export const BALACLAVA = recolor(outfit(BLACKSHIRT_TORSO, BALACLAVA_HEAD), { N: 
 
 /** The Polder Devil's imps (shown smaller in the game). */
 export const IMP = outfit(IMP_TORSO, IMP_HEAD, enemyLegs('r', 'O'));
+
+// ---------- Paris ----------
+
+/** A black beret, tilted, with its little stalk, on a shaved head. */
+const BERET_HEAD: Record<Facing, string[]> = {
+  down: [
+    '.......KK.......',
+    '....KKKFFKKK....',
+    '...KFFFFFFFFK...',
+    '..KFFFFFFFFFFFK.',
+    '..KfffffffffffK.',
+    '..KPKKPPPPKKPK..', // angry brows
+    '..KPPKPPPPKPPK..',
+    '..KPPPPppPPPPK..',
+    '..KPPKMMMMKPPK..', // shouting
+    '...KPPKKKKPPK...',
+  ],
+  up: [
+    '.......KK.......',
+    '....KKKFFKKK....',
+    '...KFFFFFFFFK...',
+    '..KFFFFFFFFFFFK.',
+    '..KfffffffffffK.',
+    '..KPPPPPPPPPPK..',
+    '..KPPPPPPPPPPK..',
+    '..KpPPPPPPPPpK..',
+    '..KpppPPPPpppK..',
+    '...KPPPPPPPPK...',
+  ],
+  side: [
+    '......KK........',
+    '....KKFFKKK.....',
+    '...KFFFFFFFK....',
+    '..KFFFFFFFFFK...',
+    '..KfffffffffK...',
+    '...KpPPPPKKPK...',
+    '...KPPPPPPKPPK..',
+    '...KPPPPPPPPK...',
+    '...KPPPPPKMMK...',
+    '....KpPPPPKK....',
+  ],
+};
+
+/** The mime's head: the same beret, a face painted white, arched black brows, red lips shut tight. */
+const MIME_HEAD: Record<Facing, string[]> = {
+  down: [
+    '.......KK.......',
+    '....KKKFFKKK....',
+    '...KFFFFFFFFK...',
+    '..KFFFFFFFFFFFK.',
+    '..KfffffffffffK.',
+    '..KoKKooooKKoK..', // painted brows, arched
+    '..KooKooooKooK..',
+    '..KooooooooooK..',
+    '..KoooMMMMoooK..', // not a word
+    '...KooooooooK...',
+  ],
+  up: [
+    '.......KK.......',
+    '....KKKFFKKK....',
+    '...KFFFFFFFFK...',
+    '..KFFFFFFFFFFFK.',
+    '..KfffffffffffK.',
+    '..KPPPPPPPPPPK..',
+    '..KPPPPPPPPPPK..',
+    '..KpPPPPPPPPpK..',
+    '..KpppPPPPpppK..',
+    '...KPPPPPPPPK...',
+  ],
+  side: [
+    '......KK........',
+    '....KKFFKKK.....',
+    '...KFFFFFFFK....',
+    '..KFFFFFFFFFK...',
+    '..KfffffffffK...',
+    '...KoooooKKoK...',
+    '...KooooooKooK..',
+    '...KooooooooK...',
+    '...KooooooMMK...',
+    '....KooooooK....',
+  ],
+};
+
+/** Striped shirt (white and navy), black trousers; side view: shouting into a megaphone. */
+const STRIPED_TORSO: Record<Facing, string[]> = {
+  down: [
+    '...KKWWPPWWKK...',
+    '..KPuuuuuuuuPK..',
+    '..KPWWWWWWWWPK..',
+    '..KPuuuuuuuuPK..',
+    '..KPKKKKKKKKPK..',
+    '...KTTTTTTTTK...',
+    '...KTTTKKTTTK...',
+  ],
+  up: [
+    '...KKWWWWWWKK...',
+    '..KPuuuuuuuuPK..',
+    '..KPWWWWWWWWPK..',
+    '..KPuuuuuuuuPK..',
+    '..KPKKKKKKKKPK..',
+    '...KTTTTTTTTK...',
+    '...KTTTKKTTTK...',
+  ],
+  side: [
+    '....KWWWWWK.....',
+    '...KuuuuuuuKKK..',
+    '...KWWWWWPKMMMK.',
+    '...KuuuuuuKMMMMK',
+    '...KKKKKKKKKKKK.',
+    '....KTTTTTK.....',
+    '....KTTTTTK.....',
+  ],
+};
+
+/** The mime's striped shirt: white gloves, and from the side his hands pressed on the air. */
+const MIME_TORSO: Record<Facing, string[]> = {
+  down: [
+    '...KKooooooKK...',
+    '..KWuuuuuuuuWK..',
+    '..KWWWWWWWWWWK..',
+    '..KWuuuuuuuuWK..',
+    '..KWKKKKKKKKWK..',
+    '...KTTTTTTTTK...',
+    '...KTTTKKTTTK...',
+  ],
+  up: STRIPED_TORSO.up,
+  side: [
+    '....KWWWWWK.....',
+    '...KuuuuuuuKK...',
+    '...KWWWWWWKWWK..',
+    '...KuuuuuuKWWK..',
+    '...KKKKKKKKKK...',
+    '....KTTTTTK.....',
+    '....KTTTTTK.....',
+  ],
+};
+
+/** Riot police with a big see-through shield (generic: no lettering, no insignia). The shield is up front. */
+const SHIELD_TORSO: Record<Facing, string[]> = {
+  down: [
+    '.KVVVVVVVVVVVVK.',
+    '.KVqVVVVVVVVVVK.',
+    '.KVVqVVVVVVVVVK.',
+    '.KVVVVVVVVVVVVK.',
+    '.KVVVVVVVVVVVVK.',
+    '..KKKKKKKKKKKK..',
+    '...KdddKKdddK...',
+  ],
+  up: [
+    '...KKDDDDDDKK...',
+    '..KDDDDDDDDDDK..',
+    '..KDDDDDDDDDDK..',
+    '..KDDDDDDDDDDK..',
+    '..KPKKKKKKKKPK..',
+    '...KddddddddK...',
+    '...KdddKKdddK...',
+  ],
+  side: [
+    '....KDDDDDKVK...',
+    '...KDDDDDDKVK...',
+    '...KDDDDDPKVK...',
+    '...KDDDDDDKVK...',
+    '...KKKKKKKKVK...',
+    '....KdddddKVK...',
+    '....KdddddKKK...',
+  ],
+};
+
+/** A black hood and a mask: only the eyes show (Paris's casseurs). */
+const MASK_HEAD: Record<Facing, string[]> = {
+  down: [
+    '................',
+    '....KKKKKKKK....',
+    '...KXXXXXXXXK...',
+    '..KXXXXXXXXXXK..',
+    '..KXEEEEEEEEXK..',
+    '..KXPPPPPPPPXK..',
+    '..KXPKPPPPKPXK..',
+    '..KXEEEEEEEEXK..',
+    '..KXEEEEEEEEXK..',
+    '...KXEEEEEEXK...',
+  ],
+  up: [
+    '................',
+    '....KKKKKKKK....',
+    '...KXXXXXXXXK...',
+    '..KXXXXXXXXXXK..',
+    '..KXXXXXXXXXXK..',
+    '..KXXXXXXXXXXK..',
+    '..KXXXXXXXXXXK..',
+    '..KxXXXXXXXXxK..',
+    '..KxxxXXXXxxxK..',
+    '...KXXXXXXXXK...',
+  ],
+  side: [
+    '................',
+    '.....KKKKKKK....',
+    '....KXXXXXXXK...',
+    '...KXXXXXXXXK...',
+    '...KXXXEEEEEK...',
+    '...KXXXPPPPPK...',
+    '...KXXXPPKPPK...',
+    '...KXXXEEEEEEK..',
+    '...KXXXEEEEEK...',
+    '....KXXEEEEK....',
+  ],
+};
+
+/** Black hoodie, no print, a grey backpack; from the side, a red spray can. */
+const CASSEUR_TORSO: Record<Facing, string[]> = {
+  down: [
+    '..KXXXKKKKXXXK..',
+    '.KXXXXJXXJXXXXK.', // backpack straps
+    '.KXXXXJXXJXXXXK.',
+    '.KXXXXXXXXXXXXK.',
+    '.KPKxxxxxxxxKPK.',
+    '...KTTTTTTTTK...',
+    '...KTTTKKTTTK...',
+  ],
+  up: [
+    '..KXXXXXXXXXXK..',
+    '.KXXKJJJJJJKXXK.', // the backpack
+    '.KXXKJJJJJJKXXK.',
+    '.KXXKjjjjjjKXXK.',
+    '.KPKxxxxxxxxKPK.',
+    '...KTTTTTTTTK...',
+    '...KTTTKKTTTK...',
+  ],
+  side: [
+    '....KXXXXXK.....',
+    '..KJJXXXXXXKKK..',
+    '.KJJXXXXXXPKMMK.', // spray can
+    '.KjJXXXXXXXKMMK.',
+    '..KxxxxxxxxKKK..',
+    '....KTTTTTK.....',
+    '....KTTTTTK.....',
+  ],
+};
+
+/** The casseurs' leader: the same mask, under a red beret. */
+const REVOLUTIONARY_HEAD: Record<Facing, string[]> = Object.fromEntries(
+  (['down', 'up', 'side'] as Facing[]).map((f) => [
+    f,
+    [...BERET_HEAD[f].slice(0, 5).map((r) => r.replace(/F/g, 'M').replace(/f/g, 'm')), ...MASK_HEAD[f].slice(5)],
+  ]),
+) as Record<Facing, string[]>;
+
+/** Paris's riot police: all black, visor up, a big shield in front. */
+export const SHIELDCOP = recolor(outfit(SHIELD_TORSO, RIOT_HELMET, enemyLegs('d', 'O')), { Z: 'E', z: 'e', D: 'E', d: 'e' });
+/** Les casseurs: not Haters, a chaotic third side that fights the riot police. */
+export const CASSEUR = outfit(CASSEUR_TORSO, MASK_HEAD);
+/** Their leader, "Le Révolutionnaire" (who still lives with his parents). */
+export const REVOLUTIONARY = outfit(CASSEUR_TORSO, REVOLUTIONARY_HEAD);
+
+/** Paris's Haters: striped shirt and beret (no symbols). */
+export const BERET = outfit(STRIPED_TORSO, BERET_HEAD);
+/** Paris's mimes: silent, they build invisible walls. */
+export const MIME = outfit(MIME_TORSO, MIME_HEAD);
 
 export const GREENSHIRT = recolor(outfit(BLACKSHIRT_TORSO, HORNED_HELMET), { N: 'A', n: 'a' });
 /** Swap palette characters across every frame of a character. */

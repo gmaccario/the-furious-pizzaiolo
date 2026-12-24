@@ -170,7 +170,7 @@ export class Player {
 
     const wind = this.game.wind.speedFactor(dir.x, dir.y); // slower into a gust, faster with it
     const speed = PLAYER.speed * this.game.vehicles.speedMul * wind;
-    this.sprite.setVelocity(dir.x * speed, dir.y * speed);
+    this.steer(dir.x * speed, dir.y * speed);
     if (wind < 0.9 && time % 100 < 17) {
       // Leaning into the wind: dust kicked back from his feet
       spray(this.game.scene, this.sprite.x, this.sprite.y + 18, ['fx-dust'], { count: 1, speed: 25, angle: dir.angle() + Math.PI, spread: 0.5, duration: 300 });
@@ -180,6 +180,22 @@ export class Player {
     // Touch: the right thumb aims; without it, Luigi faces where he walks.
     if (this.aimMode === 'touch' && touch.aim !== null) this.aimAngle = touch.aim;
     else if (this.aimMode !== 'mouse' && dir.lengthSq() > 0) this.aimAngle = dir.angle();
+  }
+
+  /**
+   * Set Luigi's speed. On wet cobbles (Paris's rain) it follows the keys a little late, so he
+   * slides when he changes direction or stops.
+   */
+  private steer(vx: number, vy: number): void {
+    const grip = this.game.rain.grip;
+    const v = this.sprite.body.velocity;
+    if (!Number.isFinite(grip)) {
+      this.sprite.setVelocity(vx, vy);
+      return;
+    }
+    const k = 1 - Math.exp(-grip * (this.game.scene.game.loop.delta / 1000));
+    this.sprite.setVelocity(v.x + (vx - v.x) * k, v.y + (vy - v.y) * k);
+    if (v.lengthSq() < 4 && vx === 0 && vy === 0) this.sprite.setVelocity(0, 0); // come to rest
   }
 
   private aim(): void {

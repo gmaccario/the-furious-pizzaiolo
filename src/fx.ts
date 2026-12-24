@@ -18,6 +18,10 @@ const BITS: Record<string, { color: string; w: number; h: number }> = {
   'fx-pepper': { color: '#ff7b00', w: 5, h: 5 },
   'fx-pepper2': { color: '#ffb347', w: 4, h: 4 },
   'fx-water': { color: '#a8dadc', w: 4, h: 4 },
+  'fx-stink': { color: '#9bc53d', w: 5, h: 5 },
+  'fx-mould': { color: '#5f8f3a', w: 3, h: 3 },
+  'fx-wax': { color: '#c1121f', w: 4, h: 3 },
+  'fx-shimmer': { color: '#e6f7ff', w: 2, h: 2 },
 };
 
 export type Bit = keyof typeof BITS;

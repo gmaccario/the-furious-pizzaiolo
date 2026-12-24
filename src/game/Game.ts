@@ -5,6 +5,7 @@ import { popText } from '../fx';
 import type { LevelDef } from '../levels';
 import { Boats } from './Boats';
 import { BossFight } from './BossFight';
+import { Casseurs } from './Casseurs';
 import { City, STREET_TOP } from './City';
 import { Combo } from './Combo';
 import { Crossing } from './Crossing';
@@ -15,11 +16,14 @@ import type { Body, GameContext, KillSource } from './GameContext';
 import { HeartPickup } from './HeartPickup';
 import { Hideouts } from './Hideouts';
 import { Hud } from './Hud';
+import { MimeWalls } from './MimeWalls';
 import { Nonna } from './Nonna';
 import { TouchControls } from './TouchControls';
 import { Player } from './Player';
 import { PowerUps } from './PowerUps';
+import { Rain } from './Rain';
 import { Shadows } from './Shadows';
+import { TearGas } from './TearGas';
 import { Vehicles } from './Vehicles';
 import { Waves } from './Waves';
 import { Wind } from './Wind';
@@ -41,6 +45,10 @@ export class Game implements GameContext {
   readonly crossing: Crossing;
   readonly fog: Fog;
   readonly wind: Wind;
+  readonly rain: Rain;
+  readonly mimeWalls: MimeWalls;
+  readonly tearGas: TearGas;
+  readonly casseurs: Casseurs;
   readonly fireworks: Fireworks;
   readonly player: Player;
   readonly touch: TouchControls;
@@ -72,6 +80,7 @@ export class Game implements GameContext {
     this.hud = new Hud(scene, level.name);
     this.crossing = new Crossing(this);
     this.touch = new TouchControls(scene);
+    this.rain = new Rain(this); // before Luigi moves: the wet cobbles
     this.player = new Player(this);
     this.hideouts = new Hideouts(this); // before the vehicles: they don't park on it
     this.vehicles = new Vehicles(this);
@@ -79,6 +88,9 @@ export class Game implements GameContext {
     this.combo = new Combo(this);
     this.nonna = new Nonna(this);
     this.enemies = new Enemies(this);
+    this.mimeWalls = new MimeWalls(this);
+    this.tearGas = new TearGas(this);
+    this.casseurs = new Casseurs(this);
     this.waves = new Waves(this);
     this.bossFight = new BossFight(this);
     this.heart = new HeartPickup(this);
@@ -114,6 +126,9 @@ export class Game implements GameContext {
     this.vehicles.update(time);
     this.crossing.update();
     this.enemies.update(time);
+    this.mimeWalls.update(time);
+    this.tearGas.update(time);
+    this.casseurs.update(time);
     this.heart.update();
     this.powerUps.update(time);
     this.combo.update(time);
@@ -122,6 +137,7 @@ export class Game implements GameContext {
     this.shadows.draw();
     this.fog.update();
     this.wind.update(time, this.scene.game.loop.delta);
+    this.rain.update(time, this.scene.game.loop.delta);
   }
 
   hitStop(ms: number): void {

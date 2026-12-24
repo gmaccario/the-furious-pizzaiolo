@@ -96,6 +96,41 @@ import {
   VEDOVELLA_H,
   VEDOVELLA_W,
 } from './city/milan';
+import {
+  BARRICADE_FRAMES,
+  BARRICADE_H,
+  BARRICADE_W,
+  BISTRO_H,
+  BISTRO_W,
+  CAROUSEL_FRAMES,
+  CAROUSEL_H,
+  CAROUSEL_W,
+  GAS_CAN,
+  generateBarricade,
+  generateBistroTable,
+  generateCarousel,
+  generateMorrisColumn,
+  generateSanisette,
+  MORRIS_H,
+  MORRIS_W,
+  PARIS_ART,
+  SANISETTE_H,
+  SANISETTE_W,
+} from './city/paris';
+import {
+  CHUNK_H,
+  CHUNK_W,
+  generateCheeseChunk,
+  generateCheeseWheel,
+  generateRancid,
+  generateRind,
+  RANCID_H,
+  RANCID_W,
+  RIND_H,
+  RIND_VARIANTS,
+  RIND_W,
+  WHEEL_SIZE,
+} from './bosses/misterRancid';
 import { generatePiazza, PIAZZA_H, PIAZZA_W, type CityArt } from './city/piazza';
 import { FOUNTAIN_H, FOUNTAIN_W, generateFountain, ROME_ART } from './city/rome';
 import { NONNA_FRAMES, NONNA_PALETTE, SLIPPER } from './nonna';
@@ -108,6 +143,11 @@ import {
   CUGINO,
   IMP,
   GREENSHIRT,
+  BERET,
+  MIME,
+  SHIELDCOP,
+  CASSEUR,
+  REVOLUTIONARY,
   BUBBLE,
   characterFrame,
   COP_BLACK,
@@ -128,7 +168,7 @@ import { generateCalabria, generatePizzeria, generatePosterBoard, SNAP_H, SNAP_W
  *
  * Texture names used by the game:
  *   characters  luigi-down-0, hoodie-side-2, ...   (+ animations luigi-walk-down, ...)
- *   cities      piazza-rome, piazza-milan          (+ "-grey" versions)
+ *   cities      piazza-rome, piazza-milan, piazza-amsterdam, piazza-paris   (+ "-grey" versions)
  *   props       fountain-0/1, monument, vedovella-0/1, metro, tram, cafe-table, scooter-<colour>, car-<colour>[-ride]
  *               (+ "-grey" versions: colour fades in as the city is freed)
  *   items       pizza, heart, bubble, pigeon, nonna-0/1, nonna-slipper, pu-moka, pu-chili, pu-garlic
@@ -143,6 +183,8 @@ export function registerArt(scene: Phaser.Scene): void {
   registerStory(scene);
   registerAmsterdam(scene);
   registerPolderDevil(scene);
+  registerParis(scene);
+  registerMisterRancid(scene);
   registerLadyBufala(scene);
   registerIlBuffone(scene);
   bufferTexture(scene, 'core', generateCore(), CORE_SIZE, CORE_SIZE);
@@ -208,6 +250,11 @@ function registerCharacters(scene: Phaser.Scene): void {
     ['greenshirt', GREENSHIRT],
     ['balaclava', BALACLAVA],
     ['imp', IMP],
+    ['beret', BERET],
+    ['mime', MIME],
+    ['shieldcop', SHIELDCOP],
+    ['casseur', CASSEUR],
+    ['revolutionary', REVOLUTIONARY],
     ['cop-blue', COP_BLUE],
     ['cop-black', COP_BLACK],
   ] as const;
@@ -247,6 +294,7 @@ export const CITY_BACKGROUNDS: Record<string, CityArt> = {
   'piazza-rome': ROME_ART,
   'piazza-milan': MILAN_ART,
   'piazza-amsterdam': AMSTERDAM_ART,
+  'piazza-paris': PARIS_ART,
 };
 
 function registerCities(scene: Phaser.Scene): void {
@@ -280,6 +328,28 @@ function registerPolderDevil(scene: Phaser.Scene): void {
   for (let p = 0; p < WING_PIECES; p++) bufferTexture(scene, `devil-wing-${p}`, generateWing(p), WING_W, WING_H);
   bufferTexture(scene, 'fireball', generateFireball(), FIREBALL_SIZE, FIREBALL_SIZE);
   for (let v = 0; v < BLOOD_VARIANTS; v++) bufferTexture(scene, `blood-${v}`, generateBloodStain(v), BLOOD_W, BLOOD_H);
+}
+
+/** Paris: the carousel, café tables, Morris columns, the sanisettes, the casseurs' barricade, tear gas. */
+function registerParis(scene: Phaser.Scene): void {
+  for (let f = 0; f < CAROUSEL_FRAMES; f++) colourAndGrey(scene, `carousel-${f}`, generateCarousel(f), CAROUSEL_W, CAROUSEL_H);
+  colourAndGrey(scene, 'bistro', generateBistroTable(), BISTRO_W, BISTRO_H);
+  colourAndGrey(scene, 'morris', generateMorrisColumn(), MORRIS_W, MORRIS_H);
+  colourAndGrey(scene, 'sanisette', generateSanisette(false), SANISETTE_W, SANISETTE_H);
+  colourAndGrey(scene, 'sanisette-busy', generateSanisette(true), SANISETTE_W, SANISETTE_H);
+  for (let f = 0; f < BARRICADE_FRAMES; f++) bufferTexture(scene, `barricade-${f}`, generateBarricade(f), BARRICADE_W, BARRICADE_H);
+  loopAnim(scene, 'barricade-burn', ['barricade-0', 'barricade-1'], 8);
+  gridTexture(scene, 'gas-can', GAS_CAN);
+}
+
+/** Paris's boss: every expression × frame ('rancid-shout-1', ...), wax rind chunks, cheese chunk, cheese wheel. */
+function registerMisterRancid(scene: Phaser.Scene): void {
+  for (const mood of BOSS_MOODS) {
+    for (const frame of [0, 1]) bufferTexture(scene, `rancid-${mood}-${frame}`, generateRancid(mood, frame), RANCID_W, RANCID_H);
+  }
+  for (let v = 0; v < RIND_VARIANTS; v++) bufferTexture(scene, `rind-${v}`, generateRind(v), RIND_W, RIND_H);
+  bufferTexture(scene, 'cheese-chunk', generateCheeseChunk(), CHUNK_W, CHUNK_H);
+  bufferTexture(scene, 'cheese-wheel', generateCheeseWheel(), WHEEL_SIZE, WHEEL_SIZE);
 }
 
 /** Backdrops of the story snapshots (StoryScene). */

@@ -23,7 +23,7 @@ interface Hideout {
 }
 
 /**
- * Places to hide (Amsterdam's krul urinals): walk into the way in and Luigi disappears inside for
+ * Places to hide (Amsterdam's krul urinals, Paris's sanisettes): walk into the way in and Luigi disappears inside for
  * HIDEOUT.hideMs at most. Nobody can see or hurt him; the racists lose him and search the square.
  * He comes out by himself, or earlier by throwing. Then that urinal is busy for a while.
  */
@@ -32,10 +32,14 @@ export class Hideouts {
   private inside?: { spot: Hideout; since: number; wasFiring: boolean; nextSearch: number };
   private readonly timer: Phaser.GameObjects.Graphics;
 
+  /** Texture of the hideouts (and `<key>-busy` when Luigi is inside): the urinal, the sanisette… */
+  private readonly look: string;
+
   constructor(private readonly game: GameContext) {
+    this.look = game.level.hideoutLook ?? 'urinal';
     for (const def of game.level.hideouts ?? []) {
       const side = def.doorLeft ? -1 : 1;
-      const prop = game.city.addProp('urinal', def.x, def.y, { shadowW: 44, solids: [SOLID], flip: def.doorLeft });
+      const prop = game.city.addProp(this.look, def.x, def.y, { shadowW: 44, solids: [SOLID], flip: def.doorLeft });
       this.spots.push({ def, prop, door: { x: def.x + side * DOOR.dx, y: def.y + DOOR.dy }, busyUntil: 0 });
     }
     this.timer = game.scene.add.graphics().setDepth(DEPTH.hud - 3);
@@ -126,7 +130,7 @@ export class Hideouts {
   }
 
   private setLook(spot: Hideout, occupied: boolean): void {
-    const key = occupied ? 'urinal-busy' : 'urinal';
+    const key = occupied ? `${this.look}-busy` : this.look;
     spot.prop.grey.setTexture(`${key}-grey`);
     spot.prop.colour.setTexture(key);
   }

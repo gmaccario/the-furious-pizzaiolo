@@ -6,7 +6,7 @@ import { animateCharacter, depthByY, flash } from '../animation';
 import { STREET_TOP } from '../City';
 import type { Body, GameContext, Projectile } from '../GameContext';
 import { activeMembers, isOffscreen, recycle, recycleAll, takeFrom } from '../pool';
-import { BEHAVIORS, crashIntoProp, dismount, fallIntoCanal } from './behaviors';
+import { BEHAVIORS, crashIntoProp, dismount, fallIntoCanal, shieldBlocks } from './behaviors';
 import { setState, stateOf } from './EnemyState';
 
 /** Speed range of newly spawned enemies (from the current wave). */
@@ -113,6 +113,7 @@ export class Enemies {
       enemy.body.setSize(50, 30).setOffset(11, 28);
     }
     if (kind === 'imp') enemy.setScale(0.75); // the Devil's little helpers
+    if (def.behavior === 'shield') stateOf(enemy).angle = Phaser.Math.Angle.Between(x, y, this.game.player.x, this.game.player.y);
     if (emerge) {
       // Coming out of a door or up the metro stairs: fade in instead of walking through walls
       const scale = enemy.scale;
@@ -157,7 +158,8 @@ export class Enemies {
       }
       const v = e.body.velocity;
       const moving = v.lengthSq() > 1;
-      const facing = moving ? v.angle() : Phaser.Math.Angle.Between(e.x, e.y, player.x, player.y);
+      const shielded = ENEMY_KINDS[s.kind].behavior === 'shield'; // faces where his shield points
+      const facing = shielded ? s.angle : moving ? v.angle() : Phaser.Math.Angle.Between(e.x, e.y, player.x, player.y);
       animateCharacter(e, s.look, facing, moving);
       depthByY(e);
     }
@@ -222,12 +224,19 @@ export class Enemies {
   private onPizzaHit(pizza: Body, enemy: Body): void {
     if (!pizza.active || !enemy.active) return;
     const { scene } = this.game;
+    const s = stateOf(enemy);
+    if (ENEMY_KINDS[s.kind].behavior === 'shield' && shieldBlocks(s, pizza.body.velocity.x, pizza.body.velocity.y)) {
+      // Bounced off the shield
+      spray(scene, pizza.x, pizza.y, ['fx-tomato', 'fx-cheese'], { count: 5, speed: 25, duration: 300 });
+      recycle(pizza);
+      sfx.tink();
+      return;
+    }
     const dir = pizza.body.velocity.clone().normalize();
     recycle(pizza);
     // Splat, flung the way the projectile was flying
     spray(scene, enemy.x, enemy.y, SPLAT[pizza.texture.key] ?? SPLAT.pizza, { count: 9, speed: 45, angle: dir.angle(), spread: 1.1 });
 
-    const s = stateOf(enemy);
     s.hp--;
     if (s.hp > 0 && s.mode === 'ride') {
       // Fatbike thug: knocked off the bike

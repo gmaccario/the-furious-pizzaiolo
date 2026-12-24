@@ -40,6 +40,8 @@ export class Waves {
     enemies.setPace(spec);
     this.game.fog.onWaveStart(n);
     this.game.wind.onWaveStart(n);
+    this.game.rain.onWaveStart(n);
+    this.game.casseurs.onWaveStart(n);
     const mix = this.game.level.enemyMix;
     const queue = waveComposition(spec.count, mix);
     hud.setWave(n);
@@ -64,6 +66,7 @@ export class Waves {
   skipToBoss(): void {
     this.wave = WAVES.beforeBoss;
     this.game.city.setColourNow(this.wave / (WAVES.beforeBoss + 1));
+    this.game.rain.onWaveStart(this.wave); // already pouring, if it would be by now
     this.startBoss();
   }
 

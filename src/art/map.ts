@@ -26,6 +26,7 @@ export const MAP_PLACES: Record<LevelId | 'home', [number, number]> = {
   rome: [12.5, 41.9],
   milan: [9.19, 45.46],
   amsterdam: [4.9, 52.37],
+  paris: [2.35, 48.86],
 };
 
 type Poly = [number, number][];

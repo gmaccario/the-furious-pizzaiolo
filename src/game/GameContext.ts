@@ -1,6 +1,7 @@
 import type Phaser from 'phaser';
 import type { LevelDef } from '../levels/types';
 import type { BossFight } from './BossFight';
+import type { Casseurs } from './Casseurs';
 import type { City } from './City';
 import type { Combo } from './Combo';
 import type { Crossing } from './Crossing';
@@ -10,9 +11,12 @@ import type { Fog } from './Fog';
 import type { HeartPickup } from './HeartPickup';
 import type { Hideouts } from './Hideouts';
 import type { Hud } from './Hud';
+import type { MimeWalls } from './MimeWalls';
 import type { Nonna } from './Nonna';
 import type { Player } from './Player';
 import type { PowerUps } from './PowerUps';
+import type { Rain } from './Rain';
+import type { TearGas } from './TearGas';
 import type { Vehicles } from './Vehicles';
 import type { Waves } from './Waves';
 import type { TouchInput } from './TouchControls';
@@ -34,6 +38,10 @@ export type KillSource = 'pizza' | 'moka' | 'nonna' | 'traffic' | 'canal';
  *   player      Luigi: moving, aiming, throwing, lives
  *   crossing    traffic racing along the bottom lane (motorcade, tram, cyclists)
  *   fog, wind   Milan's nebbia, Amsterdam's gusts
+ *   rain        Paris's rain: wet cobbles, Luigi slides
+ *   mimeWalls   Paris's invisible walls (built by the mimes)
+ *   tearGas     the riot cops' tear gas (Paris)
+ *   casseurs    Paris's third side: they run across, brawl with the riot cops, burn barricades
  *   fireworks   the fatbike thugs' rockets and bangers
  *   vehicles    scooters and the auto blu
  *   hideouts    places Luigi can hide in for a few seconds (Amsterdam's urinals)
@@ -51,6 +59,10 @@ export interface GameContext {
   readonly crossing: Crossing;
   readonly fog: Fog;
   readonly wind: Wind;
+  readonly rain: Rain;
+  readonly mimeWalls: MimeWalls;
+  readonly tearGas: TearGas;
+  readonly casseurs: Casseurs;
   readonly fireworks: Fireworks;
   readonly player: Player;
   /** The phone's thumbsticks and buttons (inactive with a keyboard and mouse). */

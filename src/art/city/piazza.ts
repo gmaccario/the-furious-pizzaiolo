@@ -103,7 +103,7 @@ function drawManhole(set: SetPixel, cx: number, cy: number): void {
 }
 
 /**
- * 5×7 letters for the inlays (SPQR, UÈ FIGA, GODVERDOMME). A letter with 8 rows has an accent:
+ * 5×7 letters for the inlays (SPQR, UÈ FIGA, GODVERDOMME, OH LÀ LÀ, PUTAIN). A letter with 8 rows has an accent:
  * its first row is set just above the line.
  */
 const LETTERS: Record<string, string[]> = {
@@ -125,6 +125,9 @@ const LETTERS: Record<string, string[]> = {
   G: ['.####', '#....', '#....', '#..##', '#...#', '#...#', '.###.'],
   V: ['#...#', '#...#', '#...#', '#...#', '.#.#.', '.#.#.', '..#..'],
   È: ['.##..', '#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+  H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  À: ['.##..', '.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  ',': ['.....', '.....', '.....', '.....', '.....', '..##.', '.##..'],
   ' ': ['.....', '.....', '.....', '.....', '.....', '.....', '.....'],
 };
 
@@ -133,7 +136,7 @@ const LETTERS: Record<string, string[]> = {
  * (cx, cy) is the centre of the plaque in logical pixels.
  */
 function drawInlay(set: SetPixel, rect: FillRect, word: string, cx: number, cy: number): void {
-  const BLOCK = word.length > 4 ? 4 : 5; // logical px per letter pixel (smaller for long words)
+  const BLOCK = word.length > 12 ? 3 : word.length > 4 ? 4 : 5; // logical px per letter pixel (smaller for long words)
   const GAP = 2; // letter pixels between letters
   const textW = (word.length * 5 + (word.length - 1) * GAP) * BLOCK;
   const textH = 7 * BLOCK;

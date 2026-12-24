@@ -316,6 +316,46 @@ export const sfx = {
     tone({ type: 'square', freq: 110, to: 45, dur: 0.12, vol: 0.12 });
     noise({ dur: 0.3, vol: 0.18, type: 'lowpass', freq: 1800, to: 300 });
   },
+  /** Mister Rancid's smug laugh, like at a press conference: "ho-ho-ho". */
+  rancidLaugh(): void {
+    for (let i = 0; i < 3; i++) tone({ type: 'sawtooth', freq: 190 - i * 14, to: 150 - i * 14, dur: 0.14, vol: 0.08, filter: 1100, at: i * 0.16, vibrato: { rate: 14, depth: 6 } });
+  },
+  /** A chunk of wax rind cracks off his cheese lectern. */
+  waxCrack(): void {
+    tone({ type: 'square', freq: 260, to: 120, dur: 0.08, vol: 0.09 });
+    noise({ dur: 0.16, vol: 0.14, type: 'bandpass', freq: 1400, to: 500, q: 2 });
+  },
+  /** A stink cloud puffs up: a low wet blurt. */
+  stink(): void {
+    tone({ type: 'sawtooth', freq: 90, to: 60, dur: 0.35, vol: 0.08, filter: 400, vibrato: { rate: 30, depth: 15 } });
+    noise({ dur: 0.5, vol: 0.08, type: 'lowpass', freq: 500, to: 200 });
+  },
+  /** A cheese wheel rumbling across the cobbles. */
+  wheelRoll(): void {
+    noise({ dur: 1.1, vol: 0.12, type: 'lowpass', freq: 260, to: 520 });
+    for (let i = 0; i < 6; i++) tone({ type: 'square', freq: 70, dur: 0.04, vol: 0.06, at: i * 0.16 });
+  },
+  /** A mime builds an invisible wall: a soft glassy shimmer. */
+  mimeWall(): void {
+    arp([84, 88, 91, 96], 0.05, 'sine', 0.05, 0.2);
+  },
+  /** A pizza bounces off an invisible wall. */
+  wallBonk(): void {
+    tone({ type: 'sine', freq: 1300, to: 900, dur: 0.12, vol: 0.08 });
+  },
+  /** The invisible wall shatters. */
+  wallBreak(): void {
+    for (let i = 0; i < 6; i++) tone({ type: 'sine', freq: 1800 + Math.random() * 1600, dur: 0.08, vol: 0.05, at: i * 0.035 });
+    noise({ dur: 0.25, vol: 0.08, type: 'highpass', freq: 3000 });
+  },
+  /** Rain starts: a soft rising hiss. */
+  rain(): void {
+    noise({ dur: 2.5, vol: 0.07, type: 'highpass', freq: 1800, to: 3200, q: 0.5 });
+  },
+  /** Luigi slips on the wet cobbles / a puddle splash. */
+  puddle(): void {
+    noise({ dur: 0.14, vol: 0.06, type: 'bandpass', freq: 1500, to: 700, q: 2 });
+  },
   /** A fireball goes out. */
   fizzle(): void {
     noise({ dur: 0.2, vol: 0.1, type: 'highpass', freq: 2500 });

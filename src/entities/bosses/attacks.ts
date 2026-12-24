@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio';
 import { FACADE_H } from '../../art/city/piazza';
-import { ART_SCALE, BOSS, DEPTH, FIRE_LINE, GAME_HEIGHT, GAME_WIDTH, MIC_BLAST, PIE_RAIN, TOUCH } from '../../config';
+import { ART_SCALE, BOSS, CHEESE_WHEEL, DEPTH, FIRE_LINE, GAME_HEIGHT, GAME_WIDTH, MIC_BLAST, PIE_RAIN, STINK_CLOUD, TOUCH } from '../../config';
 import { isTouch } from '../../touch';
 
 /** Warning outlines: thicker on touch screens, where the picture is shown smaller. */
@@ -387,5 +387,191 @@ export class MicBlast implements GroundAttack {
     this.warnG.destroy();
     const mic = this.mic;
     this.host.scene.tweens.add({ targets: mic, scale: 0, duration: 150, onComplete: () => mic.destroy() });
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Stink clouds (Mister Rancid): green zones of rancid-cheese stink; standing in one hurts
+// ---------------------------------------------------------------------------------------------
+
+interface Stink {
+  x: number;
+  y: number;
+  /** When it starts to show. */
+  at: number;
+}
+
+export class StinkClouds implements GroundAttack {
+  private readonly clouds: Stink[];
+  private readonly g: Phaser.GameObjects.Graphics;
+  private nextHurt = 0;
+  private puffed = 0;
+
+  constructor(
+    private readonly host: AttackHost,
+    private readonly start: number,
+  ) {
+    const feet = feetOf(host.target);
+    const count = STINK_CLOUD.count[host.phase] ?? STINK_CLOUD.count[0];
+    // The first right where Luigi stands, the others around him
+    this.clouds = Array.from({ length: count }, (_, i) => {
+      const a = Phaser.Math.FloatBetween(0, Math.PI * 2);
+      const d = i === 0 ? 0 : Phaser.Math.Between(STINK_CLOUD.radius * 1.5, STINK_CLOUD.spreadPx);
+      return {
+        x: Phaser.Math.Clamp(feet.x + Math.cos(a) * d, 40, GAME_WIDTH - 40),
+        y: Phaser.Math.Clamp(feet.y + Math.sin(a) * d * 0.6, STREET_TOP + 30, GAME_HEIGHT - 16),
+        at: start + i * 120,
+      };
+    });
+    this.g = host.scene.add.graphics().setDepth(DEPTH.ground + 2);
+    host.shout(STINK_CLOUD.warnMs);
+  }
+
+  update(time: number): boolean {
+    const { warnMs, lingerMs, radius: R, hurtEveryMs } = STINK_CLOUD;
+    const t = time - this.start;
+    if (t >= warnMs + lingerMs + 300) return true;
+    const g = this.g.clear();
+    const feet = feetOf(this.host.target);
+    for (const c of this.clouds) {
+      const ct = time - c.at;
+      if (ct < 0) continue;
+      if (ct < warnMs) {
+        // Warning: a faint green ring that fills in
+        const k = ct / warnMs;
+        g.fillStyle(0x9bc53d, 0.08 + 0.15 * k).fillEllipse(c.x, c.y, R * 2 * k, R * 0.9 * k);
+        g.lineStyle(warnLine(2), 0x9bc53d, 0.5 + 0.3 * k).strokeEllipse(c.x, c.y, R * 2, R * 0.9);
+        continue;
+      }
+      const life = ct - warnMs;
+      if (life > lingerMs) continue;
+      const fade = life > lingerMs - 400 ? (lingerMs - life) / 400 : 1;
+      // The stink: billowing green puffs, wavy lines rising
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + time / 700;
+        const r = R * (0.5 + 0.08 * Math.sin(time / 180 + i));
+        g.fillStyle(i % 2 ? 0x9bc53d : 0x6a994e, 0.3 * fade).fillEllipse(c.x + Math.cos(a) * R * 0.45, c.y - 6 + Math.sin(a) * R * 0.18, r * 2, r);
+      }
+      g.lineStyle(2, 0x6a994e, 0.6 * fade);
+      for (let w = -1; w <= 1; w++) {
+        const wx = c.x + w * 16;
+        const rise = (time / 12 + w * 20) % 30;
+        g.beginPath();
+        for (let k = 0; k <= 6; k++) {
+          const py = c.y - 10 - rise - k * 3;
+          const px = wx + Math.sin(py / 4) * 3;
+          if (k === 0) g.moveTo(px, py);
+          else g.lineTo(px, py);
+        }
+        g.strokePath();
+      }
+      if (this.puffed < this.clouds.length && life < 50) {
+        this.puffed++;
+        sfx.stink();
+      }
+      const inside = ((feet.x - c.x) / R) ** 2 + ((feet.y - c.y) / (R * 0.45)) ** 2 <= 1;
+      if (inside && time >= this.nextHurt) {
+        this.nextHurt = time + hurtEveryMs;
+        this.host.impact(feet.x, feet.y, 12, true);
+      }
+    }
+    return false;
+  }
+
+  destroy(): void {
+    this.g.destroy();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Cheese wheels (Mister Rancid): they roll across the square along lanes; sidestep them
+// ---------------------------------------------------------------------------------------------
+
+interface WheelLane {
+  y: number;
+  dir: number;
+  /** When its wheel sets off (after the warning). */
+  go: number;
+  wheel: Phaser.GameObjects.Image;
+  hit: boolean;
+  rolled: boolean;
+}
+
+export class CheeseWheels implements GroundAttack {
+  private readonly lanes: WheelLane[];
+  private readonly g: Phaser.GameObjects.Graphics;
+
+  constructor(
+    private readonly host: AttackHost,
+    start: number,
+  ) {
+    const { scene } = host;
+    const feet = feetOf(host.target);
+    const count = CHEESE_WHEEL.lanes[host.phase] ?? CHEESE_WHEEL.lanes[0];
+    const top = STREET_TOP + 30;
+    const bottom = GAME_HEIGHT - 20;
+    const ys = [feet.y];
+    for (let i = 1; i < count; i++) {
+      const off = Math.ceil(i / 2) * CHEESE_WHEEL.laneGap * (i % 2 ? -1 : 1);
+      ys.push(Phaser.Math.Clamp(feet.y + off, top, bottom));
+    }
+    this.lanes = ys.map((y, i) => {
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      return {
+        y: Phaser.Math.Clamp(y, top, bottom),
+        dir,
+        go: start + CHEESE_WHEEL.warnMs + i * CHEESE_WHEEL.staggerMs,
+        wheel: scene.add.image(dir > 0 ? -40 : GAME_WIDTH + 40, y - 14, 'cheese-wheel').setScale(1.4).setVisible(false),
+        hit: false,
+        rolled: false,
+      };
+    });
+    this.g = scene.add.graphics().setDepth(DEPTH.ground + 1);
+    host.shout(CHEESE_WHEEL.warnMs);
+    sfx.slamWarn();
+  }
+
+  update(time: number): boolean {
+    const g = this.g.clear();
+    const feet = feetOf(this.host.target);
+    const R = CHEESE_WHEEL.radius;
+    let done = true;
+    for (const l of this.lanes) {
+      if (time < l.go) {
+        // The lane flashes yellow, an arrow at the side it comes from
+        done = false;
+        const pulse = 0.12 + 0.18 * Math.abs(Math.sin(time / 80));
+        g.fillStyle(0xffd166, pulse).fillRect(0, l.y - R, GAME_WIDTH, R * 2);
+        g.lineStyle(warnLine(2), 0xffd166, 0.7).strokeRect(0, l.y - R, GAME_WIDTH, R * 2);
+        const ax = l.dir > 0 ? 18 : GAME_WIDTH - 18;
+        g.fillStyle(0xffd166, 0.9).fillTriangle(ax - 8 * l.dir, l.y - 8, ax - 8 * l.dir, l.y + 8, ax + 8 * l.dir, l.y);
+        continue;
+      }
+      const x = (l.dir > 0 ? -40 : GAME_WIDTH + 40) + l.dir * ((time - l.go) / 1000) * CHEESE_WHEEL.speed;
+      if ((l.dir > 0 && x > GAME_WIDTH + 40) || (l.dir < 0 && x < -40)) {
+        l.wheel.setVisible(false);
+        continue;
+      }
+      done = false;
+      if (!l.rolled) {
+        l.rolled = true;
+        sfx.wheelRoll();
+      }
+      l.wheel.setVisible(true).setPosition(x, l.y - 14).setAngle(l.wheel.angle + l.dir * 14).setDepth(l.y);
+      if (Math.random() < 0.3) {
+        const bit = this.host.scene.add.image(x - l.dir * 20, l.y, 'fx-dust').setDepth(DEPTH.fx - 10).setScale(2);
+        this.host.scene.tweens.add({ targets: bit, y: l.y - 10, alpha: 0, duration: 300, onComplete: () => bit.destroy() });
+      }
+      if (!l.hit && Math.abs(feet.y - l.y) < R && Math.abs(feet.x - x) < R + 8) {
+        l.hit = true;
+        this.host.impact(feet.x, feet.y, 30);
+      }
+    }
+    return done;
+  }
+
+  destroy(): void {
+    this.g.destroy();
+    for (const l of this.lanes) l.wheel.destroy();
   }
 }

@@ -1,6 +1,6 @@
 # Roadmap: the road to The Algorithm
 
-> Rome, Milan and Amsterdam are built, balanced and playable to the end. Next: three more cities
+> Rome, Milan, Amsterdam and Paris are built and playable to the end. Next: two more cities
 > and a secret final level. Same rules as always: every step ends playable, all art and sound
 > drawn in code, English + Italian, and the content pillars hold (see `docs/GDD.md` §2 and
 > `CONTRIBUTING.md`).
@@ -9,8 +9,8 @@
 
 | # | Level | Boss | Status |
 |---|---|---|---|
-| 4 | **Paris** | **Monsieur Rance** | 🔜 next |
-| 5 | **Berlin** | **Der Mauermeister** (The Wall Master) | 🔜 |
+| 4 | **Paris** | **Mister Rancid** | ✅ |
+| 5 | **Berlin** | **Der Mauermeister** (The Wall Master) | 🔜 next |
 | 6 | **Washington** | **The Broadcaster** | 🔜 |
 | 7 | **The secret datacenter** (final) | **The Algorithm** | 🔜 |
 
@@ -35,26 +35,30 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 
 ---
 
-## 4. Paris
+## 4. Paris ✅ (built)
 
-- **Look:** a square on the Seine, the Eiffel Tower on the skyline, café terraces with tables and
-  chairs, Haussmann façades, rain.
-- **Twist 1: mimes.** Hater mimes build *invisible walls* (a faint shimmer) that stop pizzas.
-  Walk around them, or break them with a few hits.
-- **Twist 2: rain.** From a given wave, the wet cobbles make Luigi slide a little when he
-  changes direction. Puddles splash.
-- **Enemies:** the usual Haters in Parisian clothes (striped shirts, berets, no symbols), plus
-  the mimes.
-- **Boss: Monsieur Rance** ("rancid"). A giant mouldy aristocrat cheese in a powdered wig, lace
-  collar, a monocle.
-  - *Armour:* chunks of wax rind; pizzas knock them off.
+- **Look:** a square on the Seine, the Eiffel Tower and Haussmann façades across the river,
+  bouquinistes on the quay, fan-laid cobbles, a carousel, Morris columns, café terrace tables.
+- **Twist 1: mimes.** Hater mimes build *invisible walls* (a faint shimmer) that stop Luigi and
+  his pizzas. Walk around them, or break them with a few hits.
+- **Twist 2: rain.** From wave 3 the wet cobbles make Luigi slide a little when he changes
+  direction. Puddles splash.
+- **Enemies:** Haters in striped shirts and berets (no symbols), the mimes, and **riot police
+  with shields** (pizzas bounce off the front; they throw tear gas).
+- **Les casseurs:** a third side, not Haters: they run across, brawl with the riot police and
+  leave burning barricades (they hurt everyone).
+- **Hideouts:** two sanisettes, like Amsterdam's urinals.
+- **Boss: Mister Rancid.** A pompous nationalist who treats every attack like a press
+  conference: round ruddy face, dark comb-over crest, huge electric-blue mirrored aviators, a
+  huge grin with one gold tooth, a royal-blue suit and a crimson cravat, behind a lectern made
+  of a mouldy cheese wheel. Original character (see GDD §6d).
+  - *Armour:* chunks of wax rind on his cheese lectern; pizzas knock them off.
   - *Weak spot:* his mouth, when he opens it to boast.
-  - *Attacks:* **stink clouds** (green zones that hurt while you stand in them) and **cheese
-    wheels** rolling across the square (jump-free: sidestep them).
-  - A food fight: fits a pizzaiolo.
-- **Pavement word:** to decide (a local exclamation, like UÈ FIGA and GODVERDOMME).
-- **Story idea:** the cugino's friend runs a crêperie in Montmartre; the Haters want "only real
-  French food". Luigi brings the oven.
+  - *Attacks:* mouldy cheese volleys, **stink clouds** and **cheese wheels** rolling across the
+    square (sidestep them).
+- **Pavement word:** OH LÀ LÀ, PUTAIN.
+- **Story:** the cugino's friend Margot runs a crêperie in Montmartre; the Haters want "only
+  real French food". Luigi brings the oven.
 
 ## 5. Berlin
 
@@ -108,8 +112,8 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 - **Boss: The Algorithm.** A giant geometric eye at the centre of a glowing neural net.
   - It **learns from you**: if you keep strafing one way, it starts aiming where you'll be.
   - It **replays every earlier boss's signature attack** as a glitchy hologram: Lady Bufala's
-    microphone blast, the Court Jester's juggling, the Polder Devil's fire line, Monsieur
-    Rance's cheese wheels, the Wall Master's walls, the Broadcaster's banners. A boss rush and a
+    microphone blast, the Court Jester's juggling, the Polder Devil's fire line, Mister
+    Rancid's cheese wheels, the Wall Master's walls, the Broadcaster's banners. A boss rush and a
     finale in one.
   - *Armour:* firewall shards orbiting the eye.
   - *Weak spot:* the core, exposed while it "reboots".
@@ -119,7 +123,7 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 
 ## Open questions
 
-- Pavement words for Paris, Berlin and Washington.
+- Pavement words for Berlin and Washington.
 - The allies from the original GDD (Senegalese street vendor, Moroccan kebab maker, Romanian
   builder): bring them in as helpers (like Nonna), or drop them?
 - Washington's twist: spotlights, rally, or both.

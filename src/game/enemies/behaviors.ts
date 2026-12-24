@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio';
-import { COP_CHARGE, COP_SPRAY, FATBIKE, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, type EnemyBehavior } from '../../config';
+import { COP_CHARGE, COP_SPRAY, FATBIKE, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, MIME, SHIELD_COP, type EnemyBehavior } from '../../config';
 import { popText, spray } from '../../fx';
 import { t, type TextKey } from '../../i18n';
 import { STREET_TOP } from '../City';
@@ -17,6 +17,8 @@ export const BEHAVIORS: Record<EnemyBehavior, Behavior> = {
   charger: updateCharger,
   shouter: updateShouter,
   rider: updateRider,
+  mime: updateMime,
+  shield: updateShieldCop,
 };
 
 // ---------- Cop ----------
@@ -141,6 +143,19 @@ function enter(s: EnemyState, mode: EnemyState['mode'], until: number): void {
 
 /** Hoodie: hold a distance from Luigi, circle him, and shout insults (bubbles) at him. */
 function updateShouter(game: GameContext, e: Body, s: EnemyState, time: number): void {
+  const { dist, onScreen } = circleLuigi(game, e, s, HOODIE_SHOUT.keepDistance);
+  if (onScreen && dist < HOODIE_SHOUT.range && time >= s.nextAction && !game.player.hidden) {
+    game.enemies.shoutInsult(e);
+    s.nextAction = time + HOODIE_SHOUT.everyMs + Phaser.Math.Between(0, 800);
+    if (Math.random() < 0.3) s.strafe = -s.strafe; // change direction sometimes
+  }
+}
+
+/**
+ * Keep about `keep` px from Luigi and circle him (back off if too close, unless cornered).
+ * Returns the distance to Luigi and whether the enemy is inside the square.
+ */
+function circleLuigi(game: GameContext, e: Body, s: EnemyState, keep: number): { dist: number; onScreen: boolean } {
   const player = game.player.seen;
   const dx = player.x - e.x;
   const dy = player.y - e.y;
@@ -150,7 +165,6 @@ function updateShouter(game: GameContext, e: Body, s: EnemyState, time: number):
   const to = game.city.route(e.x, e.y, player.x, player.y); // over a bridge if needed
   const toward = new Phaser.Math.Vector2(to.x - e.x, to.y - e.y).normalize();
   const sideways = new Phaser.Math.Vector2(-toward.y, toward.x).scale(s.strafe);
-  const keep = HOODIE_SHOUT.keepDistance;
 
   let dir: Phaser.Math.Vector2;
   if (!onScreen || dist > keep + 40) {
@@ -163,11 +177,36 @@ function updateShouter(game: GameContext, e: Body, s: EnemyState, time: number):
   }
   dir = avoidObstacles(e, game.city.obstacles, dir);
   e.body.velocity.set(dir.x * s.speed, dir.y * s.speed);
+  return { dist, onScreen };
+}
 
-  if (onScreen && dist < HOODIE_SHOUT.range && time >= s.nextAction && !game.player.hidden) {
-    game.enemies.shoutInsult(e);
-    s.nextAction = time + HOODIE_SHOUT.everyMs + Phaser.Math.Between(0, 800);
-    if (Math.random() < 0.3) s.strafe = -s.strafe; // change direction sometimes
+// ---------- Mime (Paris) ----------
+
+/**
+ * Mime: circles Luigi at a distance, never says a word. Every few seconds he stops and presses
+ * his white gloves against the air (MIME.windupMs), and an invisible wall appears between him
+ * and Luigi (see MimeWalls).
+ */
+function updateMime(game: GameContext, e: Body, s: EnemyState, time: number): void {
+  const { scene } = game;
+  if (s.mode === 'windup') {
+    e.body.stop();
+    if (time % 120 < 17) spray(scene, e.x + Phaser.Math.Between(-12, 12), e.y - 6, ['fx-shimmer'], { count: 1, speed: 14, duration: 300 });
+    if (time >= s.modeUntil) {
+      game.mimeWalls.build(e, game.player.seen);
+      enter(s, 'walk', 0);
+      s.nextAction = time + Phaser.Math.Between(...MIME.buildEveryMs);
+    }
+    return;
+  }
+  const { dist, onScreen } = circleLuigi(game, e, s, MIME.keepDistance);
+  if (onScreen && dist < MIME.buildRange && time >= s.nextAction && !game.player.hidden && game.mimeWalls.canBuild) {
+    enter(s, 'windup', time + MIME.windupMs);
+    e.body.stop();
+    // Palms flat on the glass: a little side-to-side shuffle
+    scene.tweens.add({ targets: e, scaleX: 1.12, scaleY: 0.94, duration: 90, yoyo: true, repeat: 3, onComplete: () => e.setScale(1) });
+  } else if (time >= s.nextAction && !game.mimeWalls.canBuild) {
+    s.nextAction = time + 1000; // enough walls for now: try again later
   }
 }
 
@@ -247,4 +286,66 @@ export function dismount(game: GameContext, e: Body, s: EnemyState): void {
       scene.tweens.add({ targets: bike, alpha: 0, delay: 1500, duration: 500, onComplete: () => bike.destroy() });
     },
   });
+}
+
+// ---------- Shielded riot cop (Paris) ----------
+
+/** Is his shield up and facing the way this pizza comes from? (Then it bounces off.) */
+export function shieldBlocks(s: EnemyState, pizzaVx: number, pizzaVy: number): boolean {
+  if (s.mode !== 'walk') return false; // shield lowered to throw
+  const len = Math.hypot(pizzaVx, pizzaVy) || 1;
+  // The pizza flies against the way he faces: -1 = straight into the shield
+  const into = (pizzaVx / len) * Math.cos(s.angle) + (pizzaVy / len) * Math.sin(s.angle);
+  return into < -Math.cos(Phaser.Math.DegToRad(SHIELD_COP.frontDeg));
+}
+
+/**
+ * Riot cop with a shield: walks at Luigi, but his shield turns toward him slowly
+ * (SHIELD_COP.turnRate), so running round him exposes his side and back. Within gas range he
+ * now and then lowers the shield and lobs a tear-gas canister where Luigi stands.
+ */
+function updateShieldCop(game: GameContext, e: Body, s: EnemyState, time: number): void {
+  const { scene } = game;
+  const player = game.player.seen;
+  const dt = scene.game.loop.delta / 1000;
+  const toward = Phaser.Math.Angle.Between(e.x, e.y, player.x, player.y);
+  if (s.mode === 'sprayWindup') {
+    e.body.stop();
+    s.angle = Phaser.Math.Angle.RotateTo(s.angle, toward, SHIELD_COP.turnRate * 2 * dt);
+    if (time >= s.modeUntil) {
+      game.tearGas.lob(e.x, e.y - 14, player.x, player.y + 16);
+      enter(s, 'walk', 0);
+      s.nextAction = time + Phaser.Math.Between(...SHIELD_COP.gasEveryMs);
+    }
+    return;
+  }
+  if (s.mode !== 'walk') {
+    e.body.velocity.scale(0.85); // dizzy (a brawl with the casseurs): wobbles to a stop
+    if (time >= s.modeUntil) enter(s, 'walk', 0);
+    return;
+  }
+  s.angle = Phaser.Math.Angle.RotateTo(s.angle, toward, SHIELD_COP.turnRate * dt);
+  const to = game.city.route(e.x, e.y, player.x, player.y);
+  const want = avoidObstacles(e, game.city.obstacles, new Phaser.Math.Vector2(to.x - e.x, to.y - e.y).normalize());
+  // He walks where his shield points, roughly: slower while still turning
+  const lag = Math.abs(Phaser.Math.Angle.Wrap(toward - s.angle));
+  const speed = s.speed * Math.max(0.3, 1 - lag / Math.PI);
+  e.body.velocity.set(want.x * speed, want.y * speed);
+
+  const dist = Phaser.Math.Distance.Between(e.x, e.y, player.x, player.y);
+  const onStreet = e.y > STREET_TOP && e.x > 0 && e.x < GAME_WIDTH;
+  if (onStreet && dist < SHIELD_COP.gasRange && time >= s.nextAction && !game.player.hidden) {
+    enter(s, 'sprayWindup', time + SHIELD_COP.windupMs);
+    e.body.stop();
+    popText(scene, e.x, e.y - 34, '!', '#bde0fe', 22);
+    sfx.sprayShake();
+  }
+}
+
+/** The casseurs ran into a riot cop: a brawl, and he's left dizzy. */
+export function dazeInBrawl(game: GameContext, e: Body, s: EnemyState, ms: number): void {
+  if (s.mode === 'recover') return;
+  enter(s, 'recover', game.scene.time.now + ms);
+  popText(game.scene, e.x, e.y - 36, '★', '#ffd166', 22);
+  spray(game.scene, e.x, e.y, ['fx-dust', 'fx-dust', 'fx-spark'], { count: 12, speed: 45, duration: 450 });
 }
