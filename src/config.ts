@@ -20,6 +20,7 @@ export const SCREEN = { maxWidth: 1600, minStrip: 80, sideBySide: 130, stripColo
 
 /** Draw order: characters use depth = their y (0..540); effects and HUD sit above them. */
 export const DEPTH = {
+  backdrop: 0.5, // moving bits of the skyline (Notre-Dame's flames), just over the background
   ground: 1, // shadows, warning circles
   fx: 2000, // particles, projectiles
   hud: 5000,

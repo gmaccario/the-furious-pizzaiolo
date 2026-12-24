@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { FACADE_H } from '../art/city/piazza';
-import { ART_SCALE, GAME_HEIGHT, GAME_WIDTH, START_COLOUR } from '../config';
-import type { CanalDef, LevelDef, PropPlacement, SolidBox } from '../levels';
+import { ART_SCALE, DEPTH, GAME_HEIGHT, GAME_WIDTH, START_COLOUR } from '../config';
+import type { BackdropAnim, CanalDef, LevelDef, PropPlacement, SolidBox } from '../levels';
 
 /** Screen y where the skyline + sidewalk end: characters walk below this. */
 export const STREET_TOP = FACADE_H * ART_SCALE;
@@ -62,6 +62,7 @@ export class City {
     scene.add.image(0, 0, `${level.background}-grey`).setOrigin(0);
     this.colourLayers.push(scene.add.image(0, 0, level.background).setOrigin(0).setAlpha(START_COLOUR));
     this.obstacles = scene.physics.add.staticGroup();
+    for (const anim of level.backdrop ?? []) this.placeBackdrop(anim);
     for (const placement of level.props) this.placeFixed(placement);
     this.water = scene.physics.add.staticGroup();
     this.canal = level.canal;
@@ -164,16 +165,29 @@ export class City {
   private placeFixed(p: PropPlacement): void {
     const prop = this.addProp(p.key, p.x, p.y, { shadowW: p.shadowW, solids: p.solids });
     this.propBounds.push(prop.grey.getBounds());
-    const frames = p.frames;
-    if (!frames || frames.length < 2) return;
+    if (p.frames) this.animate(prop.grey, prop.colour, p.frames, p.frameMs ?? 250);
+  }
+
+  /** A moving piece of the skyline, just over the background and under everything else. */
+  private placeBackdrop(a: BackdropAnim): void {
+    const grey = this.scene.add.image(a.x, a.y, `${a.frames[0]}-grey`).setOrigin(0).setDepth(DEPTH.backdrop);
+    const colour = this.scene.add.image(a.x, a.y, a.frames[0]).setOrigin(0).setDepth(DEPTH.backdrop);
+    colour.setAlpha(this.colourAlpha);
+    this.colourLayers.push(colour);
+    this.animate(grey, colour, a.frames, a.frameMs);
+  }
+
+  /** Cycles a grey + colour pair through its frames. */
+  private animate(grey: Phaser.GameObjects.Image, colour: Phaser.GameObjects.Image, frames: string[], ms: number): void {
+    if (frames.length < 2) return;
     let frame = 0;
     this.scene.time.addEvent({
-      delay: p.frameMs ?? 250,
+      delay: ms,
       loop: true,
       callback: () => {
         frame = (frame + 1) % frames.length;
-        prop.grey.setTexture(`${frames[frame]}-grey`);
-        prop.colour.setTexture(frames[frame]);
+        grey.setTexture(`${frames[frame]}-grey`);
+        colour.setTexture(frames[frame]);
       },
     });
   }

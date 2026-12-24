@@ -110,10 +110,13 @@ import {
   generateBistroTable,
   generateCarousel,
   generateMetro,
+  generateNotreDameFlames,
   generateMorrisColumn,
   generateSanisette,
   METRO_TRAIN_H,
   METRO_TRAIN_W,
+  NOTRE_DAME_FLAME_FRAMES,
+  NOTRE_DAME_FLAMES,
   MORRIS_H,
   MORRIS_W,
   PARIS_ART,
@@ -338,6 +341,8 @@ function registerParis(scene: Phaser.Scene): void {
   for (let f = 0; f < CAROUSEL_FRAMES; f++) colourAndGrey(scene, `carousel-${f}`, generateCarousel(f), CAROUSEL_W, CAROUSEL_H);
   colourAndGrey(scene, 'bistro', generateBistroTable(), BISTRO_W, BISTRO_H);
   colourAndGrey(scene, 'metro-train', generateMetro(), METRO_TRAIN_W, METRO_TRAIN_H);
+  for (let f = 0; f < NOTRE_DAME_FLAME_FRAMES; f++)
+    colourAndGrey(scene, `notre-dame-fire-${f}`, generateNotreDameFlames(f), NOTRE_DAME_FLAMES.w, NOTRE_DAME_FLAMES.h);
   colourAndGrey(scene, 'morris', generateMorrisColumn(), MORRIS_W, MORRIS_H);
   colourAndGrey(scene, 'sanisette', generateSanisette(false), SANISETTE_W, SANISETTE_H);
   colourAndGrey(scene, 'sanisette-busy', generateSanisette(true), SANISETTE_W, SANISETTE_H);

@@ -198,7 +198,7 @@ src/
   game/
     Game.ts             One play of a level: builds and runs the systems, scoring, game over
     GameContext.ts      What every system can reach (the other systems + a few actions)
-    City.ts             Background, props and their solid parts, the canal (water + bridge routing), colour coming back
+    City.ts             Background and its moving bits (backdrop), props and their solid parts, the canal (water + bridge routing), colour coming back
     Hud.ts              Score, wave, hearts, banners
     Player.ts           Luigi: move, aim, throw, get hurt
     TouchControls.ts    Phone controls: two thumbsticks, moka / Nonna / ride / pause / sound buttons

@@ -148,7 +148,7 @@ function drawParisSkyline(p: PiazzaPainter): void {
     x += w;
   }
 
-  drawNotreDameOnFire(set, rect, 318, bank);
+  drawNotreDameOnFire(set, rect, ND.x0, bank);
 
   // The Seine, a tour boat on it
   for (let y = bank; y < bank + 9; y++) rect(0, y, PIAZZA_W, 1, mix(P.waterDeep, P.water, (y - bank) / 9));
@@ -229,11 +229,56 @@ function drawEiffelTower(set: SetPixel, cx: number, top: number, base: number): 
   platform(y3, 1, 1);
 }
 
+/** Notre-Dame's layout in art px: where its front starts, the nave, the roof ridge, the spire. */
+const ND = { x0: 318, frontW: 34, naveW: 74, ridge: 19, crossAt: 34 };
+const ND_NAVE_X = ND.x0 + ND.frontW;
+const ND_CROSS_X = ND_NAVE_X + ND.crossAt;
+
+/** The box the waving flames are drawn in (art px, top-left): the whole roof and up the spire. */
+export const NOTRE_DAME_FLAMES = { x: ND_NAVE_X - 4, y: 0, w: ND.naveW + 12, h: ND.ridge + 4 };
+export const NOTRE_DAME_FLAME_FRAMES = 4;
+
+/**
+ * One frame of the fire on Notre-Dame's roof: flames all along it, tallest round the spire,
+ * hot yellow at the bottom and red at the tips, and sparks flying up. From frame to frame the
+ * tongues of flame rise and fall in a wave, so in turn they look like they're dancing.
+ */
+export function generateNotreDameFlames(frame: number): Uint8ClampedArray {
+  const { x: bx, w, h } = NOTRE_DAME_FLAMES;
+  const cv = canvas(w, h);
+  const fire = ['#fff1a8', '#ffc640', '#ff8a1f', '#e0461b', '#a8261a'].map(hex);
+  const r = rng(91 + frame * 13);
+  const phase = (frame / NOTRE_DAME_FLAME_FRAMES) * Math.PI * 2;
+  const base = ND.ridge + 2; // flames stand on the roof ridge
+  for (let x = 0; x < w; x++) {
+    const ax = bx + x;
+    if (ax < ND_NAVE_X - 2 || ax > ND_NAVE_X + ND.naveW + 4) continue;
+    const nearSpire = Math.max(0, 1 - Math.abs(ax - ND_CROSS_X) / 22);
+    const wave = Math.sin(ax * 0.45 - phase) * 1.6 + Math.sin(ax * 0.17 + phase * 2) * 1.2;
+    const top = Math.round(3 + wave + (Math.sin(ax * 0.45) + 1) * 2 + r() * 1.5 + nearSpire * 10);
+    for (let i = 0; i < top; i++) {
+      const y = base - i;
+      if (y < 0) break;
+      const band = Math.min(4, Math.floor((i / top) * 4.5 + r() * 0.6));
+      if (i > top - 3 && r() < 0.35) continue; // ragged tips
+      cv.set(x, y, fire[band]);
+    }
+  }
+  // Tongues licking up the spire, and sparks flying off it
+  for (let y = 2; y < ND.ridge - 2; y++) {
+    const lean = Math.round((ND.ridge - 2 - y) * 0.15);
+    if (r() < 0.5) cv.set(ND_CROSS_X - bx + lean + (r() < 0.5 ? -2 : 2), y, fire[1 + Math.floor(r() * 3)]);
+  }
+  for (let i = 0; i < 7; i++) cv.set(Math.floor(r() * w), Math.floor(r() * (base - 6)), fire[Math.floor(r() * 2)]);
+  return cv.px;
+}
+
 /**
  * Notre-Dame on its island, its roof on fire: the west front on the left (two square towers, the
  * rose window, the gallery of kings, three portals), the long nave seen from the side with its
- * pointed windows and flying buttresses, the spire over the crossing and the round apse. Flames
- * run along the lead roof and climb the spire; a plume of smoke drifts up and away to the right.
+ * pointed windows and flying buttresses, the spire over the crossing and the round apse, red-hot.
+ * A plume of smoke drifts up and away to the right. The flames on the roof are drawn apart, in
+ * frames, so they can wave (generateNotreDameFlames, at NOTRE_DAME_FLAMES).
  */
 function drawNotreDameOnFire(set: SetPixel, rect: FillRect, x0: number, base: number): void {
   const N = {
@@ -270,7 +315,7 @@ function drawNotreDameOnFire(set: SetPixel, rect: FillRect, x0: number, base: nu
   const towerW = 11;
   const towerTop = 6;
   const midTop = 15;
-  const frontW = towerW * 2 + 12;
+  const frontW = ND.frontW;
   for (const tx of [x0, x0 + towerW + 12]) {
     rect(tx, towerTop, towerW, base - towerTop, N.stone);
     rect(tx, towerTop, 1, base - towerTop, N.light);
@@ -309,9 +354,9 @@ function drawNotreDameOnFire(set: SetPixel, rect: FillRect, x0: number, base: nu
 
   // ---------- The nave, seen from the river: walls, windows, buttresses, the lead roof ----------
   const naveX = x0 + frontW;
-  const naveEnd = naveX + 74;
+  const naveEnd = naveX + ND.naveW;
   const wallTop = 27;
-  const ridge = 19;
+  const ridge = ND.ridge;
   rect(naveX, wallTop, naveEnd - naveX, base - wallTop, N.stone);
   rect(naveX, wallTop, naveEnd - naveX, 1, N.light);
   for (let wx = naveX + 4; wx < naveEnd - 4; wx += 7) {
@@ -329,7 +374,7 @@ function drawNotreDameOnFire(set: SetPixel, rect: FillRect, x0: number, base: nu
   // The lead roof: steep, from the wall up to the ridge
   for (let y = ridge; y < wallTop; y++) rect(naveX - (y > ridge + 2 ? 0 : -1), y, naveEnd - naveX, 1, y === ridge ? hex('#6c7682') : N.lead);
   // The transept: a gable sticking out, with its own rose
-  const crossX = naveX + 34;
+  const crossX = naveX + ND.crossAt;
   for (let y = ridge - 3; y < base; y++) {
     const half = y < ridge + 3 ? (y - ridge + 3) * 1.5 : 5;
     rect(Math.round(crossX - half), y, Math.round(half * 2) + 1, 1, y < wallTop ? N.lead : N.stone);
@@ -341,25 +386,19 @@ function drawNotreDameOnFire(set: SetPixel, rect: FillRect, x0: number, base: nu
     rect(naveEnd, y, Math.round(w), 1, y < wallTop ? N.lead : y % 6 === 0 ? N.shade : N.stone);
   }
 
-  // ---------- The fire ----------
-  // Flames along the whole roof, taller around the crossing, and up the spire
-  for (let fx = naveX - 2; fx < naveEnd + 4; fx++) {
-    const nearSpire = Math.max(0, 1 - Math.abs(fx - crossX) / 22);
-    const h = Math.round(2 + r() * 3 + (Math.sin(fx * 0.45) + 1) * 2 + nearSpire * 10);
-    for (let i = 0; i < h; i++) {
-      const y = ridge + 2 - i;
-      if (y < 0) break;
-      const band = Math.min(4, Math.floor((i / h) * 4.5 + r() * 0.8)); // hot at the bottom, red tips
-      if (i > h - 3 && r() < 0.4) continue; // flickering tips
-      set(fx, y, N.fire[band]);
-    }
+  // ---------- The fire (the flames themselves wave on top: generateNotreDameFlames) ----------
+  // A bed of fire along the ridge stays in the picture (the story photos show it too); the tall
+  // tongues dance over it
+  for (let fx = naveX - 1; fx < naveEnd + 3; fx++) {
+    const near = Math.max(0, 1 - Math.abs(fx - crossX) / 22);
+    const h = 2 + Math.round(near * 4 + ((fx * 7) % 3) * 0.5);
+    for (let i = 0; i < h; i++) set(fx, ridge + 2 - i, N.fire[Math.min(4, Math.floor((i / h) * 3.5))]);
   }
-  // The spire over the crossing, black against the flames, leaning a little, burning
+  // The spire over the crossing, leaning a little, red-hot
   for (let y = 0; y < ridge - 2; y++) {
     const lean = Math.round((ridge - 2 - y) * 0.15);
     const w = y > ridge - 8 ? 1 : 0;
     for (let x = -w; x <= w; x++) set(crossX + lean + x, y, y % 3 === 0 ? N.fire[3] : y % 3 === 1 ? N.fire[2] : N.fire[4]); // red-hot
-    if (y > 4 && r() < 0.55) set(crossX + lean + (r() < 0.5 ? -1 - w : 1 + w), y, N.fire[1 + Math.floor(r() * 3)]);
   }
   // The glow of the fire on the towers' right side
   for (let y = towerTop + 4; y < base - 10; y += 2) set(x0 + frontW - 1, y, N.roseLit);

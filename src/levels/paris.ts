@@ -1,4 +1,6 @@
+import { NOTRE_DAME_FLAME_FRAMES, NOTRE_DAME_FLAMES } from '../art/city/paris';
 import { sfx } from '../audio';
+import { ART_SCALE } from '../config';
 import { MisterRancid } from '../entities/bosses/MisterRancid';
 import { numberedKeys, type LevelDef } from './types';
 
@@ -31,6 +33,15 @@ export const PARIS: LevelDef = {
     direction: 'alternate',
   },
   casseurs: true,
+  // Notre-Dame's roof burns across the river: the flames wave
+  backdrop: [
+    {
+      frames: Array.from({ length: NOTRE_DAME_FLAME_FRAMES }, (_, f) => `notre-dame-fire-${f}`),
+      x: NOTRE_DAME_FLAMES.x * ART_SCALE,
+      y: NOTRE_DAME_FLAMES.y * ART_SCALE,
+      frameMs: 110,
+    },
+  ],
   props: [
     // An old carousel in the middle (OH LÀ LÀ, PUTAIN below it); its horses go up and down
     {

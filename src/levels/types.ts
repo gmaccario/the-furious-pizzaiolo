@@ -25,6 +25,14 @@ export interface PropPlacement {
   frameMs?: number;
 }
 
+/** An animated piece of the background: frames cycled in place, top-left at (x, y) in screen px. */
+export interface BackdropAnim {
+  frames: string[];
+  x: number;
+  y: number;
+  frameMs: number;
+}
+
 /** A hideout: its base (bottom centre) and which side the way in is on. */
 export interface HideoutDef {
   x: number;
@@ -149,6 +157,8 @@ export interface LevelDef {
   background: string;
   /** The central monument first, then the smaller decor. */
   props: PropPlacement[];
+  /** Animated pieces of the skyline, drawn just over the background (Paris: Notre-Dame's flames). */
+  backdrop?: BackdropAnim[];
   /** Places Luigi can hide in for a few seconds (Amsterdam's urinals). See HIDEOUT. */
   hideouts?: HideoutDef[];
   /** Texture of the hideouts (default 'urinal'); `<key>-busy` while Luigi is inside. */
