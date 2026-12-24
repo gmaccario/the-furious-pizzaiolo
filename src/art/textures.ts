@@ -124,15 +124,15 @@ import {
   generateUranium,
   URANIUM_H,
   URANIUM_W,
-  generateCheeseWheel,
+  generateGoldCoin,
   generateRancid,
-  generateRind,
+  generateMicArmor,
   RANCID_H,
   RANCID_W,
-  RIND_H,
-  RIND_VARIANTS,
-  RIND_W,
-  WHEEL_SIZE,
+  PRESS_MIC_H,
+  PRESS_MIC_VARIANTS,
+  PRESS_MIC_W,
+  COIN_SIZE,
 } from './bosses/misterRancid';
 import { generatePiazza, PIAZZA_H, PIAZZA_W, type CityArt } from './city/piazza';
 import { FOUNTAIN_H, FOUNTAIN_W, generateFountain, ROME_ART } from './city/rome';
@@ -346,14 +346,17 @@ function registerParis(scene: Phaser.Scene): void {
   gridTexture(scene, 'gas-can', GAS_CAN);
 }
 
-/** Paris's boss: every expression × frame ('rancid-shout-1', ...), wax rind chunks, cheese chunk, cheese wheel. */
+/** Paris's boss: every expression × frame, uranium in hand or not ('rancid-shout-1', 'rancid-shout-1-empty'), press microphones, uranium, gold coin. */
 function registerMisterRancid(scene: Phaser.Scene): void {
   for (const mood of BOSS_MOODS) {
-    for (const frame of [0, 1]) bufferTexture(scene, `rancid-${mood}-${frame}`, generateRancid(mood, frame), RANCID_W, RANCID_H);
+    for (const frame of [0, 1]) {
+      bufferTexture(scene, `rancid-${mood}-${frame}`, generateRancid(mood, frame, 'full'), RANCID_W, RANCID_H);
+      bufferTexture(scene, `rancid-${mood}-${frame}-empty`, generateRancid(mood, frame, 'empty'), RANCID_W, RANCID_H);
+    }
   }
-  for (let v = 0; v < RIND_VARIANTS; v++) bufferTexture(scene, `rind-${v}`, generateRind(v), RIND_W, RIND_H);
+  for (let v = 0; v < PRESS_MIC_VARIANTS; v++) bufferTexture(scene, `press-mic-${v}`, generateMicArmor(v), PRESS_MIC_W, PRESS_MIC_H);
   bufferTexture(scene, 'uranium', generateUranium(), URANIUM_W, URANIUM_H);
-  bufferTexture(scene, 'cheese-wheel', generateCheeseWheel(), WHEEL_SIZE, WHEEL_SIZE);
+  bufferTexture(scene, 'gold-coin', generateGoldCoin(), COIN_SIZE, COIN_SIZE);
 }
 
 /** Backdrops of the story snapshots (StoryScene). */

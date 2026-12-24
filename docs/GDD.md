@@ -389,22 +389,25 @@ A pompous nationalist who holds every attack like a televised press conference. 
 face with jowls and a double chin, a dark lacquered comb-over swept into a crest, **huge
 electric-blue mirrored aviators**, an enormous grin with **one gold tooth**; an elegant
 royal-blue suit with satin lapels and padded shoulders, a crimson cravat, a carnation and a
-pocket square. He speaks from behind a **press lectern made of a mouldy cheese wheel**, with two
+pocket square. He speaks from behind a **solid-gold press lectern**, fluted and gleaming, with two
 microphones and an "on air" light. The humour comes from his vanity and hypocrisy.
 Original character: no resemblance to any real person, no real quotes or slogans.
 
-- **Armour: six chunks of red wax rind** coating his cheese lectern; pizzas knock them off (two
-  sets, as for every boss).
+- **Armour: six reporters' microphones** clamped on his gold lectern, pointing up at him, each
+  with a coloured TV cube (red, blue, white, yellow; no logos, no letters). Pizzas knock them off
+  with a squeal of feedback; when they come back, "More journalists!" (two sets, as for every
+  boss). With no microphone left nobody is listening, and he boasts anyway: the weak spot.
 - **Weak spot: his mouth**, when he stops and boasts, mouth wide open, the gold tooth glinting.
-- **Volleys** of glowing chunks of uranium (cartoon green rocks with a sickly glow), leaving a
-  green trail.
-- **Ground attacks**, taking turns: **stink clouds** (green rings, then billowing clouds that
-  hurt while Luigi stands in them; 2 / 3 / 4 per phase; `STINK_CLOUD`) and **cheese wheels**
-  rolling across the square along lanes that flash yellow first (1 / 2 / 3 lanes; sidestep
-  them; `CHEESE_WHEEL`).
+- **Volleys of uranium:** he holds a glowing chunk of uranium (a cartoon green rock with a sickly
+  glow) up in his right hand, showing it off; he throws it at Luigi from there, leaving a green
+  trail. His hand stays empty for a moment, then a new chunk pops into it (`RANCID.rearmMs`).
+- **Ground attacks**, taking turns: **radioactive clouds** (green rings, then glowing, pulsing
+  clouds with a Geiger counter crackling, that hurt while Luigi stands in them; 2 / 3 / 4 per
+  phase; `FALLOUT_CLOUD`) and **giant gold coins** with his own aviators on them, rolling across
+  the square along lanes that flash yellow first (1 / 2 / 3 lanes; sidestep them; `GOLD_COIN`).
 - Minions: berets and mimes (his fan club).
-- Shouts: "Next question!", "No questions, only applause!", "Only real French cheese!", "Catch!
-  It is only a little radioactive!", "I smell wonderful, thank you!", "Crêpes? Too foreign!",
+- Shouts: "Next question!", "No questions, only applause!", "My lectern is solid gold!", "Catch!
+  It is only a little radioactive!", "Radioactive? I call it charisma!", "Crêpes? Too foreign!",
   "I invented the baguette!", "Fake news! My tooth is real gold!", "Smile for the cameras!",
   "Pizza is not invited!"
 

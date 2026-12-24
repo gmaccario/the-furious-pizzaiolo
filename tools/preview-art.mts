@@ -118,14 +118,16 @@ bosses.push(
 );
 writeSheet(`${OUT}/bosses.png`, bosses, { scale: 4, maxWidth: 260 });
 
-// Mister Rancid (Paris): every expression × frame, his wax rind, his cheese
+// Mister Rancid (Paris): every expression × frame, then his hand empty after a throw; his press microphones, uranium, gold coin
 const rancidPics: Picture[] = [];
-for (const mood of BOSS_MOODS)
+for (const mood of BOSS_MOODS) {
   for (const frame of [0, 1]) rancidPics.push(pic(`rancid-${mood}-${frame}`, rancid.generateRancid(mood, frame), rancid.RANCID_W, rancid.RANCID_H));
-for (let v = 0; v < rancid.RIND_VARIANTS; v++) rancidPics.push(pic(`rind-${v}`, rancid.generateRind(v), rancid.RIND_W, rancid.RIND_H));
+  rancidPics.push(pic(`rancid-${mood}-empty`, rancid.generateRancid(mood, 0, 'empty'), rancid.RANCID_W, rancid.RANCID_H));
+}
+for (let v = 0; v < rancid.PRESS_MIC_VARIANTS; v++) rancidPics.push(pic(`press-mic-${v}`, rancid.generateMicArmor(v), rancid.PRESS_MIC_W, rancid.PRESS_MIC_H));
 rancidPics.push(
   pic('uranium', rancid.generateUranium(), rancid.URANIUM_W, rancid.URANIUM_H),
-  pic('cheese-wheel', rancid.generateCheeseWheel(), rancid.WHEEL_SIZE, rancid.WHEEL_SIZE),
+  pic('gold-coin', rancid.generateGoldCoin(), rancid.COIN_SIZE, rancid.COIN_SIZE),
 );
 writeSheet(`${OUT}/rancid.png`, rancidPics, { scale: 4, maxWidth: 3 * 68 + 8 });
 

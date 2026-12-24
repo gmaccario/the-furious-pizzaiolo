@@ -1,5 +1,5 @@
 import { line } from '../fatbike.ts';
-import { canvas, hex, mix, rng, type RGB } from '../pixels.ts';
+import { canvas, hex, mix, shade, type Canvas, type RGB } from '../pixels.ts';
 import type { BossMood } from './common.ts';
 
 /**
@@ -7,17 +7,23 @@ import type { BossMood } from './common.ts';
  * A pompous, round nationalist who treats every attack like a televised press conference: a dark,
  * lacquered comb-over swept into a towering crest, huge electric-blue mirrored aviators, a ruddy
  * round face with jowls and a double chin, and an enormous grin with one gold tooth. An elegant royal-blue suit with satin lapels and padded shoulders, a puffy crimson
- * cravat, a carnation and a pocket square. He boasts from behind a press lectern made of a mouldy
- * cheese wheel, two microphones on top; chunks of its wax rind are his armour (generateRind).
- * He throws glowing chunks of uranium (generateUranium).
+ * cravat, a carnation and a pocket square. He boasts from behind a solid-gold press lectern, two
+ * microphones on top; reporters' microphones clamped all over its front are his armour
+ * (generateMicArmor).
+ * He holds a glowing chunk of uranium up in his right hand and throws it (generateUranium); after a
+ * throw his hand is empty for a moment (the 'empty' frames).
  * His wide-open boasting mouth is the weak spot.
  */
 
 export const RANCID_W = 64;
 export const RANCID_H = 74;
 const CX = 32;
-/** Mouth (stink comes out of it, and it's the weak spot), art px. */
+/** Mouth (his shouts come out of it, and it's the weak spot), art px. */
 export const RANCID_MOUTH = { x: CX, y: 29 };
+/** The uranium in his raised hand (his volleys start here), art px. */
+export const RANCID_HAND = { x: CX + 26, y: 21 };
+/** His right hand: holding up a chunk of uranium, or empty, swung forward after a throw. */
+export type RancidHand = 'full' | 'empty';
 
 const R = {
   skin: hex('#f2b48f'),
@@ -51,16 +57,7 @@ const R = {
   cravat: hex('#c1121f'),
   cravatLight: hex('#e5383b'),
   cravatDark: hex('#7a0a12'),
-  wax: hex('#b3202a'),
-  waxLight: hex('#e04b50'),
-  waxDark: hex('#6e1016'),
   carnation: hex('#ff4d6d'),
-  cheese: hex('#f6c945'),
-  cheeseLight: hex('#ffe07a'),
-  cheeseDark: hex('#c9962a'),
-  rind: hex('#b5722c'),
-  mould: hex('#7fa35b'),
-  mouldDark: hex('#4f7a3a'),
   mic: hex('#2b2b30'),
   micLight: hex('#6a6a72'),
   onAir: hex('#ff2d2d'),
@@ -72,7 +69,7 @@ function lensColour(y: number, top: number, bottom: number): RGB {
   return t < 0.5 ? mix(R.lensTop, R.lensMid, t * 2) : mix(R.lensMid, R.lensBottom, (t - 0.5) * 2);
 }
 
-export function generateRancid(mood: BossMood, frame: number): Uint8ClampedArray {
+export function generateRancid(mood: BossMood, frame: number, hand: RancidHand = 'full'): Uint8ClampedArray {
   const cv = canvas(RANCID_W, RANCID_H);
   const { set, rect, ellipse } = cv;
   const bob = frame ? 1 : 0;
@@ -246,70 +243,78 @@ export function generateRancid(mood: BossMood, frame: number): Uint8ClampedArray
   set(CX - 1, 37, R.cravatLight);
   set(CX, 39, R.gold);
 
-  // ---------- Hands on the lectern, gold signet ring ----------
-  for (const side of [-1, 1]) {
-    line(cv, CX + side * 20, 42, CX + side * 15, 54, side < 0 ? R.jacketLight : R.jacketDark, 4);
-    rect(CX + side * 15 - 2, 54, 5, 2, R.shirt); // cuff
-    ellipse(CX + side * 15, 57, 3, 2, R.skin);
-  }
+  // ---------- Left hand on the lectern, gold signet ring ----------
+  line(cv, CX - 20, 42, CX - 15, 54, R.jacketLight, 4);
+  rect(CX - 17, 54, 5, 2, R.shirt); // cuff
+  ellipse(CX - 15, 57, 3, 2, R.skin);
   set(CX - 16, 57, R.gold);
 
-  // ---------- The press lectern: a mouldy cheese wheel, two microphones on top ----------
-  const r = rng(77);
+  // ---------- Right hand: holding up the uranium, or swung forward after the throw ----------
+  if (hand === 'full') {
+    const wave = bob; // the hand bobs with the frame, showing off his treasure
+    line(cv, CX + 20, 40, CX + 24, 30 - wave, R.jacketDark, 4); // raised arm
+    rect(CX + 22, 29 - wave, 5, 2, R.shirt); // cuff
+    ellipse(CX + 25, 26 - wave, 2.6, 2.2, R.skin); // fist under the rock
+    set(CX + 23, 26 - wave, R.skinDark);
+    set(CX + 24, 27 - wave, R.gold); // another ring
+    paintUranium(cv, RANCID_HAND.x - 5, RANCID_HAND.y - 5 - wave);
+  } else {
+    line(cv, CX + 20, 42, CX + 23, 52, R.jacketDark, 4); // arm swung down and forward
+    rect(CX + 21, 52, 5, 2, R.shirt);
+    ellipse(CX + 23, 55, 3, 2, R.skin); // open hand, fingers spread
+    for (const fx of [-2, 0, 2]) set(CX + 23 + fx, 57, R.skin);
+    set(CX + 26, 54, R.skin); // thumb
+    // A few green sparks where the rock left his hand
+    for (const [gx, gy] of [[CX + 27, 50], [CX + 29, 47], [CX + 25, 47]] as const) set(gx, gy, hex('#c6ff4a'));
+  }
+
+  // ---------- The press lectern: solid gold, fluted, two microphones on top ----------
   const ly = 58;
   for (let y = ly; y <= 73; y++) {
     const half = 16 + Math.round(((y - ly) / 15) * 3);
     for (let x = CX - half; x <= CX + half; x++) {
-      const n = r();
-      const c = y < ly + 2 ? R.cheeseLight : y > 71 ? R.rind : x > CX + half - 3 ? R.cheeseDark : R.cheese;
-      set(x, y, n > 0.965 && y > ly + 2 ? R.mould : c);
+      const edgeR = x > CX + half - 3;
+      const edgeL = x < CX - half + 2;
+      const flute = (x - CX + 40) % 5 === 0 && y > ly + 3 && y < 71; // vertical grooves
+      const c = y < ly + 2 ? R.goldLight : y > 71 ? R.goldDark : edgeR ? R.goldDark : edgeL ? R.goldLight : flute ? R.goldDark : R.gold;
+      set(x, y, c);
     }
   }
-  // Cheese holes and mould patches
-  for (const [hx, hy, hr] of [[CX - 9, 63, 1.8], [CX + 6, 66, 2.2], [CX - 2, 69, 1.4], [CX + 11, 62, 1.3], [CX - 13, 68, 1.5]] as const)
-    ellipse(hx, hy, hr, hr * 0.8, R.cheeseDark);
-  for (const [mx, my2] of [[CX - 15, 60], [CX + 14, 70], [CX + 2, 61]] as const) {
-    ellipse(mx, my2, 2, 1.4, R.mould);
-    set(mx, my2, R.mouldDark);
-  }
-  rect(CX - 16, ly, 33, 1, R.rind); // rind lip on top
+  rect(CX - 17, ly + 2, 35, 1, R.goldDark); // the moulding under the top
+  rect(CX - 18, 71, 37, 1, R.goldLight); // and the plinth
+  for (const [gx, gy] of [[CX - 10, ly + 4], [CX + 7, ly + 9], [CX - 3, ly + 12], [CX + 13, ly + 5]] as const) set(gx, gy, R.glint); // shine
   // Microphones, pointing at his mouth
   for (const side of [-1, 1]) {
     line(cv, CX + side * 10, ly - 1, CX + side * 7, 45, R.mic, 1);
     ellipse(CX + side * 7, 44, 1.8, 2, R.mic);
     set(CX + side * 7, 43, R.micLight);
   }
-  set(CX - 5, ly + 2, frame ? R.onAir : R.cheeseDark); // the red "on air" light blinks
+  set(CX - 5, ly, frame ? R.onAir : R.goldDark); // the red "on air" light blinks
 
   cv.outline();
   return cv.px;
 }
 
-// ---------- Wax rind (armour): chunks of red wax on his cheese lectern, pizzas knock them off ----------
+// ---------- Armour: reporters' microphones clamped on his gold lectern, pizzas knock them off ----------
 
-export const RIND_W = 14;
-export const RIND_H = 10;
-export const RIND_VARIANTS = 3;
+export const PRESS_MIC_W = 9;
+export const PRESS_MIC_H = 13;
+/** The colours of the cubes TV stations put on their microphones (no logos, no letters). */
+const MIC_CUBES = ['#d62839', '#2f6fdb', '#f4f1e8', '#f2b705'].map(hex);
+export const PRESS_MIC_VARIANTS = MIC_CUBES.length;
 
-/** A curved chunk of red wax rind with a lighter top edge, a crack and a bit of cheese showing. */
-export function generateRind(v: number): Uint8ClampedArray {
-  const cv = canvas(RIND_W, RIND_H);
-  const r = rng(31 + v * 7);
-  for (let y = 0; y < RIND_H; y++)
-    for (let x = 0; x < RIND_W; x++) {
-      const t = x / (RIND_W - 1);
-      const top = 1 + Math.round(Math.sin(t * Math.PI) * -1 + 1) + (v === 1 && x > 9 ? 1 : 0);
-      const bottom = RIND_H - 1 - Math.round(Math.abs(t - 0.5) * 3) - (v === 2 && x < 4 ? 1 : 0);
-      if (y < top || y > bottom) continue;
-      const n = r();
-      cv.set(x, y, y === top ? R.waxLight : y >= bottom - 1 ? R.waxDark : n < 0.07 ? R.waxDark : R.wax);
-    }
-  // A crack, and cheese showing through a chip
-  line(cv, 4 + v, 2, 6 + v, 6, R.waxDark, 1);
-  cv.set(9 - v, 4, R.cheese);
-  cv.set(10 - v, 4, R.cheeseLight);
-  cv.set(3, 2, R.waxLight);
-  cv.outline(R.waxDark);
+/** A press microphone, pointing up: a black foam ball, a coloured cube, a short black handle. */
+export function generateMicArmor(v: number): Uint8ClampedArray {
+  const cv = canvas(PRESS_MIC_W, PRESS_MIC_H);
+  const cube = MIC_CUBES[v % PRESS_MIC_VARIANTS];
+  const c = (PRESS_MIC_W - 1) / 2;
+  cv.ellipse(c, 2.5, 2.6, 2.4, (x, y) => ((x + y) % 2 ? R.mic : R.micLight)); // foam ball, a grid look
+  cv.set(c - 1, 1, hex('#9a9aa2'));
+  for (let y = 5; y < 10; y++)
+    for (let x = 1; x < PRESS_MIC_W - 1; x++) cv.set(x, y, y === 5 ? shade(cube, 1.2) : x === PRESS_MIC_W - 2 ? shade(cube, 0.7) : x === 1 ? shade(cube, 1.1) : cube);
+  cv.rect(3, 7, 3, 1, shade(cube, 0.8)); // a blank stripe where a logo would be
+  cv.rect(c - 0.5, 10, 2, 3, R.mic); // handle
+  cv.outline(hex('#1b1b20'));
   return cv.px;
 }
 
@@ -324,45 +329,47 @@ export const URANIUM_H = 11;
  */
 export function generateUranium(): Uint8ClampedArray {
   const cv = canvas(URANIUM_W, URANIUM_H);
+  paintUranium(cv, 0, 0);
+  cv.outline(hex('#1d4d12'));
+  return cv.px;
+}
+
+/** The uranium rock in an 11×11 box from (ox, oy): halo, glowing core, dark edges. */
+function paintUranium(cv: Canvas, ox: number, oy: number): void {
   const halo = hex('#c6ff4a');
   const rock = hex('#5fd12e');
   const edge = hex('#2f8a1c');
   const core = hex('#eaff9a');
   const c = (URANIUM_W - 1) / 2;
   // The halo: scattered pale-green pixels around the rock
-  for (const [x, y] of [[1, 3], [9, 2], [0, 6], [10, 7], [3, 10], [7, 0], [2, 0], [8, 10]] as const) cv.set(x, y, halo);
+  for (const [x, y] of [[1, 3], [9, 2], [0, 6], [10, 7], [3, 10], [7, 0], [2, 0], [8, 10]] as const) cv.set(ox + x, oy + y, halo);
   // A lumpy rock: an ellipse with a bump, shaded from the glowing core out to dark edges
-  cv.ellipse(c, c, 3.6, 3.2, (x, y) => {
-    const d = Math.hypot(x - c + 0.5, y - c + 0.5);
+  cv.ellipse(ox + c, oy + c, 3.6, 3.2, (x, y) => {
+    const d = Math.hypot(x - ox - c + 0.5, y - oy - c + 0.5);
     return d < 1.4 ? core : d < 2.6 ? rock : edge;
   });
-  cv.ellipse(c + 2.2, c - 2, 1.4, 1.2, rock); // the bump
-  cv.set(c - 1, c - 2, core); // glints
-  cv.set(c + 2, c - 2, core);
-  cv.outline(hex('#1d4d12'));
-  return cv.px;
+  cv.ellipse(ox + c + 2.2, oy + c - 2, 1.4, 1.2, rock); // the bump
+  cv.set(ox + c - 1, oy + c - 2, core); // glints
+  cv.set(ox + c + 2, oy + c - 2, core);
 }
 
-// ---------- His ground attack: cheese wheels rolling across the square ----------
+// ---------- His ground attack: giant gold coins rolling across the square ----------
 
-export const WHEEL_SIZE = 22;
+export const COIN_SIZE = 22;
 
-/** A whole cheese wheel seen side on (it rolls, so the game spins it): rind ring, holes, mould. */
-export function generateCheeseWheel(): Uint8ClampedArray {
-  const cv = canvas(WHEEL_SIZE, WHEEL_SIZE);
-  const c = (WHEEL_SIZE - 1) / 2;
-  cv.ellipse(c, c, 10.5, 10.5, R.rind);
-  cv.ellipse(c, c, 9, 9, (x, y) => (x + y < c * 2 - 6 ? R.cheeseLight : x + y > c * 2 + 8 ? R.cheeseDark : R.cheese));
-  // A cut wedge (shows the spin), holes, mould
-  for (let k = 0; k < 9; k++) {
-    cv.set(c + k * 0.9, c - k * 0.35, R.rind);
-    cv.set(c + k * 0.9, c + k * 0.35, R.rind);
-  }
-  for (const [hx, hy, hr] of [[6, 7, 1.6], [13, 14, 2], [7, 15, 1.2], [15, 6, 1.1]] as const) cv.ellipse(hx, hy, hr, hr, R.cheeseDark);
-  for (const [mx, my] of [[10, 4], [4, 12], [16, 16]] as const) {
-    cv.ellipse(mx, my, 1.6, 1.2, R.mould);
-    cv.set(mx, my, R.mouldDark);
-  }
-  cv.outline(hex('#5a3a12'));
+/** A giant gold coin (it rolls, so the game spins it): a milled rim and, of course, his own aviators on it. */
+export function generateGoldCoin(): Uint8ClampedArray {
+  const cv = canvas(COIN_SIZE, COIN_SIZE);
+  const c = (COIN_SIZE - 1) / 2;
+  cv.ellipse(c, c, 10.5, 10.5, (x, y) => ((Math.round(Math.atan2(y - c, x - c) * 6) % 2 ? R.goldDark : R.gold))); // milled rim
+  cv.ellipse(c, c, 8.5, 8.5, (x, y) => (x + y < c * 2 - 5 ? R.goldLight : x + y > c * 2 + 6 ? R.goldDark : R.gold));
+  cv.ellipse(c, c, 7, 7, (x, y) => (Math.hypot(x - c, y - c) > 6.3 ? R.goldDark : null)); // inner ring
+  // His aviators and grin embossed in the middle
+  for (const side of [-1, 1]) cv.ellipse(c + side * 2.6, c - 1, 2, 1.5, R.lensMid);
+  cv.rect(c - 1, c - 2, 2, 1, R.goldDark);
+  cv.rect(c - 3, c + 3, 7, 1, R.goldDark);
+  cv.set(c + 1, c + 3, R.goldLight); // the gold tooth, on gold
+  cv.set(c - 4, c - 5, R.glint);
+  cv.outline(hex('#6b4a00'));
   return cv.px;
 }

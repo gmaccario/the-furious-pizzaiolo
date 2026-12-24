@@ -280,18 +280,23 @@ export const FIRE_LINE = {
   halfWidth: 20, // Luigi this close to the line gets burnt
 };
 
-/** Mister Rancid's stink clouds: green zones of rancid cheese stink; standing in one hurts. */
-export const STINK_CLOUD = {
+/** Mister Rancid (Paris's boss): after a throw his hand stays empty this long, then a new chunk of uranium. */
+export const RANCID = {
+  rearmMs: 450,
+};
+
+/** Mister Rancid's radioactive clouds: glowing green zones of fallout; standing in one hurts. */
+export const FALLOUT_CLOUD = {
   count: [2, 3, 4], // clouds per attack, per phase (the first one where Luigi stands)
-  warnMs: 900, // a faint green ring first
+  warnMs: 900, // a faint green ring first (a Geiger counter crackles)
   lingerMs: 3200, // then the cloud hangs there
   radius: 46, // ground ellipse (half width; height is ×0.45)
   spreadPx: 170,
   hurtEveryMs: 600, // checks while Luigi stands in it (he blinks safe after each hit anyway)
 };
 
-/** Mister Rancid's cheese wheels: they roll across the square along lanes. Sidestep them. */
-export const CHEESE_WHEEL = {
+/** Mister Rancid's giant gold coins: they roll across the square along lanes. Sidestep them. */
+export const GOLD_COIN = {
   lanes: [1, 2, 3], // per phase (the first lane where Luigi's feet are)
   warnMs: 1000, // the lane flashes yellow first
   speed: 520, // px/s

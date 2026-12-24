@@ -28,7 +28,7 @@ Now Luigi is angry. Very angry. And he has a lot of pizzas.
 1. **Rome**: 5 waves in front of the Colosseum, then the boss, *Lady Bufala*, who has been selling false promises for years.
 2. **Milan**: 5 waves under the Duomo, where the horned *camicie verdi* come in crowds, then *Il Buffone di corte* (The Court Jester), a grotesque fish-bodied clown who throws cream pies and shouts endless lists.
 3. **Amsterdam**: a canal cuts the square in two, fatbike thugs throw fireworks, rush hour sweeps the bike lane and the wind pushes your pizzas; then *The Polder Devil*, who spits fire and calls his imps.
-4. **Paris**: a square on the Seine with a carousel. Mimes build invisible walls that stop your pizzas, riot police hide behind shields and throw tear gas, the métro rattles along the bottom lane, the rain makes the cobbles slippery, and the casseurs run through brawling and leaving burning barricades; hide in a sanisette. Then *Mister Rancid*, who holds a press conference behind a mouldy cheese lectern, throws glowing uranium, sets off stink clouds and rolls cheese wheels at you.
+4. **Paris**: a square on the Seine with a carousel. Mimes build invisible walls that stop your pizzas, riot police hide behind shields and throw tear gas, the métro rattles along the bottom lane, the rain makes the cobbles slippery, and the casseurs run through brawling and leaving burning barricades; hide in a sanisette. Then *Mister Rancid*, who holds a press conference behind a solid-gold lectern covered in microphones, throws glowing uranium, sets off radioactive clouds and rolls giant gold coins at you.
 
 All art and audio are generated in code: there are no image or sound files. The only bundled
 asset is the pixel font, *Press Start 2P* by CodeMan38, licensed under the
@@ -232,9 +232,9 @@ src/
     FinalBoss.ts        Abstract base: the rules every final boss shares
     LadyBufala.ts       Rome's boss: posters, mouth, flyers, tentacle slam
     PolderDevil.ts      Amsterdam's boss: wings, fiery mouth, fireballs, fire lines, imps
-    MisterRancid.ts     Paris's boss: wax rind on his cheese lectern, boasting mouth, uranium volleys, stink clouds, cheese wheels
+    MisterRancid.ts     Paris's boss: press microphones on his gold lectern, boasting mouth, uranium in hand, radioactive clouds, gold coins
     IlBuffone.ts        Milan's boss: balloons, red nose, cream pies, pie rain, decoys
-    attacks.ts          Ground attacks bosses can use: tentacle slam, pie rain, fire line, mic blast, stink clouds, cheese wheels
+    attacks.ts          Ground attacks bosses can use: tentacle slam, pie rain, fire line, mic blast, radioactive clouds, gold coins
   art/
     pixels.ts           Shared pixel helpers: colours, canvas, outline, grey
     sprites.ts          Characters and items as text pixel grids + palette
@@ -248,7 +248,7 @@ src/
     city/paris.ts       Haussmann buildings, Eiffel Tower, Notre-Dame on fire, the Seine, fan cobbles, carousel, café table, Morris column, sanisette, barricade, the métro and its track
     fatbike.ts            Fatbike thugs, rockets, bangers
     bosses/polderDevil.ts The Polder Devil, his wings, fireballs
-    bosses/misterRancid.ts Mister Rancid, his wax rind, uranium chunks, cheese wheel
+    bosses/misterRancid.ts Mister Rancid, his gold lectern, press microphones, uranium, gold coin
     bosses/common.ts    Boss moods, glowing weak spot
     bosses/ladyBufala.ts  Head, body, tentacles, posters, flyers
     bosses/ilBuffone.ts   Clown-fish, balloons, pie
@@ -281,7 +281,7 @@ docs/
   (`ENEMY_KINDS`), the difficulty curve (`WAVE_CURVE`), the boss (`BOSS`), power-ups,
   combo, Nonna, vehicles. City twists have their own groups too: Milan's fog is in its level,
   Amsterdam has `FATBIKE`, `HIDEOUT`, `BOATS`; Paris has `MIME`, `MIME_WALL`, `SHIELD_COP`,
-  `TEAR_GAS`, `RAIN`, `CASSEURS`, and its boss's `STINK_CLOUD` and `CHEESE_WHEEL`.
+  `TEAR_GAS`, `RAIN`, `CASSEURS`, and its boss's `RANCID`, `FALLOUT_CLOUD` and `GOLD_COIN`.
 - **Who comes in each city**: `enemyMix` in the level file (`src/levels/rome.ts`, `milan.ts`, `amsterdam.ts`, `paris.ts`).
 - **A new city**: draw its pavement and skyline in `src/art/city/`, register the background in
   `src/art/textures.ts`, write a level file in `src/levels/` and link it with `next`.

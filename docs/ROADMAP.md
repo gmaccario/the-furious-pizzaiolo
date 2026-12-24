@@ -51,12 +51,12 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 - **Crossing:** the métro rattles along the bottom lane, like Milan's tram.
 - **Boss: Mister Rancid.** A pompous nationalist who treats every attack like a press
   conference: round ruddy face, dark comb-over crest, huge electric-blue mirrored aviators, a
-  huge grin with one gold tooth, a royal-blue suit and a crimson cravat, behind a lectern made
-  of a mouldy cheese wheel. Original character (see GDD §6d).
-  - *Armour:* chunks of wax rind on his cheese lectern; pizzas knock them off.
+  huge grin with one gold tooth, a royal-blue suit and a crimson cravat, behind a solid-gold
+  lectern. Original character (see GDD §6d).
+  - *Armour:* reporters' microphones clamped on his gold lectern; pizzas knock them off.
   - *Weak spot:* his mouth, when he opens it to boast.
-  - *Attacks:* glowing uranium volleys, **stink clouds** and **cheese wheels** rolling across the
-    square (sidestep them).
+  - *Attacks:* the uranium he holds up in his hand and throws at Luigi, **radioactive clouds** and **giant gold coins** rolling
+    across the square (sidestep them).
 - **Pavement word:** OH LÀ LÀ, PUTAIN.
 - **Story:** the cugino's friend Margot runs a crêperie in Montmartre; the Haters want "only
   real French food". Luigi brings the oven.
@@ -114,7 +114,7 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
   - It **learns from you**: if you keep strafing one way, it starts aiming where you'll be.
   - It **replays every earlier boss's signature attack** as a glitchy hologram: Lady Bufala's
     microphone blast, the Court Jester's juggling, the Polder Devil's fire line, Mister
-    Rancid's cheese wheels, the Wall Master's walls, the Broadcaster's banners. A boss rush and a
+    Rancid's gold coins, the Wall Master's walls, the Broadcaster's banners. A boss rush and a
     finale in one.
   - *Armour:* firewall shards orbiting the eye.
   - *Weak spot:* the core, exposed while it "reboots".

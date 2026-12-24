@@ -121,7 +121,7 @@ export const PARIS: LevelDef = {
         { key: 'rancid-shout-0', x: 300, y: 270 },
         { key: 'mime-down-0', x: 140, y: 292 },
         { key: 'beret-down-0', x: 460, y: 292 },
-        { key: 'cheese-wheel', x: 380, y: 296, scale: 1.2 },
+        { key: 'gold-coin', x: 380, y: 296, scale: 1.2 },
       ],
     },
   ],

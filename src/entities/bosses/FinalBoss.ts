@@ -45,7 +45,9 @@ export interface BossSpec {
   hitbox: { w: number; h: number; x: number; y: number };
   armorSlots: readonly Point[];
   weakSpot: Point;
-  mouth: Point; // where projectiles come from
+  mouth: Point; // where projectiles come from (and the shout bubble)
+  /** Where projectiles come from when it throws them by hand (default: the mouth). */
+  throwFrom?: Point;
   shotKey: string;
   /** Footprint (head + body) around the sprite centre: props are solid for the boss too. */
   footprint: { halfW: number; top: number; bottom: number };
@@ -185,6 +187,9 @@ export abstract class FinalBoss {
     return 400;
   }
   /** The weak spot was hit. */
+  /** It has just thrown a volley. */
+  protected onThrow(): void {}
+
   protected onHurt(): void {}
   /** Just died (before shaking apart). */
   protected onDeath(): void {}
@@ -412,13 +417,15 @@ export abstract class FinalBoss {
   private throwVolley(): void {
     const count = BOSS.volley[this.phase];
     const speed = BOSS.shotSpeed[this.phase];
-    const mx = this.sprite.x + this.spec.mouth.x;
-    const my = this.sprite.y + this.spec.mouth.y;
+    const from = this.spec.throwFrom ?? this.spec.mouth;
+    const mx = this.sprite.x + from.x;
+    const my = this.sprite.y + from.y;
     const aim = Phaser.Math.Angle.Between(mx, my, this.target.x, this.target.y);
     const spread = Phaser.Math.DegToRad(BOSS.spreadDeg);
     this.shoutUntil = this.scene.time.now + 450;
     this.voice();
-    this.cb.onVolley(mx, my);
+    this.cb.onVolley(this.sprite.x + this.spec.mouth.x, this.sprite.y + this.spec.mouth.y);
+    this.onThrow();
 
     for (let i = 0; i < count; i++) {
       const shot = takeFrom<Image>(this.shots, mx, my);

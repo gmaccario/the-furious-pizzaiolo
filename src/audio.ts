@@ -320,20 +320,19 @@ export const sfx = {
   rancidLaugh(): void {
     for (let i = 0; i < 3; i++) tone({ type: 'sawtooth', freq: 190 - i * 14, to: 150 - i * 14, dur: 0.14, vol: 0.08, filter: 1100, at: i * 0.16, vibrato: { rate: 14, depth: 6 } });
   },
-  /** A chunk of wax rind cracks off his cheese lectern. */
-  waxCrack(): void {
-    tone({ type: 'square', freq: 260, to: 120, dur: 0.08, vol: 0.09 });
-    noise({ dur: 0.16, vol: 0.14, type: 'bandpass', freq: 1400, to: 500, q: 2 });
+  /** A press microphone knocked off his lectern: a thunk and a squeal of feedback. */
+  micKnock(): void {
+    tone({ type: 'square', freq: 220, to: 110, dur: 0.07, vol: 0.09 });
+    tone({ type: 'sine', freq: 2600, to: 3400, dur: 0.35, vol: 0.05, at: 0.05, vibrato: { rate: 9, depth: 40 } });
   },
-  /** A stink cloud puffs up: a low wet blurt. */
-  stink(): void {
-    tone({ type: 'sawtooth', freq: 90, to: 60, dur: 0.35, vol: 0.08, filter: 400, vibrato: { rate: 30, depth: 15 } });
-    noise({ dur: 0.5, vol: 0.08, type: 'lowpass', freq: 500, to: 200 });
+  /** A radioactive cloud: a Geiger counter crackling. */
+  geiger(): void {
+    for (let i = 0; i < 14; i++) noise({ dur: 0.012, vol: 0.14, type: 'highpass', freq: 3000, at: Math.random() * 0.7 });
   },
-  /** A cheese wheel rumbling across the cobbles. */
-  wheelRoll(): void {
-    noise({ dur: 1.1, vol: 0.12, type: 'lowpass', freq: 260, to: 520 });
-    for (let i = 0; i < 6; i++) tone({ type: 'square', freq: 70, dur: 0.04, vol: 0.06, at: i * 0.16 });
+  /** A giant gold coin rolling across the cobbles: rumble plus a metallic ring. */
+  coinRoll(): void {
+    noise({ dur: 1.1, vol: 0.1, type: 'lowpass', freq: 300, to: 600 });
+    for (const [f, at] of [[1568, 0], [2093, 0.05]] as const) tone({ type: 'triangle', freq: f, dur: 0.9, vol: 0.05, at });
   },
   /** A mime builds an invisible wall: a soft glassy shimmer. */
   mimeWall(): void {
