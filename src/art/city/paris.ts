@@ -148,7 +148,7 @@ function drawParisSkyline(p: PiazzaPainter): void {
     x += w;
   }
 
-  drawNotreDameOnFire(set, rect, ND.x0, bank);
+  drawNotreDameOnFire(set, rect, bank);
 
   // The Seine, a tour boat on it
   for (let y = bank; y < bank + 9; y++) rect(0, y, PIAZZA_W, 1, mix(P.waterDeep, P.water, (y - bank) / 9));
@@ -166,7 +166,7 @@ function drawParisSkyline(p: PiazzaPainter): void {
     rect(bx + 1, q - 4, 14, 1, shade(P.bouquiniste, 0.75));
   }
   for (let lx = 30; lx < PIAZZA_W; lx += 74) {
-    if (Math.abs(lx - 104) < 20) continue; // not in front of the tower
+    if (Math.abs(lx - 104) < 20 || (lx > ND.x0 - 4 && lx < ND.x0 + ND.w + 4)) continue; // not in front of the tower or Notre-Dame
     rect(lx, q - 18, 1, 18, P.lamp);
     rect(lx - 1, q - 1, 3, 1, P.lamp);
     rect(lx - 2, q - 22, 5, 4, P.lamp); // the lantern
@@ -229,58 +229,72 @@ function drawEiffelTower(set: SetPixel, cx: number, top: number, base: number): 
   platform(y3, 1, 1);
 }
 
-/** Notre-Dame's layout in art px: where its front starts, the nave, the roof ridge, the spire. */
-const ND = { x0: 318, frontW: 34, naveW: 74, ridge: 19, crossAt: 34 };
-const ND_NAVE_X = ND.x0 + ND.frontW;
-const ND_CROSS_X = ND_NAVE_X + ND.crossAt;
+/**
+ * Notre-Dame's layout in art px. Its west front faces us: x0..x0+w, the towers' tops at `top`; the
+ * gap between the towers (the spire burns there, behind the front); the nave running back on the
+ * right of the right tower, its roof ridge at `ridge`.
+ */
+const ND = { x0: 322, w: 40, top: 4, towerW: 13, naveW: 26, ridge: 24 };
+const ND_GAP = { x0: ND.x0 + ND.towerW, x1: ND.x0 + ND.w - ND.towerW }; // between the towers
+const ND_MID_TOP = ND.top + 14; // the middle of the front, between the towers, stops here
+const ND_SPIRE_X = ND.x0 + ND.w / 2;
+const ND_NAVE = { x0: ND.x0 + ND.w, x1: ND.x0 + ND.w + ND.naveW };
+/** The nave's roof ridge drops a little as it runs back (a hint of perspective). */
+const ndRidge = (x: number) => Math.round(ND.ridge + (x - ND_NAVE.x0) * 0.12);
 
-/** The box the waving flames are drawn in (art px, top-left): the whole roof and up the spire. */
-export const NOTRE_DAME_FLAMES = { x: ND_NAVE_X - 4, y: 0, w: ND.naveW + 12, h: ND.ridge + 4 };
+/** The box the waving flames are drawn in (art px, top-left): the gap between the towers and the nave roof. */
+export const NOTRE_DAME_FLAMES = { x: ND_GAP.x0, y: 0, w: ND_NAVE.x1 + 4 - ND_GAP.x0, h: ndRidge(ND_NAVE.x1) + 3 };
 export const NOTRE_DAME_FLAME_FRAMES = 4;
 
+const FIRE = ['#fff1a8', '#ffc640', '#ff8a1f', '#e0461b', '#a8261a'].map(hex);
+
 /**
- * One frame of the fire on Notre-Dame's roof: flames all along it, tallest round the spire,
- * hot yellow at the bottom and red at the tips, and sparks flying up. From frame to frame the
- * tongues of flame rise and fall in a wave, so in turn they look like they're dancing.
+ * One frame of the fire: flames rising behind the front between the two towers (tallest round
+ * the spire) and all along the nave roof behind the right tower, hot yellow at the bottom and red
+ * at the tips, sparks flying up. From frame to frame the tongues rise and fall in a wave. Nothing
+ * is drawn over the towers: the fire stays behind the stone.
  */
 export function generateNotreDameFlames(frame: number): Uint8ClampedArray {
   const { x: bx, w, h } = NOTRE_DAME_FLAMES;
   const cv = canvas(w, h);
-  const fire = ['#fff1a8', '#ffc640', '#ff8a1f', '#e0461b', '#a8261a'].map(hex);
   const r = rng(91 + frame * 13);
   const phase = (frame / NOTRE_DAME_FLAME_FRAMES) * Math.PI * 2;
-  const base = ND.ridge + 2; // flames stand on the roof ridge
-  for (let x = 0; x < w; x++) {
-    const ax = bx + x;
-    if (ax < ND_NAVE_X - 2 || ax > ND_NAVE_X + ND.naveW + 4) continue;
-    const nearSpire = Math.max(0, 1 - Math.abs(ax - ND_CROSS_X) / 22);
-    const wave = Math.sin(ax * 0.45 - phase) * 1.6 + Math.sin(ax * 0.17 + phase * 2) * 1.2;
-    const top = Math.round(3 + wave + (Math.sin(ax * 0.45) + 1) * 2 + r() * 1.5 + nearSpire * 10);
-    for (let i = 0; i < top; i++) {
+  const tongue = (ax: number, base: number, height: number) => {
+    for (let i = 0; i < height; i++) {
       const y = base - i;
       if (y < 0) break;
-      const band = Math.min(4, Math.floor((i / top) * 4.5 + r() * 0.6));
-      if (i > top - 3 && r() < 0.35) continue; // ragged tips
-      cv.set(x, y, fire[band]);
+      if (i > height - 3 && r() < 0.35) continue; // ragged tips
+      cv.set(ax - bx, y, FIRE[Math.min(4, Math.floor((i / height) * 4.5 + r() * 0.6))]);
     }
+  };
+  const wave = (ax: number) => Math.sin(ax * 0.5 - phase) * 1.8 + Math.sin(ax * 0.19 + phase * 2) * 1.2;
+  // Between the towers, over the middle of the front
+  for (let ax = ND_GAP.x0; ax < ND_GAP.x1; ax++) {
+    const near = Math.max(0, 1 - Math.abs(ax - ND_SPIRE_X) / 8);
+    tongue(ax, ND_MID_TOP - 1, Math.round(4 + wave(ax) + near * 8 + r() * 1.5));
   }
-  // Tongues licking up the spire, and sparks flying off it
-  for (let y = 2; y < ND.ridge - 2; y++) {
-    const lean = Math.round((ND.ridge - 2 - y) * 0.15);
-    if (r() < 0.5) cv.set(ND_CROSS_X - bx + lean + (r() < 0.5 ? -2 : 2), y, fire[1 + Math.floor(r() * 3)]);
+  // Along the nave roof, behind the right tower
+  for (let ax = ND_NAVE.x0 + 1; ax < ND_NAVE.x1 + 3; ax++) tongue(ax, ndRidge(ax) + 1, Math.round(4 + wave(ax) + r() * 2));
+  // Tongues licking up the spire, and sparks (only where no tower stands in front)
+  for (let y = 2; y < ND_MID_TOP - 2; y++) if (r() < 0.5) cv.set(ND_SPIRE_X - bx + (r() < 0.5 ? -2 : 2), y, FIRE[1 + Math.floor(r() * 3)]);
+  for (let i = 0; i < 8; i++) {
+    const x = Math.floor(r() * w);
+    const ax = bx + x;
+    const inFront = ax < ND_GAP.x1 ? false : ax < ND_NAVE.x0;
+    const y = Math.floor(r() * (inFront ? ND.top - 1 : ND.top + 6));
+    cv.set(x, y, FIRE[Math.floor(r() * 2)]);
   }
-  for (let i = 0; i < 7; i++) cv.set(Math.floor(r() * w), Math.floor(r() * (base - 6)), fire[Math.floor(r() * 2)]);
   return cv.px;
 }
 
 /**
- * Notre-Dame on its island, its roof on fire: the west front on the left (two square towers, the
- * rose window, the gallery of kings, three portals), the long nave seen from the side with its
- * pointed windows and flying buttresses, the spire over the crossing and the round apse, red-hot.
- * A plume of smoke drifts up and away to the right. The flames on the roof are drawn apart, in
- * frames, so they can wave (generateNotreDameFlames, at NOTRE_DAME_FLAMES).
+ * Notre-Dame, its west front facing us: two square towers with tall twin belfry openings, the
+ * open gallery between them, the big rose window, the gallery of kings, three pointed portals,
+ * buttresses dividing the front in three. Behind it the roof is on fire: the spire red-hot
+ * between the towers, the nave running back on the right, a plume of smoke drifting away. The
+ * tall flames are drawn apart, in frames, so they can wave (generateNotreDameFlames).
  */
-function drawNotreDameOnFire(set: SetPixel, rect: FillRect, x0: number, base: number): void {
+function drawNotreDameOnFire(set: SetPixel, rect: FillRect, base: number): void {
   const N = {
     stone: hex('#cbbf9f'),
     light: hex('#e2d8bd'),
@@ -290,16 +304,17 @@ function drawNotreDameOnFire(set: SetPixel, rect: FillRect, x0: number, base: nu
     lead: hex('#4b5560'),
     rose: hex('#5d6f9a'),
     roseLit: hex('#e3a64a'),
-    fire: [hex('#fff1a8'), hex('#ffc640'), hex('#ff8a1f'), hex('#e0461b'), hex('#a8261a')],
     smoke: [hex('#4a4542'), hex('#5f5955'), hex('#7a736d'), hex('#958e86')],
   };
   const r = rng(77);
+  const { x0, w, top, towerW } = ND;
+  const cx = ND_SPIRE_X;
 
-  // The smoke first (behind everything): puffs rising from the roof, growing and drifting right
+  // ---------- Behind the front: smoke, the burning nave, the spire ----------
   for (let i = 0; i < 26; i++) {
     const t = i / 25;
-    const px = x0 + 56 + t * t * 120 + (r() - 0.5) * 8;
-    const py = 14 - Math.sqrt(t) * 14 + (r() - 0.5) * 3;
+    const px = cx + t * t * 120 + (r() - 0.5) * 8;
+    const py = 12 - Math.sqrt(t) * 12 + (r() - 0.5) * 3;
     const rad = 4 + t * 9 + r() * 3;
     for (let y = -rad; y <= rad; y++)
       for (let x = -rad * 1.5; x <= rad * 1.5; x++) {
@@ -310,98 +325,111 @@ function drawNotreDameOnFire(set: SetPixel, rect: FillRect, x0: number, base: nu
         set(Math.round(px + x), Math.round(py + y), N.smoke[tone]);
       }
   }
-
-  // ---------- The west front: two towers and the middle between them ----------
-  const towerW = 11;
-  const towerTop = 6;
-  const midTop = 15;
-  const frontW = ND.frontW;
-  for (const tx of [x0, x0 + towerW + 12]) {
-    rect(tx, towerTop, towerW, base - towerTop, N.stone);
-    rect(tx, towerTop, 1, base - towerTop, N.light);
-    rect(tx + towerW - 1, towerTop, 1, base - towerTop, N.shade);
-    rect(tx - 1, towerTop - 1, towerW + 2, 1, N.dark); // flat top, a balustrade
-    for (let bx = tx; bx < tx + towerW; bx += 2) set(bx, towerTop - 2, N.shade);
-    // Two tall belfry openings
-    for (const ox of [tx + 2, tx + 6]) {
-      rect(ox, towerTop + 3, 3, 10, N.opening);
-      set(ox + 1, towerTop + 2, N.opening); // pointed top
-      for (let ly = towerTop + 5; ly < towerTop + 13; ly += 2) rect(ox, ly, 3, 1, N.dark); // louvres
-    }
+  // The nave, running back on the right: lead roof, walls with pointed windows, flying buttresses, the apse
+  const wallTop = ND.ridge + 7;
+  for (let x = ND_NAVE.x0 - 2; x < ND_NAVE.x1; x++) {
+    const ridge = ndRidge(x);
+    rect(x, ridge, 1, wallTop - ridge, x === ND_NAVE.x1 - 1 ? N.dark : N.lead);
+    set(x, ridge, hex('#6c7682'));
+    rect(x, wallTop, 1, base - wallTop, N.stone);
   }
-  rect(x0 + towerW, midTop, 12, base - midTop, N.stone);
-  for (let bx = x0 + towerW; bx < x0 + towerW + 12; bx += 2) set(bx, midTop - 1, N.shade); // open gallery
-  rect(x0, midTop + 2, frontW, 1, N.shade); // the line of the gallery across the whole front
-  // The rose window, glowing from the fire inside
-  const rx = x0 + towerW + 6;
-  const ry = midTop + 8;
+  for (let wx = ND_NAVE.x0 + 2; wx < ND_NAVE.x1 - 2; wx += 5) {
+    rect(wx, wallTop + 3, 2, 5, N.opening);
+    if ((wx / 5) % 2 < 1) set(wx, wallTop + 5, N.roseLit); // lit by the fire inside
+    rect(wx, wallTop + 11, 2, 2, N.opening);
+    rect(wx + 3, wallTop + 4, 1, base - wallTop - 4, N.shade); // buttress pier
+    set(wx + 3, wallTop + 3, N.dark);
+  }
+  for (let y = wallTop - 3; y < base; y++) rect(ND_NAVE.x1, y, Math.min(5, y - wallTop + 5), 1, y < wallTop ? N.lead : N.shade); // apse
+  // A bed of fire along the ridge stays in the picture (the story photos show it); the tall tongues dance over it
+  for (let x = ND_NAVE.x0; x < ND_NAVE.x1 + 3; x++)
+    for (let i = 0; i < 2; i++) set(x, ndRidge(x) - i, FIRE[i + 1]);
+  // The spire between the towers, leaning a little, red-hot
+  for (let y = 0; y < ND_MID_TOP; y++) {
+    const lean = Math.round((ND_MID_TOP - y) * 0.1);
+    const half = y > ND_MID_TOP - 5 ? 1 : 0;
+    for (let x = -half; x <= half; x++) set(cx + lean + x, y, y % 3 === 0 ? FIRE[3] : y % 3 === 1 ? FIRE[2] : FIRE[4]);
+  }
+  for (let x = ND_GAP.x0; x < ND_GAP.x1; x++) for (let i = 1; i <= 2; i++) set(x, ND_MID_TOP - i, FIRE[i]);
+
+  // ---------- The west front ----------
+  const right = x0 + w - towerW;
+  // Stone: the towers full height, the middle up to the gallery
+  for (const tx of [x0, right]) rect(tx, top, towerW, base - top, N.stone);
+  rect(ND_GAP.x0, ND_MID_TOP, ND_GAP.x1 - ND_GAP.x0, base - ND_MID_TOP, N.stone);
+  // The towers' tops: a balustrade and little pinnacles at the corners
+  for (const tx of [x0, right]) {
+    rect(tx, top, towerW, 1, N.dark);
+    for (let bx = tx + 1; bx < tx + towerW - 1; bx += 2) set(bx, top - 1, N.shade);
+    for (const px of [tx, tx + towerW - 1]) {
+      set(px, top - 1, N.dark);
+      set(px, top - 2, N.dark);
+    }
+    // Twin belfry openings, tall and pointed, with louvres
+    for (const ox of [tx + 3, tx + 7]) {
+      rect(ox, top + 4, 3, 9, N.opening);
+      set(ox + 1, top + 3, N.opening);
+      for (let ly = top + 6; ly < top + 13; ly += 2) rect(ox, ly, 3, 1, N.dark);
+    }
+    rect(tx, top + 2, towerW, 1, N.shade); // a band under the balustrade
+  }
+  // The open gallery across the whole front, between the towers' belfries and the rose
+  const gTop = ND_MID_TOP;
+  rect(x0, gTop, w, 1, N.light); // its balustrade
+  for (let x = x0 + 1; x < x0 + w - 1; x += 2) rect(x, gTop + 1, 1, 4, N.opening); // slim arches
+  rect(x0, gTop + 5, w, 1, N.dark);
+  // The rose level: the great rose in the middle, arched windows under little roses in the towers
+  const roseY = gTop + 10;
   for (let y = -4; y <= 4; y++)
     for (let x = -4; x <= 4; x++) {
       const d = x * x + y * y;
-      if (d > 17) continue;
-      set(rx + x, ry + y, d > 12 ? N.dark : (x + y) % 2 ? N.roseLit : N.rose);
+      if (d > 20) continue;
+      const ring = d > 13;
+      const spoke = x === 0 || y === 0 || x === y || x === -y;
+      set(cx + x, roseY + y, ring ? N.dark : d < 2 ? N.roseLit : spoke ? N.shade : (x + y) % 2 ? N.roseLit : N.rose);
     }
-  // The gallery of kings: a row of niches across the front
-  for (let gx = x0 + 1; gx < x0 + frontW - 1; gx += 2) set(gx, ry + 7, N.dark);
-  rect(x0, ry + 8, frontW, 1, N.shade);
-  // Three portals: pointed arches, the middle one the biggest
-  for (const [cx, w, h] of [[x0 + 5, 5, 9], [x0 + frontW / 2, 7, 11], [x0 + frontW - 6, 5, 9]] as const) {
-    const left = Math.round(cx - w / 2);
-    rect(left, base - h + 2, w, h - 2, N.opening);
-    rect(left + 1, base - h, w - 2, 2, N.opening);
-    set(Math.round(cx), base - h - 1, N.dark);
+  rect(cx - 5, roseY - 5, 11, 1, N.shade); // the arch over the rose
+  for (const tx of [x0, right]) {
+    for (const ox of [tx + 3, tx + 8]) {
+      rect(ox, roseY - 1, 2, 5, N.opening);
+      set(ox, roseY - 2, N.opening);
+    }
+    set(tx + 6, roseY - 4, N.dark); // a little blind rose
+    set(tx + 5, roseY - 4, N.shade);
+    set(tx + 7, roseY - 4, N.shade);
   }
-
-  // ---------- The nave, seen from the river: walls, windows, buttresses, the lead roof ----------
-  const naveX = x0 + frontW;
-  const naveEnd = naveX + ND.naveW;
-  const wallTop = 27;
-  const ridge = ND.ridge;
-  rect(naveX, wallTop, naveEnd - naveX, base - wallTop, N.stone);
-  rect(naveX, wallTop, naveEnd - naveX, 1, N.light);
-  for (let wx = naveX + 4; wx < naveEnd - 4; wx += 7) {
-    rect(wx, wallTop + 4, 3, 7, N.opening); // tall pointed windows, some lit by the fire
-    set(wx + 1, wallTop + 3, N.opening);
-    if ((wx / 7) % 2 < 1) rect(wx + 1, wallTop + 6, 1, 4, N.roseLit);
-    rect(wx, wallTop + 14, 3, 3, N.opening); // the low aisle's windows
+  // The balustrade and the gallery of kings: a row of statues across the front
+  const kings = roseY + 6;
+  rect(x0, kings - 1, w, 1, N.light);
+  for (let x = x0 + 1; x < x0 + w - 1; x++) rect(x, kings, 1, 2, x % 2 ? N.dark : N.stone);
+  rect(x0, kings + 2, w, 1, N.shade);
+  // Three pointed portals: the middle one the biggest
+  for (const [pcx, pw, ph] of [[x0 + 6.5, 9, 8], [cx, 11, 9], [right + 6.5, 9, 8]] as const) {
+    const pTop = base - ph;
+    for (let y = pTop; y < base; y++) {
+      const k = Math.min(1, (y - pTop + 1) / 3);
+      const half = (pw / 2) * Math.sqrt(k);
+      const doorRow = y >= base - 4;
+      for (let x = Math.round(pcx - half); x <= Math.round(pcx + half) - 1; x++) {
+        const edge = x === Math.round(pcx - half) || x === Math.round(pcx + half) - 1 || y === pTop;
+        set(x, y, edge ? N.dark : doorRow ? (x === Math.round(pcx) ? N.dark : N.opening) : N.shade); // the carved tympanum over the doors
+      }
+    }
   }
-  // Flying buttresses: piers along the bank and arms leaning up to the wall
-  for (let bx = naveX + 2; bx < naveEnd; bx += 7) {
-    rect(bx, wallTop + 6, 2, base - wallTop - 6, N.shade);
-    set(bx, wallTop + 5, N.dark);
-    for (let i = 0; i < 5; i++) set(bx + 2 + i, wallTop + 5 - Math.round(i * 0.8), N.dark);
+  // Buttresses dividing the front in three, lit from the left
+  for (const bx of [x0, ND_GAP.x0 - 1, ND_GAP.x1, right + towerW - 1]) {
+    const from = bx === x0 || bx === right + towerW - 1 ? top : ND_MID_TOP;
+    rect(bx, from, 1, base - from, bx < cx ? N.light : N.shade);
   }
-  // The lead roof: steep, from the wall up to the ridge
-  for (let y = ridge; y < wallTop; y++) rect(naveX - (y > ridge + 2 ? 0 : -1), y, naveEnd - naveX, 1, y === ridge ? hex('#6c7682') : N.lead);
-  // The transept: a gable sticking out, with its own rose
-  const crossX = naveX + ND.crossAt;
-  for (let y = ridge - 3; y < base; y++) {
-    const half = y < ridge + 3 ? (y - ridge + 3) * 1.5 : 5;
-    rect(Math.round(crossX - half), y, Math.round(half * 2) + 1, 1, y < wallTop ? N.lead : N.stone);
+  for (const tx of [x0, right]) {
+    rect(tx, top + 1, 1, gTop - top, N.light); // the towers' corners
+    rect(tx + towerW - 1, top + 1, 1, gTop - top, N.shade);
   }
-  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x * x + y * y < 6) set(crossX + x, wallTop + 4 + y, x * x + y * y > 2 ? N.dark : N.roseLit);
-  // The round apse at the far end
-  for (let y = wallTop - 4; y < base; y++) {
-    const w = y < wallTop ? (y - wallTop + 5) * 1.2 : 7;
-    rect(naveEnd, y, Math.round(w), 1, y < wallTop ? N.lead : y % 6 === 0 ? N.shade : N.stone);
+  // The glow of the fire on the stone round the gap
+  for (let y = ND_MID_TOP - 8; y < ND_MID_TOP; y += 2) {
+    set(ND_GAP.x0 - 1, y, N.roseLit);
+    set(ND_GAP.x1, y, N.roseLit);
   }
-
-  // ---------- The fire (the flames themselves wave on top: generateNotreDameFlames) ----------
-  // A bed of fire along the ridge stays in the picture (the story photos show it too); the tall
-  // tongues dance over it
-  for (let fx = naveX - 1; fx < naveEnd + 3; fx++) {
-    const near = Math.max(0, 1 - Math.abs(fx - crossX) / 22);
-    const h = 2 + Math.round(near * 4 + ((fx * 7) % 3) * 0.5);
-    for (let i = 0; i < h; i++) set(fx, ridge + 2 - i, N.fire[Math.min(4, Math.floor((i / h) * 3.5))]);
-  }
-  // The spire over the crossing, leaning a little, red-hot
-  for (let y = 0; y < ridge - 2; y++) {
-    const lean = Math.round((ridge - 2 - y) * 0.15);
-    const w = y > ridge - 8 ? 1 : 0;
-    for (let x = -w; x <= w; x++) set(crossX + lean + x, y, y % 3 === 0 ? N.fire[3] : y % 3 === 1 ? N.fire[2] : N.fire[4]); // red-hot
-  }
-  // The glow of the fire on the towers' right side
-  for (let y = towerTop + 4; y < base - 10; y += 2) set(x0 + frontW - 1, y, N.roseLit);
 }
 
 /** One Haussmann building: cream stone, ground-floor arcades, tall windows, iron balconies, a zinc mansard roof. */
