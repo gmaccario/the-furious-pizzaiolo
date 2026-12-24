@@ -160,16 +160,20 @@ The code is split by job, and each part only talks to the others through small, 
 `game.player.hurt()` or `game.waves.checkCleared()`. `GameScene` is tiny: it starts a `Game`,
 binds the keys, and moves to the game over screen at the end.
 
-**Levels are data.** `src/levels/rome.ts` and `milan.ts` say which background, props and boss a
-city has. The rules (waves, colour coming back, boss fight) are the same for every level, so a
-new city is a new art file plus a new level file, with no change to the game code.
+**Levels are data.** `src/levels/rome.ts`, `milan.ts`, `amsterdam.ts` and `paris.ts` say which
+background, props and boss a city has, and switch on its twists (a canal, wind, fog, rain, the
+casseurs, a crossing lane, hideouts, an animated skyline). The rules (waves, colour coming back,
+boss fight) are the same for every level, so a new city is a new art file plus a new level file;
+a new twist is a new system that turns itself on from a field of the level.
 
 **Bosses share their rules.** `FinalBoss` (`src/entities/bosses/FinalBoss.ts`) is the abstract
 base class for every level's final boss. It holds the whole fight: hovering, armour that breaks and
 grows back, the weak spot that opens, projectile volleys, the ground slam, summoning, the
 health bar's events and the defeat. Each boss only says what is different: how it looks and
-animates (`LadyBufala`: posters, tentacles, flyers; `IlBuffone`: balloons, pie rain, decoys). The ground attacks themselves
-(tentacle slam, pie rain) live in `attacks.ts`, so any boss can pick one.
+animates (`LadyBufala`: posters, tentacles, flyers; `IlBuffone`: balloons, pie rain, decoys;
+`PolderDevil`: wings, fireballs, imps; `MisterRancid`: press microphones, uranium thrown by hand).
+The ground attacks themselves (tentacle slam, pie rain, fire line, mic blast, radioactive clouds,
+gold coins) live in `attacks.ts`, so any boss can pick one.
 
 ## Project structure
 
@@ -270,7 +274,7 @@ tools/
   png.mts               Tiny PNG writer it uses
 docs/
   GDD.md                Game design document
-  ROADMAP.md            Next levels: Paris, Berlin, Washington, the datacenter (The Algorithm)
+  ROADMAP.md            Next levels: Berlin, Washington, the datacenter (The Algorithm); Paris is built
   PLAN-step5.md         Polish roadmap
 ```
 
