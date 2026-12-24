@@ -39,11 +39,9 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 
 - **Look:** a square on the Seine, the Eiffel Tower, Notre-Dame on fire and Haussmann façades across the river,
   bouquinistes on the quay, fan-laid cobbles, a carousel, Morris columns, café terrace tables.
-- **Twist 1: mimes.** Hater mimes build *invisible walls* (a faint shimmer) that stop Luigi and
-  his pizzas. Walk around them, or break them with a few hits.
-- **Twist 2: rain.** From wave 3 the wet cobbles make Luigi slide a little when he changes
+- **Twist: rain.** From wave 3 the wet cobbles make Luigi slide a little when he changes
   direction. Puddles splash.
-- **Enemies:** Haters in striped shirts and berets (no symbols), the mimes, and **riot police
+- **Enemies:** Haters in striped shirts and berets (no symbols) and **riot police
   with shields** (pizzas bounce off the front; they throw tear gas).
 - **Les casseurs:** a third side, not Haters: they run across, brawl with the riot police and
   leave burning barricades (they hurt everyone).

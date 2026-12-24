@@ -44,7 +44,7 @@ const pic = (name: string, px: Uint8ClampedArray, w: number, h: number): Picture
 
 // Characters: every look × facing × frame, plus small items
 const characters: Picture[] = [];
-const LOOKS = { luigi: sprites.LUIGI, hoodie: sprites.HOODIE, blackshirt: sprites.BLACKSHIRT, tattoo: sprites.TATTOO, greenshirt: sprites.GREENSHIRT, 'cop-blue': sprites.COP_BLUE, 'cop-black': sprites.COP_BLACK, beret: sprites.BERET, mime: sprites.MIME, shieldcop: sprites.SHIELDCOP, casseur: sprites.CASSEUR, revolutionary: sprites.REVOLUTIONARY };
+const LOOKS = { luigi: sprites.LUIGI, hoodie: sprites.HOODIE, blackshirt: sprites.BLACKSHIRT, tattoo: sprites.TATTOO, greenshirt: sprites.GREENSHIRT, 'cop-blue': sprites.COP_BLUE, 'cop-black': sprites.COP_BLACK, beret: sprites.BERET, shieldcop: sprites.SHIELDCOP, casseur: sprites.CASSEUR, revolutionary: sprites.REVOLUTIONARY };
 for (const [name, art] of Object.entries(LOOKS))
   for (const facing of ['down', 'up', 'side'] as const)
     for (const frame of [0, 1, 2] as const) characters.push(grid(`${name}-${facing}-${frame}`, sprites.characterFrame(art, facing, frame), sprites.PALETTE));

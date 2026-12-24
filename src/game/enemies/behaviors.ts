@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio';
-import { COP_CHARGE, COP_SPRAY, FATBIKE, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, MIME, SHIELD_COP, type EnemyBehavior } from '../../config';
+import { COP_CHARGE, COP_SPRAY, FATBIKE, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, SHIELD_COP, type EnemyBehavior } from '../../config';
 import { popText, spray } from '../../fx';
 import { t, type TextKey } from '../../i18n';
 import { STREET_TOP } from '../City';
@@ -17,7 +17,6 @@ export const BEHAVIORS: Record<EnemyBehavior, Behavior> = {
   charger: updateCharger,
   shouter: updateShouter,
   rider: updateRider,
-  mime: updateMime,
   shield: updateShieldCop,
 };
 
@@ -178,36 +177,6 @@ function circleLuigi(game: GameContext, e: Body, s: EnemyState, keep: number): {
   dir = avoidObstacles(e, game.city.obstacles, dir);
   e.body.velocity.set(dir.x * s.speed, dir.y * s.speed);
   return { dist, onScreen };
-}
-
-// ---------- Mime (Paris) ----------
-
-/**
- * Mime: circles Luigi at a distance, never says a word. Every few seconds he stops and presses
- * his white gloves against the air (MIME.windupMs), and an invisible wall appears between him
- * and Luigi (see MimeWalls).
- */
-function updateMime(game: GameContext, e: Body, s: EnemyState, time: number): void {
-  const { scene } = game;
-  if (s.mode === 'windup') {
-    e.body.stop();
-    if (time % 120 < 17) spray(scene, e.x + Phaser.Math.Between(-12, 12), e.y - 6, ['fx-shimmer'], { count: 1, speed: 14, duration: 300 });
-    if (time >= s.modeUntil) {
-      game.mimeWalls.build(e, game.player.seen);
-      enter(s, 'walk', 0);
-      s.nextAction = time + Phaser.Math.Between(...MIME.buildEveryMs);
-    }
-    return;
-  }
-  const { dist, onScreen } = circleLuigi(game, e, s, MIME.keepDistance);
-  if (onScreen && dist < MIME.buildRange && time >= s.nextAction && !game.player.hidden && game.mimeWalls.canBuild) {
-    enter(s, 'windup', time + MIME.windupMs);
-    e.body.stop();
-    // Palms flat on the glass: a little side-to-side shuffle
-    scene.tweens.add({ targets: e, scaleX: 1.12, scaleY: 0.94, duration: 90, yoyo: true, repeat: 3, onComplete: () => e.setScale(1) });
-  } else if (time >= s.nextAction && !game.mimeWalls.canBuild) {
-    s.nextAction = time + 1000; // enough walls for now: try again later
-  }
 }
 
 // ---------- Fatbike thug ----------

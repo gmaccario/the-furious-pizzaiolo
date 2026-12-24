@@ -334,19 +334,6 @@ export const sfx = {
     noise({ dur: 1.1, vol: 0.1, type: 'lowpass', freq: 300, to: 600 });
     for (const [f, at] of [[1568, 0], [2093, 0.05]] as const) tone({ type: 'triangle', freq: f, dur: 0.9, vol: 0.05, at });
   },
-  /** A mime builds an invisible wall: a soft glassy shimmer. */
-  mimeWall(): void {
-    arp([84, 88, 91, 96], 0.05, 'sine', 0.05, 0.2);
-  },
-  /** A pizza bounces off an invisible wall. */
-  wallBonk(): void {
-    tone({ type: 'sine', freq: 1300, to: 900, dur: 0.12, vol: 0.08 });
-  },
-  /** The invisible wall shatters. */
-  wallBreak(): void {
-    for (let i = 0; i < 6; i++) tone({ type: 'sine', freq: 1800 + Math.random() * 1600, dur: 0.08, vol: 0.05, at: i * 0.035 });
-    noise({ dur: 0.25, vol: 0.08, type: 'highpass', freq: 3000 });
-  },
   /** Rain starts: a soft rising hiss. */
   rain(): void {
     noise({ dur: 2.5, vol: 0.07, type: 'highpass', freq: 1800, to: 3200, q: 0.5 });

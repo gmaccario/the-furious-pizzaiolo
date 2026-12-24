@@ -57,11 +57,10 @@ export const PALETTE: Record<string, string> = {
   i: '#6b7178',
   h: '#efe6d2', // horns
   k: '#c2b38f',
-  // Paris: berets, striped shirts, mime face paint
+  // Paris: berets, striped shirts
   F: '#2b2d42', // beret
   f: '#17182a',
   u: '#2f3d6b', // navy stripes
-  o: '#f4f4f0', // mime's white face paint
 };
 
 export type Facing = 'down' | 'up' | 'side';
@@ -585,46 +584,6 @@ const BERET_HEAD: Record<Facing, string[]> = {
   ],
 };
 
-/** The mime's head: the same beret, a face painted white, arched black brows, red lips shut tight. */
-const MIME_HEAD: Record<Facing, string[]> = {
-  down: [
-    '.......KK.......',
-    '....KKKFFKKK....',
-    '...KFFFFFFFFK...',
-    '..KFFFFFFFFFFFK.',
-    '..KfffffffffffK.',
-    '..KoKKooooKKoK..', // painted brows, arched
-    '..KooKooooKooK..',
-    '..KooooooooooK..',
-    '..KoooMMMMoooK..', // not a word
-    '...KooooooooK...',
-  ],
-  up: [
-    '.......KK.......',
-    '....KKKFFKKK....',
-    '...KFFFFFFFFK...',
-    '..KFFFFFFFFFFFK.',
-    '..KfffffffffffK.',
-    '..KPPPPPPPPPPK..',
-    '..KPPPPPPPPPPK..',
-    '..KpPPPPPPPPpK..',
-    '..KpppPPPPpppK..',
-    '...KPPPPPPPPK...',
-  ],
-  side: [
-    '......KK........',
-    '....KKFFKKK.....',
-    '...KFFFFFFFK....',
-    '..KFFFFFFFFFK...',
-    '..KfffffffffK...',
-    '...KoooooKKoK...',
-    '...KooooooKooK..',
-    '...KooooooooK...',
-    '...KooooooMMK...',
-    '....KooooooK....',
-  ],
-};
-
 /** Striped shirt (white and navy), black trousers; side view: shouting into a megaphone. */
 const STRIPED_TORSO: Record<Facing, string[]> = {
   down: [
@@ -651,29 +610,6 @@ const STRIPED_TORSO: Record<Facing, string[]> = {
     '...KWWWWWPKMMMK.',
     '...KuuuuuuKMMMMK',
     '...KKKKKKKKKKKK.',
-    '....KTTTTTK.....',
-    '....KTTTTTK.....',
-  ],
-};
-
-/** The mime's striped shirt: white gloves, and from the side his hands pressed on the air. */
-const MIME_TORSO: Record<Facing, string[]> = {
-  down: [
-    '...KKooooooKK...',
-    '..KWuuuuuuuuWK..',
-    '..KWWWWWWWWWWK..',
-    '..KWuuuuuuuuWK..',
-    '..KWKKKKKKKKWK..',
-    '...KTTTTTTTTK...',
-    '...KTTTKKTTTK...',
-  ],
-  up: STRIPED_TORSO.up,
-  side: [
-    '....KWWWWWK.....',
-    '...KuuuuuuuKK...',
-    '...KWWWWWWKWWK..',
-    '...KuuuuuuKWWK..',
-    '...KKKKKKKKKK...',
     '....KTTTTTK.....',
     '....KTTTTTK.....',
   ],
@@ -798,8 +734,6 @@ export const REVOLUTIONARY = outfit(CASSEUR_TORSO, REVOLUTIONARY_HEAD);
 
 /** Paris's Haters: striped shirt and beret (no symbols). */
 export const BERET = outfit(STRIPED_TORSO, BERET_HEAD);
-/** Paris's mimes: silent, they build invisible walls. */
-export const MIME = outfit(MIME_TORSO, MIME_HEAD);
 
 export const GREENSHIRT = recolor(outfit(BLACKSHIRT_TORSO, HORNED_HELMET), { N: 'A', n: 'a' });
 /** Swap palette characters across every frame of a character. */

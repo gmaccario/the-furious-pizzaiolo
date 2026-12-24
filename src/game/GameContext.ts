@@ -11,7 +11,6 @@ import type { Fog } from './Fog';
 import type { HeartPickup } from './HeartPickup';
 import type { Hideouts } from './Hideouts';
 import type { Hud } from './Hud';
-import type { MimeWalls } from './MimeWalls';
 import type { Nonna } from './Nonna';
 import type { Player } from './Player';
 import type { PowerUps } from './PowerUps';
@@ -39,7 +38,6 @@ export type KillSource = 'pizza' | 'moka' | 'nonna' | 'traffic' | 'canal';
  *   crossing    traffic racing along the bottom lane (motorcade, tram, cyclists)
  *   fog, wind   Milan's nebbia, Amsterdam's gusts
  *   rain        Paris's rain: wet cobbles, Luigi slides
- *   mimeWalls   Paris's invisible walls (built by the mimes)
  *   tearGas     the riot cops' tear gas (Paris)
  *   casseurs    Paris's third side: they run across, brawl with the riot cops, burn barricades
  *   fireworks   the fatbike thugs' rockets and bangers
@@ -60,7 +58,6 @@ export interface GameContext {
   readonly fog: Fog;
   readonly wind: Wind;
   readonly rain: Rain;
-  readonly mimeWalls: MimeWalls;
   readonly tearGas: TearGas;
   readonly casseurs: Casseurs;
   readonly fireworks: Fireworks;

@@ -16,7 +16,6 @@ import type { Body, GameContext, KillSource } from './GameContext';
 import { HeartPickup } from './HeartPickup';
 import { Hideouts } from './Hideouts';
 import { Hud } from './Hud';
-import { MimeWalls } from './MimeWalls';
 import { Nonna } from './Nonna';
 import { TouchControls } from './TouchControls';
 import { Player } from './Player';
@@ -46,7 +45,6 @@ export class Game implements GameContext {
   readonly fog: Fog;
   readonly wind: Wind;
   readonly rain: Rain;
-  readonly mimeWalls: MimeWalls;
   readonly tearGas: TearGas;
   readonly casseurs: Casseurs;
   readonly fireworks: Fireworks;
@@ -88,7 +86,6 @@ export class Game implements GameContext {
     this.combo = new Combo(this);
     this.nonna = new Nonna(this);
     this.enemies = new Enemies(this);
-    this.mimeWalls = new MimeWalls(this);
     this.tearGas = new TearGas(this);
     this.casseurs = new Casseurs(this);
     this.waves = new Waves(this);
@@ -126,7 +123,6 @@ export class Game implements GameContext {
     this.vehicles.update(time);
     this.crossing.update();
     this.enemies.update(time);
-    this.mimeWalls.update(time);
     this.tearGas.update(time);
     this.casseurs.update(time);
     this.heart.update();

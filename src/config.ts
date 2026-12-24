@@ -80,8 +80,6 @@ export const ENEMY_KINDS = {
   imp: { hp: 1, score: 10, speedMul: 1.35, behavior: 'walker', looks: ['imp'] },
   // Paris: striped shirt and beret, a quick walker
   beret: { hp: 1, score: 10, speedMul: 1.15, behavior: 'walker', looks: ['beret'] },
-  // Paris's mimes: keep their distance and build invisible walls between them and Luigi
-  mime: { hp: 2, score: 25, speedMul: 0.85, behavior: 'mime', looks: ['mime'] },
   // Paris's riot police: slow, a big shield that stops pizzas from the front, throws tear gas
   shieldcop: { hp: 3, score: 35, speedMul: 0.6, behavior: 'shield', looks: ['shieldcop'] },
 } as const;
@@ -140,29 +138,6 @@ export const FATBIKE = {
   rocket: { flightMs: 900, radius: 34 }, // aimed where Luigi is; red ring where it lands
   banger: { fuseMs: 1100, radius: 40 }, // dropped behind the bike
   shoutChance: 0.35, // racist line with each firework
-};
-
-/**
- * Paris's mimes: they circle Luigi at a distance; every few seconds one stops, presses his hands
- * against the air, and an invisible wall appears between him and Luigi. Walls stop pizzas and
- * Luigi (not the racists, nor their insults). A few pizza hits shatter one; they also fade away.
- */
-export const MIME = {
-  keepDistance: 200,
-  buildEveryMs: [4500, 7000] as [number, number],
-  buildRange: 380, // only builds when Luigi is this close
-  windupMs: 700, // hands on the invisible wall: time to see it coming
-  maxWalls: 4, // never more walls than this in the square
-};
-
-export const MIME_WALL = {
-  long: 84, // px along the wall
-  thick: 12,
-  hp: 3, // pizza hits to break it
-  lifeMs: 9000,
-  fadeMs: 800, // fades out at the end of its life
-  minFromLuigi: 60, // never built on top of Luigi
-  score: 5, // for breaking one
 };
 
 /**
@@ -322,7 +297,7 @@ export const JESTER_DECOYS = {
  * racist around. Chili / garlic: for a few seconds Luigi throws them instead of pizzas, much faster.
  */
 export const POWERUPS = {
-  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08, fatbike: 0.12, imp: 0.04, beret: 0.06, mime: 0.12, shieldcop: 0.2 } satisfies Record<EnemyKind, number>,
+  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08, fatbike: 0.12, imp: 0.04, beret: 0.06, shieldcop: 0.2 } satisfies Record<EnemyKind, number>,
   weights: { moka: 0.3, chili: 0.35, garlic: 0.35 },
   lifetimeMs: 8000, // on the ground
   blinkMs: 3000,

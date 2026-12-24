@@ -45,7 +45,7 @@ source is online: the Algorithm that amplifies hate.
 | 1 | **Rome** | Propaganda | **Top-down shooter** | Senegalese street vendor | **Lady Bufala** | ✅ |
 | 2 | **Milan** | Anti-southern prejudice, empty slogans | **Top-down shooter** (same rules as Rome) | — | **Il Buffone di corte** (EN: The Court Jester) | ✅ |
 | 3 | **Amsterdam** | Anti-immigrant | **Top-down shooter** with a canal and bridges | Moroccan kebab maker | **The Polder Devil** (IT: Il Diavolo del Polder) | ✅ |
-| 4 | **Paris** | "Only real French food" | **Top-down shooter**: mimes' invisible walls, shielded riot police, rain, the casseurs | — | **Mister Rancid** | ✅ |
+| 4 | **Paris** | "Only real French food" | **Top-down shooter**: shielded riot police, the métro, rain, the casseurs | — | **Mister Rancid** | ✅ |
 | 5 | **Berlin** | Walls | **Top-down shooter**: techno pulses, rising walls | — | **Der Mauermeister** (The Wall Master) | 🔜 |
 | 6 | **Washington** | The media machine | **Top-down shooter**: TV spotlights, the rally | — | **The Broadcaster** | 🔜 |
 | 7 | **The secret datacenter** | The source | **Top-down shooter**, the finale | — | **The Algorithm** (replays every boss's attack) | 🔜 |
@@ -357,13 +357,8 @@ middle (striped roof, gold finial, no flag; the horses go up and down), two **Mo
   the door buzzer and a falling two-note chime sound, the lane flashes, and 2 s later it rattles
   through, left and right in turn, running over whoever is on the rails (Haters score).
 
-- **Enemies** (mix: berets 40%, mimes 25%, shielded riot police 15%, cops 10%, hoodies 10%):
+- **Enemies** (mix: berets 50%, shielded riot police 20%, cops 15%, hoodies 15%):
   - **Berets**: Haters in striped shirts and black berets (no symbols); quick walkers (×1.15).
-  - **Mimes** (2 hits, 25 pts): white face paint, beret, striped shirt, white gloves. Silent.
-    They circle Luigi at ~200 px; every 4.5–7 s one stops, presses his hands on the air (0.7 s,
-    shimmering) and an **invisible wall** appears between him and Luigi: a faint shimmering
-    pane that stops Luigi and his pizzas (not the racists or their insults). 3 pizza hits shatter
-    it (+5), otherwise it fades after 9 s; at most 4 at once. Tuning: `MIME`, `MIME_WALL`.
   - **Shielded riot police** (3 hits, 35 pts): all black, a big see-through shield (no
     lettering, no insignia). The shield turns slowly toward Luigi (1.3 rad/s), so pizzas from
     the front bounce off ("tink"): run round him and hit his side or back. Within ~320 px he
@@ -407,7 +402,7 @@ Original character: no resemblance to any real person, no real quotes or slogans
   clouds with a Geiger counter crackling, that hurt while Luigi stands in them; 2 / 3 / 4 per
   phase; `FALLOUT_CLOUD`) and **giant gold coins** with his own aviators on them, rolling across
   the square along lanes that flash yellow first (1 / 2 / 3 lanes; sidestep them; `GOLD_COIN`).
-- Minions: berets and mimes (his fan club).
+- Minions: berets and hoodies (his fan club).
 - Shouts: "Next question!", "No questions, only applause!", "My lectern is solid gold!", "Catch!
   It is only a little radioactive!", "Radioactive? I call it charisma!", "Crêpes? Too foreign!",
   "I invented the baguette!", "Fake news! My tooth is real gold!", "Smile for the cameras!",
