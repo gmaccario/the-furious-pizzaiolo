@@ -109,8 +109,11 @@ import {
   generateBarricade,
   generateBistroTable,
   generateCarousel,
+  generateMetro,
   generateMorrisColumn,
   generateSanisette,
+  METRO_TRAIN_H,
+  METRO_TRAIN_W,
   MORRIS_H,
   MORRIS_W,
   PARIS_ART,
@@ -118,9 +121,9 @@ import {
   SANISETTE_W,
 } from './city/paris';
 import {
-  CHUNK_H,
-  CHUNK_W,
-  generateCheeseChunk,
+  generateUranium,
+  URANIUM_H,
+  URANIUM_W,
   generateCheeseWheel,
   generateRancid,
   generateRind,
@@ -334,6 +337,7 @@ function registerPolderDevil(scene: Phaser.Scene): void {
 function registerParis(scene: Phaser.Scene): void {
   for (let f = 0; f < CAROUSEL_FRAMES; f++) colourAndGrey(scene, `carousel-${f}`, generateCarousel(f), CAROUSEL_W, CAROUSEL_H);
   colourAndGrey(scene, 'bistro', generateBistroTable(), BISTRO_W, BISTRO_H);
+  colourAndGrey(scene, 'metro-train', generateMetro(), METRO_TRAIN_W, METRO_TRAIN_H);
   colourAndGrey(scene, 'morris', generateMorrisColumn(), MORRIS_W, MORRIS_H);
   colourAndGrey(scene, 'sanisette', generateSanisette(false), SANISETTE_W, SANISETTE_H);
   colourAndGrey(scene, 'sanisette-busy', generateSanisette(true), SANISETTE_W, SANISETTE_H);
@@ -348,7 +352,7 @@ function registerMisterRancid(scene: Phaser.Scene): void {
     for (const frame of [0, 1]) bufferTexture(scene, `rancid-${mood}-${frame}`, generateRancid(mood, frame), RANCID_W, RANCID_H);
   }
   for (let v = 0; v < RIND_VARIANTS; v++) bufferTexture(scene, `rind-${v}`, generateRind(v), RIND_W, RIND_H);
-  bufferTexture(scene, 'cheese-chunk', generateCheeseChunk(), CHUNK_W, CHUNK_H);
+  bufferTexture(scene, 'uranium', generateUranium(), URANIUM_W, URANIUM_H);
   bufferTexture(scene, 'cheese-wheel', generateCheeseWheel(), WHEEL_SIZE, WHEEL_SIZE);
 }
 

@@ -21,7 +21,7 @@ const SPEC: BossSpec = {
   ],
   weakSpot: MOUTH,
   mouth: MOUTH,
-  shotKey: 'cheese-chunk',
+  shotKey: 'uranium',
   footprint: { halfW: 64, top: 74, bottom: 74 },
   hover: { minY: 160, maxY: 290, bobMs: 320, bobPx: 6 },
   entrance: { fromY: -170, toY: 170, ms: 2000, ease: 'Back.easeOut' }, // drops in, lectern and all
@@ -32,16 +32,16 @@ const SPEC: BossSpec = {
  * aviators, grinning with one gold tooth (original character). He holds every attack like a
  * press conference, from behind a lectern that is a mouldy cheese wheel: chunks of its red wax
  * rind are his armour. Once they're all off he opens his mouth wide to boast, gold tooth
- * flashing: that's the weak spot. He throws mouldy cheese, fills the square with stink clouds
+ * flashing: that's the weak spot. He throws glowing uranium, fills the square with stink clouds
  * and sends cheese wheels rolling across it.
  */
 export class MisterRancid extends FinalBoss {
   readonly style: BossStyle = {
     armorIcon: 'rind-0',
     armorBits: ['fx-wax', 'fx-cheese', 'fx-wax'],
-    shotBits: ['fx-cheese', 'fx-mould', 'fx-stink'],
+    shotBits: ['fx-glow', 'fx-glow', 'fx-spark'],
     burstBits: ['fx-cheese', 'fx-wax', 'fx-stink'],
-    debris: ['rind-0', 'rind-1', 'cheese-chunk'],
+    debris: ['rind-0', 'rind-1', 'rind-2'],
     armorBreakSfx: () => sfx.waxCrack(),
     shotHitSfx: () => sfx.pop(),
     shotBlockedSfx: () => sfx.pop(),
@@ -100,9 +100,9 @@ export class MisterRancid extends FinalBoss {
     }
   }
 
-  /** Mouldy cheese tumbles through the air, shedding crumbs. */
+  /** Uranium tumbles through the air, leaving a green glow behind it. */
   protected animateShot(shot: Image, _time: number): void {
-    if (Math.random() < 0.08) spray(this.scene, shot.x, shot.y, ['fx-mould'], { count: 1, speed: 6, duration: 250 });
+    if (Math.random() < 0.25) spray(this.scene, shot.x, shot.y, ['fx-glow'], { count: 1, speed: 6, duration: 300 });
   }
 
   protected shotSpin(): number {

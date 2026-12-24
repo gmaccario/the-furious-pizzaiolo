@@ -124,7 +124,7 @@ for (const mood of BOSS_MOODS)
   for (const frame of [0, 1]) rancidPics.push(pic(`rancid-${mood}-${frame}`, rancid.generateRancid(mood, frame), rancid.RANCID_W, rancid.RANCID_H));
 for (let v = 0; v < rancid.RIND_VARIANTS; v++) rancidPics.push(pic(`rind-${v}`, rancid.generateRind(v), rancid.RIND_W, rancid.RIND_H));
 rancidPics.push(
-  pic('cheese-chunk', rancid.generateCheeseChunk(), rancid.CHUNK_W, rancid.CHUNK_H),
+  pic('uranium', rancid.generateUranium(), rancid.URANIUM_W, rancid.URANIUM_H),
   pic('cheese-wheel', rancid.generateCheeseWheel(), rancid.WHEEL_SIZE, rancid.WHEEL_SIZE),
 );
 writeSheet(`${OUT}/rancid.png`, rancidPics, { scale: 4, maxWidth: 3 * 68 + 8 });

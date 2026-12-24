@@ -1,3 +1,4 @@
+import { sfx } from '../audio';
 import { MisterRancid } from '../entities/bosses/MisterRancid';
 import { numberedKeys, type LevelDef } from './types';
 
@@ -18,6 +19,17 @@ export const PARIS: LevelDef = {
   // Paris's own racists: the striped-shirt berets, the mimes and the riot police with their shields
   enemyMix: { cop: 0.1, shieldcop: 0.15, hoodie: 0.1, mime: 0.25, beret: 0.4 },
   rain: { fromWave: 3 },
+  // The métro rattles along the bottom lane now and then: off the rails, quick!
+  crossing: {
+    convoy: () => ['metro-train'],
+    speed: 340,
+    gap: 0,
+    everyMs: [15000, 21000],
+    warnMs: 2000,
+    warn: () => sfx.metroChime(),
+    pass: () => sfx.metroBy(),
+    direction: 'alternate',
+  },
   casseurs: true,
   props: [
     // An old carousel in the middle (OH LÀ LÀ, PUTAIN below it); its horses go up and down

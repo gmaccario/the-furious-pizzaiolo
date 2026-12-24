@@ -347,7 +347,12 @@ on the ground floor) and the **Eiffel Tower** among trees; a tour boat on the Se
 the bouquinistes' green boxes and lamp posts. Grey granite cobbles laid in fans (*pavés en
 éventail*) and the **OH LÀ LÀ, PUTAIN** inlay. Props (solid, cover): an old **carousel** in the
 middle (striped roof, gold finial, no flag; the horses go up and down), two **Morris columns**
-(wordless posters), four **café terrace tables** with rattan chairs. No crossing lane.
+(wordless posters), four **café terrace tables** with rattan chairs.
+
+- **The métro** (the crossing) runs on rails set into the cobbles along the bottom lane: an
+  old-style three-car train (dark green, red middle car, no lettering or logos). Every 15–21 s
+  the door buzzer and a falling two-note chime sound, the lane flashes, and 2 s later it rattles
+  through, left and right in turn, running over whoever is on the rails (Haters score).
 
 - **Enemies** (mix: berets 40%, mimes 25%, shielded riot police 15%, cops 10%, hoodies 10%):
   - **Berets**: Haters in striped shirts and black berets (no symbols); quick walkers (×1.15).
@@ -390,14 +395,15 @@ Original character: no resemblance to any real person, no real quotes or slogans
 - **Armour: six chunks of red wax rind** coating his cheese lectern; pizzas knock them off (two
   sets, as for every boss).
 - **Weak spot: his mouth**, when he stops and boasts, mouth wide open, the gold tooth glinting.
-- **Volleys** of mouldy cheese chunks.
+- **Volleys** of glowing chunks of uranium (cartoon green rocks with a sickly glow), leaving a
+  green trail.
 - **Ground attacks**, taking turns: **stink clouds** (green rings, then billowing clouds that
   hurt while Luigi stands in them; 2 / 3 / 4 per phase; `STINK_CLOUD`) and **cheese wheels**
   rolling across the square along lanes that flash yellow first (1 / 2 / 3 lanes; sidestep
   them; `CHEESE_WHEEL`).
 - Minions: berets and mimes (his fan club).
-- Shouts: "Next question!", "No questions, only applause!", "Only real French cheese!", "My
-  cheese is older than your country!", "I smell wonderful, thank you!", "Crêpes? Too foreign!",
+- Shouts: "Next question!", "No questions, only applause!", "Only real French cheese!", "Catch!
+  It is only a little radioactive!", "I smell wonderful, thank you!", "Crêpes? Too foreign!",
   "I invented the baguette!", "Fake news! My tooth is real gold!", "Smile for the cameras!",
   "Pizza is not invited!"
 

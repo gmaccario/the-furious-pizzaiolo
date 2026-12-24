@@ -28,7 +28,7 @@ Now Luigi is angry. Very angry. And he has a lot of pizzas.
 1. **Rome**: 5 waves in front of the Colosseum, then the boss, *Lady Bufala*, who has been selling false promises for years.
 2. **Milan**: 5 waves under the Duomo, where the horned *camicie verdi* come in crowds, then *Il Buffone di corte* (The Court Jester), a grotesque fish-bodied clown who throws cream pies and shouts endless lists.
 3. **Amsterdam**: a canal cuts the square in two, fatbike thugs throw fireworks, rush hour sweeps the bike lane and the wind pushes your pizzas; then *The Polder Devil*, who spits fire and calls his imps.
-4. **Paris**: a square on the Seine with a carousel. Mimes build invisible walls that stop your pizzas, riot police hide behind shields and throw tear gas, the rain makes the cobbles slippery, and the casseurs run through brawling and leaving burning barricades; hide in a sanisette. Then *Mister Rancid*, who holds a press conference behind a mouldy cheese lectern, throws stink clouds and rolls cheese wheels at you.
+4. **Paris**: a square on the Seine with a carousel. Mimes build invisible walls that stop your pizzas, riot police hide behind shields and throw tear gas, the métro rattles along the bottom lane, the rain makes the cobbles slippery, and the casseurs run through brawling and leaving burning barricades; hide in a sanisette. Then *Mister Rancid*, who holds a press conference behind a mouldy cheese lectern, throws glowing uranium, sets off stink clouds and rolls cheese wheels at you.
 
 All art and audio are generated in code: there are no image or sound files. The only bundled
 asset is the pixel font, *Press Start 2P* by CodeMan38, licensed under the
@@ -193,7 +193,7 @@ src/
     rome.ts             Level 1: Trevi-style fountain, café tables, Lady Bufala
     milan.ts            Level 2: monument, metro entrance, vedovelle, camicie verdi, Il Buffone di corte
     amsterdam.ts        Level 3: canal, windmill, fatbike thugs, rush hour, wind, The Polder Devil
-    paris.ts            Level 4: carousel, Morris columns, café tables, sanisettes, mimes, riot police, rain, casseurs, Mister Rancid
+    paris.ts            Level 4: carousel, Morris columns, café tables, sanisettes, the métro, mimes, riot police, rain, casseurs, Mister Rancid
     index.ts            The level list and the run's progress (current level, carried score)
   game/
     Game.ts             One play of a level: builds and runs the systems, scoring, game over
@@ -205,7 +205,7 @@ src/
     Vehicles.ts         Scooters and the auto blu: random free parking, riding, crashing
     Hideouts.ts         Amsterdam's krul urinals, Paris's sanisettes: hide for up to 5 s, the Haters lose you
     Boats.ts            Amsterdam's boats on the canal: under the bridges, sink when hit
-    Crossing.ts         Traffic racing along the bottom lane: Rome's motorcade, Milan's tram
+    Crossing.ts         Traffic racing along the bottom lane: Rome's motorcade, Milan's tram, Amsterdam's rush hour, Paris's métro
     Fog.ts              Milan's nebbia: only a circle around Luigi stays clear
     Wind.ts             Amsterdam's gusts: pizzas drift sideways
     Rain.ts             Paris's rain: wet cobbles (Luigi slides), puddles that splash
@@ -232,7 +232,7 @@ src/
     FinalBoss.ts        Abstract base: the rules every final boss shares
     LadyBufala.ts       Rome's boss: posters, mouth, flyers, tentacle slam
     PolderDevil.ts      Amsterdam's boss: wings, fiery mouth, fireballs, fire lines, imps
-    MisterRancid.ts     Paris's boss: wax rind on his cheese lectern, boasting mouth, cheese volleys, stink clouds, cheese wheels
+    MisterRancid.ts     Paris's boss: wax rind on his cheese lectern, boasting mouth, uranium volleys, stink clouds, cheese wheels
     IlBuffone.ts        Milan's boss: balloons, red nose, cream pies, pie rain, decoys
     attacks.ts          Ground attacks bosses can use: tentacle slam, pie rain, fire line, mic blast, stink clouds, cheese wheels
   art/
@@ -245,10 +245,10 @@ src/
     city/rome.ts        Rome skyline + sampietrini, the fountain
     city/milan.ts       Milan skyline + tram, granite slabs, monument, metro entrance, vedovelle
     city/amsterdam.ts   Canal houses, brick paving, canal with bridges and a houseboat, bike lane, cyclists, windmill
-    city/paris.ts       Haussmann buildings, Eiffel Tower, the Seine, fan cobbles, carousel, café table, Morris column, sanisette, barricade
+    city/paris.ts       Haussmann buildings, Eiffel Tower, the Seine, fan cobbles, carousel, café table, Morris column, sanisette, barricade, the métro and its track
     fatbike.ts            Fatbike thugs, rockets, bangers
     bosses/polderDevil.ts The Polder Devil, his wings, fireballs
-    bosses/misterRancid.ts Mister Rancid, his wax rind, cheese chunks, cheese wheel
+    bosses/misterRancid.ts Mister Rancid, his wax rind, uranium chunks, cheese wheel
     bosses/common.ts    Boss moods, glowing weak spot
     bosses/ladyBufala.ts  Head, body, tentacles, posters, flyers
     bosses/ilBuffone.ts   Clown-fish, balloons, pie

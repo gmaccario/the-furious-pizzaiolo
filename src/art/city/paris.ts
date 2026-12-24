@@ -1,16 +1,20 @@
 import { line } from '../fatbike.ts';
 import { canvas, hex, mix, rng, shade, type FillRect, type RGB, type SetPixel } from '../pixels.ts';
-import { PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, type CityArt, type PiazzaPainter } from './piazza.ts';
+import { CROSSING_LANE, PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, type CityArt, type PiazzaPainter } from './piazza.ts';
 
 /**
  * Paris (level 4): a square on the Seine under a grey sky. Across the river, a row of Haussmann
  * buildings (cream stone, iron balconies, zinc mansard roofs with dormers and chimney pots) and
  * the Eiffel Tower; on the river a tour boat; on our quay the bouquinistes' green boxes and
- * lamp posts. Granite cobbles laid in fans, and OH LÀ LÀ, PUTAIN inlaid in stone.
+ * lamp posts. Granite cobbles laid in fans, and OH LÀ LÀ, PUTAIN inlaid in stone. Along the
+ * bottom, the métro's rails, set into the cobbles.
  */
 
 export const PARIS_ART: CityArt = {
-  pavement: drawFanCobbles,
+  pavement: (p) => {
+    drawFanCobbles(p);
+    drawMetroTrack(p);
+  },
   skyline: drawParisSkyline,
   inlay: 'OH LÀ LÀ, PUTAIN',
   manholes: [],
@@ -57,6 +61,22 @@ const hash = (a: number, b: number, c: number) => {
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
+
+/** The métro's track along the crossing lane: a dark bed with sleepers, two steel rails, the third rail beside them. */
+function drawMetroTrack({ rect }: PiazzaPainter): void {
+  const { top, bottom } = CROSSING_LANE;
+  const steel = hex('#9aa0a8');
+  const steelLight = hex('#dfe3e8');
+  rect(0, top + 2, PIAZZA_W, bottom - top - 4, hex('#57534d')); // bed
+  for (let x = 1; x < PIAZZA_W; x += 6) rect(x, top + 4, 3, bottom - top - 8, hex('#6e665c')); // sleepers
+  for (const y of [top + 6, bottom - 8]) {
+    rect(0, y, PIAZZA_W, 1, steelLight);
+    rect(0, y + 1, PIAZZA_W, 1, steel);
+  }
+  rect(0, top + 3, PIAZZA_W, 1, hex('#b08a3e')); // the power rail
+  for (let x = 4; x < PIAZZA_W; x += 24) rect(x, top + 4, 2, 1, hex('#e8c46a')); // its insulators
+  for (const y of [top + 1, bottom - 2]) rect(0, y, PIAZZA_W, 1, hex('#c9c4ba')); // granite kerbs
+}
 
 /** Grey granite pavés laid in overlapping fans (pavés en éventail), as in old Paris squares. */
 function drawFanCobbles({ set }: PiazzaPainter): void {
@@ -509,3 +529,93 @@ export function generateBarricade(frame: number): Uint8ClampedArray {
 
 /** The riot cops' tear-gas canister (grid, PROP-style palette in sprites' PALETTE). */
 export const GAS_CAN = ['.KKK.', 'KIIIK', 'KiIiK', 'KIIIK', 'KMMMK', 'KIIIK', 'KiiiK', '.KKK.'];
+
+// =====================================================================
+// The métro that crosses the square along the bottom lane (side view, faces right)
+// =====================================================================
+
+export const METRO_CAR_W = 66;
+export const METRO_TRAIN_W = METRO_CAR_W * 3 + 8;
+export const METRO_TRAIN_H = 40;
+
+/**
+ * An old-style Paris métro train of three cars: two dark green ones with a red one in the
+ * middle, grey rounded roofs, arched windows, double sliding doors with brass handles, a
+ * headlight at the front. No lettering, no logos.
+ */
+export function generateMetro(): Uint8ClampedArray {
+  const cv = canvas(METRO_TRAIN_W, METRO_TRAIN_H);
+  const { rect, set } = cv;
+  const C = {
+    roof: hex('#8a8f96'),
+    roofLight: hex('#b3b8bf'),
+    roofDark: hex('#5d6168'),
+    glass: hex('#33404b'),
+    glassLight: hex('#9fb4c6'),
+    door: hex('#2a2c30'),
+    brass: hex('#e0b24a'),
+    skirt: hex('#3a3c41'),
+    iron: hex('#24252a'),
+  };
+  const ROOF = 6;
+  const TOP = 10; // top of the painted body
+  const SKIRT = 30;
+  const BOTTOM = 34;
+
+  const car = (x0: number, paint: RGB, front: boolean, back: boolean) => {
+    const x1 = x0 + METRO_CAR_W;
+    const dark = shade(paint, 0.7);
+    // Rounded roof
+    rect(x0 + 3, ROOF - 1, METRO_CAR_W - 6, 1, C.roofDark);
+    rect(x0 + 1, ROOF, METRO_CAR_W - 2, 1, C.roofLight);
+    rect(x0, ROOF + 1, METRO_CAR_W, TOP - ROOF - 1, C.roof);
+    // Body: a light line under the roof, a dark one above the skirt
+    rect(x0, TOP, METRO_CAR_W, SKIRT - TOP, paint);
+    rect(x0, TOP, METRO_CAR_W, 1, shade(paint, 1.3));
+    rect(x0, SKIRT - 2, METRO_CAR_W, 1, dark);
+    rect(x0, SKIRT, METRO_CAR_W, BOTTOM - SKIRT, C.skirt);
+    // Two double doors with brass handles
+    for (const dx of [12, METRO_CAR_W - 20]) {
+      rect(x0 + dx, TOP + 2, 8, SKIRT - TOP - 2, C.door);
+      rect(x0 + dx + 4, TOP + 2, 1, SKIRT - TOP - 2, dark);
+      rect(x0 + dx + 1, TOP + 3, 2, 6, C.glass);
+      rect(x0 + dx + 5, TOP + 3, 2, 6, C.glass);
+      set(x0 + dx + 3, TOP + 12, C.brass);
+      set(x0 + dx + 5, TOP + 12, C.brass);
+    }
+    // Arched windows between the doors, square ones at the ends
+    for (let wx = x0 + 23; wx + 6 <= x1 - 22; wx += 8) {
+      rect(wx, TOP + 4, 6, 7, C.glass);
+      set(wx, TOP + 4, paint);
+      set(wx + 5, TOP + 4, paint);
+      rect(wx + 1, TOP + 4, 4, 1, C.glassLight);
+    }
+    rect(x0 + 3, TOP + 4, 7, 7, C.glass);
+    rect(x1 - 10, TOP + 4, 7, 7, C.glass);
+    if (front) {
+      rect(x1 - 3, TOP + 4, 2, 7, C.glassLight); // windscreen catching the light
+      rect(x1 - 2, TOP + 15, 1, 2, hex('#fff3c4')); // headlight
+    }
+    if (back) set(x0 + 1, TOP + 15, hex('#e63946')); // tail light
+    // Two bogies with small wheels, and the shoe on the third rail
+    for (const bx of [x0 + 10, x1 - 22]) {
+      rect(bx, BOTTOM, 12, 2, C.iron);
+      for (const wx of [bx + 2, bx + 8]) {
+        rect(wx - 1, BOTTOM + 1, 4, 4, C.iron);
+        set(wx, BOTTOM + 2, C.roof);
+      }
+      rect(bx + 5, BOTTOM + 2, 2, 2, C.brass);
+    }
+  };
+
+  const green = hex('#2f5d3f');
+  car(0, green, false, true);
+  car(METRO_CAR_W + 4, hex('#9c2b2b'), false, false);
+  car(METRO_CAR_W * 2 + 8, green, true, false);
+  for (const cx of [METRO_CAR_W, METRO_CAR_W * 2 + 4]) {
+    rect(cx, TOP + 4, 4, 14, C.iron); // gangway
+    rect(cx, SKIRT - 4, 4, 3, hex('#2e3035')); // coupler
+  }
+  cv.outline();
+  return cv.px;
+}

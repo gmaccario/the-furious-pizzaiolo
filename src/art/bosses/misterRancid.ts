@@ -9,6 +9,7 @@ import type { BossMood } from './common.ts';
  * round face with jowls and a double chin, and an enormous grin with one gold tooth. An elegant royal-blue suit with satin lapels and padded shoulders, a puffy crimson
  * cravat, a carnation and a pocket square. He boasts from behind a press lectern made of a mouldy
  * cheese wheel, two microphones on top; chunks of its wax rind are his armour (generateRind).
+ * He throws glowing chunks of uranium (generateUranium).
  * His wide-open boasting mouth is the weak spot.
  */
 
@@ -312,24 +313,33 @@ export function generateRind(v: number): Uint8ClampedArray {
   return cv.px;
 }
 
-// ---------- His volleys: chunks of mouldy cheese ----------
+// ---------- His volleys: glowing chunks of uranium ----------
 
-export const CHUNK_W = 10;
-export const CHUNK_H = 9;
+export const URANIUM_W = 11;
+export const URANIUM_H = 11;
 
-/** A wedge of rancid cheese with holes and green mould spots. */
-export function generateCheeseChunk(): Uint8ClampedArray {
-  const cv = canvas(CHUNK_W, CHUNK_H);
-  for (let y = 1; y < CHUNK_H - 1; y++) {
-    const w = Math.round(2 + (y / (CHUNK_H - 2)) * 7);
-    for (let x = 0; x < w; x++) cv.set(x, y, y === CHUNK_H - 2 ? R.rind : x === w - 1 ? R.cheeseDark : R.cheese);
-  }
-  cv.set(4, 5, R.cheeseDark);
-  cv.set(2, 6, R.cheeseDark);
-  cv.set(6, 6, R.mould);
-  cv.set(1, 3, R.mould);
-  cv.set(5, 4, R.mouldDark);
-  cv.outline(R.rind);
+/**
+ * A cartoon chunk of uranium: a lumpy lime-green rock glowing from inside (bright core,
+ * darker edges), with a faint halo around it.
+ */
+export function generateUranium(): Uint8ClampedArray {
+  const cv = canvas(URANIUM_W, URANIUM_H);
+  const halo = hex('#c6ff4a');
+  const rock = hex('#5fd12e');
+  const edge = hex('#2f8a1c');
+  const core = hex('#eaff9a');
+  const c = (URANIUM_W - 1) / 2;
+  // The halo: scattered pale-green pixels around the rock
+  for (const [x, y] of [[1, 3], [9, 2], [0, 6], [10, 7], [3, 10], [7, 0], [2, 0], [8, 10]] as const) cv.set(x, y, halo);
+  // A lumpy rock: an ellipse with a bump, shaded from the glowing core out to dark edges
+  cv.ellipse(c, c, 3.6, 3.2, (x, y) => {
+    const d = Math.hypot(x - c + 0.5, y - c + 0.5);
+    return d < 1.4 ? core : d < 2.6 ? rock : edge;
+  });
+  cv.ellipse(c + 2.2, c - 2, 1.4, 1.2, rock); // the bump
+  cv.set(c - 1, c - 2, core); // glints
+  cv.set(c + 2, c - 2, core);
+  cv.outline(hex('#1d4d12'));
   return cv.px;
 }
 

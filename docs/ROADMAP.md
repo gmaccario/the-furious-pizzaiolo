@@ -48,13 +48,14 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 - **Les casseurs:** a third side, not Haters: they run across, brawl with the riot police and
   leave burning barricades (they hurt everyone).
 - **Hideouts:** two sanisettes, like Amsterdam's urinals.
+- **Crossing:** the métro rattles along the bottom lane, like Milan's tram.
 - **Boss: Mister Rancid.** A pompous nationalist who treats every attack like a press
   conference: round ruddy face, dark comb-over crest, huge electric-blue mirrored aviators, a
   huge grin with one gold tooth, a royal-blue suit and a crimson cravat, behind a lectern made
   of a mouldy cheese wheel. Original character (see GDD §6d).
   - *Armour:* chunks of wax rind on his cheese lectern; pizzas knock them off.
   - *Weak spot:* his mouth, when he opens it to boast.
-  - *Attacks:* mouldy cheese volleys, **stink clouds** and **cheese wheels** rolling across the
+  - *Attacks:* glowing uranium volleys, **stink clouds** and **cheese wheels** rolling across the
     square (sidestep them).
 - **Pavement word:** OH LÀ LÀ, PUTAIN.
 - **Story:** the cugino's friend Margot runs a crêperie in Montmartre; the Haters want "only

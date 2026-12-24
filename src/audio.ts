@@ -460,6 +460,17 @@ export const sfx = {
       tone({ type: 'sine', freq: 1980, dur: 0.3, vol: 0.05, at });
     }
   },
+  /** The métro's warning: the door buzzer, then a falling two-note chime. */
+  metroChime(): void {
+    tone({ type: 'square', freq: 220, dur: 0.45, vol: 0.06 });
+    tone({ type: 'sine', freq: 988, dur: 0.35, vol: 0.12, at: 0.6 });
+    tone({ type: 'sine', freq: 784, dur: 0.5, vol: 0.12, at: 0.95 });
+  },
+  /** A métro train clattering past: rumble plus the rhythm of the wheels on the rail joints. */
+  metroBy(): void {
+    noise({ dur: 1.4, vol: 0.12, type: 'lowpass', freq: 500, to: 160 });
+    for (let i = 0; i < 6; i++) noise({ dur: 0.05, vol: 0.08, type: 'bandpass', freq: 900, at: 0.1 + i * 0.2 });
+  },
   /** Something big rolling past. */
   rumbleBy(): void {
     noise({ dur: 1.2, vol: 0.12, type: 'lowpass', freq: 400, to: 150 });
