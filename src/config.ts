@@ -39,6 +39,15 @@ export const PLAYER = {
   spawn: { x: GAME_WIDTH / 2, y: 455 }, // in front of the central monument
 };
 
+// ---------- Touch screens ----------
+
+export const TOUCH = {
+  stickRadius: 56, // drag this far from where the thumb landed for full speed
+  deadZone: 0.25, // share of the radius that does nothing (a resting thumb wobbles)
+  buttonSlop: 18, // a tap counts this far outside a button's ring
+  aimAssistDeg: 12, // touch throws bend toward a target within this angle of the aim (0 = off)
+};
+
 export const PIZZA = {
   speed: 520,
   cooldownMs: 250,

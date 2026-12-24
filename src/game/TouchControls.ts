@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { isMuted, toggleMute } from '../audio';
-import { DEPTH, GAME_HEIGHT, GAME_WIDTH, SCREEN } from '../config';
+import { DEPTH, GAME_HEIGHT, GAME_WIDTH, SCREEN, TOUCH } from '../config';
 import { stripWidth } from '../screen';
 import { canFullscreen, isFullscreen, isTouch, toggleFullscreen } from '../touch';
 import { URL_OPTIONS } from '../urlOptions';
@@ -26,8 +26,6 @@ export interface TouchActions {
   state(): { mokas: number; nonnaReady: boolean; rideAt?: { x: number; y: number } };
 }
 
-const STICK_R = 56;
-const DEAD = 0.25;
 /** Controls over the arena: the left part of the screen moves Luigi; the rest aims and throws. */
 const MOVE_ZONE = GAME_WIDTH * 0.45;
 
@@ -243,7 +241,9 @@ export class TouchControls implements TouchInput {
   private down(p: Phaser.Input.Pointer): void {
     if (!p.wasTouch && !URL_OPTIONS.phone) return; // ?phone: the mouse acts as a finger
     if (!this.active) this.setActive(true); // a touch on a desktop: show the controls from now on
-    const b = this.buttons.find((b) => this.visible(b) && this.hits(b, p));
+    // Tap areas are bigger than the rings and may overlap: the nearest button wins
+    const dist = (b: Button) => Phaser.Math.Distance.Between(p.worldX, p.worldY, b.x, b.y);
+    const b = this.buttons.filter((b) => this.visible(b) && this.hits(b, p)).sort((m, n) => dist(m) - dist(n))[0];
     if (b) {
       this.scene.tweens.add({ targets: b.ring, scale: 0.85, duration: 60, yoyo: true });
       b.onTap();
@@ -263,9 +263,11 @@ export class TouchControls implements TouchInput {
       const dx = p.worldX - stick.base.x;
       const dy = p.worldY - stick.base.y;
       const len = Math.hypot(dx, dy);
-      const k = len > STICK_R ? STICK_R / len : 1;
-      stick.knob.setPosition(stick.base.x + dx * k, stick.base.y + dy * k);
-      const strong = len / STICK_R > DEAD;
+      const r = TOUCH.stickRadius;
+      // Dragged past the edge: the stick follows the thumb, so turning back answers at once
+      if (len > r) stick.base.setPosition(p.worldX - (dx / len) * r, p.worldY - (dy / len) * r);
+      stick.knob.setPosition(p.worldX, p.worldY);
+      const strong = len / r > TOUCH.deadZone;
       if (stick === this.left) {
         if (strong) this.move.set(dx, dy).normalize();
         else this.move.set(0, 0);
@@ -294,7 +296,7 @@ export class TouchControls implements TouchInput {
   // ---------- Drawing ----------
 
   private stick({ x, y }: XY): Stick {
-    const base = this.scene.add.circle(x, y, STICK_R, 0xffffff, 0.12).setStrokeStyle(3, 0xffffff, 0.5);
+    const base = this.scene.add.circle(x, y, TOUCH.stickRadius, 0xffffff, 0.12).setStrokeStyle(3, 0xffffff, 0.5);
     const knob = this.scene.add.circle(x, y, 24, 0xffffff, 0.4);
     for (const o of [base, knob]) o.setDepth(DEPTH.hud + 10).setAlpha(0.35);
     this.ui.push(base, knob);
@@ -337,7 +339,7 @@ export class TouchControls implements TouchInput {
 
   /** A finger on the button (a little bigger than it looks). RIDE also takes a tap on the vehicle under it. */
   private hits(b: Button, p: Phaser.Input.Pointer): boolean {
-    if (Phaser.Math.Distance.Between(p.worldX, p.worldY, b.x, b.y) <= b.r + 10) return true;
+    if (Phaser.Math.Distance.Between(p.worldX, p.worldY, b.x, b.y) <= b.r + TOUCH.buttonSlop) return true;
     return b === this.ride && Math.abs(p.worldX - b.x) < 50 && p.worldY > b.y && p.worldY < b.y + 80;
   }
 

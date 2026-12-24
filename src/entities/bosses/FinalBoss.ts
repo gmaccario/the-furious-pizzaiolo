@@ -302,6 +302,13 @@ export abstract class FinalBoss {
 
   // ---------- Armour and weak spot ----------
 
+  /** What a pizza should hit right now: the armour pieces, and the weak spot while it's open (for aim help). */
+  targets(): Point[] {
+    if (this.dead) return [];
+    const pieces = (this.armor.getChildren() as Image[]).filter((p) => p.active);
+    return this.exposed ? [...pieces, this.weakSpot] : pieces;
+  }
+
   private armUp(): void {
     this.spec.armorSlots.forEach((slot, i) => {
       const piece = this.armor.create(this.sprite.x + slot.x, this.sprite.y + slot.y, this.armorTexture(i)) as Image;

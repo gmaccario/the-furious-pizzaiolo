@@ -112,7 +112,7 @@ The build uses relative paths, so `dist/` runs from any folder or host.
 | Action | Mouse + keyboard | Keyboard only | Phone / tablet |
 |---|---|---|---|
 | Move | WASD | Arrows | Left thumb (stick appears where you touch) |
-| Aim | Mouse | Direction of movement | Right thumb: drag towards the target |
+| Aim | Mouse | Direction of movement | Right thumb: drag towards the target (throws bend a little toward the nearest Hater) |
 | Throw pizza | Click | Space | Hold the right thumb down |
 | Use a moka (area bomb) | Right-click or M | M | Moka button |
 | Nonna special (when the meter is full) | N | N | Nonna button |
@@ -132,6 +132,8 @@ the arena stays 960×540 in the middle, and the strips beside it hold the contro
 never cover the play. Left strip: pause, sound, full screen and the move stick; right strip: moka,
 Nonna and the aim stick. Each strip must be at least `SCREEN.minStrip` wide (`src/config.ts`);
 on tablets, which are nearly 16:9 or squarer, the controls go over the arena as before.
+Dragging a thumb past the edge of its stick pulls the stick along. The stick size, dead zone,
+button tap areas and the aim help angle are in `TOUCH` in `src/config.ts`.
 
 ## How the code is organised
 

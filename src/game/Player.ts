@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { sfx } from '../audio';
-import { DEPTH, PIZZA, PLAYER } from '../config';
+import { DEPTH, PIZZA, PLAYER, TOUCH } from '../config';
 import { popText, spray } from '../fx';
 import { animateCharacter, depthByY, flash } from './animation';
 import type { Body, GameContext } from './GameContext';
@@ -203,7 +203,7 @@ export class Player {
     this.lastShot = time;
     const id = ++this.shotId;
     pizza.setData('shot', id).setTexture(texture).setDepth(DEPTH.fx - 1); // above characters
-    scene.physics.velocityFromRotation(this.aimAngle, PIZZA.speed, pizza.body.velocity);
+    scene.physics.velocityFromRotation(this.throwAngle(), PIZZA.speed, pizza.body.velocity);
     pizza.setAngularVelocity(720); // the spin
 
     if (time - this.lastThrowSfx > 110) {
@@ -216,6 +216,30 @@ export class Player {
     scene.time.delayedCall(PIZZA.lifetimeMs, () => {
       if (pizza.getData('shot') === id) recycle(pizza);
     });
+  }
+
+  /**
+   * Thumbs aim roughly: a touch throw bends toward the target closest to the aim, if one is within
+   * TOUCH.aimAssistDeg and in pizza range. Mouse and keyboard throws go exactly where aimed.
+   */
+  private throwAngle(): number {
+    if (this.aimMode !== 'touch' || TOUCH.aimAssistDeg <= 0) return this.aimAngle;
+    const { x, y } = this.sprite;
+    const range = (PIZZA.speed * PIZZA.lifetimeMs) / 1000;
+    const maxOff = Phaser.Math.DegToRad(TOUCH.aimAssistDeg);
+    const targets = [...this.game.enemies.active(), ...(this.game.bossFight.boss?.targets() ?? [])];
+    let best = this.aimAngle;
+    let bestOff = maxOff;
+    for (const t of targets) {
+      if (Phaser.Math.Distance.Between(x, y, t.x, t.y) > range) continue;
+      const angle = Phaser.Math.Angle.Between(x, y, t.x, t.y);
+      const off = Math.abs(Phaser.Math.Angle.Wrap(angle - this.aimAngle));
+      if (off <= bestOff) {
+        best = angle;
+        bestOff = off;
+      }
+    }
+    return best;
   }
 
   // ---------- Getting hurt ----------
