@@ -357,7 +357,7 @@ middle (striped roof, gold finial, no flag; the horses go up and down), two **Mo
   the door buzzer and a falling two-note chime sound, the lane flashes, and 2 s later it rattles
   through, left and right in turn, running over whoever is on the rails (Haters score).
 
-- **Enemies** (mix: berets 50%, shielded riot police 20%, cops 15%, hoodies 15%):
+- **Enemies** (mix: berets 52%, cops 18%, hoodies 18%, shielded riot police 12%):
   - **Berets**: Haters in striped shirts and black berets (no symbols); quick walkers (×1.15).
   - **Shielded riot police** (3 hits, 35 pts): all black, a big see-through shield (no
     lettering, no insignia). The shield turns slowly toward Luigi (1.3 rad/s), so pizzas from

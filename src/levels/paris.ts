@@ -19,7 +19,7 @@ export const PARIS: LevelDef = {
   name: 'level.paris',
   background: 'piazza-paris',
   // Paris's own racists: the striped-shirt berets and the riot police with their shields
-  enemyMix: { cop: 0.15, shieldcop: 0.2, hoodie: 0.15, beret: 0.5 },
+  enemyMix: { cop: 0.18, shieldcop: 0.12, hoodie: 0.18, beret: 0.52 },
   rain: { fromWave: 3 },
   // The métro rattles along the bottom lane now and then: off the rails, quick!
   crossing: {
