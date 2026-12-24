@@ -4,8 +4,8 @@ import { CROSSING_LANE, PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, type CityArt, type P
 
 /**
  * Paris (level 4): a square on the Seine under a grey sky. Across the river, a row of Haussmann
- * buildings (cream stone, iron balconies, zinc mansard roofs with dormers and chimney pots) and
- * the Eiffel Tower; on the river a tour boat; on our quay the bouquinistes' green boxes and
+ * buildings (cream stone, iron balconies, zinc mansard roofs with dormers and chimney pots), the
+ * Eiffel Tower, and Notre-Dame with its roof on fire; on the river a tour boat; on our quay the bouquinistes' green boxes and
  * lamp posts. Granite cobbles laid in fans, and OH LÀ LÀ, PUTAIN inlaid in stone. Along the
  * bottom, the métro's rails, set into the cobbles.
  */
@@ -132,6 +132,7 @@ function drawParisSkyline(p: PiazzaPainter): void {
   // Trees on the far bank, round the foot of the tower
   for (let tx = 20; tx < 190; tx += 22) {
     const cx = tx + Math.floor(rand() * 8);
+    if (Math.abs(cx - 104) < 30) continue; // keep the tower's feet and its arch in view
     for (let y = -6; y <= 6; y++)
       for (let k = -10; k <= 10; k++) {
         if ((k / 10) ** 2 + (y / 6) ** 2 > 1) continue;
@@ -146,6 +147,8 @@ function drawParisSkyline(p: PiazzaPainter): void {
     drawHaussmann(set, rect, rand, x, w, 14 + Math.floor(rand() * 6), bank);
     x += w;
   }
+
+  drawNotreDameOnFire(set, rect, 318, bank);
 
   // The Seine, a tour boat on it
   for (let y = bank; y < bank + 9; y++) rect(0, y, PIAZZA_W, 1, mix(P.waterDeep, P.water, (y - bank) / 9));
@@ -163,6 +166,7 @@ function drawParisSkyline(p: PiazzaPainter): void {
     rect(bx + 1, q - 4, 14, 1, shade(P.bouquiniste, 0.75));
   }
   for (let lx = 30; lx < PIAZZA_W; lx += 74) {
+    if (Math.abs(lx - 104) < 20) continue; // not in front of the tower
     rect(lx, q - 18, 1, 18, P.lamp);
     rect(lx - 1, q - 1, 3, 1, P.lamp);
     rect(lx - 2, q - 22, 5, 4, P.lamp); // the lantern
@@ -171,39 +175,194 @@ function drawParisSkyline(p: PiazzaPainter): void {
   }
 }
 
-/** The Eiffel Tower, at (cx, top) down to its feet at `base`: brown iron lattice, three platforms, the arch. */
+/**
+ * The Eiffel Tower, its tip at (cx, top) and its feet at `base`, with the real proportions: four
+ * legs splayed at the bottom with the big arch between them, the first platform (with its row of
+ * little arches) at 0.81 of the height down, the legs still apart up to the second platform at
+ * 0.62, then one slender shaft up to the third platform, the cabin and the antenna. Iron lattice
+ * (you see the sky through it), lit from the left.
+ */
 function drawEiffelTower(set: SetPixel, cx: number, top: number, base: number): void {
   const H = base - top;
-  const halfW = (y: number) => 1 + 22 * ((y - top) / H) ** 2.2; // the famous curve
-  const archTop = top + H * 0.74;
-  for (let y = top + 3; y < base; y++) {
+  const k = (y: number) => (y - top) / H;
+  const halfW = (y: number) => 0.8 + 16 * k(y) ** 2.3; // the famous curve
+  const y1 = Math.round(top + H * 0.81); // first platform
+  const y2 = Math.round(top + H * 0.62); // second
+  const y3 = Math.round(top + H * 0.1); // third
+  const colour = (x: number, edge: boolean) => (edge ? P.ironDark : x < cx ? P.ironLight : P.iron);
+
+  for (let y = y3; y < base; y++) {
     const hw = halfW(y);
+    const legW = y > y1 ? 3.2 + (y - y1) * 0.15 : Math.max(1.6, hw * 0.42); // one leg, seen from the side
+    // The opening between the legs: the arch under the first platform, a narrowing slot above it
+    let gap = 0;
+    if (y > y1) gap = (hw - legW) * Math.sqrt((y - y1) / (base - y1)) ** 0.8;
+    else if (y > y2) gap = (hw - legW) * ((y - y2) / (y1 - y2)) * 0.9;
     for (let x = Math.floor(cx - hw); x <= Math.ceil(cx + hw); x++) {
       const dx = Math.abs(x - cx);
-      // Under the first platform: the arch between the four legs
-      if (y > archTop) {
-        const k = (y - archTop) / (base - archTop);
-        const gap = (hw - 3.5) * Math.sqrt(k);
-        if (dx < gap) continue;
-      }
-      const edge = dx > hw - 1.2;
+      if (dx > hw + 0.3 || (gap > 0.6 && dx < gap)) continue;
+      const outer = dx > hw - 1;
+      const inner = gap > 0.6 && dx < gap + 1;
       const lattice = (x + y) % 3 === 0 || (x - y) % 3 === 0;
-      if (!edge && !lattice && dx > 1) continue; // see-through ironwork
-      set(x, y, edge ? P.ironDark : x < cx ? P.ironLight : P.iron);
+      if (!outer && !inner && !lattice && dx > 0.6) continue; // see-through ironwork
+      set(x, y, colour(x, outer || inner));
     }
   }
-  // Platforms: wider bands at three heights
-  for (const [k, extra] of [[0.74, 3], [0.46, 2], [0.2, 1]] as const) {
-    const y = Math.round(top + H * k);
+  // The shaft above the third platform, the cabin and the antenna
+  for (let y = top + 3; y < y3; y++) set(cx, y, P.iron);
+  for (let y = top + 3; y < y3; y++) if (y % 2) set(cx - 1, y, P.ironLight);
+  set(cx - 1, top + 2, P.ironDark);
+  set(cx, top + 2, P.ironDark);
+  set(cx + 1, top + 2, P.ironDark);
+  for (let y = top - 1; y < top + 2; y++) set(cx, y, P.ironDark);
+
+  // Platforms: the first wide, with its row of little arches; the second smaller; the third tiny
+  const platform = (y: number, extra: number, thick: number) => {
     const hw = halfW(y) + extra;
     for (let x = Math.floor(cx - hw); x <= Math.ceil(cx + hw); x++) {
-      set(x, y, P.ironDark);
-      set(x, y - 1, P.ironLight);
+      set(x, y - thick, P.ironLight);
+      for (let t = 1 - thick; t <= 0; t++) set(x, y + t, x % 2 && thick > 1 && t === 0 ? P.iron : P.ironDark);
+    }
+  };
+  platform(y1, 2, 2);
+  platform(y2, 1.5, 1);
+  platform(y3, 1, 1);
+}
+
+/**
+ * Notre-Dame on its island, its roof on fire: the west front on the left (two square towers, the
+ * rose window, the gallery of kings, three portals), the long nave seen from the side with its
+ * pointed windows and flying buttresses, the spire over the crossing and the round apse. Flames
+ * run along the lead roof and climb the spire; a plume of smoke drifts up and away to the right.
+ */
+function drawNotreDameOnFire(set: SetPixel, rect: FillRect, x0: number, base: number): void {
+  const N = {
+    stone: hex('#cbbf9f'),
+    light: hex('#e2d8bd'),
+    shade: hex('#a3967a'),
+    dark: hex('#6d624f'),
+    opening: hex('#3a3530'),
+    lead: hex('#4b5560'),
+    rose: hex('#5d6f9a'),
+    roseLit: hex('#e3a64a'),
+    fire: [hex('#fff1a8'), hex('#ffc640'), hex('#ff8a1f'), hex('#e0461b'), hex('#a8261a')],
+    smoke: [hex('#4a4542'), hex('#5f5955'), hex('#7a736d'), hex('#958e86')],
+  };
+  const r = rng(77);
+
+  // The smoke first (behind everything): puffs rising from the roof, growing and drifting right
+  for (let i = 0; i < 26; i++) {
+    const t = i / 25;
+    const px = x0 + 56 + t * t * 120 + (r() - 0.5) * 8;
+    const py = 14 - Math.sqrt(t) * 14 + (r() - 0.5) * 3;
+    const rad = 4 + t * 9 + r() * 3;
+    for (let y = -rad; y <= rad; y++)
+      for (let x = -rad * 1.5; x <= rad * 1.5; x++) {
+        const d = (x / 1.5) ** 2 + y * y;
+        if (d > rad * rad || py + y < 0) continue;
+        if (d > (rad - 1.5) ** 2 && (x + y) % 2) continue; // ragged, see-through edge
+        const tone = Math.min(3, Math.floor(t * 2.2 + (y < 0 ? 1 : 0) + (x > 0 ? 0.6 : 0)));
+        set(Math.round(px + x), Math.round(py + y), N.smoke[tone]);
+      }
+  }
+
+  // ---------- The west front: two towers and the middle between them ----------
+  const towerW = 11;
+  const towerTop = 6;
+  const midTop = 15;
+  const frontW = towerW * 2 + 12;
+  for (const tx of [x0, x0 + towerW + 12]) {
+    rect(tx, towerTop, towerW, base - towerTop, N.stone);
+    rect(tx, towerTop, 1, base - towerTop, N.light);
+    rect(tx + towerW - 1, towerTop, 1, base - towerTop, N.shade);
+    rect(tx - 1, towerTop - 1, towerW + 2, 1, N.dark); // flat top, a balustrade
+    for (let bx = tx; bx < tx + towerW; bx += 2) set(bx, towerTop - 2, N.shade);
+    // Two tall belfry openings
+    for (const ox of [tx + 2, tx + 6]) {
+      rect(ox, towerTop + 3, 3, 10, N.opening);
+      set(ox + 1, towerTop + 2, N.opening); // pointed top
+      for (let ly = towerTop + 5; ly < towerTop + 13; ly += 2) rect(ox, ly, 3, 1, N.dark); // louvres
     }
   }
-  // The very top and its antenna
-  for (let y = top; y < top + 4; y++) set(cx, y, P.ironDark);
-  set(cx, top - 1, P.ironLight);
+  rect(x0 + towerW, midTop, 12, base - midTop, N.stone);
+  for (let bx = x0 + towerW; bx < x0 + towerW + 12; bx += 2) set(bx, midTop - 1, N.shade); // open gallery
+  rect(x0, midTop + 2, frontW, 1, N.shade); // the line of the gallery across the whole front
+  // The rose window, glowing from the fire inside
+  const rx = x0 + towerW + 6;
+  const ry = midTop + 8;
+  for (let y = -4; y <= 4; y++)
+    for (let x = -4; x <= 4; x++) {
+      const d = x * x + y * y;
+      if (d > 17) continue;
+      set(rx + x, ry + y, d > 12 ? N.dark : (x + y) % 2 ? N.roseLit : N.rose);
+    }
+  // The gallery of kings: a row of niches across the front
+  for (let gx = x0 + 1; gx < x0 + frontW - 1; gx += 2) set(gx, ry + 7, N.dark);
+  rect(x0, ry + 8, frontW, 1, N.shade);
+  // Three portals: pointed arches, the middle one the biggest
+  for (const [cx, w, h] of [[x0 + 5, 5, 9], [x0 + frontW / 2, 7, 11], [x0 + frontW - 6, 5, 9]] as const) {
+    const left = Math.round(cx - w / 2);
+    rect(left, base - h + 2, w, h - 2, N.opening);
+    rect(left + 1, base - h, w - 2, 2, N.opening);
+    set(Math.round(cx), base - h - 1, N.dark);
+  }
+
+  // ---------- The nave, seen from the river: walls, windows, buttresses, the lead roof ----------
+  const naveX = x0 + frontW;
+  const naveEnd = naveX + 74;
+  const wallTop = 27;
+  const ridge = 19;
+  rect(naveX, wallTop, naveEnd - naveX, base - wallTop, N.stone);
+  rect(naveX, wallTop, naveEnd - naveX, 1, N.light);
+  for (let wx = naveX + 4; wx < naveEnd - 4; wx += 7) {
+    rect(wx, wallTop + 4, 3, 7, N.opening); // tall pointed windows, some lit by the fire
+    set(wx + 1, wallTop + 3, N.opening);
+    if ((wx / 7) % 2 < 1) rect(wx + 1, wallTop + 6, 1, 4, N.roseLit);
+    rect(wx, wallTop + 14, 3, 3, N.opening); // the low aisle's windows
+  }
+  // Flying buttresses: piers along the bank and arms leaning up to the wall
+  for (let bx = naveX + 2; bx < naveEnd; bx += 7) {
+    rect(bx, wallTop + 6, 2, base - wallTop - 6, N.shade);
+    set(bx, wallTop + 5, N.dark);
+    for (let i = 0; i < 5; i++) set(bx + 2 + i, wallTop + 5 - Math.round(i * 0.8), N.dark);
+  }
+  // The lead roof: steep, from the wall up to the ridge
+  for (let y = ridge; y < wallTop; y++) rect(naveX - (y > ridge + 2 ? 0 : -1), y, naveEnd - naveX, 1, y === ridge ? hex('#6c7682') : N.lead);
+  // The transept: a gable sticking out, with its own rose
+  const crossX = naveX + 34;
+  for (let y = ridge - 3; y < base; y++) {
+    const half = y < ridge + 3 ? (y - ridge + 3) * 1.5 : 5;
+    rect(Math.round(crossX - half), y, Math.round(half * 2) + 1, 1, y < wallTop ? N.lead : N.stone);
+  }
+  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (x * x + y * y < 6) set(crossX + x, wallTop + 4 + y, x * x + y * y > 2 ? N.dark : N.roseLit);
+  // The round apse at the far end
+  for (let y = wallTop - 4; y < base; y++) {
+    const w = y < wallTop ? (y - wallTop + 5) * 1.2 : 7;
+    rect(naveEnd, y, Math.round(w), 1, y < wallTop ? N.lead : y % 6 === 0 ? N.shade : N.stone);
+  }
+
+  // ---------- The fire ----------
+  // Flames along the whole roof, taller around the crossing, and up the spire
+  for (let fx = naveX - 2; fx < naveEnd + 4; fx++) {
+    const nearSpire = Math.max(0, 1 - Math.abs(fx - crossX) / 22);
+    const h = Math.round(2 + r() * 3 + (Math.sin(fx * 0.45) + 1) * 2 + nearSpire * 10);
+    for (let i = 0; i < h; i++) {
+      const y = ridge + 2 - i;
+      if (y < 0) break;
+      const band = Math.min(4, Math.floor((i / h) * 4.5 + r() * 0.8)); // hot at the bottom, red tips
+      if (i > h - 3 && r() < 0.4) continue; // flickering tips
+      set(fx, y, N.fire[band]);
+    }
+  }
+  // The spire over the crossing, black against the flames, leaning a little, burning
+  for (let y = 0; y < ridge - 2; y++) {
+    const lean = Math.round((ridge - 2 - y) * 0.15);
+    const w = y > ridge - 8 ? 1 : 0;
+    for (let x = -w; x <= w; x++) set(crossX + lean + x, y, y % 3 === 0 ? N.fire[3] : y % 3 === 1 ? N.fire[2] : N.fire[4]); // red-hot
+    if (y > 4 && r() < 0.55) set(crossX + lean + (r() < 0.5 ? -1 - w : 1 + w), y, N.fire[1 + Math.floor(r() * 3)]);
+  }
+  // The glow of the fire on the towers' right side
+  for (let y = towerTop + 4; y < base - 10; y += 2) set(x0 + frontW - 1, y, N.roseLit);
 }
 
 /** One Haussmann building: cream stone, ground-floor arcades, tall windows, iron balconies, a zinc mansard roof. */

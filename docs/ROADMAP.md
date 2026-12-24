@@ -37,7 +37,7 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 
 ## 4. Paris ✅ (built)
 
-- **Look:** a square on the Seine, the Eiffel Tower and Haussmann façades across the river,
+- **Look:** a square on the Seine, the Eiffel Tower, Notre-Dame on fire and Haussmann façades across the river,
   bouquinistes on the quay, fan-laid cobbles, a carousel, Morris columns, café terrace tables.
 - **Twist 1: mimes.** Hater mimes build *invisible walls* (a faint shimmer) that stop Luigi and
   his pizzas. Walk around them, or break them with a few hits.

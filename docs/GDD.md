@@ -343,7 +343,8 @@ Milan's win screen now leads on to Amsterdam, and Amsterdam's on to Paris.
 
 A square on the Seine under a grey sky. Across the river, a row of **Haussmann buildings**
 (cream stone, wrought-iron balconies, zinc mansard roofs with dormers and chimney pots, arcades
-on the ground floor) and the **Eiffel Tower** among trees; a tour boat on the Seine; on our quay
+on the ground floor), the **Eiffel Tower** (four legs and the arch, three platforms) and
+**Notre-Dame on its island, its roof and spire on fire** under a plume of smoke; a tour boat on the Seine; on our quay
 the bouquinistes' green boxes and lamp posts. Grey granite cobbles laid in fans (*pavés en
 éventail*) and the **OH LÀ LÀ, PUTAIN** inlay. Props (solid, cover): an old **carousel** in the
 middle (striped roof, gold finial, no flag; the horses go up and down), two **Morris columns**

@@ -245,7 +245,7 @@ src/
     city/rome.ts        Rome skyline + sampietrini, the fountain
     city/milan.ts       Milan skyline + tram, granite slabs, monument, metro entrance, vedovelle
     city/amsterdam.ts   Canal houses, brick paving, canal with bridges and a houseboat, bike lane, cyclists, windmill
-    city/paris.ts       Haussmann buildings, Eiffel Tower, the Seine, fan cobbles, carousel, café table, Morris column, sanisette, barricade, the métro and its track
+    city/paris.ts       Haussmann buildings, Eiffel Tower, Notre-Dame on fire, the Seine, fan cobbles, carousel, café table, Morris column, sanisette, barricade, the métro and its track
     fatbike.ts            Fatbike thugs, rockets, bangers
     bosses/polderDevil.ts The Polder Devil, his wings, fireballs
     bosses/misterRancid.ts Mister Rancid, his wax rind, uranium chunks, cheese wheel
