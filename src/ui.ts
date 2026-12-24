@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { sfx, toggleMute } from './audio';
-import { GAME_WIDTH } from './config';
+import { GAME_WIDTH, TOUCH } from './config';
 import { t } from './i18n';
+import { isTouch } from './touch';
 
 /** Pixel font for all text (Press Start 2P, SIL Open Font License: public/fonts/OFL.txt). */
 export const FONT_FAMILY = '"Press Start 2P", monospace';
@@ -9,12 +10,13 @@ export const FONT_FAMILY = '"Press Start 2P", monospace';
 /**
  * Maps the requested size to the pixel font's sharp sizes (multiples of 8): at 16 px one font
  * pixel is exactly one art pixel (ART_SCALE 2). The font is wide, so sizes shrink a little.
+ * Touch screens: a phone shows the picture at about 70%, so the smallest size grows (TOUCH.smallFont).
  */
 export function pixelFontSize(size: number): number {
   if (size >= 48) return 32;
   if (size >= 36) return 24;
   if (size >= 16) return 16;
-  return 8;
+  return isTouch() ? TOUCH.smallFont : 8;
 }
 
 /** Shrinks a text's font (by sharp steps) until it fits in `maxWidth`. */

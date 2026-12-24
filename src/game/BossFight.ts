@@ -3,7 +3,7 @@ import { music, sfx } from '../audio';
 import { BOSS, DEPTH, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import type { BossCallbacks, FinalBoss } from '../entities/bosses/FinalBoss';
 import { popText, spray } from '../fx';
-import { BossHealthBar } from '../hud/BossHealthBar';
+import { BOSS_BAR_BOTTOM, BossHealthBar } from '../hud/BossHealthBar';
 import { STREET_TOP } from './City';
 import { t } from '../i18n';
 import { addText, fitText } from '../ui';
@@ -180,7 +180,8 @@ export class BossFight {
     const { scene } = this.game;
     const text = t(Phaser.Utils.Array.GetRandom(this.game.level.boss.shouts));
     this.shoutText?.destroy();
-    const p = fitText(addText(scene, mx, my - 120, text, 20, '#ffffff'), GAME_WIDTH - 60)
+    const y = Math.max(my - 120, BOSS_BAR_BOTTOM + 16); // never over the boss's name and life bar
+    const p = fitText(addText(scene, mx, y, text, 20, '#ffffff'), GAME_WIDTH - 60)
       .setOrigin(0.5)
       .setStroke('#a8203a', 6)
       .setDepth(DEPTH.hud - 1)

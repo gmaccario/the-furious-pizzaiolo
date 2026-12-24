@@ -13,6 +13,8 @@ export interface BossHealthBarOptions {
 const BAR_W = 320;
 const BAR_H = 14;
 const TOP = 8;
+/** Below this the bar, its counter and the armour row leave the screen free (y). */
+export const BOSS_BAR_BOTTOM = TOP + 64;
 
 /**
  * Top-centre HUD for any big enemy: name, segmented life bar with a

@@ -133,7 +133,8 @@ never cover the play. Left strip: pause, sound, full screen and the move stick; 
 Nonna and the aim stick. Each strip must be at least `SCREEN.minStrip` wide (`src/config.ts`);
 on tablets, which are nearly 16:9 or squarer, the controls go over the arena as before.
 Dragging a thumb past the edge of its stick pulls the stick along. The stick size, dead zone,
-button tap areas and the aim help angle are in `TOUCH` in `src/config.ts`.
+button tap areas, the aim help angle, the smallest text size and how much thicker the boss
+attack warnings are on touch screens are in `TOUCH` in `src/config.ts`.
 
 ## How the code is organised
 

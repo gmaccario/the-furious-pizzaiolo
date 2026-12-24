@@ -1,7 +1,11 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio';
 import { FACADE_H } from '../../art/city/piazza';
-import { ART_SCALE, BOSS, DEPTH, FIRE_LINE, GAME_HEIGHT, GAME_WIDTH, MIC_BLAST, PIE_RAIN } from '../../config';
+import { ART_SCALE, BOSS, DEPTH, FIRE_LINE, GAME_HEIGHT, GAME_WIDTH, MIC_BLAST, PIE_RAIN, TOUCH } from '../../config';
+import { isTouch } from '../../touch';
+
+/** Warning outlines: thicker on touch screens, where the picture is shown smaller. */
+const warnLine = (px: number): number => px + (isTouch() ? TOUCH.warnLineBoost : 0);
 
 /** Top of the walkable street (screen px). */
 const STREET_TOP = FACADE_H * ART_SCALE;
@@ -106,7 +110,7 @@ export class SlamAttack implements GroundAttack {
     const pulse = 0.25 + 0.2 * Math.abs(Math.sin(t / 70));
     const grow = 0.4 + 0.6 * k;
     g.fillStyle(0xe63946, pulse * k + 0.1).fillEllipse(x, y, r * 2 * grow, r * 0.8 * grow);
-    g.lineStyle(2, 0xe63946, 0.8).strokeEllipse(x, y, r * 2, r * 0.8);
+    g.lineStyle(warnLine(2), 0xe63946, 0.8).strokeEllipse(x, y, r * 2, r * 0.8);
   }
 
   destroy(): void {
@@ -169,7 +173,7 @@ export class PieRain implements GroundAttack {
       const k = Math.min(1, t / PIE_RAIN.warnMs);
       const size = 0.35 + 0.65 * k;
       g.fillStyle(0x000000, 0.12 + 0.3 * k).fillEllipse(d.x, d.y, R * 2 * size, R * 0.8 * size);
-      g.lineStyle(1, 0xe63946, 0.5 + 0.3 * k).strokeEllipse(d.x, d.y, R * 2, R * 0.8);
+      g.lineStyle(warnLine(1), 0xe63946, 0.5 + 0.3 * k).strokeEllipse(d.x, d.y, R * 2, R * 0.8);
       // Falling for the last part of the warning
       const fallStart = PIE_RAIN.warnMs - PIE_RAIN.fallMs;
       if (t >= fallStart) {
@@ -337,7 +341,7 @@ export class MicBlast implements GroundAttack {
       const pulse = 0.18 + 0.2 * Math.abs(Math.sin(t / (80 - (t / warnMs) * 40)));
       const w = this.warnG.clear().fillStyle(0xff2244, pulse);
       w.slice(this.from.x, this.from.y, range, this.aim - this.half, this.aim + this.half, false).fillPath();
-      w.lineStyle(3, 0xff2244, pulse + 0.3);
+      w.lineStyle(warnLine(3), 0xff2244, pulse + 0.3);
       for (const side of [-1, 1]) {
         const a = this.aim + side * this.half;
         w.lineBetween(this.from.x, this.from.y, this.from.x + Math.cos(a) * range, this.from.y + Math.sin(a) * range);

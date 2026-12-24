@@ -46,6 +46,8 @@ export const TOUCH = {
   deadZone: 0.25, // share of the radius that does nothing (a resting thumb wobbles)
   buttonSlop: 18, // a tap counts this far outside a button's ring
   aimAssistDeg: 12, // touch throws bend toward a target within this angle of the aim (0 = off)
+  smallFont: 12, // the smallest text (8 px on desktops) is this big, since a phone shrinks the picture
+  warnLineBoost: 2, // boss attack warning outlines are this many px thicker
 };
 
 export const PIZZA = {

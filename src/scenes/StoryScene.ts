@@ -5,6 +5,7 @@ import { t, type TextKey } from '../i18n';
 import { currentLevel, type StorySnap } from '../levels';
 import { endingSnaps } from '../levels/ending';
 import type { EndData } from './EndScene';
+import { isTouch } from '../touch';
 import { addText } from '../ui';
 import { centreArena } from '../screen';
 
@@ -98,7 +99,7 @@ export class StoryScene extends Phaser.Scene {
       ease: 'Cubic.easeOut',
     });
     sfx.cardDeal();
-    this.hint.setText(`${t('story.skip')}   ${this.index + 1}/${this.snaps.length}`);
+    this.hint.setText(`${t(isTouch() ? 'story.skipTap' : 'story.skip')}   ${this.index + 1}/${this.snaps.length}`);
   }
 
   private play(): void {
