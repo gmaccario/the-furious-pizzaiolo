@@ -11,6 +11,8 @@ export interface SolidBox {
   h: number;
   /** Raise the box this many px above the prop's base (for props with a front lip). */
   lift?: number;
+  /** Shift the box sideways from the prop's centre (props with several feet, like a gate's columns). */
+  dx?: number;
 }
 
 /** A prop standing in the square: a texture (grey + colour versions) placed by its base. */

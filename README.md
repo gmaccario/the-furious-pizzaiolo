@@ -29,7 +29,7 @@ Now Luigi is angry. Very angry. And he has a lot of pizzas.
 2. **Milan**: 5 waves under the Duomo, where the horned *camicie verdi* come in crowds, then *Il Buffone di corte* (The Court Jester), a grotesque fish-bodied clown who throws cream pies and shouts endless lists.
 3. **Amsterdam**: a canal cuts the square in two, fatbike thugs throw fireworks, rush hour sweeps the bike lane and the wind pushes your pizzas; then *The Polder Devil*, who spits fire and calls his imps.
 4. **Paris**: a square on the Seine with a carousel. Riot police hide behind shields and throw tear gas, the métro rattles along the bottom lane, the rain makes the cobbles slippery, and the casseurs run through brawling and leaving burning barricades; hide in a sanisette. Then *Mister Rancid*, who holds a press conference behind a solid-gold lectern covered in microphones, throws glowing uranium, sets off radioactive clouds and rolls giant gold coins at you.
-5. **Berlin**: a wide grey square under the TV tower, leftover segments of the Wall covered in murals. Skinheads in bomber jackets and megaphone shouters come up the U-Bahn stairs, the yellow U-Bahn train rattles along the bottom lane; the techno counts in and on the drop they rush; concrete walls rise out of the ground and split the square for a while. Then *Der Maler* (The Painter), a furious pig with a toothbrush moustache in a toy war tank, who fires brushes from his cannon, drops buckets of grey paint and floods the square with grey: he can only paint the world in grey.
+5. **Berlin**: a wide grey square under the TV tower, the Brandenburg Gate in the middle (walk through its passages), leftover segments of the Wall covered in murals. Skinheads in bomber jackets and megaphone shouters come up the U-Bahn stairs, the yellow U-Bahn train rattles along the bottom lane; the techno counts in and on the drop they rush; concrete walls rise out of the ground and split the square for a while. Then *Der Maler* (The Painter), a furious pig with a toothbrush moustache in a toy war tank, who fires brushes from his cannon, drops buckets of grey paint and floods the square with grey: he can only paint the world in grey.
 
 All art and audio are generated in code: there are no image or sound files. The only bundled
 asset is the pixel font, *Press Start 2P* by CodeMan38, licensed under the
@@ -202,7 +202,7 @@ src/
     milan.ts            Level 2: monument, metro entrance, vedovelle, camicie verdi, Il Buffone di corte
     amsterdam.ts        Level 3: canal, windmill, fatbike thugs, rush hour, wind, The Polder Devil
     paris.ts            Level 4: carousel, Morris columns, café tables, sanisettes, the métro, riot police, rain, casseurs, Mister Rancid
-    berlin.ts           Level 5: Wall segments, U-Bahn entrance and train, döner stand, sound systems, skinheads, megaphones, techno, rising walls, Der Maler
+    berlin.ts           Level 5: Brandenburg Gate, Wall segments, U-Bahn entrance and train, döner stand, sound systems, skinheads, megaphones, techno, rising walls, Der Maler
     index.ts            The level list and the run's progress (current level, carried score)
   game/
     Game.ts             One play of a level: builds and runs the systems, scoring, game over
@@ -257,7 +257,7 @@ src/
     city/milan.ts       Milan skyline + tram, granite slabs, monument, metro entrance, vedovelle
     city/amsterdam.ts   Canal houses, brick paving, canal with bridges and a houseboat, bike lane, cyclists, windmill
     city/paris.ts       Haussmann buildings, Eiffel Tower, Notre-Dame on fire, the Seine, fan cobbles, carousel, café table, Morris column, sanisette, barricade, the métro and its track
-    city/berlin.ts      Prefab blocks, the TV tower, stucco buildings, granite slabs and mosaic cobbles, Wall segments, U-Bahn entrance, the yellow U-Bahn train and its track, döner stand, sound system
+    city/berlin.ts      Prefab blocks, the TV tower, stucco buildings, granite slabs and mosaic cobbles, Brandenburg Gate, Wall segments, U-Bahn entrance, the yellow U-Bahn train and its track, döner stand, sound system
     fatbike.ts            Fatbike thugs, rockets, bangers
     bosses/polderDevil.ts The Polder Devil, his wings, fireballs
     bosses/misterRancid.ts Mister Rancid, his gold lectern, press microphones, uranium, gold coin

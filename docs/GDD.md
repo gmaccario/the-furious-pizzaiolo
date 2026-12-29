@@ -421,8 +421,10 @@ A wide grey square under a pale northern sky. On the skyline: rows of **prefab t
 antenna, and a row of old pastel **stucco buildings** with a Späti (blue sign, lit window) and a
 club's black door at street level, street trees along the sidewalk. Big **granite slabs** in
 bands between strips of small **mosaic cobbles**, two manholes and the **SCHNAUZE!** inlay.
-Props (solid, cover): three **leftover segments of the Wall** in the middle and one more by the
-döner stand, covered in colourful made-up murals (a grinning face, a heart, bubble shapes,
+Props (solid, cover): the **Brandenburg Gate** in the middle (six sandstone columns, the frieze,
+the attic with its reliefs, the copper chariot on top; no eagle, no cross, no flag): only its
+columns are solid, so Luigi and the racists walk through its five passages. Four **leftover
+segments of the Wall**, two on the left and two on the right, covered in colourful made-up murals (a grinning face, a heart, bubble shapes,
 splashes, scribbled tags: no copies of real murals, no words); a **U-Bahn entrance** (white U on
 a blue sign) the racists come up from (30% of them); **Ayla's döner stand** (striped awning, the
 spit turning); two **sound systems** in the bottom corners, their woofers pumping.

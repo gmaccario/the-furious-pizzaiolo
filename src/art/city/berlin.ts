@@ -7,7 +7,7 @@ import { CROSSING_LANE, PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, type CityArt, type P
  * prefab tower blocks with coloured balconies, the TV tower with its silver ball, and a row of
  * old stucco buildings with a Späti and a club door at street level. The square is paved in big
  * granite slabs between strips of small mosaic cobbles, SCHNAUZE! inlaid in stone. In the
- * square: leftover segments of the old Wall covered in murals (generic, made up: no copies of
+ * square: the Brandenburg Gate, leftover segments of the old Wall covered in murals (generic, made up: no copies of
  * real murals), a U-Bahn entrance, a döner stand and a techno speaker stack. Along the bottom,
  * the U-Bahn's track in a gravel bed: the yellow train rattles through now and then.
  */
@@ -493,6 +493,99 @@ export function generateUBahnTrain(): Uint8ClampedArray {
   car(UBAHN_CAR_W + 4, true, false);
   rect(UBAHN_CAR_W, TOP + 4, 4, 14, C.iron); // gangway
   rect(UBAHN_CAR_W, SKIRT - 4, 4, 3, hex('#2e3035')); // coupler
+  cv.outline();
+  return cv.px;
+}
+
+// =====================================================================
+// The Brandenburg Gate (front view): six columns, five passages, the chariot on top
+// =====================================================================
+
+export const GATE_W = 106;
+export const GATE_H = 72;
+/** Left edges of the six columns (art px); the passages between them are open (walk through). */
+export const GATE_COLUMNS = [3, 21, 39, 61, 79, 97];
+const GATE_COL_W = 6;
+
+/**
+ * The Brandenburg Gate: sandstone, six fluted Doric columns with open passages between them
+ * (the middle one wider), the frieze, the attic with its reliefs, and on top the copper
+ * chariot: four horses and the goddess with a laurel wreath on her staff. No eagle, no cross,
+ * no flag. Grey in the grey city; the colour version is warm sandstone and green copper.
+ */
+export function generateBrandenburgGate(): Uint8ClampedArray {
+  const cv = canvas(GATE_W, GATE_H);
+  const { rect, set, ellipse } = cv;
+  const S = {
+    stone: hex('#d8c28e'),
+    light: hex('#efe0b4'),
+    shade: hex('#b49e6c'),
+    deep: hex('#8a7650'),
+    under: hex('#6e5f42'),
+    copper: hex('#5fa08a'),
+    copperLight: hex('#8fcab3'),
+    copperDark: hex('#3e7464'),
+  };
+  const CXG = GATE_W / 2;
+
+  // ---------- The columns, their capitals and bases ----------
+  const flute = [S.light, S.stone, S.light, S.stone, S.shade, S.deep];
+  for (const c of GATE_COLUMNS) {
+    for (let y = 37; y < 66; y++) for (let i = 0; i < GATE_COL_W; i++) set(c + i, y, flute[i]);
+    rect(c - 1, 34, GATE_COL_W + 2, 2, S.light); // capital
+    rect(c - 1, 36, GATE_COL_W + 2, 1, S.shade);
+    rect(c - 1, 66, GATE_COL_W + 2, 3, S.stone); // base block
+    rect(c - 1, 66, GATE_COL_W + 2, 1, S.light);
+    rect(c - 1, 69, GATE_COL_W + 2, 3, S.shade);
+    rect(c + GATE_COL_W, 67, 1, 5, S.deep);
+  }
+
+  // ---------- Entablature: architrave, frieze with triglyphs, cornice ----------
+  rect(0, 30, GATE_W, 4, S.stone); // architrave
+  rect(0, 33, GATE_W, 1, S.shade);
+  rect(1, 34, GATE_W - 2, 1, S.under); // its underside, in shadow over the passages
+  rect(0, 25, GATE_W, 5, S.stone); // frieze
+  for (let x = 2; x < GATE_W - 2; x += 5) {
+    rect(x, 26, 1, 3, S.deep); // triglyphs
+    rect(x + 2, 26, 1, 3, S.deep);
+  }
+  rect(0, 29, GATE_W, 1, S.shade);
+  rect(-1, 23, GATE_W + 2, 2, S.light); // cornice, sticking out a little
+  rect(0, 24, GATE_W, 1, S.shade);
+
+  // ---------- The attic: a wide block with relief panels, a stepped plinth in the middle ----------
+  rect(6, 15, GATE_W - 12, 8, S.stone);
+  rect(6, 15, GATE_W - 12, 1, S.light);
+  rect(6, 22, GATE_W - 12, 1, S.shade);
+  for (const [px, pw] of [[9, 26], [GATE_W - 35, 26]] as const) {
+    rect(px, 17, pw, 4, S.shade); // relief panels: little figures as bumps
+    for (let x = px + 2; x < px + pw - 1; x += 4) rect(x, 18, 2, 2, S.light);
+  }
+  rect(37, 17, GATE_W - 74, 4, S.shade); // the plain middle panel (no inscription)
+  rect(36, 11, GATE_W - 72, 4, S.stone); // the stepped plinth the chariot stands on
+  rect(36, 11, GATE_W - 72, 1, S.light);
+  rect(36, 14, GATE_W - 72, 1, S.shade);
+
+  // ---------- The chariot on top: four horses rearing, the goddess with her laurel wreath ----------
+  for (const [hx, side] of [[CXG - 13, -1], [CXG - 6, -1], [CXG + 6, 1], [CXG + 13, 1]] as const) {
+    ellipse(hx, 8, 3, 1.6, S.copper); // body
+    set(hx - 1, 7, S.copperLight);
+    for (const lx of [hx - 2, hx + 2]) rect(lx, 9, 1, 2, S.copperDark); // back legs
+    rect(hx + side * 2, 5, 1, 3, S.copper); // neck
+    rect(hx + side * 2 + (side > 0 ? 0 : -1), 4, 2, 1, S.copper); // head
+    set(hx + side * 3, 7, S.copperDark); // a front leg, raised
+  }
+  rect(CXG - 3, 7, 7, 3, S.copperDark); // the chariot
+  rect(CXG - 3, 7, 7, 1, S.copper);
+  rect(CXG - 1, 2, 3, 5, S.copper); // the goddess
+  set(CXG, 1, S.copperLight); // head
+  for (const side of [-1, 1]) {
+    set(CXG + side * 2, 3, S.copperLight); // wings
+    set(CXG + side * 3, 2, S.copper);
+  }
+  rect(CXG + 2, 0, 1, 7, S.copperDark); // her staff
+  for (const [wx, wy] of [[CXG + 1, -1], [CXG + 3, -1], [CXG + 1, 1], [CXG + 3, 1]] as const) set(wx, wy + 1, S.copperLight); // the laurel wreath (a ring, nothing inside)
+
   cv.outline();
   return cv.px;
 }

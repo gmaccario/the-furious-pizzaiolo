@@ -92,6 +92,7 @@ const propPics: Picture[] = [
   pic('barricade-1', paris.generateBarricade(1), paris.BARRICADE_W, paris.BARRICADE_H),
   grid('gas-can', paris.GAS_CAN, sprites.PALETTE),
   ...Array.from({ length: berlin.WALL_VARIANTS }, (_, v) => pic(`berlin-wall-${v}`, berlin.generateWallSegment(v), berlin.WALL_W, berlin.WALL_H)),
+  pic('brandenburg-gate', berlin.generateBrandenburgGate(), berlin.GATE_W, berlin.GATE_H),
   pic('ubahn', berlin.generateUBahn(), berlin.UBAHN_W, berlin.UBAHN_H),
   pic('ubahn-train', berlin.generateUBahnTrain(), berlin.UBAHN_TRAIN_W, berlin.UBAHN_TRAIN_H),
   pic('doener-0', berlin.generateDoener(0), berlin.DOENER_W, berlin.DOENER_H),

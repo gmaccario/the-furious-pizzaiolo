@@ -154,8 +154,8 @@ export class City {
   }
 
   /** Solid box at the base of a prop: centred on x, bottom at (y - lift). */
-  private addSolid(x: number, y: number, { w, h, lift = 0 }: SolidBox): Phaser.GameObjects.Zone {
-    const zone = this.scene.add.zone(x, y - h / 2 - lift, w, h);
+  private addSolid(x: number, y: number, { w, h, lift = 0, dx = 0 }: SolidBox): Phaser.GameObjects.Zone {
+    const zone = this.scene.add.zone(x + dx, y - h / 2 - lift, w, h);
     this.scene.physics.add.existing(zone, true);
     this.obstacles.add(zone);
     return zone;

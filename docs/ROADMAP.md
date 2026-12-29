@@ -61,7 +61,7 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 
 ## 5. Berlin ✅ (built)
 
-- **Look:** a wide grey square, a U-Bahn entrance, leftover segments of the old Wall covered in
+- **Look:** a wide grey square, the Brandenburg Gate in the middle, a U-Bahn entrance, leftover segments of the old Wall covered in
   colourful murals, the TV tower on the skyline, a döner stand.
 - **The crossing: the U-Bahn.** Berlin's yellow train rattles along the bottom lane, like Paris's
   métro and Milan's tram.
@@ -90,8 +90,7 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 
 ## 6. Washington
 
-- **Look:** a wide avenue, a generic white dome (no real building copied in detail), news vans
-  with satellite dishes, a rally stage with speakers.
+- **Look:** a modern metropolis of imposing skyscrapers, monumental architecture, and grand avenues, where Masonic geometry, mysterious obelisks, occult-inspired symbols, and an atmosphere of hidden power create an unsettling sense of a city ruled by ancient secret societies.
 - **Twist 1: TV spotlights.** Spotlights sweep the square; Haters caught in the light get louder
   and tougher. Lure them into the shadows.
 - **Twist 2: the rally.** Megaphone Haters on the stage shout insults in volleys; knock out the

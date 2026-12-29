@@ -1,4 +1,6 @@
+import { GATE_COLUMNS, GATE_W } from '../art/city/berlin';
 import { sfx } from '../audio';
+import { ART_SCALE } from '../config';
 import { DerMaler } from '../entities/bosses/DerMaler';
 import { numberedKeys, type LevelDef } from './types';
 
@@ -9,11 +11,14 @@ const SPEAKERS = [
   { x: 70, y: 470 },
   { x: 890, y: 470 },
 ];
-/** Three leftover segments of the Wall in the middle of the square (SCHNAUZE! below them). */
-const WALL = { x: 480, y: 370 };
+/** The Brandenburg Gate in the middle of the square (its base; SCHNAUZE! below it). */
+const GATE = { x: 480, y: 372 };
+/** Two leftover segments of the Wall on the left of the square (the left one's base). */
+const WALL = { x: 104, y: 356 };
 
 /**
- * Level 5: Berlin, a wide grey square under the TV tower. Leftover segments of the old Wall
+ * Level 5: Berlin, a wide grey square under the TV tower, the Brandenburg Gate in the middle
+ * (walk through its passages). Leftover segments of the old Wall
  * covered in murals, a U-Bahn entrance the racists come up from, a döner stand, two sound
  * systems, the yellow U-Bahn rattling along the bottom of the square. From wave 2 the techno kicks in (the racists rush on the drop); from wave 3 concrete
  * walls rise out of the ground and split the square for a while, then sink again.
@@ -43,16 +48,25 @@ export const BERLIN: LevelDef = {
     share: 0.3,
   },
   props: [
-    // The Wall in the middle: three segments side by side
-    ...[0, 1, 2].map((i) => ({
+    // The Brandenburg Gate: only its six columns are solid, the five passages between them are open
+    {
+      key: 'brandenburg-gate',
+      x: GATE.x,
+      y: GATE.y,
+      shadowW: GATE_W * ART_SCALE,
+      solids: GATE_COLUMNS.map((c) => ({ w: 12, h: 14, dx: (c + 3 - GATE_W / 2) * ART_SCALE })),
+    },
+    // The Wall on the left: two segments side by side
+    ...[0, 1].map((i) => ({
       key: `berlin-wall-${i}`,
-      x: WALL.x + (i - 1) * 52,
+      x: WALL.x + i * 52,
       y: WALL.y,
       shadowW: 56,
       solids: [{ w: 52, h: 16 }],
     })),
-    // One more segment on its own, by the döner stand
-    { key: 'berlin-wall-3', x: 690, y: 300, shadowW: 56, solids: [{ w: 52, h: 16 }] },
+    // Two more on the right: one by the döner stand, one on its own further down
+    { key: 'berlin-wall-2', x: 690, y: 300, shadowW: 56, solids: [{ w: 52, h: 16 }] },
+    { key: 'berlin-wall-3', x: 860, y: 350, shadowW: 56, solids: [{ w: 52, h: 16 }] },
     // U-Bahn entrance: stairs down behind the railings
     { key: 'ubahn', x: UBAHN.x, y: UBAHN.y, shadowW: 124, solids: [{ w: 116, h: 54, lift: 2 }] },
     // The döner stand, its spit turning
@@ -85,11 +99,11 @@ export const BERLIN: LevelDef = {
       cropY: 40,
       caption: 'story.berlin.2',
       sprites: [
-        { key: 'berlin-wall-0', x: 250, y: 236, scale: 0.9 },
-        { key: 'berlin-wall-1', x: 297, y: 236, scale: 0.9 },
-        { key: 'berlin-wall-2', x: 344, y: 236, scale: 0.9 },
+        { key: 'brandenburg-gate', x: 300, y: 214, scale: 0.8 },
+        { key: 'berlin-wall-0', x: 420, y: 262, scale: 0.8 },
+        { key: 'berlin-wall-1', x: 462, y: 262, scale: 0.8 },
         { key: 'speaker-0', x: 110, y: 292 },
-        { key: 'luigi-down-0', x: 470, y: 292, scale: 1.4 },
+        { key: 'luigi-down-0', x: 540, y: 292, scale: 1.4 },
       ],
     },
     {
