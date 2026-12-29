@@ -25,9 +25,9 @@ interface Row {
  * Berlin's rising walls: from the level's walls wave on, now and then a row of concrete Wall
  * segments rises out of the ground and splits the square for a while, then sinks again. Cracks
  * and dust warn first. While it stands it's a solid prop like any other: Luigi, the racists,
- * pizzas, insults and the boss's brushes all stop on it (cover for you, cover for them).
+ * pizzas and insults all stop on it (cover for you, cover for them).
  * It never rises on anyone: the row must be clear of Luigi, the racists, props and vehicles,
- * both when it's chosen and when it comes up (else it stays down).
+ * both when it's chosen and when it comes up (else it stays down). They stop when the boss comes.
  */
 export class RisingWalls {
   private active = false;
@@ -43,6 +43,14 @@ export class RisingWalls {
     if (!def || this.active || wave < def.fromWave) return;
     this.active = true;
     this.schedule(WAVES.bannerMs + 6000); // after the techno's first count-in, so the two don't arrive together
+  }
+
+  /** The boss is here: no more walls, and the ones standing sink. */
+  stop(): void {
+    this.active = false;
+    this.next?.remove();
+    // Rows still only cracks never come up: rise() sees it's stopped and clears them
+    for (const row of [...this.rows]) if (row.bounds) this.sink(row);
   }
 
   // ---------- Internals ----------
@@ -125,9 +133,9 @@ export class RisingWalls {
   private rise(row: Row): void {
     row.warn?.destroy();
     row.warn = undefined;
-    if (this.game.isOver || !this.isFree(row)) {
+    if (!this.active || this.game.isOver || !this.isFree(row)) {
       // Someone walked onto it: it stays down this time
-      this.rows.splice(this.rows.indexOf(row), 1);
+      if (this.rows.includes(row)) this.rows.splice(this.rows.indexOf(row), 1);
       return;
     }
     const { scene, city } = this.game;
@@ -145,12 +153,16 @@ export class RisingWalls {
     city.propBounds.push(row.bounds);
     sfx.wallRise();
     scene.cameras.main.shake(140, 0.006);
-    scene.time.delayedCall(Phaser.Math.Between(...RISING_WALLS.upMs), () => this.sink(row));
+    scene.time.delayedCall(Phaser.Math.Between(...RISING_WALLS.upMs), () => {
+      if (this.rows.includes(row) && row.bounds) this.sink(row);
+    });
   }
 
   private sink(row: Row): void {
     const { scene, city } = this.game;
-    if (row.bounds) city.propBounds.splice(city.propBounds.indexOf(row.bounds), 1);
+    if (!row.bounds) return; // already sinking
+    city.propBounds.splice(city.propBounds.indexOf(row.bounds), 1);
+    row.bounds = undefined;
     if (!this.game.isOver) sfx.wallSink();
     for (const prop of row.props) {
       // Not solid any more as soon as it starts going down
@@ -166,6 +178,8 @@ export class RisingWalls {
       });
       spray(scene, prop.grey.x, row.y - 4, ['fx-dust'], { count: 5, speed: 25, duration: 450 });
     }
-    scene.time.delayedCall(RISING_WALLS.sinkMs + 20, () => this.rows.splice(this.rows.indexOf(row), 1));
+    scene.time.delayedCall(RISING_WALLS.sinkMs + 20, () => {
+      if (this.rows.includes(row)) this.rows.splice(this.rows.indexOf(row), 1);
+    });
   }
 }

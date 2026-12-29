@@ -69,8 +69,7 @@ export class Waves {
     this.wave = WAVES.beforeBoss;
     this.game.city.setColourNow(this.wave / (WAVES.beforeBoss + 1));
     this.game.rain.onWaveStart(this.wave); // already pouring, if it would be by now
-    this.game.techno.onWaveStart(this.wave); // the bass and the walls too
-    this.game.risingWalls.onWaveStart(this.wave);
+    this.game.techno.onWaveStart(this.wave); // and the bass already pumping
     this.startBoss();
   }
 
@@ -100,6 +99,7 @@ export class Waves {
   private startBoss(): void {
     reachedBoss(this.game.currentScore); // checkpoint: a game over can retry from here
     this.game.enemies.setPace(waveSpec(BOSS.minionWave)); // how fast the minions it calls walk
+    this.game.risingWalls.stop(); // Berlin: the walls sink for the boss (the techno plays on)
     this.game.bossFight.start();
   }
 }

@@ -443,10 +443,10 @@ spit turning); two **sound systems** in the bottom corners, their woofers pumpin
   speakers and flashing a ring at the feet of every racist (the warning: make room). Then **the
   drop**: a deep bass sweep, and for 2.6 s the racists **rush at ×1.6**, a ring under each of them
   on every beat and the square flashing in colour. Tuning: the level's `techno`, `TECHNO`.
-- **Rising walls** from wave 3, to the end of the level (boss included): every 9–14 s a row of
+- **Rising walls** from wave 3 until the boss comes (the standing ones sink when he rolls in): every 9–14 s a row of
   2–4 Wall segments **rises out of the ground** (first the slabs crack and dust puffs for 1.1 s,
   the ground rumbles), splits the square for 6–8.5 s, then grinds back down. While up it is a
-  solid prop like any other: Luigi, the racists, pizzas, insults and the boss's brushes all stop
+  solid prop like any other: Luigi, the racists, pizzas and insults all stop
   on it (cover for you, cover for them). It never rises on anyone: the row is picked clear of
   Luigi, the racists, the props, the parked vehicles and the boss, and checked again when it comes
   up (if someone walked onto it, it stays down). At most two rows at once. Tuning:

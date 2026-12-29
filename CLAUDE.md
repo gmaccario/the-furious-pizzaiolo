@@ -61,8 +61,9 @@ Every visible string lives in both `src/locales/en.json` and `it.json`. Keys are
 
 - **No real people:**
   - no politicians;
-  - no lookalikes;
+  - no lookalikes of living people;
   - no real names, quotes, catchphrases or party symbols.
+  - The one exception: a boss may parody a dictator of the past (not anyone living) as a cartoon animal, as in Chaplin's *The Great Dictator*: a pose, a moustache or a uniform's cut is fine; still no real name, quotes, slogans, party symbols, insignia or flags, and never glorifying him. Der Maler (Berlin) is the example.
 - **Bosses and enemies are original, fictional characters.**
 - The targets are the Haters (racists, fascists, nationalists), never a nationality, an ethnic group, a religion or migrants.
 - No flags or symbols on enemies.

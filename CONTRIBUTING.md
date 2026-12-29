@@ -28,6 +28,11 @@ The game is satire against racism. To keep it that way:
 
 - **No real people.** No real politicians, no lookalikes, no real names, catchphrases, quotes or
   party symbols, also not "just a bit". Bosses and enemies are original characters.
+  - *The one exception: dictators of the past.* A boss may parody a dictator of history
+    (not a living person) as a cartoon animal, in the spirit of Chaplin's *The Great Dictator*:
+    a pose, a moustache or a uniform's cut is fine. Still no real name, no real quotes or
+    slogans, no party symbols, insignia or flags, and nothing that glorifies him: he is the
+    joke. Der Maler, Berlin's boss, is the example.
 - **The targets are the Haters: racists, fascists and nationalists**, never a nationality, an
   ethnic group, a religion or migrants. Enemies shout generic racist lines; the game shows them as ridiculous.
 - **No assets from other games** (art, music, characters, levels) and no blackface or similar
