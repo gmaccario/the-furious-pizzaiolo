@@ -11,7 +11,7 @@ npm run dev        # open the address it prints
 npm run build      # type check + production build (must pass before a pull request)
 ```
 
-Handy while testing: `?level=3` starts Amsterdam, `?boss=1` goes straight to Rome's boss,
+Handy while testing: `?level=amsterdam` starts Amsterdam, `?boss=rome` goes straight to Rome's boss,
 `?ending` plays the ending, `?lang=it` switches to Italian (all in the README).
 
 ## How to propose a change

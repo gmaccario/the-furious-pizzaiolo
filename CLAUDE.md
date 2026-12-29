@@ -15,7 +15,7 @@ npm run art:preview  # render the sprite grids to art-preview/ without the game 
 npm run zip          # build + the-furious-pizzaiolo.zip for itch.io
 ```
 
-There is no test suite or linter. Verify changes with `npm run build`, then by running the game. Address options make that quick, for example `?level=4` (Paris), `?boss=2` (Milan's boss), `?ending`, `?lang=it`. They are listed in `src/urlOptions.ts`. Address-chosen levels neither offer nor overwrite the saved game.
+There is no test suite or linter. Verify changes with `npm run build`, then by running the game. Address options make that quick, for example `?level=paris`, `?boss=milan` (Milan's boss; cities go by their English name), `?ending`, `?lang=it`. They are listed in `src/urlOptions.ts`. Address-chosen levels neither offer nor overwrite the saved game.
 
 The game is 960×540 with Scale FIT, and `vite.config.ts` uses `base: './'` so the zip works inside itch.io's iframe.
 

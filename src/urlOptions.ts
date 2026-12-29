@@ -1,28 +1,24 @@
 /**
- * Options read from the page address (handy for testing):
+ * Options read from the page address (handy for testing). Cities go by their English name:
  *
- *   ?level=1        start in Rome          ?level=2        start in Milan
- *   ?level=3        start in Amsterdam     ?boss=3         Amsterdam's boss fight
- *   ?level=4        start in Paris         ?boss=4         Paris's boss fight
- *   ?level=5        start in Berlin        ?boss=5         Berlin's boss fight
- *   ?boss=1         Rome's boss fight      ?boss=2         Milan's boss fight
- *   ?level=2&boss   same as ?boss=2        ?lang=it        Italian (en / it)
- *   ?ending         watch the ending (after the last city)
- *   ?phone          phone layout and touch controls on a desktop (try it in the browser's phone preview)
- *
- * Levels can also be named: ?level=milan, ?boss=rome.
+ *   ?level=rome        start in Rome          ?boss=rome         Rome's boss fight
+ *   ?level=milan       start in Milan         ?boss=milan        Milan's boss fight
+ *   ?level=amsterdam   start in Amsterdam     ?boss=amsterdam    Amsterdam's boss fight
+ *   ?level=paris       start in Paris         ?boss=paris        Paris's boss fight
+ *   ?level=berlin      start in Berlin        ?boss=berlin       Berlin's boss fight
+ *   ?level=milan&boss  same as ?boss=milan    ?lang=it           Italian (en / it)
+ *   ?ending            watch the ending (after the last city)
+ *   ?phone             phone layout and touch controls on a desktop (try it in the browser's phone preview)
  */
 
 const params = new URLSearchParams(location.search);
 
-/** Level numbers and names as written in the address. Kept here so this file stays dependency-free. */
+/** Level names as written in the address. Kept here so this file stays dependency-free. */
 const LEVEL_IDS = ['rome', 'milan', 'amsterdam', 'paris', 'berlin'] as const;
 type UrlLevel = (typeof LEVEL_IDS)[number];
 
 function parseLevel(value: string | null): UrlLevel | undefined {
   if (!value) return undefined;
-  const byNumber = LEVEL_IDS[Number(value) - 1];
-  if (byNumber) return byNumber;
   return LEVEL_IDS.find((id) => id === value.toLowerCase());
 }
 

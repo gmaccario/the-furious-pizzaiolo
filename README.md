@@ -71,26 +71,26 @@ loads `src/main.ts`; files in `public/` (the font) are copied as they are.
 
 ### URL options
 
-Add these to the address (e.g. `http://localhost:5173/?boss=2`), handy for testing:
+Add these to the address (e.g. `http://localhost:5173/?boss=milan`), handy for testing:
 
 | URL | Effect |
 |---|---|
-| `?level=1` | Start level 1 (Rome), from wave 1 |
-| `?level=2` | Start level 2 (Milan), from wave 1 |
-| `?boss=1` | Skip the waves: straight to the Rome boss (Lady Bufala) |
-| `?boss=2` | Skip the waves: straight to the Milan boss (Il Buffone di corte) |
-| `?level=2&boss` | Same as `?boss=2` |
-| `?level=3` | Start level 3 (Amsterdam), from wave 1 |
-| `?boss=3` | Skip the waves: straight to the Amsterdam boss (The Polder Devil) |
-| `?level=4` | Start level 4 (Paris), from wave 1 |
-| `?boss=4` | Skip the waves: straight to the Paris boss (Mister Rancid) |
-| `?level=5` | Start level 5 (Berlin), from wave 1 |
-| `?boss=5` | Skip the waves: straight to the Berlin boss (Der Maler) |
+| `?level=rome` | Start in Rome, from wave 1 |
+| `?boss=rome` | Skip the waves: straight to the Rome boss (Lady Bufala) |
+| `?level=milan` | Start in Milan, from wave 1 |
+| `?boss=milan` | Skip the waves: straight to the Milan boss (Il Buffone di corte) |
+| `?level=milan&boss` | Same as `?boss=milan` |
+| `?level=amsterdam` | Start in Amsterdam, from wave 1 |
+| `?boss=amsterdam` | Skip the waves: straight to the Amsterdam boss (The Polder Devil) |
+| `?level=paris` | Start in Paris, from wave 1 |
+| `?boss=paris` | Skip the waves: straight to the Paris boss (Mister Rancid) |
+| `?level=berlin` | Start in Berlin, from wave 1 |
+| `?boss=berlin` | Skip the waves: straight to the Berlin boss (Der Maler) |
 | `?lang=it` | Start in Italian (`?lang=en` for English) |
 | `?ending` | Watch the ending (snapshots home, then THE END) |
 | `?phone` | Touch controls on a desktop (the mouse acts as one finger); try it in the browser's phone preview |
 
-Levels can also be named: `?level=milan`, `?boss=rome`. Every new game from the menu starts where the
+Cities go by their English name (`rome`, `milan`, `amsterdam`, `paris`, `berlin`). Every new game from the menu starts where the
 address says; after that boss, the game goes on to the next level normally.
 With `?level` or `?boss` the saved game is neither offered nor changed.
 
