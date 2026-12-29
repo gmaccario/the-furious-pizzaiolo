@@ -451,7 +451,7 @@ spit turning); two **sound systems** in the bottom corners, their woofers pumpin
 
 *Der Maler* (EN: **The Painter**, IT: **Il Pittore**): a huge, furious **pig** with beady angry
 eyes, small tusks, tank goggles pushed up on his forehead and a small black **toothbrush
-moustache**, popping out of the hatch of a toy-sized **war tank** (grey-green, rivets, tracks;
+moustache**, popping out of the hatch of a toy-sized **war tank** (the head is far bigger than the whole tank: the surreal part) (grey-green, rivets, tracks;
 no flags, no markings, no numbers, no symbols). His right arm is raised stiffly forward the whole
 fight; in the other trotter he holds a palette with nothing but greys on it. A cartoon parody of
 a dictator, in the tradition of Chaplin's *The Great Dictator*: he has no talent, and can only

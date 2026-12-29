@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { BossMood } from '../../art/bosses/common';
-import { MALER_CRACK, MALER_H, MALER_MUZZLE, MALER_SLABS, MALER_W } from '../../art/bosses/derMaler';
+import { MALER_CRACK, MALER_H, MALER_MOUTH, MALER_MUZZLE, MALER_SLABS, MALER_W } from '../../art/bosses/derMaler';
 import { sfx } from '../../audio';
 import { MALER } from '../../config';
 import { spray } from '../../fx';
@@ -12,21 +12,21 @@ type Image = Phaser.Types.Physics.Arcade.ImageWithDynamicBody;
 const toScreen = (p: Point) => artOffset(p, MALER_W, MALER_H);
 const CRACK = toScreen(MALER_CRACK);
 const MUZZLE = toScreen(MALER_MUZZLE);
-const MOUTH = toScreen({ x: 42, y: 35 });
+const MOUTH = toScreen(MALER_MOUTH);
 /** Armour textures registered (maler-slab-0 …): each has its own speckles and daubs. */
 export const MALER_SLAB_TEXTURES = 6;
 
 const SPEC: BossSpec = {
   texture: 'maler-idle-0',
-  hitbox: { w: 44, h: 70, x: 20, y: 4 }, // head, turret and hull (the slabs on the hull are the armour)
+  hitbox: { w: 60, h: 84, x: 17, y: 6 }, // the huge head and the little tank under it (the slabs on the tank are the armour)
   armorSlots: MALER_SLABS.map(toScreen),
   weakSpot: CRACK,
   mouth: MOUTH,
   throwFrom: MUZZLE, // the brushes come out of the cannon
   shotKey: 'maler-brush',
-  footprint: { halfW: 90, top: 78, bottom: 78 },
-  hover: { minY: 160, maxY: 290, bobMs: 300, bobPx: 4 },
-  entrance: { fromY: -170, toY: 170, ms: 2200, ease: 'Cubic.easeOut' }, // rolls in from the top
+  footprint: { halfW: 100, top: 92, bottom: 92 },
+  hover: { minY: 175, maxY: 280, bobMs: 300, bobPx: 4 },
+  entrance: { fromY: -190, toY: 180, ms: 2200, ease: 'Cubic.easeOut' }, // rolls in from the top
 };
 
 /**
