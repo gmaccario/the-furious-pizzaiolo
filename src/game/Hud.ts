@@ -74,6 +74,11 @@ export class Hud {
 
   /** Big centred text that pops in, holds, and fades out. */
   banner(text: string, durationMs: number, color = '#ffffff'): void {
+    // One at a time: a new banner replaces the one still showing (two twists can announce at once)
+    if (this.current?.active) {
+      this.scene.tweens.killTweensOf(this.current);
+      this.current.destroy();
+    }
     const b = fitText(addText(this.scene, GAME_WIDTH / 2, GAME_HEIGHT / 2 - 60, text, 40, color), GAME_WIDTH - 60)
       .setOrigin(0.5)
       .setDepth(DEPTH.hud + 1)
@@ -87,7 +92,11 @@ export class Hud {
       ],
       onComplete: () => b.destroy(),
     });
+    this.current = b;
   }
+
+  /** The banner showing now, if any. */
+  private current?: Phaser.GameObjects.Text;
 }
 
 function heartX(i: number): number {

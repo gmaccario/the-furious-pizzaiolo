@@ -1,7 +1,7 @@
 # Roadmap: the road to The Algorithm
 
-> Rome, Milan, Amsterdam and Paris are built and playable to the end. Next: two more cities
-> and a secret final level. Same rules as always: every step ends playable, all art and sound
+> Rome, Milan, Amsterdam, Paris and Berlin are built and playable to the end. Next: one more
+> city and a secret final level. Same rules as always: every step ends playable, all art and sound
 > drawn in code, English + Italian, and the content pillars hold (see `docs/GDD.md` §2 and
 > `CONTRIBUTING.md`).
 
@@ -10,8 +10,8 @@
 | # | Level | Boss | Status |
 |---|---|---|---|
 | 4 | **Paris** | **Mister Rancid** | ✅ |
-| 5 | **Berlin** | **Der Mauermeister** (The Wall Master) | 🔜 next |
-| 6 | **Washington** | **The Broadcaster** | 🔜 |
+| 5 | **Berlin** | **Der Maler** (The Painter) | ✅ |
+| 6 | **Washington** | **The Broadcaster** | 🔜 next |
 | 7 | **The secret datacenter** (final) | **The Algorithm** | 🔜 |
 
 Why this order: the tone climbs (prejudice → walls → the media machine → the source), and The
@@ -59,24 +59,32 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 - **Story:** the cugino's friend Margot runs a crêperie in Montmartre; the Haters want "only
   real French food". Luigi brings the oven.
 
-## 5. Berlin
+## 5. Berlin ✅ (built)
 
 - **Look:** a wide grey square, a U-Bahn entrance, leftover segments of the old Wall covered in
   colourful murals, the TV tower on the skyline, a döner stand.
 - **Twist 1: techno.** The bassline pulses through the floor; on the beat the Haters speed up
-  for a moment (a visible pulse ring warns of it).
+  for a moment (a visible pulse ring warns of it). Built as four kicks of count-in (rings from
+  the speakers and under every Hater), then the drop: the Haters rush for 2.6 s.
 - **Twist 2: rising walls.** Concrete segments rise out of the ground and split the square for a
   while, then sink again: cover for you, cover for them.
 - **Enemies:** Hater skinheads in bomber jackets (no symbols, no numbers, no flags), shouters
   with megaphones.
-- **Boss: Der Mauermeister** (IT: *Il Muratore*, EN: The Wall Master). A huge concrete bricklayer
-  golem with a trowel and a hard hat.
-  - He **builds walls across the arena** while you fight, cutting the square into pieces.
-  - *Armour:* grey concrete slabs. Pizzas **paint them in colour** before they break: the
-    colour theme in its purest form.
-  - *Weak spot:* the crack in his chest, when he stops to lay bricks.
-  - *Attacks:* thrown bricks in arcs, a trowel slam, walls that close in.
-- **Pavement word:** to decide.
+- **Boss: Der Maler** (IT: *Il Pittore*, EN: The Painter). A huge pig face with a toothbrush
+  moustache, and a small tank body (the tank like in the war), with a right pig's leg fully
+  extended forward and raised approximately 120 degrees from the body's vertical axis, with the
+  palm facing down and the fingers together. He has no talent: he can only paint the world
+  white, grey and black; Luigi brings the colours back. (Mockup approved.)
+  - His tank's **cannon fires brushes** at Luigi.
+  - *Armour:* grey concrete slabs, daubed only in his white, grey and black. Pizzas crack them
+    off.
+  - *Weak spot:* the crack in his chest (the tank's front plate), when the slabs are gone and
+    the tank stalls.
+  - *Attacks:* brushes from the cannon, giant buckets of grey paint dropped on Luigi, and grey
+    paint that closes in from both sides of the square.
+- **Pavement word:** SCHNAUZE!
+- **Story:** the cugino's friend Ayla runs a döner stand; the Haters march in: "No döner in our
+  Berlin!" Der Maler rolls in on a tank to paint the city grey.
 
 ## 6. Washington
 
@@ -112,7 +120,7 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
   - It **learns from you**: if you keep strafing one way, it starts aiming where you'll be.
   - It **replays every earlier boss's signature attack** as a glitchy hologram: Lady Bufala's
     microphone blast, the Court Jester's juggling, the Polder Devil's fire line, Mister
-    Rancid's gold coins, the Wall Master's walls, the Broadcaster's banners. A boss rush and a
+    Rancid's gold coins, the Painter's grey flood, the Broadcaster's banners. A boss rush and a
     finale in one.
   - *Armour:* firewall shards orbiting the eye.
   - *Weak spot:* the core, exposed while it "reboots".
@@ -122,7 +130,7 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 
 ## Open questions
 
-- Pavement words for Berlin and Washington.
+- Pavement word for Washington.
 - The allies from the original GDD (Senegalese street vendor, Moroccan kebab maker, Romanian
   builder): bring them in as helpers (like Nonna), or drop them?
 - Washington's twist: spotlights, rally, or both.

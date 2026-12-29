@@ -6,6 +6,8 @@ import * as buffone from '../src/art/bosses/ilBuffone.ts';
 import * as bufala from '../src/art/bosses/ladyBufala.ts';
 import * as milan from '../src/art/city/milan.ts';
 import * as amsterdam from '../src/art/city/amsterdam.ts';
+import * as berlin from '../src/art/city/berlin.ts';
+import * as maler from '../src/art/bosses/derMaler.ts';
 import * as paris from '../src/art/city/paris.ts';
 import * as rancid from '../src/art/bosses/misterRancid.ts';
 import { generatePiazza, PIAZZA_H, PIAZZA_W } from '../src/art/city/piazza.ts';
@@ -44,7 +46,7 @@ const pic = (name: string, px: Uint8ClampedArray, w: number, h: number): Picture
 
 // Characters: every look × facing × frame, plus small items
 const characters: Picture[] = [];
-const LOOKS = { luigi: sprites.LUIGI, hoodie: sprites.HOODIE, blackshirt: sprites.BLACKSHIRT, tattoo: sprites.TATTOO, greenshirt: sprites.GREENSHIRT, 'cop-blue': sprites.COP_BLUE, 'cop-black': sprites.COP_BLACK, beret: sprites.BERET, shieldcop: sprites.SHIELDCOP, casseur: sprites.CASSEUR, revolutionary: sprites.REVOLUTIONARY };
+const LOOKS = { luigi: sprites.LUIGI, hoodie: sprites.HOODIE, blackshirt: sprites.BLACKSHIRT, tattoo: sprites.TATTOO, greenshirt: sprites.GREENSHIRT, 'cop-blue': sprites.COP_BLUE, 'cop-black': sprites.COP_BLACK, beret: sprites.BERET, shieldcop: sprites.SHIELDCOP, casseur: sprites.CASSEUR, revolutionary: sprites.REVOLUTIONARY, bomber: sprites.BOMBER, megaphone: sprites.MEGAPHONE };
 for (const [name, art] of Object.entries(LOOKS))
   for (const facing of ['down', 'up', 'side'] as const)
     for (const frame of [0, 1, 2] as const) characters.push(grid(`${name}-${facing}-${frame}`, sprites.characterFrame(art, facing, frame), sprites.PALETTE));
@@ -64,7 +66,7 @@ writeSheet(`${OUT}/characters.png`, characters, { scale: 4, maxWidth: 320 });
 
 // Cities: colour and grey
 const cities: Picture[] = [];
-for (const [name, art] of [['rome', rome.ROME_ART], ['milan', milan.MILAN_ART], ['amsterdam', amsterdam.AMSTERDAM_ART], ['paris', paris.PARIS_ART]] as const) {
+for (const [name, art] of [['rome', rome.ROME_ART], ['milan', milan.MILAN_ART], ['amsterdam', amsterdam.AMSTERDAM_ART], ['paris', paris.PARIS_ART], ['berlin', berlin.BERLIN_ART]] as const) {
   const px = generatePiazza(art);
   cities.push(pic(name, px, PIAZZA_W, PIAZZA_H), pic(`${name}-grey`, toGrey(px), PIAZZA_W, PIAZZA_H));
 }
@@ -89,6 +91,12 @@ const propPics: Picture[] = [
   pic('barricade-0', paris.generateBarricade(0), paris.BARRICADE_W, paris.BARRICADE_H),
   pic('barricade-1', paris.generateBarricade(1), paris.BARRICADE_W, paris.BARRICADE_H),
   grid('gas-can', paris.GAS_CAN, sprites.PALETTE),
+  ...Array.from({ length: berlin.WALL_VARIANTS }, (_, v) => pic(`berlin-wall-${v}`, berlin.generateWallSegment(v), berlin.WALL_W, berlin.WALL_H)),
+  pic('ubahn', berlin.generateUBahn(), berlin.UBAHN_W, berlin.UBAHN_H),
+  pic('doener-0', berlin.generateDoener(0), berlin.DOENER_W, berlin.DOENER_H),
+  pic('doener-1', berlin.generateDoener(1), berlin.DOENER_W, berlin.DOENER_H),
+  pic('speaker-0', berlin.generateSpeaker(0), berlin.SPEAKER_W, berlin.SPEAKER_H),
+  pic('speaker-1', berlin.generateSpeaker(1), berlin.SPEAKER_W, berlin.SPEAKER_H),
   ...Object.keys(props.SCOOTER_COLOURS).map((c) => grid(`scooter-${c}`, props.scooterGrid(c), props.PROP_PALETTE)),
   ...Object.keys(props.CAR_COLOURS).flatMap((c) => [
     grid(`car-${c}`, props.carGrid(c), props.PROP_PALETTE),
@@ -131,6 +139,19 @@ rancidPics.push(
 );
 writeSheet(`${OUT}/rancid.png`, rancidPics, { scale: 4, maxWidth: 3 * 68 + 8 });
 
+// Der Maler (Berlin): every expression × frame, the cannon loaded and just fired; his slabs, brush, paint bucket
+const malerPics: Picture[] = [];
+for (const mood of BOSS_MOODS) {
+  for (const frame of [0, 1]) malerPics.push(pic(`maler-${mood}-${frame}`, maler.generateMaler(mood, frame, 'loaded'), maler.MALER_W, maler.MALER_H));
+  malerPics.push(pic(`maler-${mood}-fired`, maler.generateMaler(mood, 0, 'fired'), maler.MALER_W, maler.MALER_H));
+}
+for (let v = 0; v < 6; v++) malerPics.push(pic(`slab-${v}`, maler.generateSlab(v, v % 3), maler.SLAB_W, maler.SLAB_H));
+malerPics.push(
+  pic('brush', maler.generateBrush(), maler.BRUSH_W, maler.BRUSH_H),
+  pic('paint-bucket', maler.generatePaintBucket(), maler.BUCKET_W, maler.BUCKET_H),
+);
+writeSheet(`${OUT}/maler.png`, malerPics, { scale: 4, maxWidth: 3 * 102 + 8 });
+
 console.log(problems ? `${problems} grid problems` : 'all grids valid');
-console.log(`wrote ${OUT}/characters.png, cities.png, props.png, bosses.png, rancid.png`);
+console.log(`wrote ${OUT}/characters.png, cities.png, props.png, bosses.png, rancid.png, maler.png`);
 process.exitCode = problems ? 1 : 0;

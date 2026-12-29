@@ -61,6 +61,10 @@ export const PALETTE: Record<string, string> = {
   F: '#2b2d42', // beret
   f: '#17182a',
   u: '#2f3d6b', // navy stripes
+  // Berlin: bomber jackets (dull olive, orange lining on the sleeve pocket)
+  L: '#565c47', // bomber jacket
+  t: '#3a3f30', // its ribbed collar, cuffs and zip
+  y: '#c9732a', // the orange lining
 };
 
 export type Facing = 'down' | 'up' | 'side';
@@ -731,6 +735,75 @@ export const SHIELDCOP = recolor(outfit(SHIELD_TORSO, RIOT_HELMET, enemyLegs('d'
 export const CASSEUR = outfit(CASSEUR_TORSO, MASK_HEAD);
 /** Their leader, "Le Révolutionnaire" (who still lives with his parents). */
 export const REVOLUTIONARY = outfit(CASSEUR_TORSO, REVOLUTIONARY_HEAD);
+
+// ---------- Berlin ----------
+
+/** A bomber jacket (no patches, no badges, no symbols): ribbed collar and waistband, a zip, a sleeve pocket. */
+const BOMBER_TORSO: Record<Facing, string[]> = {
+  down: [
+    '..KKtLLLLLLtKK..',
+    '.KLLLLLtLLLLLLK.',
+    '.KLyLLLtLLLLyLK.',
+    '.KLLLLLtLLLLLLK.',
+    '.KPKttttttttKPK.',
+    '...KTTTTTTTTK...',
+    '...KTTTKKTTTK...',
+  ],
+  up: [
+    '..KKtLLLLLLtKK..',
+    '.KLLLLLLLLLLLLK.',
+    '.KLyLLLLLLLLyLK.',
+    '.KLLLLLLLLLLLLK.',
+    '.KPKttttttttKPK.',
+    '...KTTTTTTTTK...',
+    '...KTTTKKTTTK...',
+  ],
+  side: [
+    '....KLLLLLK.....',
+    '...KLLLLLLLK....',
+    '...KLyLLLLPK....', // a clenched fist
+    '...KLLLLLLLK....',
+    '...KttttttttK...',
+    '....KTTTTTK.....',
+    '....KTTTTTK.....',
+  ],
+};
+
+/** A grey bomber jacket and a big red megaphone held up to his mouth. */
+const MEGAPHONE_TORSO: Record<Facing, string[]> = {
+  down: [
+    '..KKjJKMMKJjKK..',
+    '.KJJJKMMMMKJJJK.',
+    '.KJyJJKMMKJJyJK.',
+    '.KJJJJJPPJJJJJK.',
+    '.KjKjjjjjjjjKjK.',
+    '...KTTTTTTTTK...',
+    '...KTTTKKTTTK...',
+  ],
+  up: [
+    '..KKjJJJJJJjKK..',
+    '.KJJJJJJJJJJJJK.',
+    '.KJyJJJJJJJJyJK.',
+    '.KJJJJJJJJJJJJK.',
+    '.KPKjjjjjjjjKPK.',
+    '...KTTTTTTTTK...',
+    '...KTTTKKTTTK...',
+  ],
+  side: [
+    '....KJJJJJK.....',
+    '..KJJJJJJJJKKK..',
+    '.KjJJJJJJPKMMMK.',
+    '.KjJJJJJJJKMMMMK',
+    '..KjjjjjjjjKKKK.',
+    '....KTTTTTK.....',
+    '....KTTTTTK.....',
+  ],
+};
+
+/** Berlin's Haters: shaved heads, bomber jackets, bleached jeans, boots. No symbols, no numbers. */
+export const BOMBER = outfit(BOMBER_TORSO);
+/** Their shouter: a grey bomber jacket and a megaphone. */
+export const MEGAPHONE = outfit(MEGAPHONE_TORSO);
 
 /** Paris's Haters: striped shirt and beret (no symbols). */
 export const BERET = outfit(STRIPED_TORSO, BERET_HEAD);

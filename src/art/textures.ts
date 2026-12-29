@@ -137,6 +137,38 @@ import {
   PRESS_MIC_W,
   COIN_SIZE,
 } from './bosses/misterRancid';
+import {
+  BERLIN_ART,
+  DOENER_FRAMES,
+  DOENER_H,
+  DOENER_W,
+  generateDoener,
+  generateSpeaker,
+  generateUBahn,
+  generateWallSegment,
+  SPEAKER_FRAMES,
+  SPEAKER_H,
+  SPEAKER_W,
+  UBAHN_H,
+  UBAHN_W,
+  WALL_H,
+  WALL_VARIANTS,
+  WALL_W,
+} from './city/berlin';
+import {
+  BRUSH_H,
+  BRUSH_W,
+  BUCKET_H,
+  BUCKET_W,
+  generateBrush,
+  generateMaler,
+  generatePaintBucket,
+  generateSlab,
+  MALER_H,
+  MALER_W,
+  SLAB_H,
+  SLAB_W,
+} from './bosses/derMaler';
 import { generatePiazza, PIAZZA_H, PIAZZA_W, type CityArt } from './city/piazza';
 import { FOUNTAIN_H, FOUNTAIN_W, generateFountain, ROME_ART } from './city/rome';
 import { NONNA_FRAMES, NONNA_PALETTE, SLIPPER } from './nonna';
@@ -153,6 +185,8 @@ import {
   SHIELDCOP,
   CASSEUR,
   REVOLUTIONARY,
+  BOMBER,
+  MEGAPHONE,
   BUBBLE,
   characterFrame,
   COP_BLACK,
@@ -173,7 +207,7 @@ import { generateCalabria, generatePizzeria, generatePosterBoard, SNAP_H, SNAP_W
  *
  * Texture names used by the game:
  *   characters  luigi-down-0, hoodie-side-2, ...   (+ animations luigi-walk-down, ...)
- *   cities      piazza-rome, piazza-milan, piazza-amsterdam, piazza-paris   (+ "-grey" versions)
+ *   cities      piazza-rome, piazza-milan, piazza-amsterdam, piazza-paris, piazza-berlin   (+ "-grey" versions)
  *   props       fountain-0/1, monument, vedovella-0/1, metro, tram, cafe-table, scooter-<colour>, car-<colour>[-ride]
  *               (+ "-grey" versions: colour fades in as the city is freed)
  *   items       pizza, heart, bubble, pigeon, nonna-0/1, nonna-slipper, pu-moka, pu-chili, pu-garlic
@@ -190,6 +224,8 @@ export function registerArt(scene: Phaser.Scene): void {
   registerPolderDevil(scene);
   registerParis(scene);
   registerMisterRancid(scene);
+  registerBerlin(scene);
+  registerDerMaler(scene);
   registerLadyBufala(scene);
   registerIlBuffone(scene);
   bufferTexture(scene, 'core', generateCore(), CORE_SIZE, CORE_SIZE);
@@ -259,6 +295,8 @@ function registerCharacters(scene: Phaser.Scene): void {
     ['shieldcop', SHIELDCOP],
     ['casseur', CASSEUR],
     ['revolutionary', REVOLUTIONARY],
+    ['bomber', BOMBER],
+    ['megaphone', MEGAPHONE],
     ['cop-blue', COP_BLUE],
     ['cop-black', COP_BLACK],
   ] as const;
@@ -299,6 +337,7 @@ export const CITY_BACKGROUNDS: Record<string, CityArt> = {
   'piazza-milan': MILAN_ART,
   'piazza-amsterdam': AMSTERDAM_ART,
   'piazza-paris': PARIS_ART,
+  'piazza-berlin': BERLIN_ART,
 };
 
 function registerCities(scene: Phaser.Scene): void {
@@ -360,6 +399,27 @@ function registerMisterRancid(scene: Phaser.Scene): void {
   for (let v = 0; v < PRESS_MIC_VARIANTS; v++) bufferTexture(scene, `press-mic-${v}`, generateMicArmor(v), PRESS_MIC_W, PRESS_MIC_H);
   bufferTexture(scene, 'uranium', generateUranium(), URANIUM_W, URANIUM_H);
   bufferTexture(scene, 'gold-coin', generateGoldCoin(), COIN_SIZE, COIN_SIZE);
+}
+
+/** Berlin: the Wall segments (fixed ones and the rising ones), the U-Bahn entrance, the döner stand, the speakers. */
+function registerBerlin(scene: Phaser.Scene): void {
+  for (let v = 0; v < WALL_VARIANTS; v++) colourAndGrey(scene, `berlin-wall-${v}`, generateWallSegment(v), WALL_W, WALL_H);
+  colourAndGrey(scene, 'ubahn', generateUBahn(), UBAHN_W, UBAHN_H);
+  for (let f = 0; f < DOENER_FRAMES; f++) colourAndGrey(scene, `doener-${f}`, generateDoener(f), DOENER_W, DOENER_H);
+  for (let f = 0; f < SPEAKER_FRAMES; f++) colourAndGrey(scene, `speaker-${f}`, generateSpeaker(f), SPEAKER_W, SPEAKER_H);
+}
+
+/** Berlin's boss: every expression × frame, cannon loaded or just fired ('maler-shout-1', 'maler-shout-1-fired'), slabs, brush, bucket. */
+function registerDerMaler(scene: Phaser.Scene): void {
+  for (const mood of BOSS_MOODS) {
+    for (const frame of [0, 1]) {
+      bufferTexture(scene, `maler-${mood}-${frame}`, generateMaler(mood, frame, 'loaded'), MALER_W, MALER_H);
+      bufferTexture(scene, `maler-${mood}-${frame}-fired`, generateMaler(mood, frame, 'fired'), MALER_W, MALER_H);
+    }
+  }
+  for (let v = 0; v < 6; v++) bufferTexture(scene, `maler-slab-${v}`, generateSlab(v, v % 3), SLAB_W, SLAB_H);
+  bufferTexture(scene, 'maler-brush', generateBrush(), BRUSH_W, BRUSH_H);
+  bufferTexture(scene, 'paint-bucket', generatePaintBucket(), BUCKET_W, BUCKET_H);
 }
 
 /** Backdrops of the story snapshots (StoryScene). */

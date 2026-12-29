@@ -4,6 +4,7 @@
  *   ?level=1        start in Rome          ?level=2        start in Milan
  *   ?level=3        start in Amsterdam     ?boss=3         Amsterdam's boss fight
  *   ?level=4        start in Paris         ?boss=4         Paris's boss fight
+ *   ?level=5        start in Berlin        ?boss=5         Berlin's boss fight
  *   ?boss=1         Rome's boss fight      ?boss=2         Milan's boss fight
  *   ?level=2&boss   same as ?boss=2        ?lang=it        Italian (en / it)
  *   ?ending         watch the ending (after the last city)
@@ -15,7 +16,7 @@
 const params = new URLSearchParams(location.search);
 
 /** Level numbers and names as written in the address. Kept here so this file stays dependency-free. */
-const LEVEL_IDS = ['rome', 'milan', 'amsterdam', 'paris'] as const;
+const LEVEL_IDS = ['rome', 'milan', 'amsterdam', 'paris', 'berlin'] as const;
 type UrlLevel = (typeof LEVEL_IDS)[number];
 
 function parseLevel(value: string | null): UrlLevel | undefined {

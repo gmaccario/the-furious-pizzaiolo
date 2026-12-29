@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-**The Furious Pizzaiolo** (IT: *Il Pizzaiolo Furioso*) is a browser game built with Phaser 4 (Arcade physics), TypeScript and Vite. Luigi, a Calabrian pizzaiolo, throws pizzas at the Haters across Rome, Milan, Amsterdam and Paris. Published on itch.io as an HTML zip.
+**The Furious Pizzaiolo** (IT: *Il Pizzaiolo Furioso*) is a browser game built with Phaser 4 (Arcade physics), TypeScript and Vite. Luigi, a Calabrian pizzaiolo, throws pizzas at the Haters across Rome, Milan, Amsterdam, Paris and Berlin. Published on itch.io as an HTML zip.
 
 ## Commands
 
@@ -21,12 +21,12 @@ The game is 960×540 with Scale FIT, and `vite.config.ts` uses `base: './'` so t
 
 ## Architecture
 
-- **`Game` + systems.** One play of a level is a `Game` (`src/game/Game.ts`). It builds the systems (Player, Enemies, Waves, BossFight, City, Crossing, Vehicles, Hideouts, Boats, Wind, Fog, Rain, TearGas, Casseurs, Nonna, PowerUps, Combo, Hud…) and updates them each frame.
+- **`Game` + systems.** One play of a level is a `Game` (`src/game/Game.ts`). It builds the systems (Player, Enemies, Waves, BossFight, City, Crossing, Vehicles, Hideouts, Boats, Wind, Fog, Rain, TearGas, Casseurs, Techno, RisingWalls, Nonna, PowerUps, Combo, Hud…) and updates them each frame.
   - Systems never import the scene or each other's instances. They reach each other through `GameContext` (`src/game/GameContext.ts`).
   - A new system needs a field in `GameContext`, construction in `Game` (order matters: e.g. Hideouts before Vehicles, since parking avoids hideouts), and a call in `Game`'s update if it ticks.
   - `GameScene` is thin: it binds the keys (M moka, N Nonna, V mute) and the touch controls, then starts the `Game`.
 - **Levels are data.**
-  - Each city is a `LevelDef` (`src/levels/types.ts`) in `src/levels/<city>.ts`. It gives the background, props, enemy mix, boss factory, story cards and optional features: `canal`, `wind`, `fog`, `crossing`, `hideouts` (with `hideoutLook`), `boats`, `rain`, `casseurs`, and `backdrop` (animated pieces of the skyline, such as Notre-Dame's flames).
+  - Each city is a `LevelDef` (`src/levels/types.ts`) in `src/levels/<city>.ts`. It gives the background, props, enemy mix, boss factory, story cards and optional features: `canal`, `wind`, `fog`, `crossing`, `hideouts` (with `hideoutLook`), `boats`, `rain`, `casseurs`, `techno`, `risingWalls`, and `backdrop` (animated pieces of the skyline, such as Notre-Dame's flames).
   - Systems switch themselves on from those fields; game code has no per-city branches.
   - The play order follows each level's `next`. The ending plays after the last level.
 - **Adding a level touches several places:**
@@ -40,7 +40,7 @@ The game is 960×540 with Scale FIT, and `vite.config.ts` uses `base: './'` so t
 - **Progress and saves.** `progress` in `src/levels/index.ts` holds the level, start score, skip-to-boss flag and boss checkpoint score. Every restart button replays `currentLevel()`. Saves are in `localStorage`; see `src/storage.ts`, which validates what it loads.
 - **Bosses.**
   - `FinalBoss` (`src/entities/bosses/FinalBoss.ts`) holds the whole fight: hover, breakable armour that regrows, the weak spot, volleys, slam, summons, health bar events and defeat.
-  - Each boss subclass (LadyBufala, IlBuffone, PolderDevil, MisterRancid) only adds its look and animation, plus ground attacks picked from `attacks.ts`. A boss that throws by hand sets `throwFrom` in its spec and can react in `onThrow()`.
+  - Each boss subclass (LadyBufala, IlBuffone, PolderDevil, MisterRancid, DerMaler) only adds its look and animation, plus ground attacks picked from `attacks.ts`. A boss that throws by hand sets `throwFrom` in its spec and can react in `onThrow()`.
   - `src/game/BossFight.ts` wires the boss to the game. `Waves.startBoss()` records the checkpoint.
 - **All tuning numbers live in `src/config.ts`** (PLAYER, ENEMY_KINDS, WAVE_CURVE, BOSS, VEHICLES, HIDEOUT, BOATS…). Keep magic numbers there, not in the systems.
 
@@ -74,7 +74,7 @@ Every visible string lives in both `src/locales/en.json` and `it.json`. Keys are
 
 - `README.md`: controls, code organisation, tweaking guide.
 - `docs/GDD.md`: the design and the level table.
-- `docs/ROADMAP.md`: the next levels (Berlin, Washington, the datacenter with The Algorithm; Paris is built) and how each gets built (boss mockup approved first).
+- `docs/ROADMAP.md`: the next levels (Washington, the datacenter with The Algorithm; Paris and Berlin are built) and how each gets built (boss mockup approved first).
 - Update the README and GDD when adding features or levels.
 
 ## Working with the owner

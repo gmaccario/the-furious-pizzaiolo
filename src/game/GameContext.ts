@@ -15,6 +15,8 @@ import type { Nonna } from './Nonna';
 import type { Player } from './Player';
 import type { PowerUps } from './PowerUps';
 import type { Rain } from './Rain';
+import type { RisingWalls } from './RisingWalls';
+import type { Techno } from './Techno';
 import type { TearGas } from './TearGas';
 import type { Vehicles } from './Vehicles';
 import type { Waves } from './Waves';
@@ -38,6 +40,8 @@ export type KillSource = 'pizza' | 'moka' | 'nonna' | 'traffic' | 'canal';
  *   crossing    traffic racing along the bottom lane (motorcade, tram, cyclists)
  *   fog, wind   Milan's nebbia, Amsterdam's gusts
  *   rain        Paris's rain: wet cobbles, Luigi slides
+ *   techno      Berlin's bass drops: the racists rush on the beat
+ *   risingWalls Berlin's concrete walls that rise out of the square and sink again
  *   tearGas     the riot cops' tear gas (Paris)
  *   casseurs    Paris's third side: they run across, brawl with the riot cops, burn barricades
  *   fireworks   the fatbike thugs' rockets and bangers
@@ -58,6 +62,8 @@ export interface GameContext {
   readonly fog: Fog;
   readonly wind: Wind;
   readonly rain: Rain;
+  readonly techno: Techno;
+  readonly risingWalls: RisingWalls;
   readonly tearGas: TearGas;
   readonly casseurs: Casseurs;
   readonly fireworks: Fireworks;

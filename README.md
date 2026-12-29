@@ -29,6 +29,7 @@ Now Luigi is angry. Very angry. And he has a lot of pizzas.
 2. **Milan**: 5 waves under the Duomo, where the horned *camicie verdi* come in crowds, then *Il Buffone di corte* (The Court Jester), a grotesque fish-bodied clown who throws cream pies and shouts endless lists.
 3. **Amsterdam**: a canal cuts the square in two, fatbike thugs throw fireworks, rush hour sweeps the bike lane and the wind pushes your pizzas; then *The Polder Devil*, who spits fire and calls his imps.
 4. **Paris**: a square on the Seine with a carousel. Riot police hide behind shields and throw tear gas, the métro rattles along the bottom lane, the rain makes the cobbles slippery, and the casseurs run through brawling and leaving burning barricades; hide in a sanisette. Then *Mister Rancid*, who holds a press conference behind a solid-gold lectern covered in microphones, throws glowing uranium, sets off radioactive clouds and rolls giant gold coins at you.
+5. **Berlin**: a wide grey square under the TV tower, leftover segments of the Wall covered in murals. Skinheads in bomber jackets and megaphone shouters come up the U-Bahn stairs; the techno counts in and on the drop they rush; concrete walls rise out of the ground and split the square for a while. Then *Der Maler* (The Painter), a furious pig with a toothbrush moustache in a toy war tank, who fires brushes from his cannon, drops buckets of grey paint and floods the square with grey: he can only paint the world in grey.
 
 All art and audio are generated in code: there are no image or sound files. The only bundled
 asset is the pixel font, *Press Start 2P* by CodeMan38, licensed under the
@@ -83,6 +84,8 @@ Add these to the address (e.g. `http://localhost:5173/?boss=2`), handy for testi
 | `?boss=3` | Skip the waves: straight to the Amsterdam boss (The Polder Devil) |
 | `?level=4` | Start level 4 (Paris), from wave 1 |
 | `?boss=4` | Skip the waves: straight to the Paris boss (Mister Rancid) |
+| `?level=5` | Start level 5 (Berlin), from wave 1 |
+| `?boss=5` | Skip the waves: straight to the Berlin boss (Der Maler) |
 | `?lang=it` | Start in Italian (`?lang=en` for English) |
 | `?ending` | Watch the ending (snapshots home, then THE END) |
 | `?phone` | Touch controls on a desktop (the mouse acts as one finger); try it in the browser's phone preview |
@@ -160,9 +163,9 @@ The code is split by job, and each part only talks to the others through small, 
 `game.player.hurt()` or `game.waves.checkCleared()`. `GameScene` is tiny: it starts a `Game`,
 binds the keys, and moves to the game over screen at the end.
 
-**Levels are data.** `src/levels/rome.ts`, `milan.ts`, `amsterdam.ts` and `paris.ts` say which
-background, props and boss a city has, and switch on its twists (a canal, wind, fog, rain, the
-casseurs, a crossing lane, hideouts, an animated skyline). The rules (waves, colour coming back,
+**Levels are data.** `src/levels/rome.ts`, `milan.ts`, `amsterdam.ts`, `paris.ts` and `berlin.ts`
+say which background, props and boss a city has, and switch on its twists (a canal, wind, fog,
+rain, the casseurs, techno, rising walls, a crossing lane, hideouts, an animated skyline). The rules (waves, colour coming back,
 boss fight) are the same for every level, so a new city is a new art file plus a new level file;
 a new twist is a new system that turns itself on from a field of the level.
 
@@ -171,9 +174,10 @@ base class for every level's final boss. It holds the whole fight: hovering, arm
 grows back, the weak spot that opens, projectile volleys, the ground slam, summoning, the
 health bar's events and the defeat. Each boss only says what is different: how it looks and
 animates (`LadyBufala`: posters, tentacles, flyers; `IlBuffone`: balloons, pie rain, decoys;
-`PolderDevil`: wings, fireballs, imps; `MisterRancid`: press microphones, uranium thrown by hand).
+`PolderDevil`: wings, fireballs, imps; `MisterRancid`: press microphones, uranium thrown by hand;
+`DerMaler`: concrete slabs, brushes fired from a cannon).
 The ground attacks themselves (tentacle slam, pie rain, fire line, mic blast, radioactive clouds,
-gold coins) live in `attacks.ts`, so any boss can pick one.
+gold coins, grey flood, paint buckets) live in `attacks.ts`, so any boss can pick one.
 
 ## Project structure
 
@@ -198,6 +202,7 @@ src/
     milan.ts            Level 2: monument, metro entrance, vedovelle, camicie verdi, Il Buffone di corte
     amsterdam.ts        Level 3: canal, windmill, fatbike thugs, rush hour, wind, The Polder Devil
     paris.ts            Level 4: carousel, Morris columns, café tables, sanisettes, the métro, riot police, rain, casseurs, Mister Rancid
+    berlin.ts           Level 5: Wall segments, U-Bahn, döner stand, sound systems, skinheads, megaphones, techno, rising walls, Der Maler
     index.ts            The level list and the run's progress (current level, carried score)
   game/
     Game.ts             One play of a level: builds and runs the systems, scoring, game over
@@ -215,6 +220,8 @@ src/
     Rain.ts             Paris's rain: wet cobbles (Luigi slides), puddles that splash
     TearGas.ts          The riot cops' tear-gas canisters and the clouds they leave
     Casseurs.ts         Paris's third side: they run across, brawl with the riot police, leave burning barricades
+    Techno.ts           Berlin's techno: four kicks count in (pulse rings), then the drop: the Haters rush
+    RisingWalls.ts      Berlin's concrete walls: rise out of the square (never on anyone), stand a while, sink
     Fireworks.ts        The fatbike thugs' rockets and bangers
     enemies/
       Enemies.ts        Spawning, hits, insults, the pigeon poof
@@ -236,8 +243,9 @@ src/
     LadyBufala.ts       Rome's boss: posters, mouth, flyers, tentacle slam
     PolderDevil.ts      Amsterdam's boss: wings, fiery mouth, fireballs, fire lines, imps
     MisterRancid.ts     Paris's boss: press microphones on his gold lectern, boasting mouth, uranium in hand, radioactive clouds, gold coins
+    DerMaler.ts         Berlin's boss: concrete slabs on his tank, the crack, brushes from the cannon, grey flood, paint buckets
     IlBuffone.ts        Milan's boss: balloons, red nose, cream pies, pie rain, decoys
-    attacks.ts          Ground attacks bosses can use: tentacle slam, pie rain, fire line, mic blast, radioactive clouds, gold coins
+    attacks.ts          Ground attacks bosses can use: tentacle slam, pie rain, fire line, mic blast, radioactive clouds, gold coins, grey flood, paint buckets
   art/
     pixels.ts           Shared pixel helpers: colours, canvas, outline, grey
     sprites.ts          Characters and items as text pixel grids + palette
@@ -249,9 +257,11 @@ src/
     city/milan.ts       Milan skyline + tram, granite slabs, monument, metro entrance, vedovelle
     city/amsterdam.ts   Canal houses, brick paving, canal with bridges and a houseboat, bike lane, cyclists, windmill
     city/paris.ts       Haussmann buildings, Eiffel Tower, Notre-Dame on fire, the Seine, fan cobbles, carousel, café table, Morris column, sanisette, barricade, the métro and its track
+    city/berlin.ts      Prefab blocks, the TV tower, stucco buildings, granite slabs and mosaic cobbles, Wall segments, U-Bahn entrance, döner stand, sound system
     fatbike.ts            Fatbike thugs, rockets, bangers
     bosses/polderDevil.ts The Polder Devil, his wings, fireballs
     bosses/misterRancid.ts Mister Rancid, his gold lectern, press microphones, uranium, gold coin
+    bosses/derMaler.ts  Der Maler and his tank (cannon loaded / fired), concrete slabs, brush, paint bucket
     bosses/common.ts    Boss moods, glowing weak spot
     bosses/ladyBufala.ts  Head, body, tentacles, posters, flyers
     bosses/ilBuffone.ts   Clown-fish, balloons, pie
@@ -274,7 +284,7 @@ tools/
   png.mts               Tiny PNG writer it uses
 docs/
   GDD.md                Game design document
-  ROADMAP.md            Next levels: Berlin, Washington, the datacenter (The Algorithm); Paris is built
+  ROADMAP.md            Next levels: Washington, the datacenter (The Algorithm); Paris and Berlin are built
   PLAN-step5.md         Polish roadmap
 ```
 
@@ -284,8 +294,9 @@ docs/
   (`ENEMY_KINDS`), the difficulty curve (`WAVE_CURVE`), the boss (`BOSS`), power-ups,
   combo, Nonna, vehicles. City twists have their own groups too: Milan's fog is in its level,
   Amsterdam has `FATBIKE`, `HIDEOUT`, `BOATS`; Paris has `SHIELD_COP`,
-  `TEAR_GAS`, `RAIN`, `CASSEURS`, and its boss's `RANCID`, `FALLOUT_CLOUD` and `GOLD_COIN`.
-- **Who comes in each city**: `enemyMix` in the level file (`src/levels/rome.ts`, `milan.ts`, `amsterdam.ts`, `paris.ts`).
+  `TEAR_GAS`, `RAIN`, `CASSEURS`, and its boss's `RANCID`, `FALLOUT_CLOUD` and `GOLD_COIN`; Berlin
+  has `TECHNO`, `RISING_WALLS`, and its boss's `MALER`, `GREY_FLOOD` and `PAINT_BUCKET`.
+- **Who comes in each city**: `enemyMix` in the level file (`src/levels/rome.ts`, `milan.ts`, `amsterdam.ts`, `paris.ts`, `berlin.ts`).
 - **A new city**: draw its pavement and skyline in `src/art/city/`, register the background in
   `src/art/textures.ts`, write a level file in `src/levels/` and link it with `next`.
 - **A new boss**: extend `FinalBoss` (see `LadyBufala.ts` or `IlBuffone.ts`), draw it in

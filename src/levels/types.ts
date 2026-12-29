@@ -3,7 +3,7 @@ import type { BossCallbacks, FinalBoss } from '../entities/bosses/FinalBoss';
 import type { EnemyKind } from '../config';
 import type { TextKey } from '../i18n';
 
-export type LevelId = 'rome' | 'milan' | 'amsterdam' | 'paris';
+export type LevelId = 'rome' | 'milan' | 'amsterdam' | 'paris' | 'berlin';
 
 /** A solid box at the base of a prop: nothing walks or flies through it. */
 export interface SolidBox {
@@ -177,6 +177,13 @@ export interface LevelDef {
   rain?: { fromWave: number };
   /** The casseurs run across the square now and then (Paris). See CASSEURS. */
   casseurs?: boolean;
+  /**
+   * Techno from this wave on (Berlin): the bass counts in, then the racists rush. See TECHNO.
+   * `speakers`: where the sound systems stand (screen px, their base); the pulse rings start there.
+   */
+  techno?: { fromWave: number; speakers: { x: number; y: number }[] };
+  /** Concrete walls rise out of the ground from this wave on and sink again (Berlin). See RISING_WALLS. */
+  risingWalls?: { fromWave: number };
   /** Extra places racists come into the square from, besides the screen edges (Milan's metro). */
   entrances?: Entrances;
   boss: BossDef;

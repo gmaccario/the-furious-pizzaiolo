@@ -21,6 +21,8 @@ import { TouchControls } from './TouchControls';
 import { Player } from './Player';
 import { PowerUps } from './PowerUps';
 import { Rain } from './Rain';
+import { RisingWalls } from './RisingWalls';
+import { Techno } from './Techno';
 import { Shadows } from './Shadows';
 import { TearGas } from './TearGas';
 import { Vehicles } from './Vehicles';
@@ -45,6 +47,8 @@ export class Game implements GameContext {
   readonly fog: Fog;
   readonly wind: Wind;
   readonly rain: Rain;
+  readonly techno: Techno;
+  readonly risingWalls: RisingWalls;
   readonly tearGas: TearGas;
   readonly casseurs: Casseurs;
   readonly fireworks: Fireworks;
@@ -88,9 +92,11 @@ export class Game implements GameContext {
     this.enemies = new Enemies(this);
     this.tearGas = new TearGas(this);
     this.casseurs = new Casseurs(this);
+    this.techno = new Techno(this);
     this.waves = new Waves(this);
     this.bossFight = new BossFight(this);
     this.heart = new HeartPickup(this);
+    this.risingWalls = new RisingWalls(this); // after the boss fight and vehicles: it keeps clear of them
     this.boats = new Boats(this);
     this.shadows = new Shadows(this);
     this.fog = new Fog(this);
@@ -125,6 +131,7 @@ export class Game implements GameContext {
     this.enemies.update(time);
     this.tearGas.update(time);
     this.casseurs.update(time);
+    this.techno.update(time);
     this.heart.update();
     this.powerUps.update(time);
     this.combo.update(time);

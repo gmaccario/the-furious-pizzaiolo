@@ -46,11 +46,11 @@ source is online: the Algorithm that amplifies hate.
 | 2 | **Milan** | Anti-southern prejudice, empty slogans | **Top-down shooter** (same rules as Rome) | — | **Il Buffone di corte** (EN: The Court Jester) | ✅ |
 | 3 | **Amsterdam** | Anti-immigrant | **Top-down shooter** with a canal and bridges | Moroccan kebab maker | **The Polder Devil** (IT: Il Diavolo del Polder) | ✅ |
 | 4 | **Paris** | "Only real French food" | **Top-down shooter**: shielded riot police, the métro, rain, the casseurs | — | **Mister Rancid** | ✅ |
-| 5 | **Berlin** | Walls | **Top-down shooter**: techno pulses, rising walls | — | **Der Mauermeister** (The Wall Master) | 🔜 |
+| 5 | **Berlin** | A grey world, walls | **Top-down shooter**: techno drops, rising walls | — | **Der Maler** (EN: The Painter, IT: Il Pittore) | ✅ |
 | 6 | **Washington** | The media machine | **Top-down shooter**: TV spotlights, the rally | — | **The Broadcaster** | 🔜 |
 | 7 | **The secret datacenter** | The source | **Top-down shooter**, the finale | — | **The Algorithm** (replays every boss's attack) | 🔜 |
 
-The plan for levels 4–7 is in `docs/ROADMAP.md`.
+The plan for levels 6–7 is in `docs/ROADMAP.md`.
 
 ## 6. Rome (built)
 
@@ -218,7 +218,7 @@ Backdrops: `art/story.ts` (Calabrian coast, pizzeria, poster boards); the rest i
 art. Snapshots are data: `story` in each level; captions `story.*` in the locales.
 
 ### The ending ✅
-After the last city's boss (Paris for now) the win screen is replaced by **the ending**: four
+After the last city's boss (Berlin for now) the win screen is replaced by **the ending**: four
 snapshots home that look back over the whole trip, so they still fit when new cities are added
 (`levels/ending.ts`):
 1. The last city free again (its own background).
@@ -412,7 +412,78 @@ Original character: no resemblance to any real person, no real quotes or slogans
 Amsterdam is free; the cugino's friend Margot needs help in Paris → the Eiffel Tower, the
 Seine, café terraces → Margot's crêperie in Montmartre sells out of pizza-crêpes → the Haters
 arrive: "Only real French food!" → Mister Rancid calls a press conference; Luigi brings the oven.
-Paris is the last city for now.
+Paris's win screen leads on to Berlin.
+
+## 6e. Berlin (built)
+
+A wide grey square under a pale northern sky. On the skyline: rows of **prefab tower blocks**
+(window grids, a few coloured balconies), the **TV tower** with its silver ball and red-and-white
+antenna, and a row of old pastel **stucco buildings** with a Späti (blue sign, lit window) and a
+club's black door at street level, street trees along the sidewalk. Big **granite slabs** in
+bands between strips of small **mosaic cobbles**, two manholes and the **SCHNAUZE!** inlay.
+Props (solid, cover): three **leftover segments of the Wall** in the middle and one more by the
+döner stand, covered in colourful made-up murals (a grinning face, a heart, bubble shapes,
+splashes, scribbled tags: no copies of real murals, no words); a **U-Bahn entrance** (white U on
+a blue sign) the racists come up from (30% of them); **Ayla's döner stand** (striped awning, the
+spit turning); two **sound systems** in the bottom corners, their woofers pumping.
+
+- **Enemies** (mix: skinheads 50%, megaphones 23%, black shirts 15%, cops 12%):
+  - **Skinheads**: shaved heads, olive bomber jackets with the orange lining showing on the sleeve
+    pocket, bleached jeans, boots; no patches, no badges, no numbers, no symbols. Quick walkers
+    that take 2 hits (×1.1, 15 pts).
+  - **Megaphones**: a grey bomber jacket and a big red megaphone at their mouth; shouters (keep
+    their distance, insults fly), 2 hits, 20 pts.
+- **Techno** from wave 2, to the end of the level (boss included): every 8–12 s the bass counts
+  in, **four kicks** (~140 bpm), each sending a coloured **pulse ring** across the square from the
+  speakers and flashing a ring at the feet of every racist (the warning: make room). Then **the
+  drop**: a deep bass sweep, and for 2.6 s the racists **rush at ×1.6**, a ring under each of them
+  on every beat and the square flashing in colour. Tuning: the level's `techno`, `TECHNO`.
+- **Rising walls** from wave 3, to the end of the level (boss included): every 9–14 s a row of
+  2–4 Wall segments **rises out of the ground** (first the slabs crack and dust puffs for 1.1 s,
+  the ground rumbles), splits the square for 6–8.5 s, then grinds back down. While up it is a
+  solid prop like any other: Luigi, the racists, pizzas, insults and the boss's brushes all stop
+  on it (cover for you, cover for them). It never rises on anyone: the row is picked clear of
+  Luigi, the racists, the props, the parked vehicles and the boss, and checked again when it comes
+  up (if someone walked onto it, it stays down). At most two rows at once. Tuning:
+  `RISING_WALLS`.
+
+### Boss: Der Maler ✅
+
+*Der Maler* (EN: **The Painter**, IT: **Il Pittore**): a huge, furious **pig** with beady angry
+eyes, small tusks, tank goggles pushed up on his forehead and a small black **toothbrush
+moustache**, popping out of the hatch of a toy-sized **war tank** (grey-green, rivets, tracks;
+no flags, no markings, no numbers, no symbols). His right arm is raised stiffly forward the whole
+fight; in the other trotter he holds a palette with nothing but greys on it. A cartoon parody of
+a dictator, in the tradition of Chaplin's *The Great Dictator*: he has no talent, and can only
+paint the world white, grey and black. Luigi brings the colour back.
+
+- **Armour: six grey concrete slabs** bolted on the tank (one right over the crack), daubed with
+  his dull white, grey and black scribbles. A pizza cracks one off (concrete chunks, tomato and
+  cheese); a fresh set slams back on, "More concrete!" (two sets, as for every boss).
+- **Weak spot: the crack** in the tank's front plate (his "chest"): with the slabs gone the
+  engine stalls, the tank shakes in place and the crack glows.
+- **Volleys of brushes**, fired from the **tank's cannon** (a long steel barrel with a muzzle
+  brake): a brush is loaded in the muzzle, then a boom, the barrel recoils and a puff of grey
+  paint; the brushes spin and drip grey (`MALER.firedMs`).
+- **Ground attacks**, taking turns:
+  - **Grey flood** ("paints that close in"): the edges of the square glow grey and the safe strip
+    around Luigi is outlined, then grey paint pours in from both sides and closes in, holds, and
+    recedes. Standing in the paint hurts. The strip narrows per phase (`GREY_FLOOD`).
+  - **Paint buckets**: giant tin buckets of grey paint fall where Luigi stands and around him
+    (shadows and red rings first; 2 / 3 / 4 per phase); the splash hurts and leaves a harmless grey
+    stain for a while (`PAINT_BUCKET`).
+- Minions: skinheads and megaphones (his crew).
+- Shouts: "GREY! EVERYTHING GREY!", "Colours are forbidden!", "My art is a masterpiece!", "One
+  colour is enough: GREY!", "Döner? Far too colourful!", "Paint the sky grey!", "Critics? Paint
+  them grey!", "Margherita? Too red, too green!", "Murals? Concrete! More concrete!", "OINK! Fire
+  the brushes!"
+- On defeat the burst is all colour: tomato, cheese, basil, gold.
+
+### Story
+Paris is free; the cugino's friend Ayla needs help in Berlin → the TV tower, the Wall's murals,
+techno all night → at Ayla's döner stand Luigi's pizza-döner sells out → the Haters march in,
+bomber jackets and megaphones: "No döner in our Berlin!" → Der Maler rolls in on a tank to paint
+the city grey; the oven is hot. Berlin is the last city for now.
 
 ## 7. Weapons & abilities (planned 🔜)
 **Luigi:** pizza peel (melee spin),

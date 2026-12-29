@@ -110,7 +110,13 @@ export class MenuScene extends Phaser.Scene {
       const right = p.x < x0 + (MAP_W * ART_SCALE) / 2 + 60;
       const tag = addText(this, p.x + (right ? 12 : -12), p.y, label, 15).setOrigin(right ? 0 : 1, 0.5);
       tag.setStroke('#1b1b1f', 4);
+      // Crowded (Berlin's label would sit on Amsterdam's): above the pin instead
+      if (tags.some((other) => Phaser.Geom.Rectangle.Overlaps(other.getBounds(), tag.getBounds()))) {
+        tag.setOrigin(0.5, 1).setPosition(p.x, p.y - 10);
+      }
+      tags.push(tag);
     };
+    const tags: Phaser.GameObjects.Text[] = [];
     pin(at('home'), t('map.home'), 0x2a9d8f, false);
     for (const id of route) {
       const done = route.indexOf(id) < route.indexOf(startId); // freed already

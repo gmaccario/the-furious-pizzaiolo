@@ -137,4 +137,5 @@ export const PARIS: LevelDef = {
     },
   ],
   winSubtitle: 'win.subtitle.paris',
+  next: 'berlin',
 };

@@ -82,6 +82,10 @@ export const ENEMY_KINDS = {
   beret: { hp: 1, score: 10, speedMul: 1.15, behavior: 'walker', looks: ['beret'] },
   // Paris's riot police: slow, a big shield that stops pizzas from the front, throws tear gas
   shieldcop: { hp: 3, score: 35, speedMul: 0.6, behavior: 'shield', looks: ['shieldcop'] },
+  // Berlin: shaved head and bomber jacket, a tough quick walker
+  skinhead: { hp: 2, score: 15, speedMul: 1.1, behavior: 'walker', looks: ['bomber'] },
+  // Berlin's shouters: a megaphone, keeps his distance and shouts insults
+  megaphone: { hp: 2, score: 20, speedMul: 0.9, behavior: 'shouter', looks: ['megaphone'] },
 } as const;
 export type EnemyKind = keyof typeof ENEMY_KINDS;
 export type EnemyBehavior = (typeof ENEMY_KINDS)[EnemyKind]['behavior'];
@@ -150,6 +154,38 @@ export const RAIN = {
   grip: 7, // how fast Luigi's speed follows the keys when wet (per second; higher = less sliding)
   puddles: 9,
   splashEveryMs: 180, // splashing while running through a puddle
+};
+
+/**
+ * Berlin's techno: from the level's techno wave on, now and then the bass kicks in. Four kicks
+ * count in (pulse rings spread from the speakers and under every racist: get ready), then the
+ * drop: for boostMs the racists rush at speedMul. It keeps going for the boss too.
+ */
+export const TECHNO = {
+  everyMs: [8000, 12000] as [number, number], // between one drop and the next count-in
+  beatMs: 430, // one kick (about 140 bpm)
+  countIn: 4, // kicks of warning before the drop
+  boostMs: 2600,
+  speedMul: 1.6,
+  ringColours: [0xff006e, 0x3a86ff, 0x06d6a0, 0xffbe0b],
+};
+
+/**
+ * Berlin's rising walls: from the level's walls wave on, now and then a row of concrete segments
+ * rises out of the ground (cracks and dust warn first), splits the square for a while (cover for
+ * Luigi, cover for the racists: pizzas and insults stop on it), then sinks again. Never on
+ * anyone: it picks a free row away from Luigi and the racists.
+ */
+export const RISING_WALLS = {
+  everyMs: [9000, 14000] as [number, number],
+  warnMs: 1100,
+  riseMs: 450,
+  upMs: [6000, 8500] as [number, number],
+  sinkMs: 600,
+  segments: [2, 4] as [number, number], // per row
+  maxUp: 2, // rows standing at once
+  clearance: 46, // px kept free around Luigi and every racist when it rises
+  solidH: 16, // the solid strip at its foot (px)
 };
 
 /** A non-lethal pizza hit pushes the enemy back. */
@@ -281,6 +317,35 @@ export const GOLD_COIN = {
   staggerMs: 260,
 };
 
+/** Der Maler (Berlin's boss): after each shot the cannon shows the "fired" frame this long. */
+export const MALER = {
+  firedMs: 380,
+};
+
+/**
+ * Der Maler's grey flood: grey paint pours in from both sides of the square and closes in,
+ * leaving only a strip around where Luigi stood. Standing in the paint hurts.
+ */
+export const GREY_FLOOD = {
+  warnMs: 1000, // the edges glow grey first, the safe strip is marked
+  closeMs: 1400, // the paint creeps in
+  holdMs: 1500, // then it stays a moment
+  recedeMs: 600,
+  gap: [240, 200, 170], // width of the safe strip, per phase (px)
+  hurtEveryMs: 600,
+};
+
+/** Der Maler's paint-bucket drop: giant buckets of grey paint fall where Luigi stands; the splash hurts. */
+export const PAINT_BUCKET = {
+  count: [2, 3, 4], // per attack, per phase (the first one right on Luigi)
+  warnMs: 1000, // a shadow on the ground first
+  fallMs: 380,
+  staggerMs: 260,
+  radius: 38,
+  spreadPx: 150,
+  stainMs: 2200, // the grey splash stays on the ground (just a stain)
+};
+
 /** The Court Jester's trick when his nose is exposed: copies of himself, shuffled. */
 export const JESTER_DECOYS = {
   copies: 2,
@@ -297,7 +362,7 @@ export const JESTER_DECOYS = {
  * racist around. Chili / garlic: for a few seconds Luigi throws them instead of pizzas, much faster.
  */
 export const POWERUPS = {
-  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08, fatbike: 0.12, imp: 0.04, beret: 0.06, shieldcop: 0.2 } satisfies Record<EnemyKind, number>,
+  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08, fatbike: 0.12, imp: 0.04, beret: 0.06, shieldcop: 0.2, skinhead: 0.08, megaphone: 0.12 } satisfies Record<EnemyKind, number>,
   weights: { moka: 0.3, chili: 0.35, garlic: 0.35 },
   lifetimeMs: 8000, // on the ground
   blinkMs: 3000,

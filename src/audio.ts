@@ -338,6 +338,50 @@ export const sfx = {
   rain(): void {
     noise({ dur: 2.5, vol: 0.07, type: 'highpass', freq: 1800, to: 3200, q: 0.5 });
   },
+  /** Berlin's techno: a punchy kick (plus an off-beat hat on the drop). */
+  technoKick(drop: boolean): void {
+    tone({ type: 'sine', freq: 150, to: 42, dur: 0.18, vol: drop ? 0.42 : 0.34 });
+    noise({ dur: 0.02, vol: 0.12, type: 'highpass', freq: 3000 });
+    if (drop) noise({ dur: 0.05, vol: 0.07, type: 'highpass', freq: 7000, at: 0.215 });
+  },
+  /** The drop: a deep sawtooth bass sweeping open. */
+  bassDrop(): void {
+    tone({ type: 'sawtooth', freq: 55, dur: 1.2, vol: 0.14, filter: 500, vibrato: { rate: 7, depth: 3 } });
+    noise({ dur: 0.9, vol: 0.07, type: 'bandpass', freq: 300, to: 3000, q: 1.5 });
+  },
+  /** The ground cracks before a wall comes up. */
+  wallRumble(): void {
+    noise({ dur: 1, vol: 0.12, type: 'lowpass', freq: 180, to: 420 });
+    for (let i = 0; i < 4; i++) noise({ dur: 0.05, vol: 0.08, type: 'bandpass', freq: 900, q: 3, at: 0.2 + i * 0.2 });
+  },
+  /** Concrete slabs shoving up out of the ground. */
+  wallRise(): void {
+    tone({ type: 'square', freq: 70, to: 40, dur: 0.3, vol: 0.12, filter: 400 });
+    noise({ dur: 0.45, vol: 0.2, type: 'lowpass', freq: 1400, to: 200 });
+  },
+  /** ...and grinding back down. */
+  wallSink(): void {
+    noise({ dur: 0.6, vol: 0.12, type: 'lowpass', freq: 500, to: 120 });
+  },
+  /** Der Maler squeals orders: a furious pig. */
+  malerSqueal(loud = false): void {
+    tone({ type: 'sawtooth', freq: loud ? 620 : 520, to: loud ? 1100 : 880, dur: loud ? 0.5 : 0.28, vol: 0.07, filter: 2600, vibrato: { rate: 22, depth: 40 } });
+    tone({ type: 'square', freq: 160, to: 110, dur: 0.16, vol: 0.06, at: loud ? 0.45 : 0.24, filter: 900 }); // a grunt
+  },
+  /** The tank's cannon fires a brush: a dull boom and a whoosh. */
+  brushShot(): void {
+    tone({ type: 'sine', freq: 110, to: 40, dur: 0.22, vol: 0.3 });
+    noise({ dur: 0.25, vol: 0.14, type: 'bandpass', freq: 1200, to: 400, q: 1.2 });
+  },
+  /** Grey paint: a wet slap. */
+  paintSplash(): void {
+    noise({ dur: 0.22, vol: 0.18, type: 'lowpass', freq: 1600, to: 250 });
+    tone({ type: 'sine', freq: 240, to: 90, dur: 0.12, vol: 0.12 });
+  },
+  /** Grey paint pouring in from the edges. */
+  paintPour(): void {
+    noise({ dur: 1.4, vol: 0.09, type: 'lowpass', freq: 400, to: 900, q: 0.8 });
+  },
   /** Luigi slips on the wet cobbles / a puddle splash. */
   puddle(): void {
     noise({ dur: 0.14, vol: 0.06, type: 'bandpass', freq: 1500, to: 700, q: 2 });

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio';
 import { FACADE_H } from '../../art/city/piazza';
-import { ART_SCALE, BOSS, DEPTH, FALLOUT_CLOUD, FIRE_LINE, GAME_HEIGHT, GAME_WIDTH, GOLD_COIN, MIC_BLAST, PIE_RAIN, TOUCH } from '../../config';
+import { ART_SCALE, BOSS, DEPTH, FALLOUT_CLOUD, FIRE_LINE, GAME_HEIGHT, GAME_WIDTH, GOLD_COIN, GREY_FLOOD, MIC_BLAST, PAINT_BUCKET, PIE_RAIN, TOUCH } from '../../config';
 import { isTouch } from '../../touch';
 
 /** Warning outlines: thicker on touch screens, where the picture is shown smaller. */
@@ -579,5 +579,176 @@ export class GoldCoins implements GroundAttack {
   destroy(): void {
     this.g.destroy();
     for (const l of this.lanes) l.coin.destroy();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Grey flood (Der Maler): grey paint pours in from both sides and closes in on Luigi
+// ---------------------------------------------------------------------------------------------
+
+export class GreyFlood implements GroundAttack {
+  private readonly g: Phaser.GameObjects.Graphics;
+  /** Final inner edges of the paint (screen x): the safe strip is between them. */
+  private readonly left: number;
+  private readonly right: number;
+  private nextHurt = 0;
+  private poured = false;
+
+  constructor(
+    private readonly host: AttackHost,
+    private readonly start: number,
+  ) {
+    const gap = GREY_FLOOD.gap[host.phase] ?? GREY_FLOOD.gap[0];
+    const centre = Phaser.Math.Clamp(host.target.x, gap / 2 + 30, GAME_WIDTH - gap / 2 - 30);
+    this.left = centre - gap / 2;
+    this.right = centre + gap / 2;
+    this.g = host.scene.add.graphics().setDepth(DEPTH.ground + 2);
+    host.shout(GREY_FLOOD.warnMs);
+    sfx.slamWarn();
+  }
+
+  update(time: number): boolean {
+    const { warnMs, closeMs, holdMs, recedeMs, hurtEveryMs } = GREY_FLOOD;
+    const t = time - this.start;
+    if (t >= warnMs + closeMs + holdMs + recedeMs) return true;
+    const g = this.g.clear();
+    if (t < warnMs) {
+      // The edges glow grey, the safe strip is outlined: get in there
+      const pulse = 0.15 + 0.15 * Math.abs(Math.sin(t / 90));
+      g.fillStyle(0x8a8a8a, pulse).fillRect(0, STREET_TOP, this.left, GAME_HEIGHT - STREET_TOP);
+      g.fillRect(this.right, STREET_TOP, GAME_WIDTH - this.right, GAME_HEIGHT - STREET_TOP);
+      g.lineStyle(warnLine(3), 0xffffff, 0.7);
+      for (const x of [this.left, this.right]) g.lineBetween(x, STREET_TOP, x, GAME_HEIGHT);
+      // Arrows pointing inward along the edges
+      g.fillStyle(0xffffff, 0.7);
+      for (let y = STREET_TOP + 50; y < GAME_HEIGHT; y += 110) {
+        g.fillTriangle(14, y - 10, 14, y + 10, 32, y);
+        g.fillTriangle(GAME_WIDTH - 14, y - 10, GAME_WIDTH - 14, y + 10, GAME_WIDTH - 32, y);
+      }
+      return false;
+    }
+    if (!this.poured) {
+      this.poured = true;
+      sfx.paintPour();
+    }
+    // How far in the paint has come: 0 at the edges … 1 at the safe strip
+    const k = t < warnMs + closeMs ? Phaser.Math.Easing.Sine.InOut((t - warnMs) / closeMs) : t < warnMs + closeMs + holdMs ? 1 : 1 - (t - warnMs - closeMs - holdMs) / recedeMs;
+    const l = this.left * k;
+    const r = GAME_WIDTH - (GAME_WIDTH - this.right) * k;
+    this.paint(g, 0, l, 1, time);
+    this.paint(g, r, GAME_WIDTH, -1, time);
+    // Standing in the paint hurts
+    const feet = feetOf(this.host.target);
+    if ((feet.x < l || feet.x > r) && feet.y > STREET_TOP && time >= this.nextHurt && k > 0.2) {
+      this.nextHurt = time + hurtEveryMs;
+      this.host.impact(feet.x, feet.y, 12, true);
+    }
+    return false;
+  }
+
+  /** A sheet of grey paint between x0 and x1, its inner front wavy, a few drops on top. */
+  private paint(g: Phaser.GameObjects.Graphics, x0: number, x1: number, dir: number, time: number): void {
+    if (x1 - x0 < 1) return;
+    g.fillStyle(0x7a7a78, 0.85).fillRect(x0, STREET_TOP, x1 - x0, GAME_HEIGHT - STREET_TOP);
+    const front = dir > 0 ? x1 : x0;
+    g.fillStyle(0x9d9d9b, 0.95);
+    for (let y = STREET_TOP; y < GAME_HEIGHT; y += 18) {
+      const bulge = 8 + Math.sin(y / 23 + time / 160) * 6;
+      g.fillEllipse(front, y + 9, bulge * 2, 20);
+    }
+    g.fillStyle(0xc4c4c2, 0.6);
+    for (let y = STREET_TOP + 20; y < GAME_HEIGHT; y += 70) g.fillEllipse(front - dir * 30, y + Math.sin(time / 300 + y) * 8, 26, 8); // shine
+  }
+
+  destroy(): void {
+    this.g.destroy();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Paint buckets (Der Maler): giant buckets of grey paint fall on the square
+// ---------------------------------------------------------------------------------------------
+
+interface Bucket {
+  x: number;
+  y: number;
+  at: number;
+  img: Phaser.GameObjects.Image;
+  landed: boolean;
+}
+
+export class PaintBuckets implements GroundAttack {
+  private readonly buckets: Bucket[];
+  private readonly shadows: Phaser.GameObjects.Graphics;
+
+  constructor(
+    private readonly host: AttackHost,
+    start: number,
+  ) {
+    const { scene } = host;
+    this.shadows = scene.add.graphics().setDepth(DEPTH.ground + 1);
+    const feet = feetOf(host.target);
+    const count = PAINT_BUCKET.count[host.phase] ?? PAINT_BUCKET.count[0];
+    this.buckets = Array.from({ length: count }, (_, i) => {
+      const a = Phaser.Math.FloatBetween(0, Math.PI * 2);
+      const d = i === 0 ? 0 : Phaser.Math.Between(PAINT_BUCKET.radius * 1.8, PAINT_BUCKET.spreadPx);
+      return {
+        x: Phaser.Math.Clamp(feet.x + Math.cos(a) * d, 30, GAME_WIDTH - 30),
+        y: Phaser.Math.Clamp(feet.y + Math.sin(a) * d * 0.6, STREET_TOP + 30, GAME_HEIGHT - 12),
+        at: start + i * PAINT_BUCKET.staggerMs,
+        img: scene.add.image(0, -60, 'paint-bucket').setVisible(false).setDepth(DEPTH.fx - 1),
+        landed: false,
+      };
+    });
+    host.shout(700);
+    sfx.slamWarn();
+  }
+
+  update(time: number): boolean {
+    const g = this.shadows.clear();
+    const R = PAINT_BUCKET.radius;
+    let done = true;
+    for (const b of this.buckets) {
+      if (b.landed) continue;
+      done = false;
+      const t = time - b.at;
+      if (t < 0) continue;
+      const k = Math.min(1, t / PAINT_BUCKET.warnMs);
+      const size = 0.35 + 0.65 * k;
+      g.fillStyle(0x000000, 0.12 + 0.3 * k).fillEllipse(b.x, b.y, R * 2 * size, R * 0.8 * size);
+      g.lineStyle(warnLine(2), 0xe63946, 0.5 + 0.3 * k).strokeEllipse(b.x, b.y, R * 2, R * 0.8);
+      const fallStart = PAINT_BUCKET.warnMs - PAINT_BUCKET.fallMs;
+      if (t >= fallStart) {
+        const u = Math.min(1, (t - fallStart) / PAINT_BUCKET.fallMs);
+        b.img.setVisible(true).setPosition(b.x, Phaser.Math.Linear(-60, b.y - 14, u * u)).setAngle(u * 200);
+      }
+      if (t >= PAINT_BUCKET.warnMs) {
+        b.landed = true;
+        b.img.destroy();
+        this.stain(b.x, b.y);
+        sfx.paintSplash();
+        this.host.impact(b.x, b.y, R);
+      }
+    }
+    return done;
+  }
+
+  /** A grey splash stays on the ground a while (harmless), then fades. */
+  private stain(x: number, y: number): void {
+    const { scene } = this.host;
+    const R = PAINT_BUCKET.radius;
+    const g = scene.add.graphics().setDepth(DEPTH.ground);
+    g.fillStyle(0x7a7a78, 0.9).fillEllipse(x, y, R * 2.2, R * 0.9);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + Math.random();
+      g.fillEllipse(x + Math.cos(a) * R * 1.2, y + Math.sin(a) * R * 0.5, 12, 6);
+    }
+    g.fillStyle(0xb0b0ae, 0.7).fillEllipse(x - R * 0.3, y - R * 0.12, R * 0.8, R * 0.25);
+    scene.tweens.add({ targets: g, alpha: 0, delay: PAINT_BUCKET.stainMs, duration: 600, onComplete: () => g.destroy() });
+  }
+
+  destroy(): void {
+    this.shadows.destroy();
+    for (const b of this.buckets) b.img.destroy();
   }
 }

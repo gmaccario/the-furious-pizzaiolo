@@ -145,11 +145,11 @@ export class Enemies {
       const s = stateOf(e);
       if (time >= s.stunUntil) {
         BEHAVIORS[ENEMY_KINDS[s.kind].behavior](this.game, e, s, time);
-        // Walking or riding into a gust is slower. Not while skidding to a stop (that velocity
-        // carries over from frame to frame, so it would compound).
+        // Walking or riding into a gust is slower; on a techno drop they rush. Not while skidding
+        // to a stop (that velocity carries over from frame to frame, so it would compound).
         if (s.mode !== 'recover') {
           const v = e.body.velocity;
-          v.scale(this.game.wind.speedFactor(v.x, v.y));
+          v.scale(this.game.wind.speedFactor(v.x, v.y) * this.game.techno.speedFactor);
         }
       }
       if (s.mode === 'ride') {
