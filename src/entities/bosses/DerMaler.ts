@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { BossMood } from '../../art/bosses/common';
 import { MALER_CRACK, MALER_H, MALER_MOUTH, MALER_MUZZLE, MALER_SLABS, MALER_W } from '../../art/bosses/derMaler';
 import { sfx } from '../../audio';
-import { MALER } from '../../config';
+import { ART_SCALE, MALER } from '../../config';
 import { spray } from '../../fx';
 import { GreyFlood, PaintBuckets, type GroundAttack, type Point } from './attacks';
 import { artOffset, FinalBoss, type BossCallbacks, type BossSpec, type BossStyle } from './FinalBoss';
@@ -16,9 +16,16 @@ const MOUTH = toScreen(MALER_MOUTH);
 /** Armour textures registered (maler-slab-0 …): each has its own speckles and daubs. */
 export const MALER_SLAB_TEXTURES = 6;
 
+/**
+ * While armoured only his head is solid to pizzas, so a pizza can reach the slabs on the tank
+ * below it (else it would "tink" off the body first). Once the tank stalls, the crack counts too.
+ */
+const HEAD_HITBOX = { w: 78, h: 70, x: 21, y: 6 };
+const EXPOSED_HITBOX = { w: 78, h: 98, x: 21, y: 6 };
+
 const SPEC: BossSpec = {
   texture: 'maler-idle-0',
-  hitbox: { w: 78, h: 96, x: 21, y: 8 }, // the huge head and the little tank under it (the slabs on the tank are the armour)
+  hitbox: HEAD_HITBOX,
   armorSlots: MALER_SLABS.map(toScreen),
   weakSpot: CRACK,
   mouth: MOUTH,
@@ -130,6 +137,7 @@ export class DerMaler extends FinalBoss {
   /** The slabs are gone: he stops, squealing, and the crack in his tank glows. Now! */
   protected onExpose(): void {
     if (this.dead) return;
+    this.setHitbox(EXPOSED_HITBOX);
     this.holdingStill = true;
     this.scene.tweens.add({ targets: this.sprite, x: this.sprite.x + 3, duration: 50, yoyo: true, repeat: -1 }); // the engine stalls, shaking
     sfx.malerSqueal(true);
@@ -138,5 +146,10 @@ export class DerMaler extends FinalBoss {
   protected onCovered(): void {
     this.scene.tweens.killTweensOf(this.sprite);
     this.holdingStill = false;
+    this.setHitbox(HEAD_HITBOX);
+  }
+
+  private setHitbox(h: typeof HEAD_HITBOX): void {
+    this.sprite.body.setSize(h.w * ART_SCALE, h.h * ART_SCALE).setOffset(h.x * ART_SCALE, h.y * ART_SCALE);
   }
 }

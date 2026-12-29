@@ -270,8 +270,8 @@ export function generateMaler(mood: BossMood, frame: number, gun: MalerGun = 'lo
 
 // ---------- Armour: grey concrete slabs bolted on the hull; pizzas paint them before they break ----------
 
-export const SLAB_W = 8;
-export const SLAB_H = 7;
+export const SLAB_W = 10;
+export const SLAB_H = 8;
 export const SLAB_VARIANTS = 4;
 // The Painter has no talent: his daubs are only white, greys and black
 const DAUBS = ['#f4f4f2', '#d0d0cc', '#7a7a76', '#4a4a48', '#1e1e1e'].map(hex);
@@ -302,8 +302,8 @@ export function generateSlab(v: number, paint = 0): Uint8ClampedArray {
     if (pr() < 0.6) cv.set(sx + 0.5, sy + 2, col); // a drip
   }
   // Cracks show up as it takes hits (it's about to break)
-  if (paint >= 2) line(cv, 2, 0, 3, 3, shade(concrete, 0.55), 1);
-  if (paint >= 3) line(cv, 5, SLAB_H - 1, 5, 3, shade(concrete, 0.55), 1);
+  if (paint >= 2) line(cv, 2, 0, 4, 4, shade(concrete, 0.55), 1);
+  if (paint >= 3) line(cv, 7, SLAB_H - 1, 6, 4, shade(concrete, 0.55), 1);
   cv.outline(hex('#3a3a36'));
   return cv.px;
 }
@@ -313,8 +313,8 @@ export const MALER_SLABS: { x: number; y: number }[] = [
   { x: CX, y: 94 }, // right over the crack
   { x: CX - 15, y: 96 },
   { x: CX + 15, y: 96 },
-  { x: CX - 8, y: 83 },
-  { x: CX - 6, y: 100 },
+  { x: CX - 8, y: 84 },
+  { x: CX - 7, y: 100 },
   { x: CX + 7, y: 100 },
 ];
 
