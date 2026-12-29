@@ -78,7 +78,8 @@ export class RisingWalls {
 
   /** The row's footprint, grown by the clearance, touches nobody and nothing. */
   private isFree(row: Row): boolean {
-    const { player, enemies, city, vehicles } = this.game;
+    const { player, enemies, city, vehicles, crossing } = this.game;
+    if (crossing.blocksParking(row.y + RISING_WALLS.clearance)) return false; // never on the track (or too close to it)
     const c = RISING_WALLS.clearance;
     const foot = new Phaser.Geom.Rectangle(row.x - c, row.y - RISING_WALLS.solidH - c, row.segments * SEG_W + c * 2, RISING_WALLS.solidH + c * 2);
     const tall = new Phaser.Geom.Rectangle(row.x - 10, row.y - SEG_H, row.segments * SEG_W + 20, SEG_H + 10);

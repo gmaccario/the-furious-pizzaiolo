@@ -63,6 +63,8 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 
 - **Look:** a wide grey square, a U-Bahn entrance, leftover segments of the old Wall covered in
   colourful murals, the TV tower on the skyline, a döner stand.
+- **The crossing: the U-Bahn.** Berlin's yellow train rattles along the bottom lane, like Paris's
+  métro and Milan's tram.
 - **Twist 1: techno.** The bassline pulses through the floor; on the beat the Haters speed up
   for a moment (a visible pulse ring warns of it). Built as four kicks of count-in (rings from
   the speakers and under every Hater), then the drop: the Haters rush for 2.6 s.

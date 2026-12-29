@@ -1,3 +1,4 @@
+import { sfx } from '../audio';
 import { DerMaler } from '../entities/bosses/DerMaler';
 import { numberedKeys, type LevelDef } from './types';
 
@@ -14,7 +15,7 @@ const WALL = { x: 480, y: 370 };
 /**
  * Level 5: Berlin, a wide grey square under the TV tower. Leftover segments of the old Wall
  * covered in murals, a U-Bahn entrance the racists come up from, a döner stand, two sound
- * systems. From wave 2 the techno kicks in (the racists rush on the drop); from wave 3 concrete
+ * systems, the yellow U-Bahn rattling along the bottom of the square. From wave 2 the techno kicks in (the racists rush on the drop); from wave 3 concrete
  * walls rise out of the ground and split the square for a while, then sink again.
  * Boss: Der Maler.
  */
@@ -24,6 +25,17 @@ export const BERLIN: LevelDef = {
   background: 'piazza-berlin',
   // Berlin's own racists: shaved heads in bomber jackets, and their megaphone shouters
   enemyMix: { cop: 0.12, megaphone: 0.23, blackshirt: 0.15, skinhead: 0.5 },
+  // The yellow U-Bahn rattles along the track at the bottom of the square
+  crossing: {
+    convoy: () => ['ubahn-train'],
+    speed: 360,
+    gap: 0,
+    everyMs: [14000, 20000],
+    warnMs: 2000,
+    warn: () => sfx.ubahnDoors(),
+    pass: () => sfx.metroBy(),
+    direction: 'alternate',
+  },
   techno: { fromWave: 2, speakers: SPEAKERS },
   risingWalls: { fromWave: 3 },
   entrances: {

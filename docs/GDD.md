@@ -46,7 +46,7 @@ source is online: the Algorithm that amplifies hate.
 | 2 | **Milan** | Anti-southern prejudice, empty slogans | **Top-down shooter** (same rules as Rome) | — | **Il Buffone di corte** (EN: The Court Jester) | ✅ |
 | 3 | **Amsterdam** | Anti-immigrant | **Top-down shooter** with a canal and bridges | Moroccan kebab maker | **The Polder Devil** (IT: Il Diavolo del Polder) | ✅ |
 | 4 | **Paris** | "Only real French food" | **Top-down shooter**: shielded riot police, the métro, rain, the casseurs | — | **Mister Rancid** | ✅ |
-| 5 | **Berlin** | A grey world, walls | **Top-down shooter**: techno drops, rising walls | — | **Der Maler** (EN: The Painter, IT: Il Pittore) | ✅ |
+| 5 | **Berlin** | A grey world, walls | **Top-down shooter**: the U-Bahn, techno drops, rising walls | — | **Der Maler** (EN: The Painter, IT: Il Pittore) | ✅ |
 | 6 | **Washington** | The media machine | **Top-down shooter**: TV spotlights, the rally | — | **The Broadcaster** | 🔜 |
 | 7 | **The secret datacenter** | The source | **Top-down shooter**, the finale | — | **The Algorithm** (replays every boss's attack) | 🔜 |
 
@@ -433,6 +433,11 @@ spit turning); two **sound systems** in the bottom corners, their woofers pumpin
     that take 2 hits (×1.1, 15 pts).
   - **Megaphones**: a grey bomber jacket and a big red megaphone at their mouth; shouters (keep
     their distance, insults fly), 2 hits, 20 pts.
+- **The U-Bahn** (the crossing) runs on a track in a gravel bed along the bottom lane: Berlin's
+  bright yellow train, two cars with a black window band, sliding doors and a rounded cab (no
+  lettering, no logos). Every 14–20 s the door beeps sound, the lane flashes, and 2 s later it
+  rattles through, left and right in turn, running over whoever is on the track (Haters score).
+  The rising walls never come up on the track.
 - **Techno** from wave 2, to the end of the level (boss included): every 8–12 s the bass counts
   in, **four kicks** (~140 bpm), each sending a coloured **pulse ring** across the square from the
   speakers and flashing a ring at the feet of every racist (the warning: make room). Then **the

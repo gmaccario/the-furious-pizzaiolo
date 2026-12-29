@@ -145,11 +145,14 @@ import {
   generateDoener,
   generateSpeaker,
   generateUBahn,
+  generateUBahnTrain,
   generateWallSegment,
   SPEAKER_FRAMES,
   SPEAKER_H,
   SPEAKER_W,
   UBAHN_H,
+  UBAHN_TRAIN_H,
+  UBAHN_TRAIN_W,
   UBAHN_W,
   WALL_H,
   WALL_VARIANTS,
@@ -401,10 +404,11 @@ function registerMisterRancid(scene: Phaser.Scene): void {
   bufferTexture(scene, 'gold-coin', generateGoldCoin(), COIN_SIZE, COIN_SIZE);
 }
 
-/** Berlin: the Wall segments (fixed ones and the rising ones), the U-Bahn entrance, the döner stand, the speakers. */
+/** Berlin: the Wall segments (fixed ones and the rising ones), the U-Bahn entrance and its yellow train, the döner stand, the speakers. */
 function registerBerlin(scene: Phaser.Scene): void {
   for (let v = 0; v < WALL_VARIANTS; v++) colourAndGrey(scene, `berlin-wall-${v}`, generateWallSegment(v), WALL_W, WALL_H);
   colourAndGrey(scene, 'ubahn', generateUBahn(), UBAHN_W, UBAHN_H);
+  colourAndGrey(scene, 'ubahn-train', generateUBahnTrain(), UBAHN_TRAIN_W, UBAHN_TRAIN_H);
   for (let f = 0; f < DOENER_FRAMES; f++) colourAndGrey(scene, `doener-${f}`, generateDoener(f), DOENER_W, DOENER_H);
   for (let f = 0; f < SPEAKER_FRAMES; f++) colourAndGrey(scene, `speaker-${f}`, generateSpeaker(f), SPEAKER_W, SPEAKER_H);
 }

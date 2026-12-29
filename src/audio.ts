@@ -496,6 +496,11 @@ export const sfx = {
     tone({ type: 'sine', freq: 988, dur: 0.35, vol: 0.12, at: 0.6 });
     tone({ type: 'sine', freq: 784, dur: 0.5, vol: 0.12, at: 0.95 });
   },
+  /** The U-Bahn's doors closing: a quick run of high beeps, then the hiss of the doors. */
+  ubahnDoors(): void {
+    for (let i = 0; i < 4; i++) tone({ type: 'square', freq: 1320, dur: 0.07, vol: 0.05, at: i * 0.14 });
+    noise({ dur: 0.35, vol: 0.06, type: 'highpass', freq: 2500, at: 0.65 });
+  },
   /** A métro train clattering past: rumble plus the rhythm of the wheels on the rail joints. */
   metroBy(): void {
     noise({ dur: 1.4, vol: 0.12, type: 'lowpass', freq: 500, to: 160 });

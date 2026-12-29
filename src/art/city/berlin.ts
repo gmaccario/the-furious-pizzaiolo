@@ -1,6 +1,6 @@
 import { line } from '../fatbike.ts';
-import { canvas, hex, mix, rng, shade } from '../pixels.ts';
-import { PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, type CityArt, type PiazzaPainter } from './piazza.ts';
+import { canvas, hex, mix, rng, shade, type RGB } from '../pixels.ts';
+import { CROSSING_LANE, PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, type CityArt, type PiazzaPainter } from './piazza.ts';
 
 /**
  * Berlin (level 5): a wide grey square under a pale northern sky. On the skyline, rows of
@@ -8,11 +8,15 @@ import { PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, type CityArt, type PiazzaPainter } 
  * old stucco buildings with a Späti and a club door at street level. The square is paved in big
  * granite slabs between strips of small mosaic cobbles, SCHNAUZE! inlaid in stone. In the
  * square: leftover segments of the old Wall covered in murals (generic, made up: no copies of
- * real murals), a U-Bahn entrance, a döner stand and a techno speaker stack.
+ * real murals), a U-Bahn entrance, a döner stand and a techno speaker stack. Along the bottom,
+ * the U-Bahn's track in a gravel bed: the yellow train rattles through now and then.
  */
 
 export const BERLIN_ART: CityArt = {
-  pavement: drawSlabsAndMosaic,
+  pavement: (p) => {
+    drawSlabsAndMosaic(p);
+    drawUBahnTrack(p);
+  },
   skyline: drawBerlinSkyline,
   inlay: 'SCHNAUZE!',
   manholes: [
@@ -379,6 +383,116 @@ export function generateSpeaker(frame: number): Uint8ClampedArray {
   set(10, 27, hex('#ffffff'));
   // A little green power light
   set(20, 2, frame ? hex('#80ed99') : hex('#2f8a4a'));
+  cv.outline();
+  return cv.px;
+}
+
+// =====================================================================
+// The U-Bahn: its track along the crossing lane, and the yellow train (side view, faces right)
+// =====================================================================
+
+/** The U-Bahn's track along the crossing lane: grey gravel, concrete sleepers, two rails, the power rail. */
+function drawUBahnTrack({ set, rect }: PiazzaPainter): void {
+  const { top, bottom } = CROSSING_LANE;
+  const gravel = ['#6f6b66', '#7d7972', '#5e5a56', '#8a857d'].map(hex);
+  for (let y = top + 2; y < bottom - 2; y++)
+    for (let x = 0; x < PIAZZA_W; x++) set(x, y, gravel[Math.floor(hash(x, y, 7) * gravel.length)]);
+  for (let x = 2; x < PIAZZA_W; x += 7) {
+    rect(x, top + 4, 4, bottom - top - 8, hex('#a9a69e')); // concrete sleepers
+    rect(x, bottom - 5, 4, 1, hex('#8c8981'));
+  }
+  const steel = hex('#9aa0a8');
+  const steelLight = hex('#e3e6ea');
+  for (const y of [top + 6, bottom - 8]) {
+    rect(0, y, PIAZZA_W, 1, steelLight);
+    rect(0, y + 1, PIAZZA_W, 1, steel);
+  }
+  rect(0, top + 3, PIAZZA_W, 1, hex('#5d6066')); // the power rail, under its cover
+  for (let x = 10; x < PIAZZA_W; x += 30) rect(x, top + 2, 3, 2, hex('#e8c33a')); // yellow brackets
+  for (const y of [top + 1, bottom - 2]) rect(0, y, PIAZZA_W, 1, B.platte); // concrete kerbs
+}
+
+export const UBAHN_CAR_W = 92;
+export const UBAHN_TRAIN_W = UBAHN_CAR_W * 2 + 4;
+export const UBAHN_TRAIN_H = 40;
+
+/**
+ * Berlin's yellow U-Bahn train, two cars: bright yellow bodies with a black window band, grey
+ * roofs, sliding doors, a rounded cab with a big windscreen at the front. No lettering, no logos.
+ */
+export function generateUBahnTrain(): Uint8ClampedArray {
+  const cv = canvas(UBAHN_TRAIN_W, UBAHN_TRAIN_H);
+  const { rect, set } = cv;
+  const C = {
+    yellow: hex('#f5c518'),
+    yellowLight: hex('#ffe066'),
+    yellowDark: hex('#c99a0e'),
+    band: hex('#1e1f24'),
+    glass: hex('#3a4a5c'),
+    glassLight: hex('#a9c2d6'),
+    roof: hex('#9a9da3'),
+    roofLight: hex('#c4c7cc'),
+    roofDark: hex('#6a6d73'),
+    door: hex('#e0ae10'),
+    skirt: hex('#3b3d42'),
+    iron: hex('#24252a'),
+  };
+  const ROOF = 7;
+  const TOP = 10;
+  const SKIRT = 30;
+  const BOTTOM = 34;
+
+  const car = (x0: number, front: boolean, back: boolean) => {
+    const x1 = x0 + UBAHN_CAR_W;
+    const round = (y: number, end: boolean) => (end ? Math.max(0, 4 - (y - ROOF)) : 0); // the rounded cab corner
+    // Roof, with a low hump for the cooling
+    rect(x0 + 2, ROOF - 1, UBAHN_CAR_W - 4, 1, C.roofDark);
+    rect(x0 + 30, ROOF - 3, 30, 2, C.roof);
+    rect(x0 + 30, ROOF - 3, 30, 1, C.roofLight);
+    for (let y = ROOF; y < TOP; y++) rect(x0 + round(y, back), y, UBAHN_CAR_W - round(y, back) - round(y, front), 1, y === ROOF ? C.roofLight : C.roof);
+    // Yellow body, a light line at the top, a darker one low down
+    for (let y = TOP; y < SKIRT; y++) {
+      const c: RGB = y === TOP ? C.yellowLight : y >= SKIRT - 2 ? C.yellowDark : C.yellow;
+      rect(x0, y, UBAHN_CAR_W, 1, c);
+    }
+    // The black window band all along
+    rect(x0, TOP + 3, UBAHN_CAR_W, 8, C.band);
+    for (let wx = x0 + 4; wx + 8 <= x1 - 4; wx += 11) {
+      rect(wx, TOP + 4, 8, 6, C.glass);
+      rect(wx + 1, TOP + 4, 3, 1, C.glassLight);
+    }
+    // Three pairs of sliding doors (they cut through the band)
+    for (const dx of [14, 42, 70]) {
+      rect(x0 + dx, TOP + 2, 10, SKIRT - TOP - 2, C.door);
+      rect(x0 + dx + 5, TOP + 2, 1, SKIRT - TOP - 2, C.yellowDark);
+      rect(x0 + dx + 1, TOP + 4, 3, 7, C.glass);
+      rect(x0 + dx + 6, TOP + 4, 3, 7, C.glass);
+      rect(x0 + dx, TOP + 2, 10, 1, C.yellowDark);
+    }
+    if (front) {
+      // Rounded cab: a big windscreen, the headlights
+      rect(x1 - 6, TOP + 2, 5, 10, C.band);
+      rect(x1 - 5, TOP + 3, 3, 8, C.glassLight);
+      rect(x1 - 2, TOP + 15, 2, 2, hex('#fff3c4'));
+      rect(x1 - 1, ROOF, 1, TOP - ROOF, C.roofDark);
+    }
+    if (back) rect(x0, TOP + 15, 2, 2, hex('#e63946')); // tail lights
+    rect(x0, SKIRT, UBAHN_CAR_W, BOTTOM - SKIRT, C.skirt);
+    // Two bogies with small wheels and the shoe for the power rail
+    for (const bx of [x0 + 8, x1 - 22]) {
+      rect(bx, BOTTOM, 14, 2, C.iron);
+      for (const wx of [bx + 2, bx + 9]) {
+        rect(wx - 1, BOTTOM + 1, 4, 4, C.iron);
+        set(wx, BOTTOM + 2, C.roof);
+      }
+      rect(bx + 6, BOTTOM + 2, 2, 2, hex('#e8c33a'));
+    }
+  };
+
+  car(0, false, true);
+  car(UBAHN_CAR_W + 4, true, false);
+  rect(UBAHN_CAR_W, TOP + 4, 4, 14, C.iron); // gangway
+  rect(UBAHN_CAR_W, SKIRT - 4, 4, 3, hex('#2e3035')); // coupler
   cv.outline();
   return cv.px;
 }
