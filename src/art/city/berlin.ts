@@ -4,7 +4,8 @@ import { CROSSING_LANE, PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, type CityArt, type P
 
 /**
  * Berlin (level 5): a wide grey square under a pale northern sky. On the skyline, rows of
- * prefab tower blocks with coloured balconies, the TV tower with its silver ball, and a row of
+ * prefab tower blocks with coloured balconies, the TV tower with its silver ball, the golden
+ * Victory Column far off on the left, and a row of
  * old stucco buildings with a Späti and a club door at street level. The square is paved in big
  * granite slabs between strips of small mosaic cobbles, SCHNAUZE! inlaid in stone. In the
  * square: the Brandenburg Gate, leftover segments of the old Wall covered in murals (generic, made up: no copies of
@@ -101,6 +102,67 @@ function drawSlabsAndMosaic({ set }: PiazzaPainter): void {
 
 // ---------------------------------------------------------------- Skyline
 
+/**
+ * The Victory Column, far off on the left: a red granite base, a pillared hall, the sandstone
+ * shaft with three gilded bands, and on top the golden winged figure holding up a laurel
+ * wreath (no flag, no symbols). Its foot is hidden behind the near row of buildings.
+ */
+function drawVictoryColumn({ set, rect }: PiazzaPainter, cx: number, bottom: number): void {
+  const stone = hex('#cfc3a8');
+  const stoneLight = hex('#e6dcc4');
+  const stoneDark = hex('#a3967d');
+  const granite = hex('#9a5a4e');
+  const gold = hex('#e8b923');
+  const goldLight = hex('#ffe58a');
+  const goldDark = hex('#a97c12');
+
+  // Base and the pillared hall (mostly behind the near buildings)
+  rect(cx - 9, 32, 19, bottom - 32, granite);
+  rect(cx - 9, 32, 19, 1, shade(granite, 1.2));
+  rect(cx - 7, 26, 15, 6, stoneDark);
+  for (let x = cx - 6; x <= cx + 6; x += 2) rect(x, 27, 1, 5, stoneLight); // the little pillars
+  rect(cx - 8, 25, 17, 1, stoneLight);
+
+  // The shaft, slightly tapering, with three gilded bands
+  for (let y = 12; y < 25; y++) {
+    const half = y > 18 ? 3 : 2;
+    rect(cx - half, y, half * 2 + 1, 1, stone);
+    set(cx - half, y, stoneLight);
+    set(cx + half, y, stoneDark);
+  }
+  for (const y of [22, 18, 14]) {
+    const half = y > 18 ? 4 : 3;
+    rect(cx - half, y, half * 2 + 1, 2, gold);
+    rect(cx - half, y, half * 2 + 1, 1, goldLight);
+    set(cx + half, y + 1, goldDark);
+  }
+  rect(cx - 3, 11, 7, 1, stoneLight); // the capital
+  rect(cx - 2, 10, 5, 1, stoneDark);
+
+  // The golden winged figure: wings spread up and out behind her, a long robe, one arm raised
+  // with the laurel wreath. Dark gold edges so she stands out against the pale sky.
+  for (const side of [-1, 1]) {
+    // each wing: a feathered wedge from the shoulder up and out
+    for (let k = 0; k < 5; k++) {
+      const wx = cx + side * (2 + k);
+      const top = 5 - k; // the tip is highest
+      for (let y = top; y <= 7 - Math.floor(k / 2); y++) set(wx, y, y === top ? goldDark : k % 2 ? gold : goldLight);
+    }
+  }
+  rect(cx - 1, 4, 3, 7, gold); // robe
+  rect(cx - 2, 9, 5, 2, gold); // its hem, flaring
+  set(cx - 1, 5, goldLight);
+  set(cx - 2, 10, goldDark);
+  set(cx + 2, 10, goldDark);
+  rect(cx - 1, 2, 2, 2, goldLight); // head
+  set(cx + 1, 3, goldDark);
+  // the raised right arm, and the wreath: a little ring held high
+  set(cx + 2, 3, gold);
+  set(cx + 3, 2, gold);
+  for (const [wx, wy] of [[cx + 3, 0], [cx + 4, 0], [cx + 5, 0], [cx + 3, 1], [cx + 5, 1]] as const) set(wx, wy, goldDark);
+  set(cx + 4, 1, hex('#b9c4cf')); // sky through the ring
+}
+
 function drawBerlinSkyline(p: PiazzaPainter): void {
   const { set, rect, rand } = p;
   const bottom = SKYLINE_BOTTOM;
@@ -143,6 +205,8 @@ function drawBerlinSkyline(p: PiazzaPainter): void {
       set(x, y, (y === 13 || y === 17) && x % 2 === 0 ? B.window : c); // two rings of windows
     }
   rect(TX - 3, 25, 7, 2, B.towerDark); // the collar under the ball
+
+  drawVictoryColumn(p, 110, bottom);
 
   // Near row: old stucco buildings (Altbau) in pastel colours, dark roofs, a shop at street level
   let x = 0;

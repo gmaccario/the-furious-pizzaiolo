@@ -418,7 +418,7 @@ Paris's win screen leads on to Berlin.
 
 A wide grey square under a pale northern sky. On the skyline: rows of **prefab tower blocks**
 (window grids, a few coloured balconies), the **TV tower** with its silver ball and red-and-white
-antenna, and a row of old pastel **stucco buildings** with a Späti (blue sign, lit window) and a
+antenna, the **Victory Column** far off on the left (red granite base, pillared hall, three gilded bands, the golden winged figure with her laurel wreath on top; no flag, no symbols), and a row of old pastel **stucco buildings** with a Späti (blue sign, lit window) and a
 club's black door at street level, street trees along the sidewalk. Big **granite slabs** in
 bands between strips of small **mosaic cobbles**, two manholes and the **SCHNAUZE!** inlay.
 Props (solid, cover): the **Brandenburg Gate** in the middle (six sandstone columns, the frieze,

@@ -62,7 +62,7 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 ## 5. Berlin ✅ (built)
 
 - **Look:** a wide grey square, the Brandenburg Gate in the middle, a U-Bahn entrance, leftover segments of the old Wall covered in
-  colourful murals, the TV tower on the skyline, a döner stand.
+  colourful murals, the TV tower and the Victory Column on the skyline, a döner stand.
 - **The crossing: the U-Bahn.** Berlin's yellow train rattles along the bottom lane, like Paris's
   métro and Milan's tram.
 - **Twist 1: techno.** The bassline pulses through the floor; on the beat the Haters speed up
@@ -95,7 +95,7 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
   and tougher. Lure them into the shadows.
 - **Twist 2: the rally.** Megaphone Haters on the stage shout insults in volleys; knock out the
   speakers to quiet them.
-- **Enemies:** megaphone guys, "militia cosplay" in generic camo (no insignia, no flags, no
+- **Enemies:** megaphone guys, obese, with red hats, "militia cosplay" in generic camo (no insignia, no flags, no
   slogans).
 - **Boss: The Broadcaster.** A giant walking robot made of stacked TV screens, each screen
   showing an angry shouting mouth.
