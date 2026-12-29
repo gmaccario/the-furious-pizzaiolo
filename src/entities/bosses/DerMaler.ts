@@ -18,15 +18,15 @@ export const MALER_SLAB_TEXTURES = 6;
 
 const SPEC: BossSpec = {
   texture: 'maler-idle-0',
-  hitbox: { w: 60, h: 84, x: 17, y: 6 }, // the huge head and the little tank under it (the slabs on the tank are the armour)
+  hitbox: { w: 78, h: 96, x: 21, y: 8 }, // the huge head and the little tank under it (the slabs on the tank are the armour)
   armorSlots: MALER_SLABS.map(toScreen),
   weakSpot: CRACK,
   mouth: MOUTH,
   throwFrom: MUZZLE, // the brushes come out of the cannon
   shotKey: 'maler-brush',
-  footprint: { halfW: 100, top: 92, bottom: 92 },
-  hover: { minY: 175, maxY: 280, bobMs: 300, bobPx: 4 },
-  entrance: { fromY: -190, toY: 180, ms: 2200, ease: 'Cubic.easeOut' }, // rolls in from the top
+  footprint: { halfW: 114, top: 104, bottom: 104 },
+  hover: { minY: 185, maxY: 280, bobMs: 300, bobPx: 4 },
+  entrance: { fromY: -210, toY: 190, ms: 2200, ease: 'Cubic.easeOut' }, // rolls in from the top
 };
 
 /**
