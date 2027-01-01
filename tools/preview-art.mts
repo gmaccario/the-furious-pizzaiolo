@@ -109,6 +109,7 @@ const propPics: Picture[] = [
   pic('taco-truck-1', washington.generateTacoTruck(1), washington.TACO_TRUCK_W, washington.TACO_TRUCK_H),
   pic('news-van-0', washington.generateNewsVan(0), washington.NEWS_VAN_W, washington.NEWS_VAN_H),
   pic('news-van-1', washington.generateNewsVan(1), washington.NEWS_VAN_W, washington.NEWS_VAN_H),
+  pic('black-van', washington.generateBlackVan(), washington.NEWS_VAN_W, washington.NEWS_VAN_H),
   pic('cherry-tree', washington.generateCherryTree(), washington.CHERRY_W, washington.CHERRY_H),
   ...Object.keys(props.SCOOTER_COLOURS).map((c) => grid(`scooter-${c}`, props.scooterGrid(c), props.PROP_PALETTE)),
   ...Object.keys(props.CAR_COLOURS).flatMap((c) => [

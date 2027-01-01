@@ -55,7 +55,7 @@ export const WASHINGTON: LevelDef = {
     // Rosa's taco truck, its chilli lights blinking
     { key: 'taco-truck-0', x: 780, y: 254, shadowW: 136, solids: [{ w: 128, h: 26 }], frames: ['taco-truck-0', 'taco-truck-1'], frameMs: 450 },
     // TV news vans, parked
-    { key: 'news-van-0', x: 118, y: 478, shadowW: 108, solids: [{ w: 100, h: 22 }] },
+    { key: 'black-van', x: 118, y: 478, shadowW: 108, solids: [{ w: 100, h: 22 }] },
     { key: 'news-van-1', x: 850, y: 392, shadowW: 108, solids: [{ w: 100, h: 22 }] },
     // Cherry trees on the brick sidewalks
     { key: 'cherry-tree', x: 46, y: 350, shadowW: 50, solids: [{ w: 12, h: 10 }] },

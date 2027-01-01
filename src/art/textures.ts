@@ -189,6 +189,7 @@ import {
   UFO_VARIANTS,
   UFO_W,
   generateNewsVan,
+  generateBlackVan,
   generateObelisk,
   generateRallySpeaker,
   generateSoundRing,
@@ -502,6 +503,7 @@ function registerWashington(scene: Phaser.Scene): void {
   for (let f = 0; f < RALLY_SPEAKER_FRAMES; f++) bufferTexture(scene, `rally-speaker-${f}`, generateRallySpeaker(f), RALLY_SPEAKER_W, RALLY_SPEAKER_H);
   for (let f = 0; f < TACO_TRUCK_FRAMES; f++) colourAndGrey(scene, `taco-truck-${f}`, generateTacoTruck(f), TACO_TRUCK_W, TACO_TRUCK_H);
   for (let v = 0; v < 2; v++) colourAndGrey(scene, `news-van-${v}`, generateNewsVan(v), NEWS_VAN_W, NEWS_VAN_H);
+  colourAndGrey(scene, 'black-van', generateBlackVan(), NEWS_VAN_W, NEWS_VAN_H);
   colourAndGrey(scene, 'cherry-tree', generateCherryTree(), CHERRY_W, CHERRY_H);
   for (let f = 0; f < EYE_FRAMES; f++) colourAndGrey(scene, `providence-eye-${f}`, generateProvidenceEye(f), EYE_W, EYE_H);
   for (let v = 0; v < UFO_VARIANTS; v++)

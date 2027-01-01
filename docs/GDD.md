@@ -503,11 +503,13 @@ bloom in front. Over its roof floats an **all-seeing eye** in a gold triangle (t
 `backdrop`: it bobs and its rays pulse; no real organisation's emblem), and **three little UFOs**
 glide back and forth across the sky, bobbing, their rim lights chasing (backdrops with a `drift`). The avenue is paved in big pale
 **granite slabs** with a diamond inlaid in each slab down the middle, **red-brick** sidewalks on
-both sides, two manholes and the **HOLY MOLY!** inlay. Props (solid, cover): the **white obelisk**
+both sides, two **gold medallions** in place of manholes (black stone, a gold pyramid and an eye
+inlaid; no real organisation's emblem) and the **HOLY MOLY!** inlay. Props (solid, cover): the **white obelisk**
 in the middle; the **rally stage** (a dark-skirted platform, a lectern with two microphones, a big
 screen at the back showing a shouting mouth and static, pennants in plain colours: no flags, no
 slogans); **Rosa's taco truck** (teal and white, a striped awning, chilli lights blinking); two
-**TV news vans** (satellite dish, a coloured stripe, no logo); two **cherry trees** on the bricks.
+a **TV news van** (satellite dish, a coloured stripe, no logo) and an **unmarked black van**
+(tinted windows, whip antennas, no letters); two **cherry trees** on the bricks.
 No crossing lane.
 
 - **Enemies** (mix: militia 40%, cap shouters 22%, heavies 20%, black shirts 10%, cops 8%):

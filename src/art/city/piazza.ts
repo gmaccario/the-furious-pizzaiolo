@@ -37,6 +37,8 @@ export interface CityArt {
   inlay: string;
   /** Centres of the cast-iron manhole covers (art px); empty for none. */
   manholes: [x: number, y: number][];
+  /** Draws something else in the manholes' places (Washington's gold medallions). */
+  manhole?: (set: SetPixel, cx: number, cy: number) => void;
 }
 
 /** Shared stone colours. */
@@ -62,7 +64,7 @@ export function generatePiazza(city: CityArt, seed = 7): Uint8ClampedArray {
   city.pavement(p);
 
   // Cast-iron manhole covers (ground decoration only)
-  for (const [x, y] of city.manholes) drawManhole(cv.set, x, y);
+  for (const [x, y] of city.manholes) (city.manhole ?? drawManhole)(cv.set, x, y);
 
   drawInlay(cv.set, cv.rect, city.inlay, PIAZZA_W / 2, 213); // clear of the crossing lane below
 

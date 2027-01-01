@@ -1,5 +1,5 @@
 import { line } from '../fatbike.ts';
-import { canvas, hex, mix, rng, shade, type RGB } from '../pixels.ts';
+import { canvas, hex, mix, rng, shade, type RGB, type SetPixel } from '../pixels.ts';
 import { PIAZZA_H, PIAZZA_W, SKYLINE_BOTTOM, type CityArt, type PiazzaPainter } from './piazza.ts';
 
 /**
@@ -17,10 +17,51 @@ export const WASHINGTON_ART: CityArt = {
   skyline: drawWashingtonSkyline,
   inlay: 'HOLY MOLY!',
   manholes: [
-    [64, 120],
+    [184, 176],
     [420, 236],
   ],
+  manhole: drawMedallion,
 };
+
+/**
+ * In place of the manholes: a round medallion set in the paving, seen in ¾ view: a worn stone
+ * rim, a thin gold ring, black stone inside with a gold pyramid and an eye inlaid. No real
+ * organisation's emblem.
+ */
+function drawMedallion(set: SetPixel, cx: number, cy: number): void {
+  const rx = 13;
+  const ry = 8;
+  const stone = hex('#a9a69c');
+  const stoneDark = hex('#7c796f');
+  const black = hex('#1f2026');
+  const blackLight = hex('#2e3039');
+  const gold = hex('#d4a843');
+  const goldLight = hex('#f4d67e');
+  const goldDark = hex('#8f6c22');
+  for (let y = Math.floor(cy - ry - 1); y <= cy + ry + 1; y++)
+    for (let x = Math.floor(cx - rx - 1); x <= cx + rx + 1; x++) {
+      const d = Math.hypot((x - cx) / rx, (y - cy) / ry);
+      if (d > 1.08) continue;
+      let c: RGB;
+      if (d > 0.92) c = stoneDark;
+      else if (d > 0.8) c = y < cy ? stone : stoneDark; // the stone rim
+      else if (d > 0.72) c = y < cy ? goldLight : gold; // the gold ring
+      else c = (x * 5 + y * 11) % 13 === 0 ? blackLight : black; // black stone with a few veins
+      set(x, y, c);
+    }
+  // The gold pyramid (squashed by the ¾ view), its capstone lifted and glowing
+  for (let k = 0; k < 6; k++) {
+    const y = cy + 4 - k;
+    for (let x = cx - 7 + k; x <= cx + 7 - k; x++) set(x, y, x > cx ? goldDark : k % 2 ? gold : goldLight);
+  }
+  for (let x = cx - 6; x <= cx + 6; x += 3) set(x, cy + 2, goldDark); // courses of stone
+  // The eye, floating in the gap above the pyramid
+  for (let x = cx - 2; x <= cx + 2; x++) set(x, cy - 4, goldLight);
+  set(cx - 3, cy - 3, goldLight);
+  set(cx + 3, cy - 3, goldLight);
+  for (let x = cx - 2; x <= cx + 2; x++) set(x, cy - 2, goldLight);
+  set(cx, cy - 3, hex('#5fd12e'));
+}
 
 const W = {
   skyTop: hex('#2b2d5c'),
@@ -541,6 +582,33 @@ export function generateNewsVan(stripe: number): Uint8ClampedArray {
     ellipse(x, 35, 2, 2, hex('#a0a0a8'));
   }
   cv.outline();
+  return cv.px;
+}
+
+/** An unmarked black van: glossy black all over, tinted windows, two whip antennas, black rims. No letters, no logo. */
+export function generateBlackVan(): Uint8ClampedArray {
+  const cv = canvas(NEWS_VAN_W, NEWS_VAN_H);
+  const { rect, ellipse } = cv;
+  const body = hex('#15161a');
+  rect(2, 14, 50, 20, body);
+  rect(2, 14, 50, 1, hex('#3a3d47')); // the glossy roof edge
+  rect(2, 24, 50, 1, hex('#2a2c33')); // a crease along the side
+  rect(40, 16, 12, 8, hex('#1f2633')); // the tinted windscreen
+  rect(41, 17, 2, 3, hex('#4a5568')); // a glint on the glass
+  rect(4, 16, 30, 7, hex('#1b1f28')); // tinted side windows
+  rect(5, 17, 2, 2, hex('#3b4556'));
+  rect(20, 16, 1, 7, body); // the pillar between them
+  rect(2, 31, 50, 1, hex('#0b0b0d')); // the sill
+  rect(50, 28, 2, 2, hex('#ffd166')); // a headlight
+  // Two whip antennas and a small roof box
+  line(cv, 10, 14, 8, 3, hex('#4a4d57'));
+  line(cv, 30, 14, 32, 4, hex('#4a4d57'));
+  rect(16, 12, 10, 2, hex('#2a2c33'));
+  for (const x of [12, 44]) {
+    ellipse(x, 35, 5, 5, hex('#0e0e10'));
+    ellipse(x, 35, 2, 2, hex('#2a2c33'));
+  }
+  cv.outline(hex('#000000'));
   return cv.px;
 }
 
