@@ -28,7 +28,7 @@ const at = (x: number, y: number) => ({ x: x * ART_SCALE, y: y * ART_SCALE });
 const frames = (prefix: string, n: number) => Array.from({ length: n }, (_, f) => `${prefix}${f}`);
 
 /**
- * Level 7, the finale: the secret datacenter, somewhere in the north. A server hall: racks of
+ * Level 7, the finale: the secret datacenter, hidden in the ice at the North Pole. A server hall: racks of
  * blinking servers along the back wall, two big coolers, a video wall showing the six cities, the
  * glowing ring in the middle of the floor ("SUDO HATE" written in it). Its crew (bots, trolls,
  * robodogs, likes, drones) arrives bit by bit over six waves. From wave 2 racks topple over, from

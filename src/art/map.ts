@@ -48,7 +48,9 @@ export const MAP_PLACES: Record<LevelId | 'home', [number, number]> = {
   paris: [2.35, 48.86],
   berlin: [13.4, 52.52],
   washington: [-77.04, 38.9], // across the ocean, in the US panel
-  datacenter: [9.4, 55.6], // a secret: somewhere up north, at the map's top edge (Jutland)
+  // A secret: the North Pole is far off the top of the map, so its pin sits on the map's top
+  // edge, due north (above Denmark)
+  datacenter: [10, 55.8],
 };
 
 type Poly = [number, number][];

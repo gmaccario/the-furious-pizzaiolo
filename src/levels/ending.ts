@@ -26,7 +26,7 @@ function mapMarks(): StorySprite[] {
       const p = at(id);
       return [
         { key: 'pizza', x: p.x, y: p.y + 9, scale: 1.2 }, // sprites stand on y: centre the pizza on the city
-        { key: 'pin-free', x: p.x + 10, y: Math.max(30, p.y - 4) }, // the datacenter's is at the map's top edge
+        { key: 'pin-free', x: p.x + 10, y: Math.max(30, p.y - 4) }, // kept inside the photo
       ];
     }),
     { key: 'luigi-down-0', x: home.x, y: home.y + 4, scale: 0.8 },

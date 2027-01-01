@@ -674,18 +674,21 @@ unplugged cables sways like a tail. No real logo, no real AI's face, no triangle
 ### Story (EN / IT)
 1. Washington is free. But the cugino traced the hate to one single server address. / Washington è
    libera. Ma il cugino ha trovato da dove parte l'odio: un solo server.
-2. Luigi takes the night train north, the oven on the luggage rack. / Luigi prende il treno di notte
-   verso nord, il forno sulla cappelliera.
-3. In the forest, a datacenter with no name. The fans hum. The screens watch. / Nel bosco, un
-   datacenter senza nome. Le ventole ronzano. Gli schermi guardano.
+2. Luigi sails north on an icebreaker, the oven lashed to the deck. / Luigi va a nord su un
+   rompighiaccio, il forno legato sul ponte.
+3. The North Pole: ice, silence, and a datacenter with no name. The screens watch. / Il Polo
+   Nord: ghiaccio, silenzio e un datacenter senza nome. Gli schermi guardano.
 4. Bots, trolls and likes crawl out of the screens. They never sleep. / Bot, troll e like escono
    dagli schermi. Non dormono mai.
 5. At the centre: The Algorithm. It has been studying you, Luigi. / Al centro: l'Algoritmo. Ti sta
    studiando, Luigi.
 
 ### The map and the ending
-- **Map pin:** at the map's **northern edge**, above Jutland, drawn as a **"?"** until the
-  datacenter is freed, with a dotted train line running north off the map. The map art doesn't
+- **Where:** hidden in the ice at the **North Pole** (the cold keeps the servers cool: the frost,
+  the coolers, the cooling vapour).
+- **Map pin:** the pole is far off the map, so the pin sits on the map's **top edge**, due north
+  (above Denmark), drawn as a **"?"** until the datacenter is freed; the route runs up to it
+  from Washington. The map art doesn't
   change (the level's `mapLabel`; its name shows once it is freed).
 - **Ending** (`levels/ending.ts`, built from the route): the datacenter shut down (grey, The
   Algorithm dark) → a **montage** of the six cities freed, in colour, in two snapshots → the map,

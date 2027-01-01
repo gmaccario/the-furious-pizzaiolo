@@ -116,7 +116,7 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 
 ## 7. Final level: the secret datacenter
 
-- **How Luigi gets there:** After Washington, the cugino traces the source of all the hate to a single server address. A story card shows Luigi taking a night train north to a hidden datacenter.
+- **How Luigi gets there:** After Washington, the cugino traces the source of all the hate to a single server address. A story card shows Luigi sailing north on an icebreaker to the North Pole, where the datacenter is hidden.
 - **Look:** Endless aisles of blinking server racks, overhead cables, cold blue lighting and cooling fog across the floor. No city to liberate: shutting down the network turns all seven pins on the map green.
 - **Enemies:** Bots, trolls emerging from server screens, swarms of chasing like icons, robotic security dogs and surveillance drones.
 - **Twists:** Server racks that topple, creating moving cover or crushing enemies; power cuts that plunge the room into darkness (Milan's fog, but technological); cooling vapour that reduces visibility; overheating servers that eventually explode.
