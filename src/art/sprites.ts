@@ -974,7 +974,7 @@ const heavyOutfit = () => outfit(HEAVY_TORSO, wideHead(capHead('7', 'e')), wideL
 export const HEAVY = heavyOutfit();
 
 /**
- * The same outfit in woodland camouflage: every shirt ('N', 'n') and trouser ('5') pixel becomes
+ * The same outfit in woodland camouflage: every shirt ('N', 'n'), trouser ('5') and face-gaiter ('~', '=') pixel becomes
  * olive, dark green or brown in blotches, by its place in the grid. Belts and boots stay.
  */
 function camo(art: CharacterArt): CharacterArt {
@@ -983,7 +983,7 @@ function camo(art: CharacterArt): CharacterArt {
     return v < 2 ? '$' : v < 4 ? '%' : '^';
   };
   const paint = (rows: string[], y0: number) =>
-    rows.map((r, j) => [...r].map((ch, x) => ('Nn5'.includes(ch) ? blotch(x, y0 + j) : ch)).join(''));
+    rows.map((r, j) => [...r].map((ch, x) => ('Nn5~='.includes(ch) ? blotch(x, y0 + j) : ch)).join(''));
   const facings: Facing[] = ['down', 'up', 'side'];
   return {
     body: Object.fromEntries(facings.map((f) => [f, paint(art.body[f], 0)])) as CharacterArt['body'],
