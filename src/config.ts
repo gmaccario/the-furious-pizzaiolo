@@ -90,8 +90,8 @@ export const ENEMY_KINDS = {
   militia: { hp: 2, score: 15, speedMul: 1, behavior: 'walker', looks: ['militia-navy', 'militia-black', 'militia-camo'] },
   // Washington's shouters: plain caps of mixed colours, a megaphone
   capshouter: { hp: 2, score: 20, speedMul: 0.9, behavior: 'shouter', looks: ['capshouter-blue', 'capshouter-green'] },
-  // Washington's heavies: big (drawn ×1.15) and slow, they soak up pizzas
-  heavy: { hp: 4, score: 30, speedMul: 0.6, behavior: 'walker', looks: ['heavy', 'heavy-camo'] },
+  // Washington's heavies: big round bellies (drawn ×1.3), 30% slower than the rest, they soak up pizzas
+  heavy: { hp: 4, score: 30, speedMul: 0.7, behavior: 'walker', looks: ['heavy', 'heavy-camo'] },
 } as const;
 export type EnemyKind = keyof typeof ENEMY_KINDS;
 export type EnemyBehavior = (typeof ENEMY_KINDS)[EnemyKind]['behavior'];
@@ -222,6 +222,9 @@ export const RALLY = {
   speakerHp: 3,
   repairMs: 16000,
   score: 25, // points for knocking one out
+  mouthMs: 130, // the stage screen's mouth, ms per frame while a speaker works
+  ringMs: 520, // each working speaker sends out a ring of sound this often
+  ringPumpMs: 160, // … and this often while pumping before a volley
 };
 
 /** The Headline Slime (Washington's boss): its angry posts' spin, and its fake-news banners. */

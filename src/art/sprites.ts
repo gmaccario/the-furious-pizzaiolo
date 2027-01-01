@@ -903,15 +903,15 @@ const militia = (polo: string, shadow: string) =>
 export const MILITIA_NAVY = militia('1', '2');
 export const MILITIA_BLACK = militia('3', '4');
 
-/** A big, heavy build: a wide round body in a plain polo, a tactical belt, coyote trousers. */
+/** A big, heavy build: a huge round belly bulging over the belt (a shine on it), a plain polo, coyote trousers. */
 const HEAVY_TORSO: Record<Facing, string[]> = {
   down: [
     '..KKKnNNNNnKKK..',
     '.KPNNNNNNNNNNPK.',
-    'KPNNNNNNNNNNNNPK',
-    'KPNNNNNnnNNNNNPK',
-    '.KKK6K6666K6KKK.',
-    '...K55555555K...',
+    'KPNNNlNNNNNNNNPK',
+    'KPNNlNNNNNNNNNPK',
+    'KKNNNNNNNNNNNNKK',
+    '.KKNNNNnnNNNNKK.', // the underside of the belly, hiding the belt
     '...K5556K555K...',
   ],
   up: [
@@ -919,17 +919,17 @@ const HEAVY_TORSO: Record<Facing, string[]> = {
     '.KPNNNNNNNNNNPK.',
     'KPNNNNNNNNNNNNPK',
     'KPNNNNNNNNNNNNPK',
-    '.KKK6K6666K6KKK.',
-    '...K55555555K...',
+    'KKNNNNNNNNNNNNKK',
+    '.KKnnnnnnnnnnKK.',
     '...K5556K555K...',
   ],
   side: [
     '....KnNNNNK.....',
-    '...KNNNNNNNK....',
     '...KNNNNNNNNK...',
-    '...KNNNNNNNNPK..', // a clenched fist
-    '...K6K66K666K...',
-    '....K55655K.....',
+    '...KNNNNNNNNNNK.', // the belly sticks far out in front
+    '...KNNNNNNNNlNNK',
+    '...KNNNNNNNNNNNK',
+    '...KNNNNNNNnnnK.',
     '....K55555K.....',
   ],
 };

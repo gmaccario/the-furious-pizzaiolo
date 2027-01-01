@@ -494,11 +494,13 @@ the city grey; the oven is hot. Berlin's win screen leads on to Washington.
 
 ## 6f. Washington (built)
 
-A grand avenue at dusk in the media city. On the skyline: **glass skyscrapers** under a purple
-sky, several covered in **giant screens** (static and a red alert bar with a big "!": no words,
-no logos), the **white domed building** on its podium in the middle (wings with columns, the
-drum, the ribbed dome, a lantern; no statue, no flag), and a row of stately stone buildings with
-columns and tall windows, cherry trees in bloom in front. The avenue is paved in big pale
+A grand avenue at dusk in the media city. On the skyline: **downtown glass towers** full of warm
+lit windows under a blue-to-pink dusk sky, several covered in **giant screens** (static and a red
+alert bar with a big "!": no words, no logos), a row of **pink-brick mid-rises**, and in the
+middle **the White House** from the south lawn (the rounded portico of columns, balcony, lit
+windows, chimneys; lawn, hedge, a bed of red flowers, a fountain; no flag), with cherry trees in
+bloom in front. Over its roof floats an **all-seeing eye** in a gold triangle (the level's
+`backdrop`: it bobs and its rays pulse; no real organisation's emblem). The avenue is paved in big pale
 **granite slabs** with a diamond inlaid in each slab down the middle, **red-brick** sidewalks on
 both sides, two manholes and the **HOLY MOLY!** inlay. Props (solid, cover): the **white obelisk**
 in the middle; the **rally stage** (a dark-skirted platform, a lectern with two microphones, a big
@@ -507,15 +509,15 @@ slogans); **Rosa's taco truck** (teal and white, a striped awning, chilli lights
 **TV news vans** (satellite dish, a coloured stripe, no logo); two **cherry trees** on the bricks.
 No crossing lane.
 
-- **Enemies** (mix: militia 40%, cap shouters 25%, heavies 13%, black shirts 12%, cops 10%):
+- **Enemies** (mix: militia 40%, cap shouters 22%, heavies 20%, black shirts 10%, cops 8%):
   - **Militia cosplay**: a plain black cap, a plain navy or black polo, coyote-brown tactical
     trousers with a belt of pouches, boots; or the whole outfit in woodland camouflage (olive,
     dark green, brown); no insignia, no agency names, no flags, no weapons.
     Walkers that take 2 hits (15 pts).
   - **Cap shouters**: a plain cap (blue or green, never red), a grey sweatshirt and a red
     megaphone; shouters, 2 hits, 20 pts.
-  - **Heavies**: big, wide builds (drawn ×1.15) in a plain grey polo, black cap and coyote
-    trousers (or all camouflage); slow walkers (×0.6) that take 4 hits, 30 pts.
+  - **Heavies**: big builds with a huge round belly (drawn ×1.3) in a plain grey polo, black cap
+    and coyote trousers (or all camouflage); 30% slower than the others (×0.7), 4 hits, 30 pts.
 - **TV spotlights** from wave 2 to the end of the level (boss included): the square dims a
   little at dusk and two beams sweep back and forth across it. A Hater whose feet are in a beam is
   **on air** (a red tally light blinks over his head): pizzas **bounce off** him ("ON AIR!"), he
@@ -525,7 +527,10 @@ No crossing lane.
   the stage. Every 7–10 s the rally starts ("RALLY!", feedback squeal), the speakers pump for
   1.4 s, then each working speaker blasts a fan of **5 insults** at Luigi (the stage and props are
   cover). Three pizzas **knock a speaker out** ("Unplugged!", +25): cracked, tilted, smoking,
-  silent for 16 s; every speaker is fixed when a wave starts. Tuning: the level's `rally`, `RALLY`.
+  silent for 16 s; every speaker is fixed when a wave starts. While any speaker works, the giant
+  **mouth on the stage screen chatters** (faster and wider while the speakers pump) and every
+  working speaker sends out **rings of sound**; an unplugged one goes quiet, and with both out the
+  mouth shuts (and for good once the boss arrives). Tuning: the level's `rally`, `RALLY`.
 
 ### Boss: The Headline Slime (look pending approval)
 

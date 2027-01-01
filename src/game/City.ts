@@ -51,6 +51,8 @@ export class City {
   /** Screen rects of the fixed props (the boss steers around them). */
   readonly propBounds: Phaser.Geom.Rectangle[] = [];
   private colourLayers: Phaser.GameObjects.Image[] = [];
+  /** The level's fixed props by their first texture key (for systems that animate one, like the rally stage). */
+  private readonly fixed = new Map<string, Prop>();
   private readonly canal?: CanalDef;
   private readonly backgroundKey: string;
 
@@ -105,6 +107,11 @@ export class City {
       this.scene.physics.add.existing(zone, true);
       this.water.add(zone);
     }
+  }
+
+  /** One of the level's fixed props, by the texture key it was placed with. */
+  fixedProp(key: string): Prop | undefined {
+    return this.fixed.get(key);
   }
 
   /** Current alpha of the colour layer. */
@@ -165,6 +172,7 @@ export class City {
   private placeFixed(p: PropPlacement): void {
     const prop = this.addProp(p.key, p.x, p.y, { shadowW: p.shadowW, solids: p.solids });
     this.propBounds.push(prop.grey.getBounds());
+    this.fixed.set(p.key, prop);
     if (p.frames) this.animate(prop.grey, prop.colour, p.frames, p.frameMs ?? 250);
   }
 

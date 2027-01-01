@@ -1,3 +1,5 @@
+import { EYE_FRAMES } from '../art/city/washington';
+import { ART_SCALE } from '../config';
 import { HeadlineSlime } from '../entities/bosses/HeadlineSlime';
 import { numberedKeys, type LevelDef } from './types';
 
@@ -21,14 +23,23 @@ export const WASHINGTON: LevelDef = {
   name: 'level.washington',
   background: 'piazza-washington',
   // Washington's Haters: "militia cosplay", cap-wearing megaphone shouters, a few heavies and riot cops
-  enemyMix: { cop: 0.1, capshouter: 0.25, blackshirt: 0.12, heavy: 0.13, militia: 0.4 },
+  enemyMix: { cop: 0.08, capshouter: 0.22, blackshirt: 0.1, heavy: 0.2, militia: 0.4 },
   spotlights: { fromWave: 2 },
   rally: { fromWave: 3, speakers: RALLY_SPEAKERS },
+  // The all-seeing eye floats over the White House, bobbing, its rays pulsing
+  backdrop: [
+    {
+      frames: Array.from({ length: EYE_FRAMES }, (_, f) => `providence-eye-${f}`),
+      x: 224 * ART_SCALE,
+      y: 0,
+      frameMs: 220,
+    },
+  ],
   props: [
     // The white obelisk in the middle (HOLY MOLY! below it)
     { key: 'obelisk', x: 480, y: 372, shadowW: 60, solids: [{ w: 32, h: 14 }] },
     // The rally stage: the platform is solid, the screen behind it is not in the way
-    { key: 'rally-stage', x: STAGE.x, y: STAGE.y, shadowW: 236, solids: [{ w: 228, h: 34 }] },
+    { key: 'rally-stage-0', x: STAGE.x, y: STAGE.y, shadowW: 236, solids: [{ w: 228, h: 34 }] },
     // Rosa's taco truck, its chilli lights blinking
     { key: 'taco-truck-0', x: 780, y: 254, shadowW: 136, solids: [{ w: 128, h: 26 }], frames: ['taco-truck-0', 'taco-truck-1'], frameMs: 450 },
     // TV news vans, parked

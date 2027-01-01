@@ -178,10 +178,15 @@ import {
 import {
   CHERRY_H,
   CHERRY_W,
+  EYE_FRAMES,
+  EYE_H,
+  EYE_W,
   generateCherryTree,
+  generateProvidenceEye,
   generateNewsVan,
   generateObelisk,
   generateRallySpeaker,
+  generateSoundRing,
   generateStage,
   generateTacoTruck,
   NEWS_VAN_H,
@@ -191,7 +196,9 @@ import {
   RALLY_SPEAKER_FRAMES,
   RALLY_SPEAKER_H,
   RALLY_SPEAKER_W,
+  STAGE_FRAMES,
   STAGE_H,
+  SOUND_RING_SIZE,
   STAGE_W,
   TACO_TRUCK_FRAMES,
   TACO_TRUCK_H,
@@ -485,11 +492,13 @@ function registerDerMaler(scene: Phaser.Scene): void {
 /** Washington: the obelisk, the rally stage and its speakers (working, pumping, knocked out), the taco truck, news vans, cherry trees. */
 function registerWashington(scene: Phaser.Scene): void {
   colourAndGrey(scene, 'obelisk', generateObelisk(), OBELISK_W, OBELISK_H);
-  colourAndGrey(scene, 'rally-stage', generateStage(), STAGE_W, STAGE_H);
+  for (let f = 0; f < STAGE_FRAMES; f++) colourAndGrey(scene, `rally-stage-${f}`, generateStage(f), STAGE_W, STAGE_H);
+  bufferTexture(scene, 'sound-ring', generateSoundRing(), SOUND_RING_SIZE, SOUND_RING_SIZE);
   for (let f = 0; f < RALLY_SPEAKER_FRAMES; f++) bufferTexture(scene, `rally-speaker-${f}`, generateRallySpeaker(f), RALLY_SPEAKER_W, RALLY_SPEAKER_H);
   for (let f = 0; f < TACO_TRUCK_FRAMES; f++) colourAndGrey(scene, `taco-truck-${f}`, generateTacoTruck(f), TACO_TRUCK_W, TACO_TRUCK_H);
   for (let v = 0; v < 2; v++) colourAndGrey(scene, `news-van-${v}`, generateNewsVan(v), NEWS_VAN_W, NEWS_VAN_H);
   colourAndGrey(scene, 'cherry-tree', generateCherryTree(), CHERRY_W, CHERRY_H);
+  for (let f = 0; f < EYE_FRAMES; f++) colourAndGrey(scene, `providence-eye-${f}`, generateProvidenceEye(f), EYE_W, EYE_H);
 }
 
 /** Washington's boss: every expression × frame ('slime-shout-1'), its phones, the angry post. */

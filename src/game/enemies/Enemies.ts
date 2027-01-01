@@ -114,7 +114,7 @@ export class Enemies {
       enemy.body.setSize(50, 30).setOffset(11, 28);
     }
     if (kind === 'imp') enemy.setScale(0.75); // the Devil's little helpers
-    if (kind === 'heavy') enemy.setScale(1.15); // Washington's big, slow heavies
+    if (kind === 'heavy') enemy.setScale(1.3); // Washington's big, slow heavies
     if (def.behavior === 'shield') stateOf(enemy).angle = Phaser.Math.Angle.Between(x, y, this.game.player.x, this.game.player.y);
     if (emerge) {
       // Coming out of a door or up the metro stairs: fade in instead of walking through walls

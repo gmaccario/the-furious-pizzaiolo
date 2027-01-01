@@ -4,6 +4,7 @@ import { RALLY } from '../config';
 import { popText, spray } from '../fx';
 import { t } from '../i18n';
 import { flash } from './animation';
+import type { Prop } from './City';
 import type { Body, GameContext } from './GameContext';
 import { recycle } from './pool';
 
@@ -14,7 +15,12 @@ interface Speaker {
   hp: number;
   /** Knocked out until then (0 = working). */
   brokenUntil: number;
+  /** When it sends out its next ring of sound. */
+  nextRing: number;
 }
+
+/** How the mouth on the stage screen moves while it talks (frames of rally-stage-N). */
+const TALK = [1, 2, 1, 0, 1, 2, 2, 1, 0, 1];
 
 /**
  * Washington's rally: speaker stacks beside the stage. From the level's rally wave on, now and
@@ -22,6 +28,10 @@ interface Speaker {
  * then each working speaker blasts a fan of insults at Luigi. RALLY.speakerHp pizzas knock a
  * speaker out (cracked and smoking) for RALLY.repairMs; every speaker is fixed when a wave starts.
  * The rally stops when the boss arrives.
+ *
+ * While any speaker works, the giant mouth on the stage screen chatters (it shouts faster while
+ * the speakers pump) and each working speaker sends out rings of sound; an unplugged one goes
+ * quiet, and with every speaker out the mouth shuts.
  */
 export class Rally {
   private active = false;
@@ -29,11 +39,16 @@ export class Rally {
   private nextRally = 0;
   private warnUntil = 0;
   private bannerShown = false;
+  /** After the boss arrives: no more talking, no more sound. */
+  private silenced = false;
+  private readonly stage?: Prop;
+  private stageFrame = 0;
 
   constructor(private readonly game: GameContext) {
     const def = game.level.rally;
     if (!def) return;
     const { scene, player, city } = game;
+    this.stage = city.fixedProp('rally-stage-0');
     const hits = scene.physics.add.staticGroup();
     for (const p of def.speakers) {
       const sprite = scene.add.image(p.x, p.y, 'rally-speaker-0').setOrigin(0.5, 1).setDepth(p.y);
@@ -41,7 +56,7 @@ export class Rally {
       city.addSolid(p.x, p.y, { w: 28, h: 8, lift: 4 });
       const zone = scene.add.zone(p.x, p.y - 24, 46, 76);
       hits.add(zone);
-      const speaker: Speaker = { sprite, zone, hp: RALLY.speakerHp, brokenUntil: 0 };
+      const speaker: Speaker = { sprite, zone, hp: RALLY.speakerHp, brokenUntil: 0, nextRing: 0 };
       zone.setData('speaker', speaker);
       this.speakers.push(speaker);
     }
@@ -62,10 +77,13 @@ export class Rally {
   stop(): void {
     this.active = false;
     this.warnUntil = 0;
+    this.silenced = true;
+    this.setStageFrame(0);
   }
 
   update(time: number): void {
     for (const s of this.speakers) if (s.brokenUntil && time >= s.brokenUntil) this.repair(s);
+    this.sound(time);
     if (!this.active || this.game.isOver) {
       this.idleLook();
       return;
@@ -96,6 +114,50 @@ export class Rally {
   }
 
   // ---------- Internals ----------
+
+  /** The mouth on the screen and the rings out of the speakers, while any speaker works. */
+  private sound(time: number): void {
+    if (!this.game.level.rally) return;
+    const live = this.working();
+    if (this.silenced || this.game.isOver || !live.length) {
+      this.setStageFrame(0);
+      return;
+    }
+    const pumping = this.warnUntil > 0;
+    this.setStageFrame(pumping ? 1 + (Math.floor(time / 70) % 2) : TALK[Math.floor(time / RALLY.mouthMs) % TALK.length]);
+    for (const s of live) {
+      if (time < s.nextRing) continue;
+      s.nextRing = time + (pumping ? RALLY.ringPumpMs : RALLY.ringMs);
+      this.ring(s, pumping);
+    }
+  }
+
+  private setStageFrame(frame: number): void {
+    if (!this.stage || frame === this.stageFrame) return;
+    this.stageFrame = frame;
+    this.stage.grey.setTexture(`rally-stage-${frame}-grey`);
+    this.stage.colour.setTexture(`rally-stage-${frame}`);
+  }
+
+  /** A ring of sound out of one of the speaker's cones: it grows and fades. */
+  private ring(s: Speaker, pumping: boolean): void {
+    const { scene } = this.game;
+    const cone = Phaser.Math.Between(0, 1) ? 46 : 18; // the upper or lower cone
+    const ring = scene.add
+      .image(s.sprite.x, s.sprite.y - cone, 'sound-ring')
+      .setDepth(s.sprite.y + 1)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setScale(0.6)
+      .setAlpha(0.9);
+    scene.tweens.add({
+      targets: ring,
+      scale: pumping ? 2.8 : 2.1,
+      alpha: 0,
+      duration: pumping ? 480 : 800,
+      ease: 'Quad.easeOut',
+      onComplete: () => ring.destroy(),
+    });
+  }
 
   private working(): Speaker[] {
     return this.speakers.filter((s) => !s.brokenUntil);

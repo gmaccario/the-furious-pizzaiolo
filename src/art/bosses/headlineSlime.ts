@@ -79,10 +79,53 @@ function gooAt(
 }
 
 /**
+ * Draw a filled ellipse using only Canvas.set().
+ * The pixel canvas used by this project does not expose an ellipse method.
+ */
+function drawEllipse(
+    cv: Canvas,
+    cx: number,
+    cy: number,
+    rx: number,
+    ry: number,
+    color: RGB | ((x: number, y: number) => RGB),
+): void {
+  const left = Math.floor(cx - rx);
+  const right = Math.ceil(cx + rx);
+  const top = Math.floor(cy - ry);
+  const bottom = Math.ceil(cy + ry);
+  const rx2 = Math.max(rx * rx, 0.0001);
+  const ry2 = Math.max(ry * ry, 0.0001);
+
+  for (let y = top; y <= bottom; y++) {
+    for (let x = left; x <= right; x++) {
+      const dx = x - cx;
+      const dy = y - cy;
+
+      if ((dx * dx) / rx2 + (dy * dy) / ry2 <= 1) {
+        cv.set(
+            x,
+            y,
+            typeof color === 'function' ? color(x, y) : color,
+        );
+      }
+    }
+  }
+}
+
+/**
  * Exaggerated blond comb-over.
  */
 function drawBlondWig(cv: Canvas, frame: number): void {
-  const { set, rect, ellipse } = cv;
+  const { set, rect } = cv;
+  const ellipse = (
+      x: number,
+      y: number,
+      rx: number,
+      ry: number,
+      color: RGB | ((x: number, y: number) => RGB),
+  ) => drawEllipse(cv, x, y, rx, ry, color);
+
   const wob = frame ? 1 : 0;
 
   const hairDark = hex('#9b570d');
@@ -134,12 +177,101 @@ function drawBlondWig(cv: Canvas, frame: number): void {
   line(cv, CX + 3, 18 + wob, CX + 17, 16 + wob, hairDark);
 }
 
+/**
+ * A small, formally dressed body emerging from beneath the slime.
+ * The oversized head remains the focus; the neat suit makes the creature
+ * look like a grotesque little political boss.
+ */
+function drawSuitBody(cv: Canvas, frame: number): void {
+  const { set, rect } = cv;
+  const ellipse = (
+      x: number,
+      y: number,
+      rx: number,
+      ry: number,
+      color: RGB | ((x: number, y: number) => RGB),
+  ) => drawEllipse(cv, x, y, rx, ry, color);
+
+  const bob = frame ? 1 : 0;
+
+  const suit = hex('#173b70');
+  const suitLight = hex('#285895');
+  const suitDark = hex('#102747');
+  const shirt = hex('#f5f2e8');
+  const shirtShade = hex('#c9d2dc');
+  const tie = hex('#b51f32');
+  const tieLight = hex('#ed4050');
+  const gold = hex('#d5ad55');
+  const trousers = hex('#14243b');
+  const shoes = hex('#17151b');
+
+  // Jacket shoulders and compact torso.
+  rect(CX - 10, 53 + bob, 20, 5, suit);
+  rect(CX - 8, 57 + bob, 16, 11, suit);
+  rect(CX - 10, 65 + bob, 20, 4, suitDark);
+
+  // Jacket shoulders catch a little light.
+  line(cv, CX - 9, 54 + bob, CX - 4, 53 + bob, suitLight);
+  line(cv, CX + 4, 53 + bob, CX + 9, 54 + bob, suitLight);
+  rect(CX - 8, 57 + bob, 2, 8, suitLight);
+  rect(CX + 7, 57 + bob, 2, 8, suitDark);
+
+  // White shirt, visible as a narrow panel.
+  rect(CX - 3, 54 + bob, 6, 12, shirt);
+  rect(CX - 2, 55 + bob, 4, 9, shirtShade);
+
+  // Collar and elegant red tie.
+  set(CX - 3, 54 + bob, shirt);
+  set(CX - 2, 55 + bob, shirt);
+  set(CX + 2, 55 + bob, shirt);
+  set(CX + 3, 54 + bob, shirt);
+  set(CX, 56 + bob, tieLight);
+  rect(CX - 1, 57 + bob, 3, 7, tie);
+  set(CX, 57 + bob, tieLight);
+  set(CX, 64 + bob, tie);
+
+  // Angular lapels frame the shirt.
+  line(cv, CX - 7, 55 + bob, CX - 3, 61 + bob, suitLight);
+  line(cv, CX + 7, 55 + bob, CX + 3, 61 + bob, suitLight);
+
+  // Tiny gold buttons.
+  set(CX - 5, 61 + bob, gold);
+  set(CX - 5, 65 + bob, gold);
+
+  // Short jacket sleeves and little green goo hands.
+  rect(CX - 13, 55 + bob, 4, 8, suit);
+  rect(CX + 9, 55 + bob, 4, 8, suit);
+  rect(CX - 14, 61 + bob, 2, 3, suitLight);
+  rect(CX + 12, 61 + bob, 2, 3, suitDark);
+  ellipse(CX - 13, 65 + bob, 2, 2, S.gooLight);
+  ellipse(CX + 13, 65 + bob, 2, 2, S.goo);
+
+  // Tiny tailored trousers, slightly separated.
+  rect(CX - 7, 68 + bob, 6, 6, trousers);
+  rect(CX + 1, 68 + bob, 6, 6, trousers);
+  rect(CX - 6, 69 + bob, 2, 4, suitLight);
+
+  // Polished black shoes.
+  rect(CX - 8, 74 + bob, 7, 3, shoes);
+  rect(CX + 1, 74 + bob, 8, 3, shoes);
+  set(CX - 7, 74 + bob, suitLight);
+  set(CX + 2, 74 + bob, suitLight);
+}
+
 export function generateSlime(
     mood: BossMood,
     frame: number,
 ): Uint8ClampedArray {
   const cv = canvas(SLIME_W, SLIME_H);
-  const { set, rect, ellipse } = cv;
+  const { set, rect } = cv;
+
+  const ellipse = (
+      x: number,
+      y: number,
+      rx: number,
+      ry: number,
+      color: RGB | ((x: number, y: number) => RGB),
+  ) => drawEllipse(cv, x, y, rx, ry, color);
 
   const wob = frame ? 1 : 0;
   const rand = rng(11);
@@ -209,6 +341,10 @@ export function generateSlime(
         side < 0 ? S.gooLight : S.gooDark,
     );
   }
+
+  // ---------- Small formal body beneath the slime ----------
+
+  drawSuitBody(cv, frame);
 
   // ---------- Goo highlights and bubbles ----------
 
@@ -560,11 +696,11 @@ export function generatePost(): Uint8ClampedArray {
   // ---------- Head and ballet bun ----------
 
   // Hair bun.
-  cv.ellipse(8, 1, 2, 2, hair);
+  drawEllipse(cv, 8, 1, 2, 2, hair);
   cv.set(8, 0, hairLight);
 
   // Head.
-  cv.ellipse(9, 3, 2, 2, skin);
+  drawEllipse(cv, 9, 3, 2, 2, skin);
   cv.set(9, 2, skinLight);
   cv.set(10, 3, skinLight);
   cv.set(8, 4, skinDark);

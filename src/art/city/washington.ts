@@ -97,52 +97,109 @@ function drawAvenue({ set }: PiazzaPainter): void {
 function drawWashingtonSkyline(p: PiazzaPainter): void {
   const { set, rect, rand } = p;
   const bottom = SKYLINE_BOTTOM;
-  // Dusk sky: deep blue at the top, purple, a warm orange glow at the horizon; a few stars
+  // Dusk: deep blue at the top, lavender, a warm pink glow low down; a few stars
   for (let y = 0; y < bottom; y++) {
     const t = y / bottom;
-    const c = t < 0.55 ? mix(W.skyTop, W.skyMid, t / 0.55) : mix(W.skyMid, W.skyLow, (t - 0.55) / 0.45);
+    const c = t < 0.5 ? mix(W.skyTop, hex('#6f6a9e'), t / 0.5) : mix(hex('#6f6a9e'), hex('#e8a9a0'), (t - 0.5) / 0.5);
     for (let x = 0; x < PIAZZA_W; x++) set(x, y, c);
   }
-  for (let i = 0; i < 26; i++) set(rand() * PIAZZA_W, rand() * 14, W.star);
+  for (let i = 0; i < 24; i++) set(rand() * PIAZZA_W, rand() * 12, W.star);
 
-  // Far towers: glass skyscrapers, some with a giant screen on them
-  const towers: [x: number, w: number, top: number][] = [
-    [0, 30, 10], [26, 22, 4], [50, 34, 14], [92, 26, 2], [120, 30, 12],
-    [300, 28, 6], [330, 36, 0], [368, 24, 12], [394, 34, 3], [430, 26, 9], [456, 24, 15],
+  // The dome of the Capitol, far off on the right, pale in the haze
+  drawDome(p, 400, bottom - 16, 0.55);
+
+  // Downtown: dark glass towers full of warm lit windows (some with a giant screen)
+  const towers: [x: number, w: number, top: number, screen: boolean][] = [
+    [0, 26, 12, false], [22, 30, 3, true], [50, 22, 14, false], [70, 34, 0, false], [102, 24, 10, true],
+    [322, 30, 8, false], [350, 26, 16, true], [372, 36, 2, false], [406, 28, 11, false], [432, 24, 4, true], [454, 26, 13, false],
   ];
-  towers.forEach(([x0, w, top], i) => {
+  towers.forEach(([x0, w, top, screen], i) => {
     const glass = W.glass[i % W.glass.length];
     for (let y = top; y < bottom; y++)
       for (let x = x0; x < x0 + w; x++) {
-        let c = x === x0 ? W.glassLight : x === x0 + w - 1 ? shade(glass, 0.8) : glass;
-        if ((x - x0) % 4 === 2 && (y - top) % 3 === 1) c = hash(x, y, i) < 0.3 ? W.windowLit : shade(glass, 1.15);
+        let c = x === x0 ? W.glassLight : x === x0 + w - 1 ? shade(glass, 0.75) : glass;
+        // Rows of windows, most of them lit warm at this hour
+        if ((x - x0) % 3 !== 0 && (y - top) % 3 !== 0) c = hash(Math.floor((x - x0) / 3), Math.floor((y - top) / 3), i) < 0.62 ? W.windowLit : shade(glass, 1.2);
         set(x, y, c);
       }
-    rect(x0 + Math.floor(w / 2), top - 3, 1, 3, W.screenFrame); // an antenna
-    set(x0 + Math.floor(w / 2), top - 4, hex('#ff4d4d'));
-    if (i % 2 === 0 || w > 30) drawScreen(p, x0 + 3, top + 5, w - 6, Math.min(18, bottom - top - 24), i);
+    rect(x0, top, w, 1, shade(glass, 1.4)); // the lit roof edge
+    set(x0 + Math.floor(w / 2), top - 1, hex('#ff4d4d')); // aviation light
+    if (screen) drawScreen(p, x0 + 3, top + 4, w - 6, 14, i);
   });
 
-  // The domed building on its podium, in the middle: wings with columns, a drum, the dome, a lantern
-  drawDome(p, PIAZZA_W / 2, bottom);
-
-  // Near row: stately stone buildings with columns and tall windows, cherry trees in front
-  const near: [x: number, w: number, h: number][] = [
-    [0, 64, 20], [64, 58, 24], [130, 44, 18], [290, 46, 18], [340, 62, 24], [404, 76, 20],
-  ];
-  near.forEach(([x0, w, h], i) => {
-    const stone = W.stone[i % W.stone.length];
+  // A row of pink-brick mid-rises in front of the towers, windows lit
+  const brick = hex('#c9837d');
+  for (const [x0, w, h] of [[0, 60, 26], [60, 64, 22], [316, 70, 24], [386, 94, 27]] as const) {
     const top = bottom - h;
-    rect(x0, top, w, h, stone);
-    rect(x0, top, w, 2, shade(stone, 1.08)); // cornice
-    rect(x0, top + 2, w, 1, W.stoneDark);
-    for (let x = x0 + 3; x < x0 + w - 3; x += 6) {
-      rect(x, top + 5, 2, h - 7, shade(stone, 1.06)); // columns
-      rect(x + 2, top + 5, 1, h - 7, W.stoneDark);
-      rect(x + 3, top + 7, 2, h - 12, W.window); // tall windows between them
+    for (let y = top; y < bottom; y++)
+      for (let x = x0; x < x0 + w; x++) {
+        let c = y === top ? shade(brick, 1.2) : brick;
+        if ((x - x0) % 4 > 1 && (y - top) % 4 > 1 && y < bottom - 6) c = hash(x, y, 4) < 0.7 ? W.windowLit : shade(brick, 0.7);
+        set(x, y, c);
+      }
+  }
+
+  // The White House in the middle, on its lawn
+  drawWhiteHouse(p, PIAZZA_W / 2, bottom);
+
+  // Cherry trees in blossom along the front, lit warm from below
+  for (const x of [14, 46, 84, 118, 362, 396, 430, 466]) drawSkylineTree(p, x, bottom);
+}
+
+/**
+ * The White House from the south lawn: the long white façade with its balustrade and chimneys, the
+ * rounded portico of tall columns in the middle with a balcony, windows lit warm, then the lawn,
+ * a dark hedge and a bed of red flowers. No flag on the roof.
+ */
+function drawWhiteHouse({ set, rect }: PiazzaPainter, cx: number, bottom: number): void {
+  const white = hex('#f4f2ea');
+  const shadeW = hex('#d4d0c2');
+  const dark = hex('#b3ae9e');
+  const lit = hex('#ffd98a');
+  const x0 = cx - 66;
+  const x1 = cx + 66;
+  const top = bottom - 34;
+  // Roof and chimneys behind the balustrade
+  rect(x0 + 8, top - 4, x1 - x0 - 16, 4, hex('#8d96a3'));
+  for (const dx of [-54, -30, 30, 54]) {
+    rect(cx + dx - 2, top - 8, 4, 6, white);
+    rect(cx + dx + 1, top - 8, 1, 6, shadeW);
+  }
+  // The façade: two floors of tall windows
+  rect(x0, top, x1 - x0, 24, white);
+  rect(x1 - 3, top, 3, 24, shadeW);
+  rect(x0, top, x1 - x0, 2, hex('#ffffff'));
+  for (let x = x0 + 2; x < x1 - 2; x += 3) set(x, top + 1, dark); // balustrade
+  for (let x = x0 + 5; x < x1 - 4; x += 8) {
+    if (Math.abs(x + 1 - cx) < 22) continue; // the portico
+    for (const wy of [top + 4, top + 13]) {
+      rect(x, wy, 3, 6, hex('#5a6270'));
+      rect(x, wy + 1, 3, 4, hash(x, wy, 2) < 0.7 ? lit : hex('#7d8798'));
+      rect(x - 1, wy - 1, 5, 1, shadeW); // the window heads
     }
-  });
-  for (const x of [40, 112, 166, 300, 372, 448]) drawSkylineTree(p, x, bottom);
+  }
+  // The rounded south portico: a half-round colonnade, balcony, balustrade on top
+  const pr = 20;
+  rect(cx - pr - 1, top - 3, pr * 2 + 3, 3, white);
+  for (let x = cx - pr; x <= cx + pr; x += 3) set(x, top - 2, dark);
+  rect(cx - pr, top, pr * 2 + 1, 24, shadeW); // in the shade of the columns
+  for (let x = cx - pr + 3; x < cx + pr - 2; x += 4) rect(x, top + 3, 2, 6, lit); // lit windows behind
+  rect(cx - pr, top + 11, pr * 2 + 1, 1, dark); // the balcony
+  for (let i = -3; i <= 3; i++) {
+    const x = cx + Math.round(Math.sin((i / 3.4) * (Math.PI / 2)) * pr); // columns closer together at the curve's edges
+    rect(x - 1, top + 1, 3, 23, white);
+    for (let y = top + 1; y < top + 24; y++) set(x + 1, y, shadeW);
+  }
+  // Lawn, hedge and a bed of red flowers, up to the sidewalk
+  rect(x0 - 20, bottom - 10, x1 - x0 + 40, 10, hex('#4f8a3a'));
+  rect(x0 - 20, bottom - 10, x1 - x0 + 40, 3, hex('#2f5a2a')); // hedge
+  for (let x = x0 - 20; x < x1 + 20; x++) {
+    set(x, bottom - 6, (x * 7) % 5 ? hex('#d62828') : hex('#ff5a3a'));
+    set(x, bottom - 5, (x * 3) % 4 ? hex('#c22020') : hex('#ff7b5a'));
+    set(x, bottom - 4, hex('#b8c2b0'));
+  }
+  // A fountain in the lawn
+  rect(cx - 1, bottom - 3, 3, 2, hex('#cfe8f0'));
 }
 
 /** A giant screen on a tower: a dark frame, glowing static, a red alert bar. No words, no logos. */
@@ -164,7 +221,11 @@ function drawScreen({ set, rect }: PiazzaPainter, x0: number, y0: number, w: num
 }
 
 /** The white domed building: a long podium, two wings with columns, the drum, the dome, a lantern. */
-function drawDome({ set, rect }: PiazzaPainter, cx: number, bottom: number): void {
+function drawDome(p: PiazzaPainter, cx: number, bottom: number, haze = 1): void {
+  const sky = hex('#9b8fb8');
+  const hz = (c: RGB): RGB => mix(sky, c, haze);
+  const set = (x: number, y: number, c: RGB) => p.set(x, y, hz(c));
+  const rect = (x: number, y: number, w: number, h: number, c: RGB) => p.rect(x, y, w, h, hz(c));
   const marble = (x: number) => (x < cx - 2 ? W.marbleLight : x > cx + 30 ? W.marbleShade : W.marble);
   // Wings
   rect(cx - 74, bottom - 18, 148, 18, W.marble);
@@ -260,11 +321,13 @@ export const STAGE_H = 60;
 /**
  * The rally stage, built to read at a glance: a lighting truss across the top with four stage
  * lamps, a big LED screen showing a giant cartoon shouting mouth (red lips, white teeth, a pink
- * tongue) with sound waves on both sides, a wooden podium with two gooseneck microphones, a
+ * tongue) with sound waves on both sides (frames: 0 shut, 1 talking, 2 shouting), a wooden podium with two gooseneck microphones, a
  * wooden deck, a dark skirt with bunting in plain colours along its edge, steps on the left.
  * No flags, no slogans, no symbols.
  */
-export function generateStage(): Uint8ClampedArray {
+export const STAGE_FRAMES = 3;
+
+export function generateStage(frame = 1): Uint8ClampedArray {
   const cv = canvas(STAGE_W, STAGE_H);
   const { set, rect, ellipse } = cv;
   const mx = STAGE_W / 2;
@@ -295,21 +358,31 @@ export function generateStage(): Uint8ClampedArray {
   rect(sx0 - 2, sy0 - 2, sx1 - sx0 + 4, sy1 - sy0 + 4, W.screenFrame);
   for (let y = sy0; y < sy1; y++)
     for (let x = sx0; x < sx1; x++) set(x, y, y % 2 ? hex('#1d3566') : hex('#24427d'));
-  // A giant shouting mouth: thick red lips, white teeth top and bottom, a dark throat, a tongue
+  // A giant shouting mouth: thick red lips, white teeth top and bottom, a dark throat, a tongue.
+  // Frame 0: shut (the rally is silent); 1: talking; 2: shouting wide, shaken a pixel sideways.
   const my = 21;
-  ellipse(mx, my, 20, 8.5, hex('#d62839')); // lips
-  ellipse(mx, my - 4, 18, 2, hex('#ef5a6a')); // the lit upper lip
-  ellipse(mx, my + 0.5, 15, 5.5, hex('#3a0c16')); // the open mouth
-  for (let x = mx - 12; x <= mx + 12; x += 4) rect(x, my - 5, 3, 3, hex('#fbf7e3')); // top teeth
-  for (let x = mx - 9; x <= mx + 9; x += 4) rect(x, my + 4, 3, 2, hex('#fbf7e3')); // bottom teeth
-  ellipse(mx + 2, my + 3, 6, 1.8, hex('#ff8fa3')); // the tongue
-  // Sound waves on both sides of the mouth
-  const wave = hex('#ffd166');
-  for (const side of [-1, 1])
-    for (let k = 0; k < 3; k++) {
-      const r = 4 + k * 3;
-      for (let a = -0.9; a <= 0.9; a += 0.12) set(mx + side * (24 + Math.cos(a) * r - 4), my + Math.sin(a) * r * 1.3, wave);
-    }
+  const cx = mx + (frame === 2 ? 1 : 0);
+  if (frame === 0) {
+    ellipse(mx, my, 18, 4, hex('#d62839')); // pressed lips
+    rect(mx - 14, my, 29, 1, hex('#3a0c16')); // the line between them
+    ellipse(mx, my - 2, 15, 1.2, hex('#ef5a6a'));
+  } else {
+    const open = frame === 2 ? 1.25 : 1;
+    ellipse(cx, my, 20, 8.5 * open, hex('#d62839')); // lips
+    ellipse(cx, my - 4 * open, 18, 2, hex('#ef5a6a')); // the lit upper lip
+    ellipse(cx, my + 0.5, 15, 5.5 * open, hex('#3a0c16')); // the open mouth
+    const lower = Math.round(4 * open);
+    for (let x = cx - 12; x <= cx + 12; x += 4) rect(x, my - 5 - (frame === 2 ? 1 : 0), 3, 3, hex('#fbf7e3')); // top teeth
+    for (let x = cx - 9; x <= cx + 9; x += 4) rect(x, my + lower, 3, 2, hex('#fbf7e3')); // bottom teeth
+    ellipse(cx + 2, my + lower - 1, 6, 1.8, hex('#ff8fa3')); // the tongue
+    // Sound waves on both sides of the mouth: more of them when it shouts
+    const wave = hex('#ffd166');
+    for (const side of [-1, 1])
+      for (let k = 0; k < (frame === 2 ? 3 : 2); k++) {
+        const r = 4 + k * 3;
+        for (let a = -0.9; a <= 0.9; a += 0.12) set(cx + side * (24 + Math.cos(a) * r - 4), my + Math.sin(a) * r * 1.3, wave);
+      }
+  }
 
   // The deck: warm wood planks with a bright edge
   const deck = hex('#8a6240');
@@ -495,5 +568,70 @@ export function generateCherryTree(): Uint8ClampedArray {
   // A few petals on the ground
   for (let i = 0; i < 6; i++) set(8 + rand() * 24, 44 + rand() * 3, pinks[2]);
   cv.outline();
+  return cv.px;
+}
+
+// ---------------------------------------------------------------- The floating eye
+
+export const EYE_W = 32;
+export const EYE_H = 30;
+export const EYE_FRAMES = 4;
+
+/**
+ * The all-seeing eye floating over the skyline (an animated backdrop): a gold triangle with a dark
+ * inside, a white eye with a glowing green iris, rays of gold light around it. The frames bob it
+ * up and down and pulse the rays. No real organisation's emblem, no text.
+ */
+export function generateProvidenceEye(frame: number): Uint8ClampedArray {
+  const cv = canvas(EYE_W, EYE_H);
+  const { set, rect, ellipse } = cv;
+  const bob = [0, 1, 2, 1][frame % 4];
+  const cx = EYE_W / 2;
+  const top = 3 + bob;
+  const base = top + 17;
+  const gold = hex('#e0b64a');
+  const goldLight = hex('#fff0a8');
+  const goldDark = hex('#9a7422');
+  // Rays of light: long and short in turn, pulsing with the frame
+  const long = frame % 2 === 0;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const len = (i % 2 === 0) === long ? 15 : 12;
+    for (let r = 10; r < len; r++) set(cx + Math.cos(a) * r, top + 11 + Math.sin(a) * r, goldLight, 150 + (len - r) * 8);
+  }
+  // Soft glow behind the triangle
+  ellipse(cx, top + 11, 9, 8, (x, y) => (((x + y) & 1) === 0 ? hex('#fff6c8') : null));
+  // The triangle: gold edges, a dark inside
+  for (let y = top; y <= base; y++) {
+    const half = ((y - top) / (base - top)) * 10;
+    for (let x = Math.round(cx - half); x <= Math.round(cx + half); x++) {
+      const edge = x <= cx - half + 1.2 || x >= cx + half - 1.2 || y >= base - 1;
+      set(x, y, edge ? (x > cx ? goldDark : y === top ? goldLight : gold) : hex('#1e1b26'));
+    }
+  }
+  // The eye: a white almond, a green iris glowing, a black pupil, a glint
+  const ey = top + 12;
+  ellipse(cx, ey, 5.5, 2.4, hex('#f6f1dc'));
+  ellipse(cx, ey, 2.2, 2.2, frame % 2 ? hex('#8cff4a') : hex('#5fd12e'));
+  ellipse(cx, ey, 1.1, 1.4, hex('#111111'));
+  set(cx - 1, ey - 1, hex('#ffffff'));
+  rect(cx - 5, ey - 3, 11, 1, gold); // the upper lid line
+  cv.outline(hex('#2a1f10'));
+  return cv.px;
+}
+
+// ---------------------------------------------------------------- The speakers' sound
+
+export const SOUND_RING_SIZE = 24;
+
+/** One ring of sound going out from a speaker: a dashed golden circle (the game grows and fades it). */
+export function generateSoundRing(): Uint8ClampedArray {
+  const cv = canvas(SOUND_RING_SIZE, SOUND_RING_SIZE);
+  const c = SOUND_RING_SIZE / 2;
+  for (let a = 0; a < Math.PI * 2; a += 0.05) {
+    if (Math.floor(a / (Math.PI / 8)) % 2) continue; // dashes
+    cv.set(c + Math.cos(a) * 10.5, c + Math.sin(a) * 10.5, hex('#ffd166'));
+    cv.set(c + Math.cos(a) * 9.5, c + Math.sin(a) * 9.5, hex('#fff3c4'));
+  }
   return cv.px;
 }
