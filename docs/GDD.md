@@ -521,7 +521,7 @@ No crossing lane.
   - **Cap shouters**: a plain cap (blue or green, never red), a grey sweatshirt and a red
     megaphone; shouters, 2 hits, 20 pts.
   - **Heavies**: very big builds with a huge round belly (a 24-px-wide sprite drawn ×1.2, a wider
-    body) in a white shirt, black cap and coyote or camouflage trousers; 30% slower than the
+    body) in a white shirt, a plain orange cap and coyote or camouflage trousers; 30% slower than the
     others (×0.7), 4 hits, 30 pts.
 - **TV spotlights** from wave 2 to the end of the level (boss included): the square dims a
   little at dusk and two beams sweep back and forth across it. A Hater whose feet are in a beam is

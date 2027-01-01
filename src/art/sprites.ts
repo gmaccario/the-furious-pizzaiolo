@@ -78,6 +78,8 @@ export const PALETTE: Record<string, string> = {
   '0': '#b9bcc2', // grey sweatshirt
   o: '#8d9097',
   // Woodland camouflage (generic pattern, no insignia)
+  '!': '#c8641a', // the heavies' orange cap (a dark, burnt orange)
+  '?': '#8a3f0c', // its brim
   '~': '#3f4236', // a dark neck gaiter pulled up over the face
   '=': '#2a2c24', // its folds
   $: '#7d8a5a', // olive
@@ -968,9 +970,9 @@ const wideHead = (head: Record<Facing, string[]>): Record<Facing, string[]> => (
 type LegFrames = CharacterArt['legs']['down'];
 const wideFrames = ([a, b, c]: LegFrames): LegFrames => [pad4(a), pad4(b), pad4(c)];
 const wideLegs = (legs: CharacterArt['legs']): CharacterArt['legs'] => ({ down: wideFrames(legs.down), up: wideFrames(legs.up), side: wideFrames(legs.side) });
-const heavyOutfit = () => outfit(HEAVY_TORSO, wideHead(capHead('7', 'e')), wideLegs(enemyLegs('5', 'O')));
+const heavyOutfit = () => outfit(HEAVY_TORSO, wideHead(capHead('!', '?')), wideLegs(enemyLegs('5', 'O')));
 
-/** Washington's heavies: very big and slow, a plain black cap, a white shirt, coyote trousers. No insignia. */
+/** Washington's heavies: very big and slow, a plain orange cap, a white shirt, coyote trousers. No insignia. */
 export const HEAVY = heavyOutfit();
 
 /**
