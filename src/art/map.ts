@@ -2,22 +2,41 @@ import { canvas, hex, mix, rng } from './pixels.ts';
 import type { LevelId } from '../levels/types.ts';
 
 /**
- * The title screen's map of Europe (old-paper style, no borders): the sea, the land, a few
- * mountains, a frame. The cities and Luigi's route are drawn on top by the MenuScene with
- * mapPoint(), so they follow the levels.
+ * The title screen's map (old-paper style, no borders): Europe, and on its western side, past a
+ * break in the ocean, a panel with the east coast of the United States (for Washington). The sea,
+ * the land, a few mountains, a frame. The cities and Luigi's route are drawn on top by the
+ * MenuScene with mapPoint(), so they follow the levels.
  */
 
-export const MAP_W = 210;
+/** Width of the US panel on the left (art px); Europe fills the rest. */
+const US_W = 56;
+const EUROPE_W = 210;
+export const MAP_W = US_W + EUROPE_W;
 export const MAP_H = 170;
 
+// Europe
 const LON0 = -11;
 const LAT0 = 56.5;
-const K = MAP_W / 32; // px per degree of longitude
+const K = EUROPE_W / 32; // px per degree of longitude
 const KY = K * 1.3; // px per degree of latitude (roughly right for these latitudes)
+// The US east coast, at a smaller scale: from Maine down to Florida
+const US_LON0 = -83;
+const US_LAT0 = 50;
+const US_K = US_W / 12;
+const US_KY = US_K * 1.25;
+/** West of this longitude, a place is in the US panel. */
+const US_LON_MAX = -40;
 
-/** Longitude / latitude → map pixel. */
+/** Longitude / latitude → map pixel (the Americas go in the US panel). */
 export function mapPoint(lon: number, lat: number): { x: number; y: number } {
-  return { x: (lon - LON0) * K, y: (LAT0 - lat) * KY };
+  if (lon < US_LON_MAX) return { x: (lon - US_LON0) * US_K, y: (US_LAT0 - lat) * US_KY };
+  return { x: US_W + (lon - LON0) * K, y: (LAT0 - lat) * KY };
+}
+
+/** Map pixel → longitude / latitude (the centre of the pixel), in whichever panel it is. */
+function lonLatAt(x: number, y: number): [number, number] {
+  if (x < US_W) return [US_LON0 + (x + 0.5) / US_K, US_LAT0 - (y + 0.5) / US_KY];
+  return [LON0 + (x - US_W + 0.5) / K, LAT0 - (y + 0.5) / KY];
 }
 
 /** Where Luigi comes from, and the cities of the game. */
@@ -28,7 +47,7 @@ export const MAP_PLACES: Record<LevelId | 'home', [number, number]> = {
   amsterdam: [4.9, 52.37],
   paris: [2.35, 48.86],
   berlin: [13.4, 52.52],
-  washington: [-10.4, 49.5], // across the ocean: pinned at the map's western edge
+  washington: [-77.04, 38.9], // across the ocean, in the US panel
 };
 
 type Poly = [number, number][];
@@ -63,6 +82,15 @@ const LAND: Poly[] = [
     [-5.5, 57], [-4.8, 54.8], [-3, 54], [-3, 53.4], [-4.6, 53.3], [-4.2, 52.2], [-5.3, 51.8], [-3.2, 51.4],
   ],
   [[-6, 52.2], [-6, 53.9], [-5.6, 54.6], [-6, 55.3], [-8, 55.2], [-8.6, 54.2], [-10, 53.5], [-10, 51.6], [-8, 51.6]],
+  // The east coast of the United States (and a bit of Canada at the top), for the US panel
+  [
+    [-84, 51], [-66, 51], [-67, 45], [-70.2, 43.6], [-70.6, 42.6], [-70, 41.7], [-71.5, 41.4],
+    [-73.7, 40.6], [-74, 40.5], [-74, 39.6], [-74.9, 38.9], [-75.5, 38.5], [-75.1, 38.3],
+    [-75.9, 37.2], [-76.3, 38.4], [-76.5, 39.2], [-76.1, 37], [-75.7, 35.9], [-75.5, 35.2],
+    [-76.5, 34.7], [-77.9, 33.9], [-79.2, 33.2], [-80.9, 32], [-81.4, 30.7], [-81.2, 29.5],
+    [-80.6, 28.4], [-80.1, 26.7], [-80.4, 25.2], [-81.1, 25.1], [-81.8, 26.1], [-82.7, 27.5],
+    [-83, 29], [-84, 30],
+  ],
   // North Africa, at the bottom edge
   [[-11, 34], [-6, 35.9], [-2, 35.1], [3, 36.8], [9.8, 37.3], [11.1, 37], [11, 34]],
 ];
@@ -74,6 +102,7 @@ const MOUNTAINS: [number, number, number][] = [
   [0.5, 42.7, 2], [-0.8, 42.8, 2], // the Pyrenees
   [-3.5, 40.6, 1], [-4.5, 37.3, 1], // Spain
   [3, 45, 1], // Massif Central
+  [-79.5, 38.2, 2], [-81, 36.5, 2], [-77.5, 40.5, 1], // the Appalachians
 ];
 
 function inside(poly: Poly, lon: number, lat: number): boolean {
@@ -105,8 +134,7 @@ export function generateMap(): Uint8ClampedArray {
   const land: boolean[] = [];
   for (let y = 0; y < MAP_H; y++)
     for (let x = 0; x < MAP_W; x++) {
-      const lon = LON0 + (x + 0.5) / K;
-      const lat = LAT0 - (y + 0.5) / KY;
+      const [lon, lat] = lonLatAt(x, y);
       land[y * MAP_W + x] = LAND.some((p) => inside(p, lon, lat));
     }
   const isLand = (x: number, y: number) => x >= 0 && y >= 0 && x < MAP_W && y < MAP_H && land[y * MAP_W + x];
@@ -132,6 +160,17 @@ export function generateMap(): Uint8ClampedArray {
     for (let k = 0; k <= size; k++) {
       const yy = Math.round(y) - size + k;
       for (let dx = -k; dx <= k; dx++) cv.set(Math.round(x) + dx, yy, k === 0 && size > 1 ? C.snow : C.mountain);
+    }
+  }
+
+  // The break between the US panel and Europe: a wooden bar with wavy "ocean" ticks either side
+  for (let y = 0; y < MAP_H; y++) {
+    cv.set(US_W - 1, y, C.frame);
+    cv.set(US_W, y, C.frameLight);
+    cv.set(US_W + 1, y, C.frame);
+    if (y % 6 === 0) {
+      cv.set(US_W - 3, y, C.shore);
+      cv.set(US_W + 3, y + 3, C.shore);
     }
   }
 

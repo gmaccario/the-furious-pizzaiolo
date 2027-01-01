@@ -553,8 +553,8 @@ whose tongue is a **rolled-up newspaper**. Two stubby goo arms, raised in a rant
 Berlin is free; the cugino's friend Rosa needs help across the ocean → the white obelisk,
 cherry trees, giant screens → Rosa's taco truck and Luigi's oven: pizza-tacos → the Haters hold
 a rally, caps, megaphones, khaki: "No tacos on our avenue!" → the Headline Slime oozes out of the
-screens; the oven is hot. Washington is the last city for now. On the title map its pin sits on
-the western edge, across the ocean.
+screens; the oven is hot. Washington is the last city for now. The title map has a panel for the US
+east coast on its western side, past a break in the ocean, with Washington's pin on it.
 
 ## 7. Weapons & abilities (planned 🔜)
 **Luigi:** pizza peel (melee spin),

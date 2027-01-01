@@ -28,10 +28,10 @@ export class MenuScene extends Phaser.Scene {
     this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x1d1a2b).setOrigin(0);
     addText(this, cx, 52, t('game.title'), 52, '#ffd166').setOrigin(0.5);
 
-    this.drawMap(56, 96, save?.level.id ?? first.id);
+    this.drawMap(20, 96, save?.level.id ?? first.id);
 
     // Luigi on his own, breathing, ready to go
-    const lx = 735;
+    const lx = 760;
     this.add.ellipse(lx, 352, 96, 18, 0x000000, 0.35);
     const luigi = this.add.image(lx, 352, 'luigi-down-0').setOrigin(0.5, 1).setScale(4);
     this.tweens.add({ targets: luigi, scaleY: 4.12, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

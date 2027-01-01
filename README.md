@@ -275,7 +275,7 @@ src/
     bosses/ladyBufala.ts  Head, body, tentacles, posters, flyers
     bosses/ilBuffone.ts   Clown-fish, balloons, pie
     story.ts              Backdrops of the story snapshots (Calabria, pizzeria, election boards)
-    map.ts                Title screen's map of Europe (cities placed by longitude and latitude)
+    map.ts                Title screen's map: Europe plus a US east-coast panel (cities placed by longitude and latitude)
     textures.ts         Turns all the art into Phaser textures and animations (at boot)
   hud/
     BossHealthBar.ts    Boss name, HP and armour icons
