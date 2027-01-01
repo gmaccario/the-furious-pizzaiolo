@@ -14,7 +14,7 @@ import type { BossMood } from './common.ts';
  * - hurt: glitched (rows torn sideways, the pupil an X, links flickering out).
  * - 'rebooting': the eye goes dark, a loading ring turns around the white-hot core (the weak spot).
  *
- * Armour: firewall shards (burning bricks) orbiting the eye. Volleys: data packets.
+ * Armour: firewall shards (burning bricks) orbiting the eye. Volleys: strings of binary code.
  */
 
 export const ALGO_W = 96;
@@ -23,7 +23,7 @@ export const ALGO_H = 86;
 const CX = 48;
 const CY = 36;
 
-/** The eye's centre: where the core (the weak spot) shows while it reboots, and where packets fly from. */
+/** The eye's centre: where the core (the weak spot) shows while it reboots, and where its code is fired from. */
 export const ALGO_EYE = { x: CX, y: CY };
 
 /** Watching (the eye open) or rebooting (the core exposed). */
@@ -371,21 +371,95 @@ export function generateFirewallShard(v: number): Uint8ClampedArray {
   return cv.px;
 }
 
-// ---------- Its volley: data packets; its aim: a predicting reticle ----------
+// ---------- Its volley: strings of binary code; its aim: a predicting reticle ----------
 
-export const PACKET_SIZE = 9;
+/** 3 × 5 glyphs for its code. */
+const GLYPHS: Record<'0' | '1', string[]> = {
+  '0': ['.#.', '#.#', '#.#', '#.#', '.#.'],
+  '1': ['.#.', '##.', '.#.', '.#.', '###'],
+};
+/** Digits in one string of code: one 7-bit ASCII character. */
+export const CODE_DIGITS = 7;
+/** Every capital letter and the "!" its words use. */
+export const CODE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!';
+export const CODE_W = 5;
+export const CODE_H = CODE_DIGITS * 6 + 1;
 
-/** A data packet: a spinning diamond of glowing bits. */
-export function generatePacket(): Uint8ClampedArray {
-  const cv = canvas(PACKET_SIZE, PACKET_SIZE);
-  const c = 4;
-  for (let y = 0; y < PACKET_SIZE; y++)
-    for (let x = 0; x < PACKET_SIZE; x++) {
-      const d = Math.abs(x - c) + Math.abs(y - c);
-      if (d > 4) continue;
-      cv.set(x, y, d <= 1 ? A.white : d <= 2 ? A.magenta : (x + y) % 2 ? A.cyan : A.cyanSoft);
-    }
-  cv.outline(A.redDeep);
+const CODE = {
+  green: hex('#39ff6a'),
+  yellow: hex('#ffe14a'),
+  red: hex('#ff2d55'),
+  hot: hex('#ffd6de'),
+};
+
+/**
+ * What its volleys spell: one letter per string, left to right, a word as long as the volley
+ * (3, 5 or 7 strings by phase). Internet words Italian uses too, so they read in both languages.
+ * Now and then a 5-string volley spells LUIGI instead: it knows his name (the last shot of the
+ * ending is "HELLO, LUIGI.").
+ */
+export const CODE_WORDS: Record<3 | 5 | 7, string[]> = {
+  3: ['BOT', 'BAN', 'ADS', 'YOU'],
+  5: ['CLICK', 'SHARE', 'TROLL', 'HATER', 'TREND', 'VIRAL', 'LIKES'],
+  7: ['OUTRAGE', 'CONTENT', 'FOLLOW!', 'SCROLL!', 'HATERS!'],
+};
+export const CODE_EASTER_EGG = 'LUIGI';
+
+/** A character as its 7 bits, most significant first: 'B' → '1000010'. */
+export const toBits = (ch: string): string => ch.charCodeAt(0).toString(2).padStart(CODE_DIGITS, '0');
+
+/**
+ * Its volley: a string of binary code, one real letter in 7-bit ASCII, read from the tail down to
+ * the head (most significant bit first). Green at the tail, through yellow to red at the head,
+ * the leading digit white-hot, a soft glow around every digit. It always flies upright, like
+ * falling code (the boss floats above Luigi, so the head leads). `frame` makes the digits shimmer
+ * (every other one a little dimmer, taking turns) without ever changing them, so the word stays.
+ */
+export function generateCodeString(ch: string, frame = 0): Uint8ClampedArray {
+  const cv = canvas(CODE_W, CODE_H);
+  const bits = toBits(ch);
+  for (let i = 0; i < CODE_DIGITS; i++) {
+    const t = i / (CODE_DIGITS - 1); // 0 tail … 1 head
+    const head = i === CODE_DIGITS - 1;
+    const glyph = GLYPHS[bits[i] as '0' | '1'];
+    const c = head ? CODE.hot : t < 0.5 ? mix(CODE.green, CODE.yellow, t * 2) : mix(CODE.yellow, CODE.red, t * 2 - 1);
+    const dim = !head && (i + frame) % 2 === 1;
+    const a = Math.round((190 + 65 * t) * (dim ? 0.75 : 1));
+    const top = 1 + i * 6;
+    glyph.forEach((row, gy) =>
+      [...row].forEach((g, gx) => {
+        if (g !== '#') return;
+        const x = 1 + gx;
+        const y = top + gy;
+        // The glow first (only on empty pixels), then the digit
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+          if (!cv.get(x + dx, y + dy)) blend(cv, x + dx, y + dy, head ? CODE.red : c, Math.round(a * 0.3));
+        cv.set(x, y, c, a);
+      }),
+    );
+  }
+  return cv.px;
+}
+
+/** The letter that pops out when a pizza swats a string: 3 × 5 pixel capitals, in code green. */
+const LETTERS: Record<string, string[]> = {
+  A: ['.#.', '#.#', '###', '#.#', '#.#'], B: ['##.', '#.#', '##.', '#.#', '##.'], C: ['.##', '#..', '#..', '#..', '.##'],
+  D: ['##.', '#.#', '#.#', '#.#', '##.'], E: ['###', '#..', '##.', '#..', '###'], F: ['###', '#..', '##.', '#..', '#..'],
+  G: ['.##', '#..', '#.#', '#.#', '.##'], H: ['#.#', '#.#', '###', '#.#', '#.#'], I: ['###', '.#.', '.#.', '.#.', '###'],
+  J: ['..#', '..#', '..#', '#.#', '.#.'], K: ['#.#', '#.#', '##.', '#.#', '#.#'], L: ['#..', '#..', '#..', '#..', '###'],
+  M: ['#.#', '###', '###', '#.#', '#.#'], N: ['#.#', '###', '###', '###', '#.#'], O: ['.#.', '#.#', '#.#', '#.#', '.#.'],
+  P: ['##.', '#.#', '##.', '#..', '#..'], Q: ['.#.', '#.#', '#.#', '##.', '.##'], R: ['##.', '#.#', '##.', '#.#', '#.#'],
+  S: ['.##', '#..', '.#.', '..#', '##.'], T: ['###', '.#.', '.#.', '.#.', '.#.'], U: ['#.#', '#.#', '#.#', '#.#', '###'],
+  V: ['#.#', '#.#', '#.#', '#.#', '.#.'], W: ['#.#', '#.#', '###', '###', '#.#'], X: ['#.#', '#.#', '.#.', '#.#', '#.#'],
+  Y: ['#.#', '#.#', '.#.', '.#.', '.#.'], Z: ['###', '..#', '.#.', '#..', '###'], '!': ['.#.', '.#.', '.#.', '...', '.#.'],
+};
+export const LETTER_W = 5;
+export const LETTER_H = 7;
+
+export function generateCodeLetter(ch: string): Uint8ClampedArray {
+  const cv = canvas(LETTER_W, LETTER_H);
+  (LETTERS[ch] ?? LETTERS['!']).forEach((row, y) => [...row].forEach((g, x) => g === '#' && cv.set(1 + x, 1 + y, CODE.green)));
+  cv.outline(hex('#0b3d1c'));
   return cv.px;
 }
 

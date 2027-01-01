@@ -618,9 +618,21 @@ unplugged cables sways like a tail. No real logo, no real AI's face, no triangle
   eye; pizzas smash them.
 - **Weak spot: the core**, exposed while it **reboots**: once the shards are gone the eye goes
   dark, a loading ring turns and the white-hot core glows in the socket.
-- **Volleys of data packets** (small glowing diamonds).
+- **Volleys of binary code** fired from the eye: each shot is a string of 1s and 0s streaming at
+  Luigi, upright like falling code, green at the tail through yellow to red at the head, the
+  leading digit white-hot, the digits shimmering as it flies (they never change). Its own look
+  (plain 0/1 digits in a pixel font, no film's glyphs).
+  - **The code is real.** Each string is one letter in 7-bit ASCII, read from the tail down
+    (B = 1000010), and **a volley spells a word**, one letter per string from left to right,
+    as long as the volley (3 / 5 / 7 strings by phase). Internet words Italian uses too, so they
+    read in both languages: **BOT, BAN, ADS, YOU**; **CLICK, SHARE, TROLL, HATER, TREND, VIRAL,
+    LIKES**; **OUTRAGE, CONTENT, FOLLOW!, SCROLL!, HATERS!** (`CODE_WORDS`).
+  - **Easter egg:** now and then a 5-string volley spells **LUIGI** (1001100 1010101 1001001
+    1000111 1001001): it already knows his name, which sets up the last shot of the ending.
+  - **Swatting a string pops its letter:** a pizza that hits one shows the letter it carried for a
+    moment (small code-green capitals), so players slowly notice the code means something.
 - **It learns:** it keeps track of how Luigi moves. If he keeps strafing the same way, its
-  packets aim **where he will be** (a red reticle on the floor shows its guess); change
+  code aims **where he will be** (a red reticle on the floor shows its guess); change
   direction and it has to learn again.
 - **Ground attacks: it replays every earlier boss's signature attack as a glitchy cyan hologram**
   (the old boss's face flickers up beside it as it does): Lady Bufala's microphone blast, the
@@ -629,7 +641,8 @@ unplugged cables sways like a tail. No real logo, no real AI's face, no triangle
   shuffled; faster in later phases.
 - Minions: bots, trolls and like swarms.
 - Mockups: `art-preview/algorithm.png` (`npm run art:preview`; every look × frame, rebooting,
-  the shards, the packet and the reticle) and `art-preview/algorithm-scene.png` (armoured, in a
+  the shards, a volley of each length spelled in code (BOT, LUIGI, OUTRAGE), the letters they pop
+  out and the reticle) and `art-preview/algorithm-scene.png` (armoured, in a
   rough datacenter, with Luigi and two holograms for scale).
 
 ### Story (draft, EN / IT, ≤ ~105 characters)

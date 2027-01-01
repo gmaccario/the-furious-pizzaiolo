@@ -175,13 +175,15 @@ slimePics.push(pic('post', slime.generatePost(), slime.POST_W, slime.POST_H));
 writeSheet(`${OUT}/slime.png`, slimePics, { scale: 4, maxWidth: 2 * 80 + 8 });
 
 // The Algorithm (the datacenter, mockup): every expression × frame, then rebooting (the core
-// exposed); its firewall shards, the data packet, the predicting reticle
+// exposed); its firewall shards, a volley of code of each length (BOT, LUIGI, OUTRAGE) and the letters they pop out, the predicting reticle
 const algoPics: Picture[] = [];
 for (const mood of BOSS_MOODS) for (const frame of [0, 1]) algoPics.push(pic(`algorithm-${mood}-${frame}`, algo.generateAlgorithm(mood, frame), algo.ALGO_W, algo.ALGO_H));
 for (const frame of [0, 1]) algoPics.push(pic(`algorithm-reboot-${frame}`, algo.generateAlgorithm('idle', frame, 'rebooting'), algo.ALGO_W, algo.ALGO_H));
 for (let v = 0; v < algo.SHARD_VARIANTS; v++) algoPics.push(pic(`firewall-${v}`, algo.generateFirewallShard(v), algo.SHARD_W, algo.SHARD_H));
 algoPics.push(
-  pic('packet', algo.generatePacket(), algo.PACKET_SIZE, algo.PACKET_SIZE),
+  // A volley of each length, spelled in code, then the letters that pop out when swatted
+  ...['BOT', algo.CODE_EASTER_EGG, 'OUTRAGE'].flatMap((word) => [...word].map((ch, i) => pic(`code-${word}-${i}`, algo.generateCodeString(ch), algo.CODE_W, algo.CODE_H))),
+  ...[...algo.CODE_LETTERS].map((ch) => pic(`letter-${ch}`, algo.generateCodeLetter(ch), algo.LETTER_W, algo.LETTER_H)),
   pic('reticle', algo.generateReticle(), algo.RETICLE_SIZE, algo.RETICLE_SIZE),
 );
 writeSheet(`${OUT}/algorithm.png`, algoPics, { scale: 4, maxWidth: 2 * 96 + 12, background: [0x10, 0x16, 0x2a] });
