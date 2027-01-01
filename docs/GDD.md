@@ -575,11 +575,26 @@ The finale, and the only level with no city to free. Bigger than a city (more wa
 reuses a lot: Milan's fog system for the power cuts and the vapour, Berlin's rising walls for
 the racks, the boss template and every earlier boss's ground attack.
 
-- **Look:** endless cold aisles between rows of **server racks** with blinking LEDs (cyan, green,
-  a few red), cable trays and bundles of cables overhead, cold blue light pooling under the
-  ceiling lamps, **cooling fog** drifting low over a floor of raised grey-blue tiles. The grey
-  version is the racks dead and the light off; freeing it lights the room warm. No logos, no real
-  company's name or kit. Pavement word (stencilled on the floor): **ALT+F4!**
+- **Look** ✅ approved (mockup: `art-preview/datacenter.png`, art in `art/city/datacenter.ts`):
+  - **Back wall:** rows of **server racks** (glass mesh doors, 1U units with green, amber, cyan and
+    a few red LEDs, now and then a patch panel full of coloured cables, a blue or magenta status
+    bar on top); **bundles of coloured cables** sagging from a ladder tray along the ceiling, under
+    cold strip lights that throw cones of light down the racks; a big **cooling unit** at each end
+    (a round fan, a blue readout, frost on its edges, cold air rising); and in the middle a
+    **wall of six surveillance monitors**, each watching one of the cities Luigi freed in green
+    night vision (the Colosseum, the Duomo, the canal houses, the Eiffel Tower, the Brandenburg
+    Gate, the dome and the obelisk), a REC light on some, their green glow spilling on the floor.
+    A cyan LED strip runs along the foot of the racks; hazard stripes keep you off the monitors.
+  - **Floor:** dark raised tiles with perforated vent tiles glowing cold blue from below;
+    **glowing circuit traces** (cyan, two in magenta) run in from the edges, with solder pads at
+    their corners, to a **ring in the middle** where The Algorithm floats; four steel **floor
+    vents** in the manholes' places (where the cooling vapour will hiss out); pools of cold light
+    under the strips, **fog** drifting low, thicker at the front. The pavement word **ALT+F4!**
+    glows cyan instead of travertine (`inlayStyle`).
+  - **Grey version:** the room powered down (the colour fades in as it is freed, as in every city).
+  - **Planned animation** (the level's `backdrop`): LEDs blinking, the fans turning, the monitors
+    flickering with static, pulses of light running along the traces to the ring.
+  - No logos, no real company's name or kit.
 - **Enemies** (all original, no symbols):
   - **Bots:** little boxy robots with a screen for a face (angry pixel eyes), walkers, 1 hit.
   - **Trolls:** small green fairy-tale trolls (big nose, a tuft of hair, a glowing keyboard

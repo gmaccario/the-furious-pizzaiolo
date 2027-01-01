@@ -26,6 +26,16 @@ export interface PiazzaPainter {
   rect: FillRect;
   rand: () => number;
   pick: <T>(list: T[]) => T;
+  /** Paint over what is there with some transparency (glows, light, fog): alpha 0..255. */
+  blend: (x: number, y: number, c: RGB, alpha: number) => void;
+}
+
+/** Colours of the pavement word (default: travertine, like a stone inlay). */
+export interface InlayStyle {
+  light: RGB;
+  mid: RGB;
+  dark: RGB;
+  mortar: RGB;
 }
 
 export interface CityArt {
@@ -39,6 +49,8 @@ export interface CityArt {
   manholes: [x: number, y: number][];
   /** Draws something else in the manholes' places (Washington's gold medallions). */
   manhole?: (set: SetPixel, cx: number, cy: number) => void;
+  /** The pavement word in other colours than travertine (the datacenter's glows). */
+  inlayStyle?: InlayStyle;
 }
 
 /** Shared stone colours. */
@@ -59,6 +71,14 @@ export function generatePiazza(city: CityArt, seed = 7): Uint8ClampedArray {
     rect: cv.rect,
     rand,
     pick: (list) => list[Math.floor(rand() * list.length)],
+    blend: (x, y, c, alpha) => {
+      x = Math.round(x);
+      y = Math.round(y);
+      if (x < 0 || y < 0 || x >= PIAZZA_W || y >= PIAZZA_H) return;
+      const o = (y * PIAZZA_W + x) * 4;
+      const t = alpha / 255;
+      cv.set(x, y, [0, 1, 2].map((i) => cv.px[o + i] + (c[i] - cv.px[o + i]) * t) as RGB);
+    },
   };
 
   city.pavement(p);
@@ -66,7 +86,7 @@ export function generatePiazza(city: CityArt, seed = 7): Uint8ClampedArray {
   // Cast-iron manhole covers (ground decoration only)
   for (const [x, y] of city.manholes) (city.manhole ?? drawManhole)(cv.set, x, y);
 
-  drawInlay(cv.set, cv.rect, city.inlay, PIAZZA_W / 2, 213); // clear of the crossing lane below
+  drawInlay(cv.set, cv.rect, city.inlay, PIAZZA_W / 2, 213, city.inlayStyle); // clear of the crossing lane below
 
   // Sidewalk
   cv.rect(0, FACADE_H - 9, PIAZZA_W, 7, STONE.travertine);
@@ -105,7 +125,7 @@ function drawManhole(set: SetPixel, cx: number, cy: number): void {
 }
 
 /**
- * 5×7 letters for the inlays (SPQR, UÈ FIGA, GODVERDOMME, OH LÀ LÀ, PUTAIN, SCHNAUZE!, HOLY MOLY!). A letter with 8 rows has an accent:
+ * 5×7 letters for the inlays (SPQR, UÈ FIGA, GODVERDOMME, OH LÀ LÀ, PUTAIN, SCHNAUZE!, HOLY MOLY!, ALT+F4!). A letter with 8 rows has an accent:
  * its first row is set just above the line.
  */
 const LETTERS: Record<string, string[]> = {
@@ -133,6 +153,8 @@ const LETTERS: Record<string, string[]> = {
   Z: ['#####', '....#', '...#.', '..#..', '.#...', '#....', '#####'],
   Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
   '!': ['..#..', '..#..', '..#..', '..#..', '..#..', '.....', '..#..'],
+  '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'],
+  '4': ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
   ',': ['.....', '.....', '.....', '.....', '.....', '..##.', '.##..'],
   ' ': ['.....', '.....', '.....', '.....', '.....', '.....', '.....'],
 };
@@ -141,16 +163,17 @@ const LETTERS: Record<string, string[]> = {
  * A word (SPQR, UÈ FIGA…) set into the pavement in travertine blocks, inside a travertine frame.
  * (cx, cy) is the centre of the plaque in logical pixels.
  */
-function drawInlay(set: SetPixel, rect: FillRect, word: string, cx: number, cy: number): void {
+function drawInlay(set: SetPixel, rect: FillRect, word: string, cx: number, cy: number, style?: InlayStyle): void {
   const BLOCK = word.length > 12 ? 3 : word.length > 4 ? 4 : 5; // logical px per letter pixel (smaller for long words)
   const GAP = 2; // letter pixels between letters
   const textW = (word.length * 5 + (word.length - 1) * GAP) * BLOCK;
   const textH = 7 * BLOCK;
   const x0 = Math.round(cx - textW / 2);
   const y0 = Math.round(cy - textH / 2);
-  const stone = STONE.travertine;
-  const stoneDark = STONE.travertineDark;
-  const mortar = STONE.mortar;
+  const stone = style?.mid ?? STONE.travertine;
+  const stoneDark = style?.dark ?? STONE.travertineDark;
+  const stoneLight = style?.light ?? STONE.cornice;
+  const mortar = style?.mortar ?? STONE.mortar;
 
   // Frame: a travertine border (cobbles stay visible inside)
   const pad = 8;
@@ -191,7 +214,7 @@ function drawInlay(set: SetPixel, rect: FillRect, word: string, cx: number, cy: 
       if (inLetter(x, y)) {
         const lit = !inLetter(x, y - 1);
         const shaded = !inLetter(x, y + 1) || !inLetter(x + 1, y);
-        set(x, y, lit ? STONE.cornice : shaded ? stoneDark : stone);
+        set(x, y, lit ? stoneLight : shaded ? stoneDark : stone);
       } else if (inLetter(x + 1, y) || inLetter(x - 1, y) || inLetter(x, y + 1) || inLetter(x, y - 1)) {
         set(x, y, mortar);
       }

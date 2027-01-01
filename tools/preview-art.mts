@@ -8,6 +8,7 @@ import * as milan from '../src/art/city/milan.ts';
 import * as amsterdam from '../src/art/city/amsterdam.ts';
 import * as berlin from '../src/art/city/berlin.ts';
 import * as washington from '../src/art/city/washington.ts';
+import * as datacenter from '../src/art/city/datacenter.ts';
 import * as slime from '../src/art/bosses/headlineSlime.ts';
 import * as maler from '../src/art/bosses/derMaler.ts';
 import * as algo from '../src/art/bosses/algorithm.ts';
@@ -69,7 +70,7 @@ writeSheet(`${OUT}/characters.png`, characters, { scale: 4, maxWidth: 320 });
 
 // Cities: colour and grey
 const cities: Picture[] = [];
-for (const [name, art] of [['rome', rome.ROME_ART], ['milan', milan.MILAN_ART], ['amsterdam', amsterdam.AMSTERDAM_ART], ['paris', paris.PARIS_ART], ['berlin', berlin.BERLIN_ART], ['washington', washington.WASHINGTON_ART]] as const) {
+for (const [name, art] of [['rome', rome.ROME_ART], ['milan', milan.MILAN_ART], ['amsterdam', amsterdam.AMSTERDAM_ART], ['paris', paris.PARIS_ART], ['berlin', berlin.BERLIN_ART], ['washington', washington.WASHINGTON_ART], ['datacenter', datacenter.DATACENTER_ART]] as const) {
   const px = generatePiazza(art);
   cities.push(pic(name, px, PIAZZA_W, PIAZZA_H), pic(`${name}-grey`, toGrey(px), PIAZZA_W, PIAZZA_H));
 }
