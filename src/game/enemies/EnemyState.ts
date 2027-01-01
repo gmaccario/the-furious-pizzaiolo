@@ -3,7 +3,7 @@ import type { Body } from '../GameContext';
 
 /**
  * What a charger (cop) is doing right now; 'ride': a fatbike thug still on his bike; 'dip': a drone
- * down low, in reach (else it hovers high, in 'walk'). Others stay in 'walk'.
+ * down low to fire (else it hovers high, in 'walk'). Others stay in 'walk'.
  */
 export type EnemyMode = 'walk' | 'windup' | 'charge' | 'recover' | 'sprayWindup' | 'spray' | 'ride' | 'dip';
 

@@ -100,7 +100,7 @@ export const ENEMY_KINDS = {
   robodog: { hp: 3, score: 30, speedMul: 1.15, behavior: 'sprinter', looks: ['robodog'] },
   // Swarms of "like" icons: fast, weak, come in flocks (LIKE_SWARM); one pizza pops a few
   like: { hp: 1, score: 5, speedMul: 1.5, behavior: 'swarm', looks: ['like'] },
-  // Surveillance drones: hover out of reach, dip down to fire insults (DRONE)
+  // Surveillance drones: hover over the props, dip down to fire insults (DRONE)
   drone: { hp: 2, score: 25, speedMul: 0.9, behavior: 'flyer', looks: ['drone'] },
 } as const;
 export type EnemyKind = keyof typeof ENEMY_KINDS;
@@ -270,12 +270,12 @@ export const LIKE_SWARM = {
 
 /**
  * The datacenter's surveillance drones: they hover high (pizzas fly under them, they fly over the
- * props) circling Luigi, and every few seconds dip down to fire insults: only then can a pizza hit them.
+ * props) circling Luigi, and every few seconds dip down to fire insults. A pizza hits them high or low.
  */
 export const DRONE = {
   keepDistance: 250,
   dipEveryMs: [2600, 4200] as [number, number],
-  dipMs: 1700, // low, in reach
+  dipMs: 1700, // low, firing
   fireAtMs: 700, // into the dip: the insults fly
   shots: 2,
   spreadDeg: 16,

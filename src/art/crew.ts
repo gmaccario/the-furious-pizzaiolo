@@ -213,7 +213,7 @@ export const ROBODOG: CrewArt = {
 const DRONE_ROTORS = ['wwwww......wwwww', '.www........www.'];
 const DRONE_BODY = ['..K..........K..', '..K..KKKKKK..K..', '..KKKLLLLLLKKK..', '....KBBBBBBK....', '....KBBRRBBK....', '.....KBRRBK.....', '......KKKK......'];
 
-/** 16 × 20: the drone in the top rows (high, out of reach) or lower down (dipped, in reach). Frame: rotor blur. */
+/** 16 × 20: the drone in the top rows (hovering high) or lower down (dipped to fire). Frame: rotor blur. */
 export function droneFrame(low: boolean, frame: number): string[] {
   const drone = [DRONE_ROTORS[frame % 2], ...DRONE_BODY];
   const above = low ? 8 : 0;

@@ -195,14 +195,14 @@ function updateSwarm(game: GameContext, e: Body, s: EnemyState, time: number): v
   e.body.velocity.set(dir.x * s.speed, dir.y * s.speed);
 }
 
-/** Is this enemy a drone hovering high (out of reach of pizzas, over the props)? */
+/** Is this enemy a drone hovering high (over the props, and over Luigi's head: it doesn't bump him)? Pizzas hit it either way. */
 export function hoversHigh(s: EnemyState): boolean {
   return s.mode === 'walk' && ENEMY_KINDS[s.kind].behavior === 'flyer';
 }
 
 /**
  * A surveillance drone: hovers high circling Luigi like a shouter (pizzas fly under it), and every
- * few seconds dips down low, stops and fires a couple of insults at him: only then is it in reach.
+ * few seconds dips down low, stops and fires a couple of insults at him. Pizzas hit it high or low.
  */
 function updateFlyer(game: GameContext, e: Body, s: EnemyState, time: number): void {
   const { scene } = game;

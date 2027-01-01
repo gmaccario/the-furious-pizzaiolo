@@ -261,7 +261,6 @@ export class Enemies {
     if (!pizza.active || !enemy.active) return;
     const { scene } = this.game;
     const s = stateOf(enemy);
-    if (hoversHigh(s)) return; // a drone up high: the pizza flies under it
     if (ENEMY_KINDS[s.kind].behavior === 'shield' && shieldBlocks(s, pizza.body.velocity.x, pizza.body.velocity.y)) {
       // Bounced off the shield
       spray(scene, pizza.x, pizza.y, ['fx-tomato', 'fx-cheese'], { count: 5, speed: 25, duration: 300 });
@@ -336,7 +335,7 @@ function animateRider(e: Body, angle: number, time: number): void {
   depthByY(e);
 }
 
-/** A drone: rotors spinning, hovering high (out of reach) or dipped low (in reach). */
+/** A drone: rotors spinning, hovering high or dipped low to fire. */
 function animateDrone(e: Body, low: boolean, time: number): void {
   if (e.anims.isPlaying) e.anims.stop();
   const key = `drone-${low ? 'low' : 'high'}-${Math.floor(time / 70) % 2}`;

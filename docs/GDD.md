@@ -609,7 +609,7 @@ Systems: `ServerRacks`, `PowerCuts`, `Vapour`; tuning in `config.ts` (`SERVER_RA
     real app's) that chase Luigi in a loose swarm; one pizza pops a few. New behaviour: swarm,
     1 hit each.
   - **Surveillance drones** (from wave 4): hovering camera drones with a red lens; they float
-    over the props and fire insults from above, and pizzas reach them only while they dip down.
+    over the props and dip down to fire insults; pizzas hit them high or low.
     New behaviour: flyer, 2 hits.
   - The Algorithm's minions: bots, trolls and like swarms.
 - **Twists** (one more each wave, all of them for the last waves):
