@@ -25,12 +25,12 @@ export const WASHINGTON_ART: CityArt = {
 
 /**
  * In place of the manholes: a round medallion set in the paving, seen in ¾ view: a worn stone
- * rim, a thin gold ring, black stone inside with a gold pyramid and an eye inlaid. No real
+ * rim, a thin gold ring, black stone inside with a gold triangle and an eye inlaid. No real
  * organisation's emblem.
  */
 function drawMedallion(set: SetPixel, cx: number, cy: number): void {
-  const rx = 13;
-  const ry = 8;
+  const rx = 15;
+  const ry = 10;
   const stone = hex('#a9a69c');
   const stoneDark = hex('#7c796f');
   const black = hex('#1f2026');
@@ -49,18 +49,31 @@ function drawMedallion(set: SetPixel, cx: number, cy: number): void {
       else c = (x * 5 + y * 11) % 13 === 0 ? blackLight : black; // black stone with a few veins
       set(x, y, c);
     }
-  // The gold pyramid (squashed by the ¾ view), its capstone lifted and glowing
-  for (let k = 0; k < 6; k++) {
-    const y = cy + 4 - k;
-    for (let x = cx - 7 + k; x <= cx + 7 - k; x++) set(x, y, x > cx ? goldDark : k % 2 ? gold : goldLight);
+  // A gold triangle (outline only, easy to read) with the eye inside, rays out of its corners
+  const top = cy - 6;
+  const base = cy + 5;
+  for (let y = top; y <= base; y++) {
+    const half = Math.round(((y - top) / (base - top)) * 9);
+    if (y === base) for (let x = cx - half; x <= cx + half; x++) set(x, y, x > cx ? gold : goldLight);
+    else {
+      set(cx - half, y, goldLight);
+      set(cx + half, y, gold);
+      if (half > 1) set(cx + half - 1, y, goldDark);
+    }
   }
-  for (let x = cx - 6; x <= cx + 6; x += 3) set(x, cy + 2, goldDark); // courses of stone
-  // The eye, floating in the gap above the pyramid
-  for (let x = cx - 2; x <= cx + 2; x++) set(x, cy - 4, goldLight);
-  set(cx - 3, cy - 3, goldLight);
-  set(cx + 3, cy - 3, goldLight);
-  for (let x = cx - 2; x <= cx + 2; x++) set(x, cy - 2, goldLight);
-  set(cx, cy - 3, hex('#5fd12e'));
+  // The eye: a gold almond, a green iris with a dark pupil
+  for (let x = cx - 3; x <= cx + 3; x++) {
+    set(x, cy - 1 - (Math.abs(x - cx) < 2 ? 1 : 0), goldLight);
+    set(x, cy + 2 - (Math.abs(x - cx) < 2 ? 0 : 1), gold);
+  }
+  set(cx - 4, cy, goldLight);
+  set(cx + 4, cy, gold);
+  for (let x = cx - 3; x <= cx + 3; x++) for (let y = cy - 1; y <= cy + 1; y++) if (Math.abs(x - cx) + Math.abs(y - cy) * 2 < 4) set(x, y, hex('#f6f1dc'));
+  set(cx - 1, cy, hex('#5fd12e'));
+  set(cx + 1, cy, hex('#5fd12e'));
+  set(cx, cy - 1, hex('#5fd12e'));
+  set(cx, cy + 1, hex('#5fd12e'));
+  set(cx, cy, hex('#111111'));
 }
 
 const W = {
