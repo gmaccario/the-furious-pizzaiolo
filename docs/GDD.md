@@ -511,7 +511,8 @@ slogans); **Rosa's taco truck** (teal and white, a striped awning, chilli lights
 No crossing lane.
 
 - **Enemies** (mix: militia 40%, cap shouters 22%, heavies 20%, black shirts 10%, cops 8%):
-  - **Militia cosplay**: a plain black cap, a plain navy or black polo, coyote-brown tactical
+  - **Militia cosplay**: a plain black cap, the face covered by a dark neck gaiter pulled up over
+    the nose (only the eyes show), a plain navy or black polo, coyote-brown tactical
     trousers with a belt of pouches, boots; or the whole outfit in woodland camouflage (olive,
     dark green, brown); no insignia, no agency names, no flags, no weapons.
     Walkers that take 2 hits (15 pts).

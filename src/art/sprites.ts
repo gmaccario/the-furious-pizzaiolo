@@ -78,6 +78,8 @@ export const PALETTE: Record<string, string> = {
   '0': '#b9bcc2', // grey sweatshirt
   o: '#8d9097',
   // Woodland camouflage (generic pattern, no insignia)
+  '~': '#3f4236', // a dark neck gaiter pulled up over the face
+  '=': '#2a2c24', // its folds
   $: '#7d8a5a', // olive
   '%': '#4d5638', // dark green
   '^': '#8a7152', // brown
@@ -897,9 +899,21 @@ const POLO_TORSO: Record<Facing, string[]> = {
   ],
 };
 
+/** The militia's face covering: a plain dark neck gaiter pulled up over the nose, only the eyes showing. */
+const GAITER: Record<Facing, string[]> = {
+  down: ['..K~~~~~~~~~~K..', '..K~=~~~~~~=~K..', '...K~~~~~~~~K...'],
+  up: ['..K~~~~~~~~~~K..', '..K=~~~~~~~~=K..', '...K~~~~~~~~K...'],
+  side: ['...K=~~~~~~~K...', '...K=~~~~~~~K...', '....K=~~~~KK....'],
+};
+/** The cap head with the lower face (nose, mouth, chin) covered by the gaiter. */
+const maskedCapHead = (crown: string, brim: string): Record<Facing, string[]> => {
+  const head = capHead(crown, brim);
+  return { down: [...head.down.slice(0, 7), ...GAITER.down], up: [...head.up.slice(0, 7), ...GAITER.up], side: [...head.side.slice(0, 7), ...GAITER.side] };
+};
+
 const militia = (polo: string, shadow: string) =>
-  recolor(outfit(POLO_TORSO, capHead('7', 'e'), enemyLegs('5', 'O')), { N: polo, n: shadow });
-/** Washington's "militia cosplay": black cap, plain navy or black polo, coyote-brown tactical trousers. No insignia. */
+  recolor(outfit(POLO_TORSO, maskedCapHead('7', 'e'), enemyLegs('5', 'O')), { N: polo, n: shadow });
+/** Washington's "militia cosplay": black cap, face covered by a dark neck gaiter, plain navy or black polo, coyote-brown tactical trousers. No insignia. */
 export const MILITIA_NAVY = militia('1', '2');
 export const MILITIA_BLACK = militia('3', '4');
 
@@ -977,7 +991,7 @@ function camo(art: CharacterArt): CharacterArt {
   };
 }
 /** Militia and heavies in woodland camouflage (black cap, no insignia). */
-export const MILITIA_CAMO = camo(outfit(POLO_TORSO, capHead('7', 'e'), enemyLegs('5', 'O')));
+export const MILITIA_CAMO = camo(outfit(POLO_TORSO, maskedCapHead('7', 'e'), enemyLegs('5', 'O')));
 export const HEAVY_CAMO = camo(heavyOutfit()); // white shirt, camouflage trousers
 
 /** Their shouters: a plain grey sweatshirt, a plain cap (blue or green), a red megaphone. */
