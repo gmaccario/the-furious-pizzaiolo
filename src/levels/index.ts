@@ -5,6 +5,7 @@ import { BERLIN } from './berlin';
 import { MILAN } from './milan';
 import { PARIS } from './paris';
 import { ROME } from './rome';
+import { WASHINGTON } from './washington';
 import type { LevelDef, LevelId } from './types';
 
 export type { BackdropAnim, CanalDef, CrossingDef, EnemyMix, HideoutDef, LevelDef, LevelId, PropPlacement, SolidBox, StorySnap } from './types';
@@ -16,6 +17,7 @@ export const LEVELS: Record<LevelId, LevelDef> = {
   amsterdam: AMSTERDAM,
   paris: PARIS,
   berlin: BERLIN,
+  washington: WASHINGTON,
 };
 
 /**

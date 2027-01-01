@@ -140,4 +140,5 @@ export const BERLIN: LevelDef = {
     },
   ],
   winSubtitle: 'win.subtitle.berlin',
+  next: 'washington',
 };

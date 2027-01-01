@@ -65,6 +65,18 @@ export const PALETTE: Record<string, string> = {
   L: '#565c47', // bomber jacket
   t: '#3a3f30', // its ribbed collar, cuffs and zip
   y: '#c9732a', // the orange lining
+  // Washington: plain polos, coyote-brown tactical trousers, caps (no text, no logos)
+  '1': '#2a3350', // navy polo
+  '2': '#1a2036',
+  '3': '#2b2b30', // black polo
+  '4': '#17171a',
+  '5': '#8a6f4d', // coyote-brown tactical trousers
+  '6': '#5f4b33',
+  '7': '#1c1c20', // black cap
+  '8': '#3a6fb5', // blue cap
+  '9': '#2f7a4a', // green cap
+  '0': '#b9bcc2', // grey sweatshirt
+  o: '#8d9097',
 };
 
 export type Facing = 'down' | 'up' | 'side';
@@ -804,6 +816,94 @@ const MEGAPHONE_TORSO: Record<Facing, string[]> = {
 export const BOMBER = outfit(BOMBER_TORSO);
 /** Their shouter: a grey bomber jacket and a megaphone. */
 export const MEGAPHONE = outfit(MEGAPHONE_TORSO);
+
+// ---------- Washington ----------
+
+/** A plain baseball cap: crown '@', brim '&' (filled in per colour by capHead). No text, no logo. */
+const CAP_HEAD: Record<Facing, string[]> = {
+  down: [
+    '................',
+    '....KKKKKKKK....',
+    '...K@@@@@@@@K...',
+    '..K@@@@@@@@@@K..',
+    '.K&&&&&&&&&&&&K.', // the brim
+    '..KPKKPPPPKKPK..', // angry brows
+    '..KPPKPPPPKPPK..',
+    '..KPPPPppPPPPK..',
+    '..KPPKMMMMKPPK..', // shouting
+    '...KPPKKKKPPK...',
+  ],
+  up: [
+    '................',
+    '....KKKKKKKK....',
+    '...K@@@@@@@@K...',
+    '..K@@@@@@@@@@K..',
+    '..K@@@@KK@@@@K..', // the strap at the back
+    '..KPPPPPPPPPPK..',
+    '..KPPPPPPPPPPK..',
+    '..KpPPPPPPPPpK..',
+    '..KpppPPPPpppK..',
+    '...KPPPPPPPPK...',
+  ],
+  side: [
+    '................',
+    '.....KKKKKKK....',
+    '....K@@@@@@@K...',
+    '...K@@@@@@@@KK..',
+    '...K@@@@@@@&&&K.', // the brim, sticking out front
+    '...KpPPPPKKPK...',
+    '...KPPPPPPKPPK..',
+    '...KPPPPPPPPK...',
+    '...KPPPPPKMMK...',
+    '....KpPPPPKK....',
+  ],
+};
+
+const capHead = (crown: string, brim: string): Record<Facing, string[]> =>
+  Object.fromEntries((['down', 'up', 'side'] as Facing[]).map((f) => [f, CAP_HEAD[f].map((r) => r.replaceAll('@', crown).replaceAll('&', brim))])) as Record<Facing, string[]>;
+
+/** A plain polo ('N' body, 'n' shadow) with a collar, a tactical belt with pouches, coyote trousers. */
+const POLO_TORSO: Record<Facing, string[]> = {
+  down: [
+    '...KKnNPPNnKK...', // the collar
+    '..KPNNNnNNNNPK..',
+    '..KPNNNnNNNNPK..',
+    '..KPNNNNNNNNPK..',
+    '..KPK6K66K6KPK..', // the belt and its pouches
+    '...K55555555K...',
+    '...K5556K555K...',
+  ],
+  up: [
+    '...KKnNNNNnKK...',
+    '..KPNNNNNNNNPK..',
+    '..KPNNNNNNNNPK..',
+    '..KPNNNNNNNNPK..',
+    '..KPK6K66K6KPK..',
+    '...K55555555K...',
+    '...K5556K555K...',
+  ],
+  side: [
+    '....KnNNNNK.....',
+    '...KNNNNNNNK....',
+    '...KNNNNNNPK....', // a clenched fist
+    '...KNNNNNNNK....',
+    '...K6K66K666K...',
+    '....K55655K.....',
+    '....K55555K.....',
+  ],
+};
+
+const militia = (polo: string, shadow: string) =>
+  recolor(outfit(POLO_TORSO, capHead('7', 'e'), enemyLegs('5', 'O')), { N: polo, n: shadow });
+/** Washington's "militia cosplay": black cap, plain navy or black polo, coyote-brown tactical trousers. No insignia. */
+export const MILITIA_NAVY = militia('1', '2');
+export const MILITIA_BLACK = militia('3', '4');
+
+/** Their shouters: a plain grey sweatshirt, a plain cap (blue or green), a red megaphone. */
+const capShouter = (crown: string, brim: string) =>
+  recolor(outfit(MEGAPHONE_TORSO, capHead(crown, brim)), { J: '0', j: 'o', y: 'o' });
+export const CAPSHOUTER_BLUE = capShouter('8', 'U');
+export const CAPSHOUTER_GREEN = capShouter('9', 'a');
 
 /** Paris's Haters: striped shirt and beret (no symbols). */
 export const BERET = outfit(STRIPED_TORSO, BERET_HEAD);

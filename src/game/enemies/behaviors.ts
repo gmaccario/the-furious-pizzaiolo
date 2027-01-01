@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio';
-import { COP_CHARGE, COP_SPRAY, FATBIKE, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, SHIELD_COP, type EnemyBehavior } from '../../config';
+import { COP_CHARGE, COP_SPRAY, FATBIKE, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, SHIELD_COP, SPOTLIGHTS, type EnemyBehavior } from '../../config';
 import { popText, spray } from '../../fx';
 import { t, type TextKey } from '../../i18n';
 import { STREET_TOP } from '../City';
@@ -145,7 +145,8 @@ function updateShouter(game: GameContext, e: Body, s: EnemyState, time: number):
   const { dist, onScreen } = circleLuigi(game, e, s, HOODIE_SHOUT.keepDistance);
   if (onScreen && dist < HOODIE_SHOUT.range && time >= s.nextAction && !game.player.hidden) {
     game.enemies.shoutInsult(e);
-    s.nextAction = time + HOODIE_SHOUT.everyMs + Phaser.Math.Between(0, 800);
+    const onAir = game.spotlights.lit(e.x, e.y + 16) ? SPOTLIGHTS.shoutMul : 1; // louder in the TV light
+    s.nextAction = time + (HOODIE_SHOUT.everyMs + Phaser.Math.Between(0, 800)) * onAir;
     if (Math.random() < 0.3) s.strafe = -s.strafe; // change direction sometimes
   }
 }

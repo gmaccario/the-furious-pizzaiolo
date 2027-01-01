@@ -47,10 +47,10 @@ source is online: the Algorithm that amplifies hate.
 | 3 | **Amsterdam** | Anti-immigrant | **Top-down shooter** with a canal and bridges | Moroccan kebab maker | **The Polder Devil** (IT: Il Diavolo del Polder) | ✅ |
 | 4 | **Paris** | "Only real French food" | **Top-down shooter**: shielded riot police, the métro, rain, the casseurs | — | **Mister Rancid** | ✅ |
 | 5 | **Berlin** | A grey world, walls | **Top-down shooter**: the U-Bahn, techno drops, rising walls | — | **Der Maler** (EN: The Painter, IT: Il Pittore) | ✅ |
-| 6 | **Washington** | The media machine | **Top-down shooter**: TV spotlights, the rally | — | **The Broadcaster** | 🔜 |
+| 6 | **Washington** | The media machine | **Top-down shooter**: TV spotlights, the rally | — | **The Headline Slime** (IT: La Melma dei Titoli) | ✅ (boss look pending approval) |
 | 7 | **The secret datacenter** | The source | **Top-down shooter**, the finale | — | **The Algorithm** (replays every boss's attack) | 🔜 |
 
-The plan for levels 6–7 is in `docs/ROADMAP.md`.
+The plan for level 7 is in `docs/ROADMAP.md`.
 
 ## 6. Rome (built)
 
@@ -218,7 +218,7 @@ Backdrops: `art/story.ts` (Calabrian coast, pizzeria, poster boards); the rest i
 art. Snapshots are data: `story` in each level; captions `story.*` in the locales.
 
 ### The ending ✅
-After the last city's boss (Berlin for now) the win screen is replaced by **the ending**: four
+After the last city's boss (Washington for now) the win screen is replaced by **the ending**: four
 snapshots home that look back over the whole trip, so they still fit when new cities are added
 (`levels/ending.ts`):
 1. The last city free again (its own background).
@@ -490,7 +490,71 @@ paint the world white, grey and black. Luigi brings the colour back.
 Paris is free; the cugino's friend Ayla needs help in Berlin → the TV tower, the Wall's murals,
 techno all night → at Ayla's döner stand Luigi's pizza-döner sells out → the Haters march in,
 bomber jackets and megaphones: "No döner in our Berlin!" → Der Maler rolls in on a tank to paint
-the city grey; the oven is hot. Berlin is the last city for now.
+the city grey; the oven is hot. Berlin's win screen leads on to Washington.
+
+## 6f. Washington (built)
+
+A grand avenue at dusk in the media city. On the skyline: **glass skyscrapers** under a purple
+sky, several covered in **giant screens** (static and a red alert bar with a big "!": no words,
+no logos), the **white domed building** on its podium in the middle (wings with columns, the
+drum, the ribbed dome, a lantern; no statue, no flag), and a row of stately stone buildings with
+columns and tall windows, cherry trees in bloom in front. The avenue is paved in big pale
+**granite slabs** with a diamond inlaid in each slab down the middle, **red-brick** sidewalks on
+both sides, two manholes and the **HOLY MOLY!** inlay. Props (solid, cover): the **white obelisk**
+in the middle; the **rally stage** (a dark-skirted platform, a lectern with two microphones, a big
+screen at the back showing a shouting mouth and static, pennants in plain colours: no flags, no
+slogans); **Rosa's taco truck** (teal and white, a striped awning, chilli lights blinking); two
+**TV news vans** (satellite dish, a coloured stripe, no logo); two **cherry trees** on the bricks.
+No crossing lane.
+
+- **Enemies** (mix: militia 45%, cap shouters 28%, black shirts 15%, cops 12%):
+  - **Militia cosplay**: a plain black cap, a plain navy or black polo, coyote-brown tactical
+    trousers with a belt of pouches, boots; no insignia, no agency names, no flags, no weapons.
+    Walkers that take 2 hits (15 pts).
+  - **Cap shouters**: a plain cap (blue or green, never red), a grey sweatshirt and a red
+    megaphone; shouters, 2 hits, 20 pts.
+- **TV spotlights** from wave 2 to the end of the level (boss included): the square dims a
+  little at dusk and two beams sweep back and forth across it. A Hater whose feet are in a beam is
+  **on air** (a red tally light blinks over his head): pizzas **bounce off** him ("ON AIR!"), he
+  walks ×1.25 faster and shouts twice as often. Lure them into the shadows. Tuning: the level's
+  `spotlights`, `SPOTLIGHTS`.
+- **The rally** from wave 3 until the boss comes: two **speaker stacks** at the front corners of
+  the stage. Every 7–10 s the rally starts ("RALLY!", feedback squeal), the speakers pump for
+  1.4 s, then each working speaker blasts a fan of **5 insults** at Luigi (the stage and props are
+  cover). Three pizzas **knock a speaker out** ("Unplugged!", +25): cracked, tilted, smoking,
+  silent for 16 s; every speaker is fixed when a wave starts. Tuning: the level's `rally`, `RALLY`.
+
+### Boss: The Headline Slime (look pending approval)
+
+*The Headline Slime* (IT: **La Melma dei Titoli**): an original character, nobody's lookalike
+(no hair, no tan, no suit, no human face). A floating blob of **acid-green goo made of melted
+headlines**: scraps of newsprint half sunk in it, purple-black ink dripping off it, a ghostly
+tail instead of legs, two mismatched googly eyes and a huge shouting mouth full of small teeth,
+whose tongue is a **rolled-up newspaper**. Two stubby goo arms, raised in a rant.
+
+- **Armour: six phones stuck in its goo**, all scrolling angry posts (made-up app, no logos).
+  While armoured only the band of its eyes is solid to pizzas, so they reach the phones.
+- **Weak spot: its mouth**, wide open once the phones are gone (it swells and shouts anyway).
+- **Volleys of angry posts** (speech-bubble cards with an avatar and "!!") flung from its right arm.
+- **Ground attacks**, taking turns:
+  - **Fake-news banners**: lanes flash red with an arrow, then long red "FAKE NEWS!" banners sweep
+    across the square (1 / 2 / 3 per phase, `FAKE_BANNER`). A light hit.
+  - **Static burst**: a ring of static fills in where Luigi stands; caught inside when it bursts,
+    his aim is scrambled for 2.6 s (throws veer up to 35°, he flickers blue). No damage
+    (`STATIC_BURST`).
+- Minions: militia and cap shouters (its followers).
+- Shouts: "BREAKING: I'M ALWAYS RIGHT!", "Pizza? Unverified!", "Facts? Never heard of them!",
+  "Like! Share! SHOUT!", "Tacos are a conspiracy!", "Read all about ME!", "The comments agree
+  with me!", "Stop the presses: MORE OOZE!", "Calm down? Never! Outrage!", "Scroll! Scroll! Don't
+  think!" (original lines: no real catchphrases).
+- The mockup is in `art-preview/slime.png` (`npm run art:preview`).
+
+### Story
+Berlin is free; the cugino's friend Rosa needs help across the ocean → the white obelisk,
+cherry trees, giant screens → Rosa's taco truck and Luigi's oven: pizza-tacos → the Haters hold
+a rally, caps, megaphones, khaki: "No tacos on our avenue!" → the Headline Slime oozes out of the
+screens; the oven is hot. Washington is the last city for now. On the title map its pin sits on
+the western edge, across the ocean.
 
 ## 7. Weapons & abilities (planned 🔜)
 **Luigi:** pizza peel (melee spin),

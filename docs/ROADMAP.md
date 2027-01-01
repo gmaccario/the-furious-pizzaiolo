@@ -1,7 +1,7 @@
 # Roadmap: the road to The Algorithm
 
-> Rome, Milan, Amsterdam, Paris and Berlin are built and playable to the end. Next: one more
-> city and a secret final level. Same rules as always: every step ends playable, all art and sound
+> Rome, Milan, Amsterdam, Paris, Berlin and Washington are built and playable to the end. Next:
+> the secret final level. Same rules as always: every step ends playable, all art and sound
 > drawn in code, English + Italian, and the content pillars hold (see `docs/GDD.md` §2 and
 > `CONTRIBUTING.md`).
 
@@ -11,8 +11,8 @@
 |---|---|---|---|
 | 4 | **Paris** | **Mister Rancid** | ✅ |
 | 5 | **Berlin** | **Der Maler** (The Painter) | ✅ |
-| 6 | **Washington** | **The Broadcaster** | 🔜 next |
-| 7 | **The secret datacenter** (final) | **The Algorithm** | 🔜 |
+| 6 | **Washington** | **The Headline Slime** | ✅ (boss look pending approval) |
+| 7 | **The secret datacenter** (final) | **The Algorithm** | 🔜 next |
 
 Why this order: the tone climbs (prejudice → walls → the media machine → the source), and The
 Algorithm replays every earlier boss's signature attack, so it's built last.
@@ -88,23 +88,31 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 - **Story:** the cugino's friend Ayla runs a döner stand; the Haters march in: "No döner in our
   Berlin!" Der Maler rolls in on a tank to paint the city grey.
 
-## 6. Washington
+## 6. Washington ✅ (built; the boss look is pending approval)
 
-- **Look:** a modern metropolis of imposing skyscrapers, monumental architecture, and grand avenues, where Masonic geometry, mysterious obelisks, occult-inspired symbols, and an atmosphere of hidden power create an unsettling sense of a city ruled by ancient secret societies.
-- **Twist 1: TV spotlights.** Spotlights sweep the square; Haters caught in the light get louder
-  and tougher. Lure them into the shadows.
-- **Twist 2: the rally.** Megaphone Haters on the stage shout insults in volleys; knock out the
-  speakers to quiet them.
-- **Enemies:** megaphone guys, obese, with red hats, "militia cosplay" in generic camo (no insignia, no flags, no
-  slogans).
-- **Boss: The Broadcaster.** A giant walking robot made of stacked TV screens, each screen
-  showing an angry shouting mouth.
-  - *Armour:* the screens; smash them one by one.
-  - *Weak spot:* the central screen, when it switches to "LIVE".
-  - *Attacks:* "BREAKING NEWS" banners that sweep across the floor, flying microphones, a
-    static burst that scrambles Luigi's aim for a moment.
-  - **Hard rule:** no orange skin, no blond comb-over, no red cap, no real slogans or catchphrases,
-    no lookalike of any real person. The satire targets the media machine, not a person.
+- **Look:** a grand avenue at dusk in the media city: glass skyscrapers covered in giant screens,
+  a white domed building on the skyline, the white obelisk in the middle, red-brick sidewalks,
+  cherry trees. No occult or secret-society symbols, no flags, no seals.
+- **Twist 1: TV spotlights** (from wave 2). Haters caught in a beam are "on air": pizzas bounce
+  off them, they walk faster and shout more. Lure them into the shadows.
+- **Twist 2: the rally** (from wave 3). Speaker stacks at the stage blast fans of insults; three
+  pizzas knock one out for a while.
+- **Enemies:** "militia cosplay" (plain black cap, plain navy or black polo, coyote-brown
+  tactical trousers) and megaphone shouters in plain caps (blue or green). No insignia, no agency
+  names, no flags, no red caps, no body-size jokes.
+- **Boss: The Headline Slime** (IT: *La Melma dei Titoli*). An original character, nobody's
+  lookalike: a floating blob of acid-green goo made of melted headlines, ink dripping, two
+  googly eyes, a huge shouting mouth with a rolled-up newspaper for a tongue. No hair, no tan, no
+  suit, no human face.
+  - *Armour:* phones stuck in its goo, scrolling angry posts.
+  - *Weak spot:* its mouth, wide open once the phones are gone.
+  - *Attacks:* angry social-media posts flung from its arm (made-up app, no real logos),
+    "FAKE NEWS!" banners that sweep across the floor, a static burst that scrambles Luigi's aim.
+  - **Hard rule:** no lookalike of any real person, no real slogans or catchphrases. The satire
+    targets the media machine, not a person.
+- **Pavement word:** HOLY MOLY!
+- **Story:** the cugino's friend Rosa runs a taco truck; the Haters hold a rally: "No tacos on
+  our avenue!" The Headline Slime oozes out of the screens.
 
 ## 7. Final level: the secret datacenter
 
@@ -121,7 +129,7 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
   - It **learns from you**: if you keep strafing one way, it starts aiming where you'll be.
   - It **replays every earlier boss's signature attack** as a glitchy hologram: Lady Bufala's
     microphone blast, the Court Jester's juggling, the Polder Devil's fire line, Mister
-    Rancid's gold coins, the Painter's grey flood, the Broadcaster's banners. A boss rush and a
+    Rancid's gold coins, the Painter's grey flood, the Headline Slime's fake-news banners. A boss rush and a
     finale in one.
   - *Armour:* firewall shards orbiting the eye.
   - *Weak spot:* the core, exposed while it "reboots".
@@ -131,9 +139,7 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 
 ## Open questions
 
-- Pavement word for Washington.
 - The allies from the original GDD (Senegalese street vendor, Moroccan kebab maker, Romanian
   builder): bring them in as helpers (like Nonna), or drop them?
-- Washington's twist: spotlights, rally, or both.
 - After the finale: unlockables / stars per city (see the earlier unlockables plan), a boss rush
   mode, an endless mode.

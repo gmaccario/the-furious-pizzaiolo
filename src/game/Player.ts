@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { sfx } from '../audio';
-import { DEPTH, PIZZA, PLAYER, TOUCH } from '../config';
+import { DEPTH, PIZZA, PLAYER, STATIC_BURST, TOUCH } from '../config';
 import { popText, spray } from '../fx';
 import { animateCharacter, depthByY, flash } from './animation';
 import type { Body, GameContext } from './GameContext';
@@ -36,6 +36,8 @@ export class Player {
   private lastShot = 0;
   private shotId = 0;
   private lastThrowSfx = 0;
+  /** Static scrambles his aim until then (Washington's boss). */
+  private scrambledUntil = 0;
   /** Hiding (in a urinal): unseen, untouchable, not moving. */
   private hiding = false;
   /** Where the racists think Luigi is while he's hiding. */
@@ -198,6 +200,27 @@ export class Player {
     if (v.lengthSq() < 4 && vx === 0 && vy === 0) this.sprite.setVelocity(0, 0); // come to rest
   }
 
+  /** Caught in static: his throws veer for `ms`, and he flickers. */
+  scramble(ms: number): void {
+    const { scene } = this.game;
+    const until = scene.time.now + ms;
+    if (until <= this.scrambledUntil) return;
+    this.scrambledUntil = until;
+    const flicker = scene.time.addEvent({
+      delay: 70,
+      loop: true,
+      callback: () => {
+        if (scene.time.now >= this.scrambledUntil) {
+          flicker.remove();
+          this.sprite.clearTint();
+          return;
+        }
+        if (Math.random() < 0.5) this.sprite.setTint(0x9ad0ff);
+        else this.sprite.clearTint();
+      },
+    });
+  }
+
   private aim(): void {
     if (this.aimMode !== 'mouse') return;
     const p = this.game.scene.input.activePointer;
@@ -219,7 +242,9 @@ export class Player {
     this.lastShot = time;
     const id = ++this.shotId;
     pizza.setData('shot', id).setTexture(texture).setDepth(DEPTH.fx - 1); // above characters
-    scene.physics.velocityFromRotation(this.throwAngle(), PIZZA.speed, pizza.body.velocity);
+    // Scrambled by static (Washington's boss): every throw veers a little
+    const wobble = time < this.scrambledUntil ? Phaser.Math.DegToRad(Phaser.Math.FloatBetween(-STATIC_BURST.wobbleDeg, STATIC_BURST.wobbleDeg)) : 0;
+    scene.physics.velocityFromRotation(this.throwAngle() + wobble, PIZZA.speed, pizza.body.velocity);
     pizza.setAngularVelocity(720); // the spin
 
     if (time - this.lastThrowSfx > 110) {

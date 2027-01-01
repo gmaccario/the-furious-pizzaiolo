@@ -175,6 +175,41 @@ import {
   SLAB_H,
   SLAB_W,
 } from './bosses/derMaler';
+import {
+  CHERRY_H,
+  CHERRY_W,
+  generateCherryTree,
+  generateNewsVan,
+  generateObelisk,
+  generateRallySpeaker,
+  generateStage,
+  generateTacoTruck,
+  NEWS_VAN_H,
+  NEWS_VAN_W,
+  OBELISK_H,
+  OBELISK_W,
+  RALLY_SPEAKER_FRAMES,
+  RALLY_SPEAKER_H,
+  RALLY_SPEAKER_W,
+  STAGE_H,
+  STAGE_W,
+  TACO_TRUCK_FRAMES,
+  TACO_TRUCK_H,
+  TACO_TRUCK_W,
+  WASHINGTON_ART,
+} from './city/washington';
+import {
+  generatePhoneArmor,
+  generatePost,
+  generateSlime,
+  PHONE_H,
+  PHONE_VARIANTS,
+  PHONE_W,
+  POST_H,
+  POST_W,
+  SLIME_H,
+  SLIME_W,
+} from './bosses/headlineSlime';
 import { generatePiazza, PIAZZA_H, PIAZZA_W, type CityArt } from './city/piazza';
 import { FOUNTAIN_H, FOUNTAIN_W, generateFountain, ROME_ART } from './city/rome';
 import { NONNA_FRAMES, NONNA_PALETTE, SLIPPER } from './nonna';
@@ -193,6 +228,10 @@ import {
   REVOLUTIONARY,
   BOMBER,
   MEGAPHONE,
+  MILITIA_NAVY,
+  MILITIA_BLACK,
+  CAPSHOUTER_BLUE,
+  CAPSHOUTER_GREEN,
   BUBBLE,
   characterFrame,
   COP_BLACK,
@@ -213,7 +252,7 @@ import { generateCalabria, generatePizzeria, generatePosterBoard, SNAP_H, SNAP_W
  *
  * Texture names used by the game:
  *   characters  luigi-down-0, hoodie-side-2, ...   (+ animations luigi-walk-down, ...)
- *   cities      piazza-rome, piazza-milan, piazza-amsterdam, piazza-paris, piazza-berlin   (+ "-grey" versions)
+ *   cities      piazza-rome, piazza-milan, piazza-amsterdam, piazza-paris, piazza-berlin, piazza-washington   (+ "-grey" versions)
  *   props       fountain-0/1, monument, vedovella-0/1, metro, tram, cafe-table, scooter-<colour>, car-<colour>[-ride]
  *               (+ "-grey" versions: colour fades in as the city is freed)
  *   items       pizza, heart, bubble, pigeon, nonna-0/1, nonna-slipper, pu-moka, pu-chili, pu-garlic
@@ -232,6 +271,8 @@ export function registerArt(scene: Phaser.Scene): void {
   registerMisterRancid(scene);
   registerBerlin(scene);
   registerDerMaler(scene);
+  registerWashington(scene);
+  registerHeadlineSlime(scene);
   registerLadyBufala(scene);
   registerIlBuffone(scene);
   bufferTexture(scene, 'core', generateCore(), CORE_SIZE, CORE_SIZE);
@@ -303,6 +344,10 @@ function registerCharacters(scene: Phaser.Scene): void {
     ['revolutionary', REVOLUTIONARY],
     ['bomber', BOMBER],
     ['megaphone', MEGAPHONE],
+    ['militia-navy', MILITIA_NAVY],
+    ['militia-black', MILITIA_BLACK],
+    ['capshouter-blue', CAPSHOUTER_BLUE],
+    ['capshouter-green', CAPSHOUTER_GREEN],
     ['cop-blue', COP_BLUE],
     ['cop-black', COP_BLACK],
   ] as const;
@@ -344,6 +389,7 @@ export const CITY_BACKGROUNDS: Record<string, CityArt> = {
   'piazza-amsterdam': AMSTERDAM_ART,
   'piazza-paris': PARIS_ART,
   'piazza-berlin': BERLIN_ART,
+  'piazza-washington': WASHINGTON_ART,
 };
 
 function registerCities(scene: Phaser.Scene): void {
@@ -428,6 +474,25 @@ function registerDerMaler(scene: Phaser.Scene): void {
   for (let v = 0; v < 6; v++) bufferTexture(scene, `maler-slab-${v}`, generateSlab(v, v % 3), SLAB_W, SLAB_H);
   bufferTexture(scene, 'maler-brush', generateBrush(), BRUSH_W, BRUSH_H);
   bufferTexture(scene, 'paint-bucket', generatePaintBucket(), BUCKET_W, BUCKET_H);
+}
+
+/** Washington: the obelisk, the rally stage and its speakers (working, pumping, knocked out), the taco truck, news vans, cherry trees. */
+function registerWashington(scene: Phaser.Scene): void {
+  colourAndGrey(scene, 'obelisk', generateObelisk(), OBELISK_W, OBELISK_H);
+  colourAndGrey(scene, 'rally-stage', generateStage(), STAGE_W, STAGE_H);
+  for (let f = 0; f < RALLY_SPEAKER_FRAMES; f++) bufferTexture(scene, `rally-speaker-${f}`, generateRallySpeaker(f), RALLY_SPEAKER_W, RALLY_SPEAKER_H);
+  for (let f = 0; f < TACO_TRUCK_FRAMES; f++) colourAndGrey(scene, `taco-truck-${f}`, generateTacoTruck(f), TACO_TRUCK_W, TACO_TRUCK_H);
+  for (let v = 0; v < 2; v++) colourAndGrey(scene, `news-van-${v}`, generateNewsVan(v), NEWS_VAN_W, NEWS_VAN_H);
+  colourAndGrey(scene, 'cherry-tree', generateCherryTree(), CHERRY_W, CHERRY_H);
+}
+
+/** Washington's boss: every expression × frame ('slime-shout-1'), its phones, the angry post. */
+function registerHeadlineSlime(scene: Phaser.Scene): void {
+  for (const mood of BOSS_MOODS) {
+    for (const frame of [0, 1]) bufferTexture(scene, `slime-${mood}-${frame}`, generateSlime(mood, frame), SLIME_W, SLIME_H);
+  }
+  for (let v = 0; v < PHONE_VARIANTS; v++) bufferTexture(scene, `phone-${v}`, generatePhoneArmor(v), PHONE_W, PHONE_H);
+  bufferTexture(scene, 'angry-post', generatePost(), POST_W, POST_H);
 }
 
 /** Backdrops of the story snapshots (StoryScene). */

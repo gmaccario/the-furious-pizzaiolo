@@ -7,6 +7,8 @@ import * as bufala from '../src/art/bosses/ladyBufala.ts';
 import * as milan from '../src/art/city/milan.ts';
 import * as amsterdam from '../src/art/city/amsterdam.ts';
 import * as berlin from '../src/art/city/berlin.ts';
+import * as washington from '../src/art/city/washington.ts';
+import * as slime from '../src/art/bosses/headlineSlime.ts';
 import * as maler from '../src/art/bosses/derMaler.ts';
 import * as paris from '../src/art/city/paris.ts';
 import * as rancid from '../src/art/bosses/misterRancid.ts';
@@ -46,7 +48,7 @@ const pic = (name: string, px: Uint8ClampedArray, w: number, h: number): Picture
 
 // Characters: every look × facing × frame, plus small items
 const characters: Picture[] = [];
-const LOOKS = { luigi: sprites.LUIGI, hoodie: sprites.HOODIE, blackshirt: sprites.BLACKSHIRT, tattoo: sprites.TATTOO, greenshirt: sprites.GREENSHIRT, 'cop-blue': sprites.COP_BLUE, 'cop-black': sprites.COP_BLACK, beret: sprites.BERET, shieldcop: sprites.SHIELDCOP, casseur: sprites.CASSEUR, revolutionary: sprites.REVOLUTIONARY, bomber: sprites.BOMBER, megaphone: sprites.MEGAPHONE };
+const LOOKS = { luigi: sprites.LUIGI, hoodie: sprites.HOODIE, blackshirt: sprites.BLACKSHIRT, tattoo: sprites.TATTOO, greenshirt: sprites.GREENSHIRT, 'cop-blue': sprites.COP_BLUE, 'cop-black': sprites.COP_BLACK, beret: sprites.BERET, shieldcop: sprites.SHIELDCOP, casseur: sprites.CASSEUR, revolutionary: sprites.REVOLUTIONARY, bomber: sprites.BOMBER, megaphone: sprites.MEGAPHONE, 'militia-navy': sprites.MILITIA_NAVY, 'militia-black': sprites.MILITIA_BLACK, 'capshouter-blue': sprites.CAPSHOUTER_BLUE, 'capshouter-green': sprites.CAPSHOUTER_GREEN };
 for (const [name, art] of Object.entries(LOOKS))
   for (const facing of ['down', 'up', 'side'] as const)
     for (const frame of [0, 1, 2] as const) characters.push(grid(`${name}-${facing}-${frame}`, sprites.characterFrame(art, facing, frame), sprites.PALETTE));
@@ -66,7 +68,7 @@ writeSheet(`${OUT}/characters.png`, characters, { scale: 4, maxWidth: 320 });
 
 // Cities: colour and grey
 const cities: Picture[] = [];
-for (const [name, art] of [['rome', rome.ROME_ART], ['milan', milan.MILAN_ART], ['amsterdam', amsterdam.AMSTERDAM_ART], ['paris', paris.PARIS_ART], ['berlin', berlin.BERLIN_ART]] as const) {
+for (const [name, art] of [['rome', rome.ROME_ART], ['milan', milan.MILAN_ART], ['amsterdam', amsterdam.AMSTERDAM_ART], ['paris', paris.PARIS_ART], ['berlin', berlin.BERLIN_ART], ['washington', washington.WASHINGTON_ART]] as const) {
   const px = generatePiazza(art);
   cities.push(pic(name, px, PIAZZA_W, PIAZZA_H), pic(`${name}-grey`, toGrey(px), PIAZZA_W, PIAZZA_H));
 }
@@ -99,6 +101,14 @@ const propPics: Picture[] = [
   pic('doener-1', berlin.generateDoener(1), berlin.DOENER_W, berlin.DOENER_H),
   pic('speaker-0', berlin.generateSpeaker(0), berlin.SPEAKER_W, berlin.SPEAKER_H),
   pic('speaker-1', berlin.generateSpeaker(1), berlin.SPEAKER_W, berlin.SPEAKER_H),
+  pic('obelisk', washington.generateObelisk(), washington.OBELISK_W, washington.OBELISK_H),
+  pic('rally-stage', washington.generateStage(), washington.STAGE_W, washington.STAGE_H),
+  ...Array.from({ length: washington.RALLY_SPEAKER_FRAMES }, (_, f) => pic(`rally-speaker-${f}`, washington.generateRallySpeaker(f), washington.RALLY_SPEAKER_W, washington.RALLY_SPEAKER_H)),
+  pic('taco-truck-0', washington.generateTacoTruck(0), washington.TACO_TRUCK_W, washington.TACO_TRUCK_H),
+  pic('taco-truck-1', washington.generateTacoTruck(1), washington.TACO_TRUCK_W, washington.TACO_TRUCK_H),
+  pic('news-van-0', washington.generateNewsVan(0), washington.NEWS_VAN_W, washington.NEWS_VAN_H),
+  pic('news-van-1', washington.generateNewsVan(1), washington.NEWS_VAN_W, washington.NEWS_VAN_H),
+  pic('cherry-tree', washington.generateCherryTree(), washington.CHERRY_W, washington.CHERRY_H),
   ...Object.keys(props.SCOOTER_COLOURS).map((c) => grid(`scooter-${c}`, props.scooterGrid(c), props.PROP_PALETTE)),
   ...Object.keys(props.CAR_COLOURS).flatMap((c) => [
     grid(`car-${c}`, props.carGrid(c), props.PROP_PALETTE),
@@ -154,6 +164,13 @@ malerPics.push(
 );
 writeSheet(`${OUT}/maler.png`, malerPics, { scale: 4, maxWidth: 3 * 102 + 8 });
 
+// The Headline Slime (Washington): every expression × frame; its phones, the angry post
+const slimePics: Picture[] = [];
+for (const mood of BOSS_MOODS) for (const frame of [0, 1]) slimePics.push(pic(`slime-${mood}-${frame}`, slime.generateSlime(mood, frame), slime.SLIME_W, slime.SLIME_H));
+for (let v = 0; v < slime.PHONE_VARIANTS; v++) slimePics.push(pic(`phone-${v}`, slime.generatePhoneArmor(v), slime.PHONE_W, slime.PHONE_H));
+slimePics.push(pic('post', slime.generatePost(), slime.POST_W, slime.POST_H));
+writeSheet(`${OUT}/slime.png`, slimePics, { scale: 4, maxWidth: 2 * 80 + 8 });
+
 console.log(problems ? `${problems} grid problems` : 'all grids valid');
-console.log(`wrote ${OUT}/characters.png, cities.png, props.png, bosses.png, rancid.png, maler.png`);
+console.log(`wrote ${OUT}/characters.png, cities.png, props.png, bosses.png, rancid.png, maler.png, slime.png`);
 process.exitCode = problems ? 1 : 0;

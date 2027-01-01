@@ -44,6 +44,8 @@ export class Waves {
     this.game.casseurs.onWaveStart(n);
     this.game.techno.onWaveStart(n);
     this.game.risingWalls.onWaveStart(n);
+    this.game.spotlights.onWaveStart(n);
+    this.game.rally.onWaveStart(n);
     const mix = this.game.level.enemyMix;
     const queue = waveComposition(spec.count, mix);
     hud.setWave(n);
@@ -70,6 +72,7 @@ export class Waves {
     this.game.city.setColourNow(this.wave / (WAVES.beforeBoss + 1));
     this.game.rain.onWaveStart(this.wave); // already pouring, if it would be by now
     this.game.techno.onWaveStart(this.wave); // and the bass already pumping
+    this.game.spotlights.onWaveStart(this.wave); // and the cameras already rolling
     this.startBoss();
   }
 
@@ -100,6 +103,7 @@ export class Waves {
     reachedBoss(this.game.currentScore); // checkpoint: a game over can retry from here
     this.game.enemies.setPace(waveSpec(BOSS.minionWave)); // how fast the minions it calls walk
     this.game.risingWalls.stop(); // Berlin: the walls sink for the boss (the techno plays on)
+    this.game.rally.stop(); // Washington: the rally is over (the spotlights stay on)
     this.game.bossFight.start();
   }
 }

@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio';
 import { FACADE_H } from '../../art/city/piazza';
-import { ART_SCALE, BOSS, DEPTH, FALLOUT_CLOUD, FIRE_LINE, GAME_HEIGHT, GAME_WIDTH, GOLD_COIN, GREY_FLOOD, MIC_BLAST, PAINT_BUCKET, PIE_RAIN, TOUCH } from '../../config';
+import { ART_SCALE, BOSS, DEPTH, FAKE_BANNER, FALLOUT_CLOUD, FIRE_LINE, GAME_HEIGHT, GAME_WIDTH, GOLD_COIN, GREY_FLOOD, MIC_BLAST, PAINT_BUCKET, PIE_RAIN, STATIC_BURST, TOUCH } from '../../config';
+import { addText } from '../../ui';
 import { isTouch } from '../../touch';
 
 /** Warning outlines: thicker on touch screens, where the picture is shown smaller. */
@@ -22,6 +23,8 @@ export interface AttackHost {
   readonly target: Phaser.GameObjects.Components.Transform;
   /** Something lands at (x, y): Luigi is hurt if his feet are within `radius`. Light = a pie, not a slam. */
   impact(x: number, y: number, radius: number, light?: boolean): void;
+  /** Luigi's aim is scrambled by static for `ms` (his throws veer). */
+  scramble(ms: number): void;
   /** Show the shouting face for a while. */
   shout(ms: number): void;
   /** 0-based phase of the fight (rises with every weak-spot hit). */
@@ -750,5 +753,150 @@ export class PaintBuckets implements GroundAttack {
   destroy(): void {
     this.shadows.destroy();
     for (const b of this.buckets) b.img.destroy();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Fake-news banners (the Headline Slime): long red banners sweep across the square in lanes
+// ---------------------------------------------------------------------------------------------
+
+interface BannerLane {
+  y: number;
+  dir: number;
+  go: number;
+  banner: Phaser.GameObjects.Container;
+  hit: boolean;
+}
+
+export class FakeNewsBanners implements GroundAttack {
+  private readonly lanes: BannerLane[];
+  private readonly g: Phaser.GameObjects.Graphics;
+  private static readonly LENGTH = 260;
+
+  /** `label`: the words on the banners (FAKE NEWS!, in the player's language). */
+  constructor(
+    private readonly host: AttackHost,
+    start: number,
+    label: string,
+  ) {
+    const { scene } = host;
+    const feet = feetOf(host.target);
+    const count = FAKE_BANNER.lanes[host.phase] ?? FAKE_BANNER.lanes[0];
+    const top = STREET_TOP + 30;
+    const bottom = GAME_HEIGHT - 24;
+    const H = FAKE_BANNER.height;
+    const L = FakeNewsBanners.LENGTH;
+    this.lanes = Array.from({ length: count }, (_, i) => {
+      const off = Math.ceil(i / 2) * FAKE_BANNER.laneGap * (i % 2 ? -1 : 1);
+      const y = Phaser.Math.Clamp(feet.y + off, top, bottom);
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      // The banner: a red band with a white border and the words, a "ticker" stripe below
+      const band = scene.add.rectangle(0, 0, L, H, 0xd62839).setStrokeStyle(3, 0xffffff);
+      const ticker = scene.add.rectangle(0, H / 2 - 4, L - 6, 5, 0x1b1b1f);
+      const words = addText(scene, 0, -2, label, 16, '#ffffff').setOrigin(0.5);
+      const banner = scene.add.container(dir > 0 ? -L : GAME_WIDTH + L, y - H / 2, [band, ticker, words]).setVisible(false);
+      return { y, dir, go: start + FAKE_BANNER.warnMs + i * FAKE_BANNER.staggerMs, banner, hit: false };
+    });
+    this.g = scene.add.graphics().setDepth(DEPTH.ground + 1);
+    host.shout(FAKE_BANNER.warnMs);
+    sfx.slamWarn();
+  }
+
+  update(time: number): boolean {
+    const g = this.g.clear();
+    const feet = feetOf(this.host.target);
+    const H = FAKE_BANNER.height;
+    const L = FakeNewsBanners.LENGTH;
+    let done = true;
+    for (const l of this.lanes) {
+      if (time < l.go) {
+        // The lane flashes red, an arrow at the side the banner comes from
+        done = false;
+        const pulse = 0.12 + 0.18 * Math.abs(Math.sin(time / 80));
+        g.fillStyle(0xff4d6d, pulse).fillRect(0, l.y - H, GAME_WIDTH, H);
+        g.lineStyle(warnLine(2), 0xff4d6d, 0.75).strokeRect(0, l.y - H, GAME_WIDTH, H);
+        const ax = l.dir > 0 ? 18 : GAME_WIDTH - 18;
+        const ay = l.y - H / 2;
+        g.fillStyle(0xff4d6d, 0.9).fillTriangle(ax - 8 * l.dir, ay - 8, ax - 8 * l.dir, ay + 8, ax + 8 * l.dir, ay);
+        continue;
+      }
+      const x = (l.dir > 0 ? -L / 2 : GAME_WIDTH + L / 2) + l.dir * ((time - l.go) / 1000) * FAKE_BANNER.speed;
+      if ((l.dir > 0 && x > GAME_WIDTH + L / 2) || (l.dir < 0 && x < -L / 2)) {
+        l.banner.setVisible(false);
+        continue;
+      }
+      done = false;
+      if (!l.banner.visible) sfx.fireWhoosh();
+      l.banner.setVisible(true).setPosition(x, l.y - H / 2 + Math.sin(time / 90) * 2).setDepth(DEPTH.fx - 10); // over the props: it flies low across everything
+      if (!l.hit && feet.y > l.y - H && feet.y < l.y + 4 && Math.abs(feet.x - x) < L / 2) {
+        l.hit = true;
+        this.host.impact(feet.x, feet.y, 30, true);
+      }
+    }
+    return done;
+  }
+
+  destroy(): void {
+    this.g.destroy();
+    for (const l of this.lanes) l.banner.destroy();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Static burst (the Headline Slime): a ring of static where Luigi stands; caught inside when it
+// bursts, his aim is scrambled for a while (no damage)
+// ---------------------------------------------------------------------------------------------
+
+export class StaticBurst implements GroundAttack {
+  private readonly at: Point;
+  private readonly g: Phaser.GameObjects.Graphics;
+  private burst = false;
+
+  constructor(
+    private readonly host: AttackHost,
+    private readonly start: number,
+  ) {
+    this.at = feetOf(host.target);
+    this.g = host.scene.add.graphics().setDepth(DEPTH.ground + 1);
+    host.shout(STATIC_BURST.warnMs);
+    sfx.slamWarn();
+  }
+
+  update(time: number): boolean {
+    const g = this.g.clear();
+    const t = time - this.start;
+    const R = STATIC_BURST.radius;
+    if (t < STATIC_BURST.warnMs) {
+      // A flickering ring of static fills in as it charges
+      const k = t / STATIC_BURST.warnMs;
+      g.fillStyle(0x9ad0ff, 0.1 + 0.1 * k).fillEllipse(this.at.x, this.at.y, R * 2, R * 0.9);
+      g.lineStyle(warnLine(3), 0x9ad0ff, 0.5 + 0.4 * Math.abs(Math.sin(time / 60))).strokeEllipse(this.at.x, this.at.y, R * 2, R * 0.9);
+      for (let i = 0; i < 60 * k; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const d = Math.sqrt(Math.random());
+        g.fillStyle(Math.random() < 0.5 ? 0xffffff : 0x6f7f9a, 0.7).fillRect(this.at.x + Math.cos(a) * R * d, this.at.y + Math.sin(a) * R * 0.45 * d, 3, 2);
+      }
+      return false;
+    }
+    if (!this.burst) {
+      this.burst = true;
+      sfx.fizzle();
+      this.host.scene.cameras.main.flash(120, 180, 210, 255);
+      const feet = feetOf(this.host.target);
+      if (((feet.x - this.at.x) / R) ** 2 + ((feet.y - this.at.y) / (R * 0.45)) ** 2 <= 1) this.host.scramble(STATIC_BURST.scrambleMs);
+    }
+    // The static fades out
+    const fade = 1 - (t - STATIC_BURST.warnMs) / 400;
+    if (fade <= 0) return true;
+    for (let i = 0; i < 80; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const d = Math.sqrt(Math.random());
+      g.fillStyle(Math.random() < 0.5 ? 0xffffff : 0x9ad0ff, fade).fillRect(this.at.x + Math.cos(a) * R * d, this.at.y + Math.sin(a) * R * 0.45 * d, 4, 2);
+    }
+    return false;
+  }
+
+  destroy(): void {
+    this.g.destroy();
   }
 }

@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio';
 import { DEPTH, ENEMY_HIT, ENEMY_KINDS, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, type EnemyKind, type EnemyLook } from '../../config';
-import { spray, type Bit } from '../../fx';
+import { popText, spray, type Bit } from '../../fx';
+import { t } from '../../i18n';
 import { animateCharacter, depthByY, flash } from '../animation';
 import { STREET_TOP } from '../City';
 import type { Body, GameContext, Projectile } from '../GameContext';
@@ -149,7 +150,7 @@ export class Enemies {
         // to a stop (that velocity carries over from frame to frame, so it would compound).
         if (s.mode !== 'recover') {
           const v = e.body.velocity;
-          v.scale(this.game.wind.speedFactor(v.x, v.y) * this.game.techno.speedFactor);
+          v.scale(this.game.wind.speedFactor(v.x, v.y) * this.game.techno.speedFactor * this.game.spotlights.speedFactor(e.x, e.y + 16));
         }
       }
       if (s.mode === 'ride') {
@@ -169,13 +170,20 @@ export class Enemies {
   /** A hoodie shouts: a speech bubble flies at Luigi. */
   shoutInsult(e: Body): void {
     const { scene, player } = this.game;
-    const b = takeFrom<Projectile>(this.bubbles, e.x, e.y - 20);
-    if (!b) return;
-    b.setDepth(DEPTH.fx - 2).setScale(0.5).setData('dieAt', scene.time.now + HOODIE_SHOUT.lifetimeMs);
-    scene.physics.moveToObject(b, player.sprite, HOODIE_SHOUT.speed);
-    scene.tweens.add({ targets: b, scale: 1, duration: 150, ease: 'Back.easeOut' });
+    if (!this.shoutFrom(e.x, e.y - 20, Phaser.Math.Angle.Between(e.x, e.y - 20, player.x, player.y))) return;
     scene.tweens.add({ targets: e, scaleY: 1.12, duration: 80, yoyo: true }); // shouting lean
     sfx.shout();
+  }
+
+  /** An insult (speech bubble) flies from (x, y) at `angle`: hoodies, boats, the rally's speakers. */
+  shoutFrom(x: number, y: number, angle: number): boolean {
+    const { scene } = this.game;
+    const b = takeFrom<Projectile>(this.bubbles, x, y);
+    if (!b) return false;
+    b.setDepth(DEPTH.fx - 2).setScale(0.5).setData('dieAt', scene.time.now + HOODIE_SHOUT.lifetimeMs);
+    scene.physics.velocityFromRotation(angle, HOODIE_SHOUT.speed, b.body.velocity);
+    scene.tweens.add({ targets: b, scale: 1, duration: 150, ease: 'Back.easeOut' });
+    return true;
   }
 
   /** Insults vanish (all, or only those matching `filter`). */
@@ -230,6 +238,14 @@ export class Enemies {
       spray(scene, pizza.x, pizza.y, ['fx-tomato', 'fx-cheese'], { count: 5, speed: 25, duration: 300 });
       recycle(pizza);
       sfx.tink();
+      return;
+    }
+    if (this.game.spotlights.lit(enemy.x, enemy.y + 16)) {
+      // On air (Washington's spotlights): the pizza bounces off. Lure him into the shadows
+      spray(scene, pizza.x, pizza.y, ['fx-tomato', 'fx-cheese', 'fx-shimmer'], { count: 5, speed: 25, duration: 300 });
+      recycle(pizza);
+      sfx.tink();
+      if (Math.random() < 0.35) popText(scene, enemy.x, enemy.y - 36, t('spotlights.onAir'), '#ff6b6b', 12);
       return;
     }
     const dir = pizza.body.velocity.clone().normalize();

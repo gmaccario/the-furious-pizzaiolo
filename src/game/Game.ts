@@ -22,6 +22,8 @@ import { Player } from './Player';
 import { PowerUps } from './PowerUps';
 import { Rain } from './Rain';
 import { RisingWalls } from './RisingWalls';
+import { Rally } from './Rally';
+import { Spotlights } from './Spotlights';
 import { Techno } from './Techno';
 import { Shadows } from './Shadows';
 import { TearGas } from './TearGas';
@@ -49,6 +51,8 @@ export class Game implements GameContext {
   readonly rain: Rain;
   readonly techno: Techno;
   readonly risingWalls: RisingWalls;
+  readonly spotlights: Spotlights;
+  readonly rally: Rally;
   readonly tearGas: TearGas;
   readonly casseurs: Casseurs;
   readonly fireworks: Fireworks;
@@ -93,6 +97,8 @@ export class Game implements GameContext {
     this.tearGas = new TearGas(this);
     this.casseurs = new Casseurs(this);
     this.techno = new Techno(this);
+    this.spotlights = new Spotlights(this);
+    this.rally = new Rally(this);
     this.waves = new Waves(this);
     this.bossFight = new BossFight(this);
     this.heart = new HeartPickup(this);
@@ -132,6 +138,8 @@ export class Game implements GameContext {
     this.tearGas.update(time);
     this.casseurs.update(time);
     this.techno.update(time);
+    this.spotlights.update(time);
+    this.rally.update(time);
     this.heart.update();
     this.powerUps.update(time);
     this.combo.update(time);

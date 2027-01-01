@@ -15,7 +15,9 @@ import type { Nonna } from './Nonna';
 import type { Player } from './Player';
 import type { PowerUps } from './PowerUps';
 import type { Rain } from './Rain';
+import type { Rally } from './Rally';
 import type { RisingWalls } from './RisingWalls';
+import type { Spotlights } from './Spotlights';
 import type { Techno } from './Techno';
 import type { TearGas } from './TearGas';
 import type { Vehicles } from './Vehicles';
@@ -42,6 +44,8 @@ export type KillSource = 'pizza' | 'moka' | 'nonna' | 'traffic' | 'canal';
  *   rain        Paris's rain: wet cobbles, Luigi slides
  *   techno      Berlin's bass drops: the racists rush on the beat
  *   risingWalls Berlin's concrete walls that rise out of the square and sink again
+ *   spotlights  Washington's TV spotlights: Haters in the light are "on air" (pizzas bounce off)
+ *   rally       Washington's rally: speaker stacks that blast volleys of insults
  *   tearGas     the riot cops' tear gas (Paris)
  *   casseurs    Paris's third side: they run across, brawl with the riot cops, burn barricades
  *   fireworks   the fatbike thugs' rockets and bangers
@@ -64,6 +68,8 @@ export interface GameContext {
   readonly rain: Rain;
   readonly techno: Techno;
   readonly risingWalls: RisingWalls;
+  readonly spotlights: Spotlights;
+  readonly rally: Rally;
   readonly tearGas: TearGas;
   readonly casseurs: Casseurs;
   readonly fireworks: Fireworks;

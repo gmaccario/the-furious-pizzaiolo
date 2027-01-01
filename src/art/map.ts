@@ -28,6 +28,7 @@ export const MAP_PLACES: Record<LevelId | 'home', [number, number]> = {
   amsterdam: [4.9, 52.37],
   paris: [2.35, 48.86],
   berlin: [13.4, 52.52],
+  washington: [-10.4, 49.5], // across the ocean: pinned at the map's western edge
 };
 
 type Poly = [number, number][];

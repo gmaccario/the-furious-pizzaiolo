@@ -3,7 +3,7 @@ import type { BossCallbacks, FinalBoss } from '../entities/bosses/FinalBoss';
 import type { EnemyKind } from '../config';
 import type { TextKey } from '../i18n';
 
-export type LevelId = 'rome' | 'milan' | 'amsterdam' | 'paris' | 'berlin';
+export type LevelId = 'rome' | 'milan' | 'amsterdam' | 'paris' | 'berlin' | 'washington';
 
 /** A solid box at the base of a prop: nothing walks or flies through it. */
 export interface SolidBox {
@@ -186,6 +186,13 @@ export interface LevelDef {
   techno?: { fromWave: number; speakers: { x: number; y: number }[] };
   /** Concrete walls rise out of the ground from this wave on and sink again (Berlin). See RISING_WALLS. */
   risingWalls?: { fromWave: number };
+  /** TV spotlights sweep the square from this wave on (Washington): Haters in the light are "on air". See SPOTLIGHTS. */
+  spotlights?: { fromWave: number };
+  /**
+   * The rally from this wave on (Washington): speaker stacks (screen px, their base) blast volleys
+   * of insults until pizzas knock them out. See RALLY.
+   */
+  rally?: { fromWave: number; speakers: { x: number; y: number }[] };
   /** Extra places racists come into the square from, besides the screen edges (Milan's metro). */
   entrances?: Entrances;
   boss: BossDef;

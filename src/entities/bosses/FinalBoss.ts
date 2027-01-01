@@ -22,6 +22,8 @@ export interface BossCallbacks {
   onVolley(mouthX: number, mouthY: number): void;
   /** A ground attack hit at (x, y). `light`: a falling pie rather than a heavy slam. */
   onSlam(x: number, y: number, radius: number, light?: boolean): void;
+  /** Static scrambles Luigi's aim for `ms` (the Headline Slime). */
+  onScramble(ms: number): void;
 }
 
 /** How the game should dress the fight around this boss (particles, sounds, HUD icon). */
@@ -126,6 +128,7 @@ export abstract class FinalBoss {
       scene,
       target,
       impact: (x, y, radius, light) => cb.onSlam(x, y, radius, light),
+      scramble: (ms) => cb.onScramble(ms),
       shout: (ms) => (this.shoutUntil = Math.max(this.shoutUntil, scene.time.now + ms)),
       get phase() {
         return boss.phase;

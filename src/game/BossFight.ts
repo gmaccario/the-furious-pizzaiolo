@@ -105,6 +105,7 @@ export class BossFight {
         // Luigi's feet are ~16 px below his centre
         if (Phaser.Math.Distance.Between(player.x, player.y + 16, x, y) < radius) player.hurt({ x, y });
       },
+      onScramble: (ms) => player.scramble(ms),
       onDefeated: (x, y) => this.onDefeated(x, y),
     };
   }

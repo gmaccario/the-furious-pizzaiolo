@@ -86,6 +86,10 @@ export const ENEMY_KINDS = {
   skinhead: { hp: 2, score: 15, speedMul: 1.1, behavior: 'walker', looks: ['bomber'] },
   // Berlin's shouters: a megaphone, keeps his distance and shouts insults
   megaphone: { hp: 2, score: 20, speedMul: 0.9, behavior: 'shouter', looks: ['megaphone'] },
+  // Washington: "militia cosplay" (plain dark polo, coyote-brown tactical trousers, black cap), tough
+  militia: { hp: 2, score: 15, speedMul: 1, behavior: 'walker', looks: ['militia-navy', 'militia-black'] },
+  // Washington's shouters: plain caps of mixed colours, a megaphone
+  capshouter: { hp: 2, score: 20, speedMul: 0.9, behavior: 'shouter', looks: ['capshouter-blue', 'capshouter-green'] },
 } as const;
 export type EnemyKind = keyof typeof ENEMY_KINDS;
 export type EnemyBehavior = (typeof ENEMY_KINDS)[EnemyKind]['behavior'];
@@ -186,6 +190,54 @@ export const RISING_WALLS = {
   maxUp: 2, // rows standing at once
   clearance: 46, // px kept free around Luigi and every racist when it rises
   solidH: 16, // the solid strip at its foot (px)
+};
+
+/**
+ * Washington's TV spotlights: from the level's spotlight wave on, beams sweep the square. A Hater
+ * caught in one is "on air": pizzas bounce off him, he moves faster and shouts more. Lure them
+ * into the shadows. They stay on for the boss (its minions play to the cameras too).
+ */
+export const SPOTLIGHTS = {
+  count: 2,
+  radius: 62, // ground ellipse half width (height × 0.45)
+  sweepMs: [7000, 9500] as [number, number], // one sweep across and back, per beam
+  speedMul: 1.25, // Haters in the light
+  shoutMul: 0.5, // shouters in the light shout this much sooner
+  dusk: 0.28, // the square dims this much while they're on (the light stands out)
+};
+
+/**
+ * Washington's rally: a stage at the top of the square with speaker stacks. From the level's
+ * rally wave on, now and then the rally starts (the speakers pump, a banner), then each working
+ * speaker blasts a fan of insults at Luigi. Pizzas knock the speakers out; they're fixed again
+ * after repairMs (and at the start of every wave).
+ */
+export const RALLY = {
+  everyMs: [7000, 10000] as [number, number],
+  warnMs: 1400,
+  volley: 5, // insults per speaker
+  spreadDeg: 50,
+  speakerHp: 3,
+  repairMs: 16000,
+  score: 25, // points for knocking one out
+};
+
+/** The Headline Slime (Washington's boss): its angry posts' spin, and its fake-news banners. */
+export const FAKE_BANNER = {
+  warnMs: 1300,
+  lanes: [1, 2, 3], // banners at once, by phase
+  height: 34, // px, the banner's band
+  speed: 460,
+  laneGap: 80,
+  staggerMs: 450,
+};
+
+/** The Headline Slime's static burst: a ring of static spreads; caught in it, Luigi's aim wobbles. */
+export const STATIC_BURST = {
+  warnMs: 1100,
+  radius: 150,
+  scrambleMs: 2600,
+  wobbleDeg: 35, // how far each throw can veer
 };
 
 /** A non-lethal pizza hit pushes the enemy back. */
@@ -362,7 +414,7 @@ export const JESTER_DECOYS = {
  * racist around. Chili / garlic: for a few seconds Luigi throws them instead of pizzas, much faster.
  */
 export const POWERUPS = {
-  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08, fatbike: 0.12, imp: 0.04, beret: 0.06, shieldcop: 0.2, skinhead: 0.08, megaphone: 0.12 } satisfies Record<EnemyKind, number>,
+  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08, fatbike: 0.12, imp: 0.04, beret: 0.06, shieldcop: 0.2, skinhead: 0.08, megaphone: 0.12, militia: 0.08, capshouter: 0.12 } satisfies Record<EnemyKind, number>,
   weights: { moka: 0.3, chili: 0.35, garlic: 0.35 },
   lifetimeMs: 8000, // on the ground
   blinkMs: 3000,
