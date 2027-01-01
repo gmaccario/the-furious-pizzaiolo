@@ -1,13 +1,14 @@
-# The Furious Pizzaiolo — Game Design Document (v0.2)
+# The Furious Pizzaiolo — Game Design Document (v1.0)
 
 Title: **The Furious Pizzaiolo** (English) / **Il Pizzaiolo Furioso** (Italian).
 
-> Working title. Status: **Rome vertical slice playable** (5 waves + boss).
-> Last update: 2026-12-21. This document describes what is built (✅) and what is planned (🔜).
+> Status: **the whole game is playable**: seven levels (Rome, Milan, Amsterdam, Paris, Berlin,
+> Washington, the secret datacenter), then the ending.
+> Last update: 2027-01-01. This document describes what is built (✅) and ideas for later (🔜).
 
 ## 1. Pitch
-A cartoon pixel-art action game. Luigi, a Calabrian pizzaiolo, travels across European cities to
-fight **the Haters** (IT: *gli Haters*): fictional racists and nationalists who hate anyone from
+A cartoon pixel-art action game. Luigi, a Calabrian pizzaiolo, travels across Europe, over the
+ocean to Washington and at last to a secret datacenter at the North Pole to fight **the Haters** (IT: *gli Haters*): fictional racists and nationalists who hate anyone from
 elsewhere and turn every city grey. Each city plays differently. The Haters divide, Luigi unites,
 and every victory brings the colour back to the city.
 
@@ -32,30 +33,38 @@ clear. The code and these docs still say "racists" for the enemies internally.
 | Resolution | Art drawn at 480×270, shown at 960×540 (×2) |
 | Assets | All art and audio generated in code; one bundled font: Press Start 2P (SIL OFL 1.1) |
 | Language | English + Italian (all text in `src/locales/*.json`) |
-| Platform | Desktop browser (keyboard + mouse) |
+| Platform | Browser: desktop (keyboard + mouse, or keyboard only) and phones / tablets (touch) |
+| Publishing | itch.io (HTML zip, `npm run zip`) |
 
 ## 4. Story
-Luigi's pizzeria is vandalised ("Terroni go home"). He discovers La Rete, spreading city to city,
-and sets off to stop it. In each city he meets a victim of prejudice who becomes an ally. The final
-source is online: the Algorithm that amplifies hate.
+Luigi leaves Calabria for a job in Rome, at his cugino's pizzeria. He believes the election
+promises (safe streets, lower prices) and votes for them; they lied, prices doubled and the Haters
+took over. *Basta!* He frees Rome, then goes where work and friends call him: a better-paid job in
+Milan, an old friend's pizzeria in Amsterdam, and then the cugino's friends who need help: Margot's
+crêperie in Paris, Ayla's döner stand in Berlin, Rosa's taco truck in Washington. Everywhere the
+Haters want "only our food", and everywhere Luigi's pizzas sell out. At last the cugino traces all
+the hate to one server: the Algorithm that amplifies it, in a datacenter at the North Pole. Then
+home to Nonna, and a pizzeria of his own (the story cards: §6a; the ending: §6g).
 
 ## 5. Levels
-| # | City | Theme | Gameplay | Ally | Boss | Status |
+| # | City | Theme | Gameplay | Who he helps | Boss | Status |
 |---|---|---|---|---|---|---|
-| 1 | **Rome** | Propaganda | **Top-down shooter** | Senegalese street vendor | **Lady Bufala** | ✅ |
-| 2 | **Milan** | Anti-southern prejudice, empty slogans | **Top-down shooter** (same rules as Rome) | — | **Il Buffone di corte** (EN: The Court Jester) | ✅ |
-| 3 | **Amsterdam** | Anti-immigrant | **Top-down shooter** with a canal and bridges | Moroccan kebab maker | **The Polder Devil** (IT: Il Diavolo del Polder) | ✅ |
-| 4 | **Paris** | "Only real French food" | **Top-down shooter**: shielded riot police, the métro, rain, the casseurs | — | **Mister Rancid** | ✅ |
-| 5 | **Berlin** | A grey world, walls | **Top-down shooter**: the U-Bahn, techno drops, rising walls | — | **Der Maler** (EN: The Painter, IT: Il Pittore) | ✅ |
-| 6 | **Washington** | The media machine | **Top-down shooter**: TV spotlights, the rally | — | **The Headline Slime** (IT: La Melma dei Titoli) | ✅ (boss look pending approval) |
-| 7 | **The secret datacenter** | The source | **Top-down shooter**, the finale: toppling racks, power cuts, vapour, overheating servers | — | **The Algorithm** (IT: L'Algoritmo; replays every boss's attack) | ✅ |
+| 1 | **Rome** | Propaganda | **Top-down shooter**: the motorcade | His cugino (Il Magna Magna) | **Lady Bufala** | ✅ |
+| 2 | **Milan** | Anti-southern prejudice, empty slogans | **Top-down shooter**: the tram, the fog, the metro | — (a better-paid job) | **Il Buffone di corte** (EN: The Court Jester) | ✅ |
+| 3 | **Amsterdam** | Anti-immigrant | **Top-down shooter** with a canal and bridges: fatbikes, rush hour, wind, boats, urinals | An old friend (Pizzeria Gezellig) | **The Polder Devil** (IT: Il Diavolo del Polder) | ✅ |
+| 4 | **Paris** | "Only real French food" | **Top-down shooter**: shielded riot police, the métro, rain, the casseurs, sanisettes | Margot (a crêperie) | **Mister Rancid** | ✅ |
+| 5 | **Berlin** | A grey world, walls | **Top-down shooter**: the U-Bahn, techno drops, rising walls | Ayla (a döner stand) | **Der Maler** (EN: The Painter, IT: Il Pittore) | ✅ |
+| 6 | **Washington** | The media machine | **Top-down shooter**: TV spotlights, the rally | Rosa (a taco truck) | **The Headline Slime** (IT: La Melma dei Titoli) | ✅ (boss look pending approval) |
+| 7 | **The secret datacenter** (North Pole) | The source | **Top-down shooter**, the finale (6 waves): toppling racks, power cuts, vapour, overheating servers, Incognito pods | — | **The Algorithm** (IT: L'Algoritmo; replays every boss's attack) | ✅ |
 
 Level 7 is described below (§6g).
 
 ## 6. Rome (built)
 
 ### 6.1 Flow
-Menu → 5 waves → boss → **Level complete** (Play again / End game) or **Game over** (retry / menu).
+Menu → story cards → 5 waves → boss → **Level complete** (*Next: <city>*, the score carried over)
+or **Game over** (retry the level, or the boss, or back to the menu). Every city has 5 waves; the
+datacenter has 6 (the level's `waves`).
 
 ### 6.2 Setting
 A Roman piazza. Backdrop: **Rome's skyline seen from a hill** (inspired by the classic panorama):
@@ -93,7 +102,7 @@ the boss restores it fully.
 - Weapon ✅: **spinning pizza** (4 per second, straight line).
 - **Power-ups ✅** (dropped by defeated racists: cop 20%, hoodie 12%, others 6%; one on the ground
   at a time, blinks and vanishes after 8 s):
-  - **Moka pot:** Luigi carries up to 3 (HUD icons under the hearts). E / right-click drops it at his
+  - **Moka pot:** Luigi carries up to 3 (HUD icons under the hearts). M / right-click drops it at his
     feet: it bubbles for 0.7 s, then a coffee blast defeats every racist within 150 px and washes
     away insults and flyers. Does not hurt Lady Bufala.
   - **Peperoncino / garlic:** for 5 s Luigi throws chilies / garlic bulbs instead of pizzas, about
@@ -107,7 +116,7 @@ the boss restores it fully.
   is slapped out (PAF! SBAM!), with combo points. Clears insults and flyers; Luigi is safe while she
   runs; Lady Bufala is not hurt. Her own kills don't refill the meter. Tuning: `NONNA`.
 - **Heart pickup ✅:** while Luigi is missing a life, a heart appears now and then (every 15–25 s)
-  in a free spot of the square. Walk over it: +1 life (max 3). It blinks and vanishes after 9 s.
+  in a free spot of the square. Walk over it: +1 life (up to 5). It blinks and vanishes after 9 s.
   Tuning: `HEART_PICKUP`.
 
 ### 6.4 Controls
@@ -123,6 +132,7 @@ the boss restores it fully.
 | Mute | V | V |
 | Language (menu) | L | L |
 
+Full screen: the browser's own, or the full screen button on touch screens (not on iPhones).
 On phones and tablets: two thumbsticks (left moves, right aims and throws while held) and
 buttons for moka, Nonna, RIDE, pause and sound. On phones the screen widens to the phone's
 shape and the controls rest in the strips beside the arena, so the thumbs never cover the play.
@@ -166,6 +176,10 @@ furrows, a wrinkled snarling nose and a huge open mouth.
 3. Then the **mouth opens** and the weak spot glows inside for 3.5 s.
 4. **One hit in the mouth defeats it** and completes the level (+1000). Miss the window and one set
    of posters grows back.
+
+Every boss falls to **one hit on its weak spot** (`BOSS.hp = 1`), so every fight stays in its
+first phase: where this document gives numbers "per phase" (3 / 4 / 5 waves…), only the first
+applies unless `BOSS.hp` is raised. The same goes for her cracks, which spread with damage taken.
 
 **Attacks**
 - **Flyer volleys** spat from the mouth (fan of 3).
@@ -218,13 +232,17 @@ Backdrops: `art/story.ts` (Calabrian coast, pizzeria, poster boards); the rest i
 art. Snapshots are data: `story` in each level; captions `story.*` in the locales.
 
 ### The ending ✅
-After the last city's boss (Washington for now) the win screen is replaced by **the ending**: four
-snapshots home that look back over the whole trip, so they still fit when new cities are added
+After the last boss (The Algorithm) the win screen is replaced by **the ending**: seven snapshots
+that look back over the whole trip, built from the route so they still fit when places are added
 (`levels/ending.ts`):
-1. The last city free again (its own background).
-2. The map of Europe with a pizza on every city of the game and Luigi back in Calabria.
-3. Home in Calabria, Nonna waiting.
-4. His own pizzeria, *Da Luigi*: everyone welcome, the oven always hot.
+1. The datacenter shut down (grey, The Algorithm dark).
+2. and 3. A montage of the six cities freed, in colour (Rome, Milan, Amsterdam; Paris, Berlin,
+   Washington).
+4. The map with a pizza and a green pin on all seven places, Luigi back in Calabria.
+5. Home in Calabria, Nonna waiting.
+6. His own pizzeria, *Da Luigi*: everyone welcome, the oven always hot.
+7. Months later, an old monitor in the pizzeria's back room turns on by itself and types
+   **"HELLO, LUIGI."**
 
 Then **THE END**: the final score (and "New record!"), thanks for playing, Luigi jumping for joy
 under a rain of pizzas, *Play again* / *Main menu*. The saved game is cleared. `?ending` in the
@@ -233,8 +251,8 @@ address plays it straight away.
 ## 6b. Milan (built)
 
 Level 2 uses Rome's rules: 5 waves, colour comes back, the same enemies, vehicles, power-ups, combo
-and Nonna. The score made in Rome carries over. Winning Rome offers **Next: Milan**; winning Milan
-ends the game (**GAME COMPLETE!**). Retrying after a game over replays the same level, with the
+and Nonna. The score made in Rome carries over. Winning Rome offers **Next: Milan**, and so on down the
+route (each level's `next`). Retrying after a game over replays the same level, with the
 score it started with. **Boss checkpoint ✅:** lost at the boss, you can retry straight from the
 boss (full hearts, the score you had when it arrived) or the whole city; the save keeps the
 checkpoint, so *Continue* starts at the boss too.
@@ -264,7 +282,7 @@ checkpoint, so *Continue* starts at the boss too.
   sagging jowls, a wart, gap teeth and sweat when he shouts, red nose, frizzy orange hair, tiny hat)
   on a fat spotted fish body with a flapping tail. Same fight as Lady Bufala:
   - **Balloons** (6, 2 rounds) are the armour: pizzas pop them.
-  - Then the **red nose** is the weak spot (3 hits).
+  - Then the **red nose** is the weak spot (one hit, like every boss).
   - He throws **cream pies** and shouts **endless absurd lists** (`buffone.shout.1..15`).
   - **Pie rain** (his ground attack, instead of Lady Bufala's tentacle slam): 4 / 6 / 8 pies per
     phase fall from the sky, one aimed at Luigi and the rest around him; a growing shadow with a
@@ -507,8 +525,8 @@ both sides, two **gold medallions** in place of manholes (black stone, a gold py
 inlaid; no real organisation's emblem) and the **HOLY MOLY!** inlay. Props (solid, cover): the **white obelisk**
 in the middle; the **rally stage** (a dark-skirted platform, a lectern with two microphones, a big
 screen at the back showing a shouting mouth and static, pennants in plain colours: no flags, no
-slogans); **Rosa's taco truck** (teal and white, a striped awning, chilli lights blinking); two
-a **TV news van** (satellite dish, a coloured stripe, no logo) and an **unmarked black van**
+slogans); **Rosa's taco truck** (teal and white, a striped awning, chilli lights blinking); a
+**TV news van** (satellite dish, a coloured stripe, no logo) and an **unmarked black van**
 (tinted windows, whip antennas, no letters); two **cherry trees** on the bricks.
 No crossing lane.
 
@@ -566,8 +584,9 @@ whose tongue is a **rolled-up newspaper**. Two stubby goo arms, raised in a rant
 Berlin is free; the cugino's friend Rosa needs help across the ocean → the white obelisk,
 cherry trees, giant screens → Rosa's taco truck and Luigi's oven: pizza-tacos → the Haters hold
 a rally, caps, megaphones, khaki: "No tacos on our avenue!" → the Headline Slime oozes out of the
-screens; the oven is hot. Washington is the last city for now. The title map has a panel for the US
-east coast on its western side, past a break in the ocean, with Washington's pin on it.
+screens; the oven is hot. Washington's win screen leads on to the secret datacenter. The title map
+has a panel for the US east coast on its western side, past a break in the ocean, with
+Washington's pin on it.
 
 ## 6g. The secret datacenter ✅
 
@@ -577,7 +596,7 @@ tall hit zone for the racks, the boss template and every earlier boss's ground a
 Systems: `ServerRacks`, `PowerCuts`, `Vapour`; tuning in `config.ts` (`SERVER_RACKS`,
 `POWER_CUTS`, `VAPOUR`, `LIKE_SWARM`, `DRONE`, `ALGORITHM`).
 
-- **Look** ✅ approved (mockup: `art-preview/datacenter.png`, art in `art/city/datacenter.ts`):
+- **Look** ✅ approved (preview: `art-preview/cities.png`, art in `art/city/datacenter.ts`):
   - **Back wall:** rows of **server racks** (glass mesh doors, 1U units with green, amber, cyan and
     a few red LEDs, now and then a patch panel full of coloured cables, a blue or magenta status
     bar on top); **bundles of coloured cables** sagging from a ladder tray along the ceiling, under
@@ -592,7 +611,8 @@ Systems: `ServerRacks`, `PowerCuts`, `Vapour`; tuning in `config.ts` (`SERVER_RA
     their corners, to a **ring in the middle** where The Algorithm floats; four steel **floor
     vents** in the manholes' places (where the cooling vapour will hiss out); pools of cold light
     under the strips, **fog** drifting low, thicker at the front. The pavement word **SUDO HATE**
-    (hate with admin rights) glows cyan instead of travertine (`inlayStyle`).
+    (hate with admin rights) glows cyan instead of travertine (`inlayStyle`). In the game the
+    room's four free-standing **server racks** stand on the floor as cover (see the twists).
   - **Grey version:** the room powered down (the colour fades in as it is freed, as in every city).
   - **Animation** (the level's `backdrop`): the LEDs blinking, the coolers' fans turning, the
     monitors rolling with static (the REC lights blinking), the ring in the floor pulsing.
@@ -673,10 +693,9 @@ unplugged cables sways like a tail. No real logo, no real AI's face, no triangle
   Maler's grey flood, the Headline Slime's fake-news banners. One per attack, in order, then
   shuffled, each announced ("REPLAY: Lady Bufala").
 - Minions: bots, trolls and like swarms.
-- Mockups: `art-preview/algorithm.png` (`npm run art:preview`; every look × frame, rebooting,
+- Preview: `art-preview/algorithm.png` (`npm run art:preview`; every look × frame, rebooting,
   the shards, a volley of each length spelled in code (BOT, LUIGI, OUTRAGE), the letters they pop
-  out and the reticle) and `art-preview/algorithm-scene.png` (armoured, in a
-  rough datacenter, with Luigi and two holograms for scale).
+  out and the reticle).
 
 ### Story (EN / IT)
 1. Washington is free. But the cugino traced the hate to one single server address. / Washington è
@@ -701,19 +720,22 @@ unplugged cables sways like a tail. No real logo, no real AI's face, no triangle
   Algorithm dark) → a **montage** of the six cities freed, in colour, in two snapshots → the map,
   **a green pin on all seven places** → home in Calabria with Nonna → the pizzeria *Da Luigi* →
   the last shot: months later, an old monitor in the pizzeria's back room turns on by itself and
-  types **"HELLO, LUIGI."** (the snapshot's `screen`). Then THE END as before.
+  types **"HELLO, LUIGI."** (the snapshot's `screen`). Then THE END (final score, thanks for
+  playing, *Play again* / *Main menu*); the saved game is cleared.
 
-## 7. Weapons & abilities (planned 🔜)
-**Luigi:** pizza peel (melee spin),
-"Ma che vuoi?!" gesture (stun).
+## 7. Ideas for after 1.0 🔜
+Not in the game; ideas from the first drafts, kept for later:
 
-**Allies:** djembe (sound waves), döner skewer (lance), more TBD.
+- **More for Luigi:** a pizza peel (melee spin), the "Ma che vuoi?!" gesture (stun).
+- **Allies:** the friends he helps (Margot, Ayla, Rosa…) as helpers like Nonna, with their own
+  moves (a döner skewer lance, …). **Fusion:** abilities from different cultures combined into
+  stronger attacks.
+- **Modes:** unlockables or stars per city, a boss rush, an endless mode.
 
-**Fusion mechanic (idea):** combining abilities from different cultures creates stronger attacks.
-
-## 8. Open questions
-- [ ] Final title (EN / IT)
-- [ ] Power-ups and the Nonna special
-- [ ] Allies: playable or support-only?
-- [ ] Progression between levels (hub = Luigi's pizzeria?)
-- [ ] Publishing (itch.io / GitHub Pages)
+## 8. Decided
+- [x] Title: *The Furious Pizzaiolo* / *Il Pizzaiolo Furioso*.
+- [x] Power-ups (moka, chili, garlic) and the Nonna special: built (§6.3).
+- [x] Progression: a route of levels (each level's `next`), saved in the browser, with a boss
+      checkpoint; no hub.
+- [x] Publishing: itch.io (HTML zip); any static host works too.
+- [ ] Allies: see §7.

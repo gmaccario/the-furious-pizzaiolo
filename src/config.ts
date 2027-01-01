@@ -508,7 +508,7 @@ export const JESTER_DECOYS = {
 // ---------- Pickups and specials ----------
 
 /**
- * Power-ups dropped by defeated racists. Moka: carried, used with E / right-click, blows up every
+ * Power-ups dropped by defeated racists. Moka: carried, used with M / right-click, blows up every
  * racist around. Chili / garlic: for a few seconds Luigi throws them instead of pizzas, much faster.
  */
 export const POWERUPS = {

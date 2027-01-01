@@ -1,5 +1,12 @@
 # Step 5 — Polish the Rome slice
 
+> **Archived.** The early checklist for polishing the first playable Rome prototype, kept for
+> history; the boxes were never ticked. Nearly all of it is in the game, some of it done
+> differently than planned: all art and sound are drawn in code (no asset packs, no Tiled, no
+> CREDITS file; the only asset is the Press Start 2P font), mute is V, the moka is M / right-click
+> and Nonna is N, a boss falls to one hit on its weak spot after two rounds of armour, and the
+> game shipped on itch.io. What the game does now is in `docs/GDD.md` and `README.md`.
+
 > Goal: turn the playable rectangle prototype into something that *feels* like a game.
 > Rule (same as always): every sub-step ends playable. Order = most impact for least effort first.
 

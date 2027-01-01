@@ -1,27 +1,31 @@
-# Roadmap: the road to The Algorithm
+# Roadmap
 
-> All seven levels are built and playable to the end: Rome, Milan, Amsterdam, Paris, Berlin,
-> Washington and the secret datacenter, then the ending. Same rules as always: every step ends playable, all art and sound
-> drawn in code, English + Italian, and the content pillars hold (see `docs/GDD.md` §2 and
-> `CONTRIBUTING.md`).
+> **1.0: the whole game is built.** Seven levels, playable to the end: Rome, Milan, Amsterdam,
+> Paris, Berlin, Washington and the secret datacenter at the North Pole, then the ending. This file
+> keeps how the later levels were planned and built, and what could come after 1.0. Same rules as
+> always: every step ends playable, all art and sound drawn in code, English + Italian, and the
+> content pillars hold (see `docs/GDD.md` §2 and `CONTRIBUTING.md`).
 
-## Order
+## Levels
 
 | # | Level | Boss | Status |
 |---|---|---|---|
+| 1 | **Rome** | **Lady Bufala** | ✅ |
+| 2 | **Milan** | **Il Buffone di corte** (The Court Jester) | ✅ |
+| 3 | **Amsterdam** | **The Polder Devil** | ✅ |
 | 4 | **Paris** | **Mister Rancid** | ✅ |
 | 5 | **Berlin** | **Der Maler** (The Painter) | ✅ |
 | 6 | **Washington** | **The Headline Slime** | ✅ (boss look pending approval) |
-| 7 | **The secret datacenter** (final) | **The Algorithm** | ✅ (GDD §6g) |
+| 7 | **The secret datacenter** (final, North Pole) | **The Algorithm** | ✅ (GDD §6g) |
 
 Why this order: the tone climbs (prejudice → walls → the media machine → the source), and The
-Algorithm replays every earlier boss's signature attack, so it's built last.
+Algorithm replays every earlier boss's signature attack, so it was built last.
 
-The ending already plays after whichever level is last (`src/levels/ending.ts`), the title map
-follows each level's `next`, and saving works per level: each new level only needs its
-`LevelDef`, `next` on the level before it, and a map pin.
+The ending plays after whichever level is last (`src/levels/ending.ts`, built from the route), the
+title map follows each level's `next`, and saving works per level: a new level needs its
+`LevelDef`, `next` on the level before it, a map pin and the other places listed in `CLAUDE.md`.
 
-## How each level gets built
+## How each level was built
 
 1. Plan in the GDD (look, twists, boss, story cards).
 2. **Boss mockup first**, shown before building it (as with the Polder Devil), so the look is
@@ -31,7 +35,7 @@ follows each level's `next`, and saving works per level: each new level only nee
 5. Story cards (5, EN + IT, ≤ ~105 characters each), win subtitle, shouts.
 6. Map pin, `next` link, headless checks, README / GDD updated.
 
-Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger but reuses a lot.
+Each city was about the size of Amsterdam (≈ a day). The datacenter was bigger but reused a lot.
 
 ---
 
@@ -114,23 +118,41 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 - **Story:** the cugino's friend Rosa runs a taco truck; the Haters hold a rally: "No tacos on
   our avenue!" The Headline Slime oozes out of the screens.
 
-## 7. Final level: the secret datacenter
+## 7. Final level: the secret datacenter ✅ (built)
 
-- **How Luigi gets there:** After Washington, the cugino traces the source of all the hate to a single server address. A story card shows Luigi sailing north on an icebreaker to the North Pole, where the datacenter is hidden.
-- **Look:** Endless aisles of blinking server racks, overhead cables, cold blue lighting and cooling fog across the floor. No city to liberate: shutting down the network turns all seven pins on the map green.
-- **Enemies:** Bots, trolls emerging from server screens, swarms of chasing like icons, robotic security dogs and surveillance drones.
-- **Twists:** Server racks that topple, creating moving cover or crushing enemies; power cuts that plunge the room into darkness (Milan's fog, but technological); cooling vapour that reduces visibility; overheating servers that eventually explode.
-- **Boss: The Algorithm.** A giant geometric eye floating at the centre of a glowing neural network.
-  - *Armour:* Rotating firewall shards that protect the eye and must be destroyed.
-  - *Weak spot:* The central core, exposed during periodic reboots.
-  - *Special ability:* Learns Luigi's behaviour, predicting his movements if he repeatedly uses the same tactics. Replays every previous boss's signature attack as glitchy holograms: Lady Bufala's microphone blast, the Court Jester's juggling, the Polder Devil's fire line, Mister Rancid's gold coins, the Painter's grey flood and the Headline Slime's fake-news banners.
-- **Then:** The datacenter shuts down. A cinematic montage revisits all seven locations, showing their liberation. The world map appears, and all seven pins turn green. Final shot: a dark monitor flickers back to life with one message: "HELLO, LUIGI."
+- **How Luigi gets there:** after Washington, the cugino traces the source of all the hate to a
+  single server. Luigi sails north on an icebreaker to the North Pole, where the datacenter is
+  hidden in the ice. On the title map it is a "?" on the top edge until it is freed.
+- **Look:** a server hall: racks of blinking servers along the back wall, cables sagging from the
+  ceiling, two big coolers, a video wall watching the six cities, glowing circuit traces running
+  to a ring in the floor, **SUDO HATE** glowing in it. No city to free: shutting it down turns all
+  seven pins on the map green.
+- **Six waves**, the crew arriving bit by bit: bots and trolls from wave 1, robot security dogs
+  from wave 2, swarms of like icons from wave 3, surveillance drones (over the racks, they dip down
+  to fire) from wave 4.
+- **Twists:** racks that topple (crushing whoever is under them) from wave 2; power cuts (only a
+  circle of light round Luigi, the Haters' eyes glowing) from wave 3; cooling vapour out of the
+  floor vents from wave 4; overheating servers (a pizza cools them, else they burst) from wave 5.
+  Two **Incognito pods** to hide in.
+- **Boss: The Algorithm.** A giant geometric eye in a gunmetal hexagon, at the centre of a glowing
+  neural network.
+  - *Armour:* six burning firewall shards orbiting the eye.
+  - *Weak spot:* the core, exposed while it reboots.
+  - *Volleys:* strings of binary code, one real 7-bit ASCII letter each: a volley spells a word
+    (now and then LUIGI); a swatted string shows its letter.
+  - *It learns:* it aims where Luigi will be if he keeps running the same way (a red reticle), and
+    loses him while he hides in a pod.
+  - *Replays* every earlier boss's signature attack as a glitchy hologram: Lady Bufala's microphone
+    blast, the Court Jester's pie rain, the Polder Devil's fire line, Mister Rancid's gold coins,
+    the Painter's grey flood and the Headline Slime's fake-news banners.
+- **Then:** the datacenter shuts down, a montage of the six cities freed, the map with all seven
+  pins green, home to Nonna, the pizzeria, and a dark monitor that types "HELLO, LUIGI."
 
 ---
 
-## Open questions
+## After 1.0
 
-- The allies from the original GDD (Senegalese street vendor, Moroccan kebab maker, Romanian
-  builder): bring them in as helpers (like Nonna), or drop them?
-- After the finale: unlockables / stars per city (see the earlier unlockables plan), a boss rush
-  mode, an endless mode.
+- The allies from the first drafts (Senegalese street vendor, Moroccan kebab maker, Romanian
+  builder), or the friends Luigi helps (Margot, Ayla, Rosa): helpers like Nonna, or not at all?
+- Unlockables / stars per city, a boss rush mode, an endless mode.
+- Washington's boss look is still marked *pending approval*.

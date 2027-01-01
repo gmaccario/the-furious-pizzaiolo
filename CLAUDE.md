@@ -75,7 +75,8 @@ Every visible string lives in both `src/locales/en.json` and `it.json`. Keys are
 
 - `README.md`: controls, code organisation, tweaking guide.
 - `docs/GDD.md`: the design and the level table.
-- `docs/ROADMAP.md`: the road to The Algorithm (all seven levels are built) and how each got built (boss mockup approved first).
+- `docs/ROADMAP.md`: the seven levels (all built), how each was built (boss mockup approved first), and ideas for after 1.0.
+- `docs/PLAN-step5.md`: the early polish checklist, archived.
 - Update the README and GDD when adding features or levels.
 
 ## Working with the owner

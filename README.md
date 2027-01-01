@@ -3,7 +3,8 @@
 *Il Pizzaiolo Furioso* in Italian. A cartoon pixel-art action game built with [Phaser 4](https://phaser.io/), TypeScript and Vite.
 
 Luigi, a Calabrian pizzaiolo, fights **the Haters** (racists and nationalists, all fictional)
-across European cities, armed with spinning pizzas. Defeated Haters turn into pigeons, and every
+across Europe, over the ocean to Washington and finally to a secret datacenter at the North Pole,
+armed with spinning pizzas. Defeated Haters turn into pigeons, and every
 victory brings the colour back to the city.
 
 **▶ Play it in your browser (desktop or phone): [gmaccario.itch.io/the-furious-pizzaiolo](https://gmaccario.itch.io/the-furious-pizzaiolo)**
@@ -23,7 +24,7 @@ And the people who sold him the dream? Still shouting slogans, still blaming eve
 
 Now Luigi is angry. Very angry. And he has a lot of pizzas.
 
-**Playable now:**
+**The seven levels** (the whole game, start to end):
 
 1. **Rome**: 5 waves in front of the Colosseum, then the boss, *Lady Bufala*, who has been selling false promises for years.
 2. **Milan**: 5 waves under the Duomo, where the horned *camicie verdi* come in crowds, then *Il Buffone di corte* (The Court Jester), a grotesque fish-bodied clown who throws cream pies and shouts endless lists.
@@ -54,10 +55,11 @@ npm run dev        # then open http://localhost:5173
 | `npm run preview` | Serve the `dist/` build locally, to test it before uploading |
 | `npm run typecheck` | Type-check only |
 | `npm run art:preview` | Render all the pixel art to PNG sheets in `art-preview/` and check the sprite grids |
+| `npm run zip` | Build, then pack `dist/` into `the-furious-pizzaiolo.zip` for itch.io |
 
 ### What is Vite?
 
-Browsers can't run TypeScript, and they would be slow loading a game split across 60 small files.
+Browsers can't run TypeScript, and they would be slow loading a game split across a hundred small files.
 [Vite](https://vite.dev/) is the tool between the code and the browser:
 
 - **`npm run dev`** starts a small local web server. When the browser asks for a `.ts` file, Vite
@@ -68,7 +70,8 @@ Browsers can't run TypeScript, and they would be slow loading a game split acros
   Phaser into one minified `.js` file, and writes it with `index.html` and `public/` into `dist/`.
   That folder is the whole game: upload it to any static web host.
 
-There is no Vite configuration file: the defaults are enough. `index.html` is the entry page and
+`vite.config.ts` has a single setting, `base: './'`: relative paths, so the build runs from any
+folder (inside itch.io's frame, a GitHub Pages sub-path…). `index.html` is the entry page and
 loads `src/main.ts`; files in `public/` (the font) are copied as they are.
 
 ### URL options
@@ -96,13 +99,14 @@ Add these to the address (e.g. `http://localhost:5173/?boss=milan`), handy for t
 | `?ending` | Watch the ending (snapshots home, then THE END) |
 | `?phone` | Touch controls on a desktop (the mouse acts as one finger); try it in the browser's phone preview |
 
-Cities go by their English name (`rome`, `milan`, `amsterdam`, `paris`, `berlin`, `washington`, `datacenter`). Every new game from the menu starts where the
+Levels go by their English name (`rome`, `milan`, `amsterdam`, `paris`, `berlin`, `washington`, `datacenter`). The title screen still comes first; every new game from it starts where the
 address says; after that boss, the game goes on to the next level normally.
 With `?level` or `?boss` the saved game is neither offered nor changed.
 
 **Saving:** beating a city saves the next one and your score (in the browser). The title screen
-then offers *Continue: <city>* or *New game* (which replaces the save); the map ticks the cities
-already freed. Finishing the last city clears the save.
+then offers *Continue: <city>* or *New game* (which replaces the save); the map ticks the places
+already freed. Finishing the game (The Algorithm beaten) clears the save. The best score is
+kept too.
 
 **Boss checkpoint:** when a city's boss arrives, the score is saved as a checkpoint. A game over
 at the boss offers *Try the boss again* (straight to the boss, full hearts, the checkpoint score),
@@ -181,14 +185,19 @@ grows back, the weak spot that opens, projectile volleys, the ground slam, summo
 health bar's events and the defeat. Each boss only says what is different: how it looks and
 animates (`LadyBufala`: posters, tentacles, flyers; `IlBuffone`: balloons, pie rain, decoys;
 `PolderDevil`: wings, fireballs, imps; `MisterRancid`: press microphones, uranium thrown by hand;
-`DerMaler`: concrete slabs, brushes fired from a cannon).
+`DerMaler`: concrete slabs, brushes fired from a cannon; `HeadlineSlime`: phones, angry posts;
+`Algorithm`: orbiting firewall shards, binary code that spells words, aiming ahead).
 The ground attacks themselves (tentacle slam, pie rain, fire line, mic blast, radioactive clouds,
-gold coins, grey flood, paint buckets) live in `attacks.ts`, so any boss can pick one.
+gold coins, grey flood, paint buckets, fake-news banners, static burst) live in `attacks.ts`, so
+any boss can pick one; The Algorithm replays six of them. A boss falls to one hit on its weak
+spot (`BOSS.hp = 1`), so it always stays in its first phase: the per-phase numbers in `config.ts`
+only matter if that is raised.
 
 ## Project structure
 
 ```
 index.html              The page Vite serves; it loads src/main.ts
+vite.config.ts          base: './' (relative paths, for itch.io and any host)
 src/
   main.ts               Phaser game config, scene list
   config.ts             All gameplay numbers: Luigi, pizzas, enemies, waves, boss, power-ups, vehicles
@@ -201,7 +210,7 @@ src/
   audio.ts              Synthesised sound effects + music sequencer (Web Audio)
   fx.ts                 Particles (spray), floating score text (popText)
   ui.ts                 Shared text style, menus, confirm / mute helpers
-  storage.ts            Best score (localStorage)
+  storage.ts            Best score and the saved game (localStorage), validated on load
   levels/
     types.ts            What a level is (LevelDef): background, props, boss, texts
     rome.ts             Level 1: Trevi-style fountain, café tables, Lady Bufala
@@ -224,7 +233,7 @@ src/
     Hideouts.ts         Amsterdam's krul urinals, Paris's sanisettes, the datacenter's Incognito pods: hide for up to 5 s, the Haters lose you
     Boats.ts            Amsterdam's boats on the canal: under the bridges, sink when hit
     Crossing.ts         Traffic racing along the bottom lane: Rome's motorcade, Milan's tram, Amsterdam's rush hour, Paris's métro, Berlin's U-Bahn
-    Fog.ts              Milan's nebbia: only a circle around Luigi stays clear
+    Fog.ts              Milan's nebbia: only a circle around Luigi stays clear (its veil is reused by the power cuts)
     Wind.ts             Amsterdam's gusts: pizzas drift sideways
     Rain.ts             Paris's rain: wet cobbles (Luigi slides), puddles that splash
     TearGas.ts          The riot cops' tear-gas canisters and the clouds they leave
@@ -286,8 +295,9 @@ src/
     bosses/common.ts    Boss moods, glowing weak spot
     bosses/ladyBufala.ts  Head, body, tentacles, posters, flyers
     bosses/ilBuffone.ts   Clown-fish, balloons, pie
-    story.ts              Backdrops of the story snapshots (Calabria, pizzeria, election boards)
-    map.ts                Title screen's map: Europe plus a US east-coast panel (cities placed by longitude and latitude)
+    bosses/marbleColossus.ts An unused boss mockup (The Marble Colossus), not in the game
+    story.ts              Backdrops of the story snapshots (Calabria, pizzeria, election boards, the ending's monitor room) and the ending's green map pin
+    map.ts                Title screen's map: Europe plus a US east-coast panel (places by longitude and latitude; the datacenter on the top edge)
     textures.ts         Turns all the art into Phaser textures and animations (at boot)
   hud/
     BossHealthBar.ts    Boss name, HP and armour icons
@@ -305,8 +315,8 @@ tools/
   png.mts               Tiny PNG writer it uses
 docs/
   GDD.md                Game design document
-  ROADMAP.md            The road to The Algorithm: all seven levels are built
-  PLAN-step5.md         Polish roadmap
+  ROADMAP.md            How the levels were built, and ideas for after 1.0
+  PLAN-step5.md         The early polish checklist (archived: done, or done differently)
 ```
 
 ## Tweaking the game
@@ -314,7 +324,8 @@ docs/
 - **Balance**: everything lives in `src/config.ts`: Luigi (`PLAYER`), enemy HP, points and speed
   (`ENEMY_KINDS`), the difficulty curve (`WAVE_CURVE`), the boss (`BOSS`), power-ups,
   combo, Nonna, vehicles. City twists have their own groups too: Milan's fog is in its level,
-  Amsterdam has `FATBIKE`, `HIDEOUT`, `BOATS`; Paris has `SHIELD_COP`,
+  Rome's boss has `MIC_BLAST`, Milan's `PIE_RAIN` and `JESTER_DECOYS`, Amsterdam has `FATBIKE`,
+  `HIDEOUT`, `BOATS` and its boss's `FIRE_LINE`; Paris has `SHIELD_COP`,
   `TEAR_GAS`, `RAIN`, `CASSEURS`, and its boss's `RANCID`, `FALLOUT_CLOUD` and `GOLD_COIN`; Berlin
   has `TECHNO`, `RISING_WALLS`, and its boss's `MALER`, `GREY_FLOOD` and `PAINT_BUCKET`; Washington
   has `SPOTLIGHTS`, `RALLY`, and its boss's `FAKE_BANNER` and `STATIC_BURST`; the datacenter has
@@ -322,7 +333,9 @@ docs/
   can have more waves than `WAVES.beforeBoss` (`waves`) and bring kinds in later (`enemyFrom`).
 - **Who comes in each city**: `enemyMix` in the level file (`src/levels/rome.ts`, `milan.ts`, `amsterdam.ts`, `paris.ts`, `berlin.ts`, `washington.ts`, `datacenter.ts`).
 - **A new city**: draw its pavement and skyline in `src/art/city/`, register the background in
-  `src/art/textures.ts`, write a level file in `src/levels/` and link it with `next`.
+  `src/art/textures.ts`, write a level file in `src/levels/`, add it to `LevelId`, `LEVEL_IDS`
+  (`src/urlOptions.ts`), `LEVELS` and the map's `MAP_PLACES`, link it with `next`, and write its
+  texts in both locales (the full list is in `CLAUDE.md`).
 - **A new boss**: extend `FinalBoss` (see `LadyBufala.ts` or `IlBuffone.ts`), draw it in
   `src/art/bosses/`, and point the level's `boss.create` to it.
 - **Art**: edit the character grids in `src/art/sprites.ts` (one letter = one pixel, colours in
