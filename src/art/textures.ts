@@ -183,6 +183,11 @@ import {
   EYE_W,
   generateCherryTree,
   generateProvidenceEye,
+  generateUfo,
+  UFO_FRAMES,
+  UFO_H,
+  UFO_VARIANTS,
+  UFO_W,
   generateNewsVan,
   generateObelisk,
   generateRallySpeaker,
@@ -499,6 +504,8 @@ function registerWashington(scene: Phaser.Scene): void {
   for (let v = 0; v < 2; v++) colourAndGrey(scene, `news-van-${v}`, generateNewsVan(v), NEWS_VAN_W, NEWS_VAN_H);
   colourAndGrey(scene, 'cherry-tree', generateCherryTree(), CHERRY_W, CHERRY_H);
   for (let f = 0; f < EYE_FRAMES; f++) colourAndGrey(scene, `providence-eye-${f}`, generateProvidenceEye(f), EYE_W, EYE_H);
+  for (let v = 0; v < UFO_VARIANTS; v++)
+    for (let f = 0; f < UFO_FRAMES; f++) colourAndGrey(scene, `ufo-${v}-${f}`, generateUfo(v, f), UFO_W, UFO_H);
 }
 
 /** Washington's boss: every expression × frame ('slime-shout-1'), its phones, the angry post. */

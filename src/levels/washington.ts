@@ -1,4 +1,4 @@
-import { EYE_FRAMES } from '../art/city/washington';
+import { EYE_FRAMES, UFO_FRAMES } from '../art/city/washington';
 import { ART_SCALE } from '../config';
 import { HeadlineSlime } from '../entities/bosses/HeadlineSlime';
 import { numberedKeys, type LevelDef } from './types';
@@ -26,7 +26,7 @@ export const WASHINGTON: LevelDef = {
   enemyMix: { cop: 0.08, capshouter: 0.22, blackshirt: 0.1, heavy: 0.2, militia: 0.4 },
   spotlights: { fromWave: 2 },
   rally: { fromWave: 3, speakers: RALLY_SPEAKERS },
-  // The all-seeing eye floats over the White House, bobbing, its rays pulsing
+  // The all-seeing eye floats over the White House, bobbing, its rays pulsing; UFOs glide by
   backdrop: [
     {
       frames: Array.from({ length: EYE_FRAMES }, (_, f) => `providence-eye-${f}`),
@@ -34,6 +34,18 @@ export const WASHINGTON: LevelDef = {
       y: 0,
       frameMs: 220,
     },
+    // A few UFOs gliding over the skyline, their rim lights chasing
+    ...[
+      { v: 0, x: 30, y: 6, dx: 150, ms: 9000, bob: 4 },
+      { v: 1, x: 420, y: 18, dx: -140, ms: 11000, bob: 6 },
+      { v: 0, x: 270, y: 2, dx: 70, ms: 7000, bob: 3 },
+    ].map(({ v, x, y, dx, ms, bob }) => ({
+      frames: Array.from({ length: UFO_FRAMES }, (_, f) => `ufo-${v}-${f}`),
+      x: x * ART_SCALE,
+      y: y * ART_SCALE,
+      frameMs: 160,
+      drift: { dx: dx * ART_SCALE, ms, bob: bob * ART_SCALE },
+    })),
   ],
   props: [
     // The white obelisk in the middle (HOLY MOLY! below it)

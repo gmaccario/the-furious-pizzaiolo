@@ -183,6 +183,11 @@ export class City {
     colour.setAlpha(this.colourAlpha);
     this.colourLayers.push(colour);
     this.animate(grey, colour, a.frames, a.frameMs);
+    if (a.drift) {
+      const { dx, ms, bob = 0 } = a.drift;
+      this.scene.tweens.add({ targets: [grey, colour], x: a.x + dx, duration: ms, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      if (bob) this.scene.tweens.add({ targets: [grey, colour], y: a.y + bob, duration: ms / 5, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
   }
 
   /** Cycles a grey + colour pair through its frames. */

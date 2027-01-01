@@ -500,7 +500,8 @@ alert bar with a big "!": no words, no logos), a row of **pink-brick mid-rises**
 middle **the White House** from the south lawn (the rounded portico of columns, balcony, lit
 windows, chimneys; lawn, hedge, a bed of red flowers, a fountain; no flag), with cherry trees in
 bloom in front. Over its roof floats an **all-seeing eye** in a gold triangle (the level's
-`backdrop`: it bobs and its rays pulse; no real organisation's emblem). The avenue is paved in big pale
+`backdrop`: it bobs and its rays pulse; no real organisation's emblem), and **three little UFOs**
+glide back and forth across the sky, bobbing, their rim lights chasing (backdrops with a `drift`). The avenue is paved in big pale
 **granite slabs** with a diamond inlaid in each slab down the middle, **red-brick** sidewalks on
 both sides, two manholes and the **HOLY MOLY!** inlay. Props (solid, cover): the **white obelisk**
 in the middle; the **rally stage** (a dark-skirted platform, a lectern with two microphones, a big

@@ -33,6 +33,8 @@ export interface BackdropAnim {
   x: number;
   y: number;
   frameMs: number;
+  /** Optional drift (screen px): it glides `dx` across and back every `ms`, bobbing `bob` px. */
+  drift?: { dx: number; ms: number; bob?: number };
 }
 
 /** A hideout: its base (bottom centre) and which side the way in is on. */

@@ -635,3 +635,33 @@ export function generateSoundRing(): Uint8ClampedArray {
   }
   return cv.px;
 }
+
+// ---------------------------------------------------------------- UFOs
+
+export const UFO_W = 22;
+export const UFO_H = 12;
+export const UFO_FRAMES = 3;
+export const UFO_VARIANTS = 2;
+
+/**
+ * A little flying saucer over the skyline (an animated backdrop that drifts): a silver disc, a
+ * glass dome with a green glow inside, a row of rim lights that chase round (frames), a soft
+ * beam under it on variant 1.
+ */
+export function generateUfo(variant: number, frame: number): Uint8ClampedArray {
+  const cv = canvas(UFO_W, UFO_H);
+  const { set, ellipse } = cv;
+  const cx = UFO_W / 2;
+  // The glow under the saucer
+  if (variant === 1) for (let y = 8; y < UFO_H; y++) for (let x = cx - 3 - (y - 8); x <= cx + 3 + (y - 8); x++) set(x, y, hex('#c8ff9a'), 70 + (UFO_H - y) * 15);
+  // The glass dome, a green glow inside
+  ellipse(cx, 4.5, 4.5, 3.5, (x, y) => (y < 2.5 && x < cx ? hex('#e9fff2') : hex('#8fe3c0')));
+  ellipse(cx, 5, 1.6, 1.4, hex('#5fd12e'));
+  // The disc: silver, lit on top, dark underneath
+  ellipse(cx, 7, 10.5, 2.6, (_x, y) => (y < 6.5 ? hex('#e2e6ee') : y < 8 ? hex('#a7adbb') : hex('#6b7080')));
+  // Rim lights chasing round
+  const colours = variant ? ['#ffd166', '#ff6b6b', '#8ecae6'] : ['#ff6b6b', '#ffd166', '#80ed99'];
+  for (let i = 0; i < 5; i++) set(cx - 8 + i * 4, 7, hex(colours[(i + frame) % 3]));
+  cv.outline(hex('#2a2d38'));
+  return cv.px;
+}
