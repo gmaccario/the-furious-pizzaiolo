@@ -48,7 +48,7 @@ const pic = (name: string, px: Uint8ClampedArray, w: number, h: number): Picture
 
 // Characters: every look × facing × frame, plus small items
 const characters: Picture[] = [];
-const LOOKS = { luigi: sprites.LUIGI, hoodie: sprites.HOODIE, blackshirt: sprites.BLACKSHIRT, tattoo: sprites.TATTOO, greenshirt: sprites.GREENSHIRT, 'cop-blue': sprites.COP_BLUE, 'cop-black': sprites.COP_BLACK, beret: sprites.BERET, shieldcop: sprites.SHIELDCOP, casseur: sprites.CASSEUR, revolutionary: sprites.REVOLUTIONARY, bomber: sprites.BOMBER, megaphone: sprites.MEGAPHONE, 'militia-navy': sprites.MILITIA_NAVY, 'militia-black': sprites.MILITIA_BLACK, 'capshouter-blue': sprites.CAPSHOUTER_BLUE, 'capshouter-green': sprites.CAPSHOUTER_GREEN, heavy: sprites.HEAVY };
+const LOOKS = { luigi: sprites.LUIGI, hoodie: sprites.HOODIE, blackshirt: sprites.BLACKSHIRT, tattoo: sprites.TATTOO, greenshirt: sprites.GREENSHIRT, 'cop-blue': sprites.COP_BLUE, 'cop-black': sprites.COP_BLACK, beret: sprites.BERET, shieldcop: sprites.SHIELDCOP, casseur: sprites.CASSEUR, revolutionary: sprites.REVOLUTIONARY, bomber: sprites.BOMBER, megaphone: sprites.MEGAPHONE, 'militia-navy': sprites.MILITIA_NAVY, 'militia-black': sprites.MILITIA_BLACK, 'capshouter-blue': sprites.CAPSHOUTER_BLUE, 'capshouter-green': sprites.CAPSHOUTER_GREEN, heavy: sprites.HEAVY, 'militia-camo': sprites.MILITIA_CAMO, 'heavy-camo': sprites.HEAVY_CAMO };
 for (const [name, art] of Object.entries(LOOKS))
   for (const facing of ['down', 'up', 'side'] as const)
     for (const frame of [0, 1, 2] as const) characters.push(grid(`${name}-${facing}-${frame}`, sprites.characterFrame(art, facing, frame), sprites.PALETTE));

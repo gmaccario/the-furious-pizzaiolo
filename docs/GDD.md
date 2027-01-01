@@ -509,12 +509,13 @@ No crossing lane.
 
 - **Enemies** (mix: militia 40%, cap shouters 25%, heavies 13%, black shirts 12%, cops 10%):
   - **Militia cosplay**: a plain black cap, a plain navy or black polo, coyote-brown tactical
-    trousers with a belt of pouches, boots; no insignia, no agency names, no flags, no weapons.
+    trousers with a belt of pouches, boots; or the whole outfit in woodland camouflage (olive,
+    dark green, brown); no insignia, no agency names, no flags, no weapons.
     Walkers that take 2 hits (15 pts).
   - **Cap shouters**: a plain cap (blue or green, never red), a grey sweatshirt and a red
     megaphone; shouters, 2 hits, 20 pts.
   - **Heavies**: big, wide builds (drawn ×1.15) in a plain grey polo, black cap and coyote
-    trousers; slow walkers (×0.6) that take 4 hits, 30 pts.
+    trousers (or all camouflage); slow walkers (×0.6) that take 4 hits, 30 pts.
 - **TV spotlights** from wave 2 to the end of the level (boss included): the square dims a
   little at dusk and two beams sweep back and forth across it. A Hater whose feet are in a beam is
   **on air** (a red tally light blinks over his head): pizzas **bounce off** him ("ON AIR!"), he

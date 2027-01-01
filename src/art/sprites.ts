@@ -77,6 +77,10 @@ export const PALETTE: Record<string, string> = {
   '9': '#2f7a4a', // green cap
   '0': '#b9bcc2', // grey sweatshirt
   o: '#8d9097',
+  // Woodland camouflage (generic pattern, no insignia)
+  $: '#7d8a5a', // olive
+  '%': '#4d5638', // dark green
+  '^': '#8a7152', // brown
 };
 
 export type Facing = 'down' | 'up' | 'side';
@@ -931,6 +935,27 @@ const HEAVY_TORSO: Record<Facing, string[]> = {
 };
 /** Washington's heavies: big and slow, a plain black cap and a plain grey polo. No insignia. */
 export const HEAVY = recolor(outfit(HEAVY_TORSO, capHead('7', 'e'), enemyLegs('5', 'O')), { N: '0', n: 'o' });
+
+/**
+ * The same outfit in woodland camouflage: every shirt ('N', 'n') and trouser ('5') pixel becomes
+ * olive, dark green or brown in blotches, by its place in the grid. Belts and boots stay.
+ */
+function camo(art: CharacterArt): CharacterArt {
+  const blotch = (x: number, y: number) => {
+    const v = (Math.floor(x / 2) * 7 + Math.floor(y / 2) * 3 + ((x * y) % 3)) % 5;
+    return v < 2 ? '$' : v < 4 ? '%' : '^';
+  };
+  const paint = (rows: string[], y0: number) =>
+    rows.map((r, j) => [...r].map((ch, x) => ('Nn5'.includes(ch) ? blotch(x, y0 + j) : ch)).join(''));
+  const facings: Facing[] = ['down', 'up', 'side'];
+  return {
+    body: Object.fromEntries(facings.map((f) => [f, paint(art.body[f], 0)])) as CharacterArt['body'],
+    legs: Object.fromEntries(facings.map((f) => [f, art.legs[f].map((rows) => paint(rows, art.body[f].length))])) as CharacterArt['legs'],
+  };
+}
+/** Militia and heavies in woodland camouflage (black cap, no insignia). */
+export const MILITIA_CAMO = camo(outfit(POLO_TORSO, capHead('7', 'e'), enemyLegs('5', 'O')));
+export const HEAVY_CAMO = camo(outfit(HEAVY_TORSO, capHead('7', 'e'), enemyLegs('5', 'O')));
 
 /** Their shouters: a plain grey sweatshirt, a plain cap (blue or green), a red megaphone. */
 const capShouter = (crown: string, brim: string) =>

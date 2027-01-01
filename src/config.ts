@@ -87,11 +87,11 @@ export const ENEMY_KINDS = {
   // Berlin's shouters: a megaphone, keeps his distance and shouts insults
   megaphone: { hp: 2, score: 20, speedMul: 0.9, behavior: 'shouter', looks: ['megaphone'] },
   // Washington: "militia cosplay" (plain dark polo, coyote-brown tactical trousers, black cap), tough
-  militia: { hp: 2, score: 15, speedMul: 1, behavior: 'walker', looks: ['militia-navy', 'militia-black'] },
+  militia: { hp: 2, score: 15, speedMul: 1, behavior: 'walker', looks: ['militia-navy', 'militia-black', 'militia-camo'] },
   // Washington's shouters: plain caps of mixed colours, a megaphone
   capshouter: { hp: 2, score: 20, speedMul: 0.9, behavior: 'shouter', looks: ['capshouter-blue', 'capshouter-green'] },
   // Washington's heavies: big (drawn ×1.15) and slow, they soak up pizzas
-  heavy: { hp: 4, score: 30, speedMul: 0.6, behavior: 'walker', looks: ['heavy'] },
+  heavy: { hp: 4, score: 30, speedMul: 0.6, behavior: 'walker', looks: ['heavy', 'heavy-camo'] },
 } as const;
 export type EnemyKind = keyof typeof ENEMY_KINDS;
 export type EnemyBehavior = (typeof ENEMY_KINDS)[EnemyKind]['behavior'];
