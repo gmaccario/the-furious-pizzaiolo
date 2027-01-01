@@ -78,8 +78,8 @@ export const PALETTE: Record<string, string> = {
   '0': '#b9bcc2', // grey sweatshirt
   o: '#8d9097',
   // Woodland camouflage (generic pattern, no insignia)
-  '!': '#c8641a', // the heavies' orange cap (a dark, burnt orange)
-  '?': '#8a3f0c', // its brim
+  '!': '#d4560f', // the heavies' cap: habanero orange
+  '?': '#8f340a', // its brim
   '~': '#3f4236', // a dark neck gaiter pulled up over the face
   '=': '#2a2c24', // its folds
   $: '#7d8a5a', // olive
