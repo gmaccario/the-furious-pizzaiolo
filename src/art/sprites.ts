@@ -903,38 +903,61 @@ const militia = (polo: string, shadow: string) =>
 export const MILITIA_NAVY = militia('1', '2');
 export const MILITIA_BLACK = militia('3', '4');
 
-/** A big, heavy build: a huge round belly bulging over the belt (a shine on it), a plain polo, coyote trousers. */
+/** A very big build: a huge round belly (24 px wide) in a white shirt hanging over the belt, hands at its sides. */
 const HEAVY_TORSO: Record<Facing, string[]> = {
   down: [
-    '..KKKnNNNNnKKK..',
-    '.KPNNNNNNNNNNPK.',
-    'KPNNNlNNNNNNNNPK',
-    'KPNNlNNNNNNNNNPK',
-    'KKNNNNNNNNNNNNKK',
-    '.KKNNNNnnNNNNKK.', // the underside of the belly, hiding the belt
-    '...K5556K555K...',
+    '........KWWWWwwK........',
+    '......KWWWWwWWWwwK......',
+    '....KWWWWWWWWWWWWwwK....',
+    '..KWWllWWWWwWWWWWWWwwK..',
+    '.KPWlWWWWWWWWWWWWWWWwPK.',
+    'KPWWWWWWWWWwWWWWWWWWWwPK',
+    'KPWWWWWWWWWwKWWWWWWWWwPK',
+    'KWWWWWWWWWWwWWWWWWWWWwwK',
+    '.KWWWWWWWWWWWWWWWWWWwwK.',
+    '..KWWWWWWWWWWWWWWWWwwK..',
+    '....KwwwwwwwwwwwwwwK....',
+    '......KKKKKKKKKKKK......',
   ],
   up: [
-    '..KKKNNNNNNKKK..',
-    '.KPNNNNNNNNNNPK.',
-    'KPNNNNNNNNNNNNPK',
-    'KPNNNNNNNNNNNNPK',
-    'KKNNNNNNNNNNNNKK',
-    '.KKnnnnnnnnnnKK.',
-    '...K5556K555K...',
+    '........KWWWWwwK........',
+    '......KWWWWWWWWwwK......',
+    '....KWWWWWWWWWWWWwwK....',
+    '..KWWWWWWWWWWWWWWWWwwK..',
+    '.KPWWWWWWWWWWWWWWWWWwPK.',
+    'KPWWWWWWWWWWWWWWWWWWWwPK',
+    'KPWWWWWWWWWWWWWWWWWWWwPK',
+    'KWWWWWWWWWWWWWWWWWWWWwwK',
+    '.KWWWWWWWWWWWWWWWWWWwwK.',
+    '..KWWWWWWWWWWWWWWWWwwK..',
+    '....KwwwwwwwwwwwwwwK....',
+    '......KKKKKKKKKKKK......',
   ],
   side: [
-    '....KnNNNNK.....',
-    '...KNNNNNNNNK...',
-    '...KNNNNNNNNNNK.', // the belly sticks far out in front
-    '...KNNNNNNNNlNNK',
-    '...KNNNNNNNNNNNK',
-    '...KNNNNNNNnnnK.',
-    '....K55555K.....',
+    '........KWWWwwK.........',
+    '.......KWWWWWWWwwK......',
+    '......KWWWWWWWWWWwwK....',
+    '......KWWWWWWWWWlWWwwK..',
+    '......KWPWWWWWWWWlWWwwK.',
+    '......KWPWWWWWWWWWWWWwwK',
+    '......KWPWWWWWWWWWWWWwwK',
+    '......KWWWWWWWWWWWWWWwwK',
+    '......KWWWWWWWWWWWWWwwK.',
+    '.......KWWWWWWWWWWwwK...',
+    '........KwwwwwwwwK......',
+    '........KKKKKKKK........',
   ],
 };
-/** Washington's heavies: big and slow, a plain black cap and a plain grey polo. No insignia. */
-export const HEAVY = recolor(outfit(HEAVY_TORSO, capHead('7', 'e'), enemyLegs('5', 'O')), { N: '0', n: 'o' });
+/** Widens a 16-px head or pair of legs to the heavies' 24 px, centred. */
+const pad4 = (rows: string[]) => rows.map((r) => `....${r}....`);
+const wideHead = (head: Record<Facing, string[]>): Record<Facing, string[]> => ({ down: pad4(head.down), up: pad4(head.up), side: pad4(head.side) });
+type LegFrames = CharacterArt['legs']['down'];
+const wideFrames = ([a, b, c]: LegFrames): LegFrames => [pad4(a), pad4(b), pad4(c)];
+const wideLegs = (legs: CharacterArt['legs']): CharacterArt['legs'] => ({ down: wideFrames(legs.down), up: wideFrames(legs.up), side: wideFrames(legs.side) });
+const heavyOutfit = () => outfit(HEAVY_TORSO, wideHead(capHead('7', 'e')), wideLegs(enemyLegs('5', 'O')));
+
+/** Washington's heavies: very big and slow, a plain black cap, a white shirt, coyote trousers. No insignia. */
+export const HEAVY = heavyOutfit();
 
 /**
  * The same outfit in woodland camouflage: every shirt ('N', 'n') and trouser ('5') pixel becomes
@@ -955,7 +978,7 @@ function camo(art: CharacterArt): CharacterArt {
 }
 /** Militia and heavies in woodland camouflage (black cap, no insignia). */
 export const MILITIA_CAMO = camo(outfit(POLO_TORSO, capHead('7', 'e'), enemyLegs('5', 'O')));
-export const HEAVY_CAMO = camo(outfit(HEAVY_TORSO, capHead('7', 'e'), enemyLegs('5', 'O')));
+export const HEAVY_CAMO = camo(heavyOutfit()); // white shirt, camouflage trousers
 
 /** Their shouters: a plain grey sweatshirt, a plain cap (blue or green), a red megaphone. */
 const capShouter = (crown: string, brim: string) =>
