@@ -589,22 +589,27 @@ the racks, the boss template and every earlier boss's ground attack.
     **glowing circuit traces** (cyan, two in magenta) run in from the edges, with solder pads at
     their corners, to a **ring in the middle** where The Algorithm floats; four steel **floor
     vents** in the manholes' places (where the cooling vapour will hiss out); pools of cold light
-    under the strips, **fog** drifting low, thicker at the front. The pavement word **ALT+F4!**
-    glows cyan instead of travertine (`inlayStyle`).
+    under the strips, **fog** drifting low, thicker at the front. The pavement word **SUDO HATE**
+    (hate with admin rights) glows cyan instead of travertine (`inlayStyle`).
   - **Grey version:** the room powered down (the colour fades in as it is freed, as in every city).
   - **Planned animation** (the level's `backdrop`): LEDs blinking, the fans turning, the monitors
     flickering with static, pulses of light running along the traces to the ring.
   - No logos, no real company's name or kit.
-- **Enemies** (all original, no symbols):
-  - **Bots:** little boxy robots with a screen for a face (angry pixel eyes), walkers, 1 hit.
-  - **Trolls:** small green fairy-tale trolls (big nose, a tuft of hair, a glowing keyboard
-    under the arm) that **climb out of the rack screens**, pixel-glitching as they come
-    (like Milan's metro entrances). Shouters.
-  - **Like swarms:** flocks of small thumbs-up "like" icons (a made-up shape, no real app's)
-    that chase Luigi in a loose swarm; one pizza pops a few.
-  - **Security dogs:** four-legged robot dogs, fast and low, 3 hits; no real product's look.
-  - **Surveillance drones:** they hover over the props and fire insults from above; pizzas reach
-    them only while they dip down.
+- **Enemies** ✅ (five, all original, no symbols, no real product's look), brought in gradually:
+  - **Bots** (from wave 1): little boxy robots with a screen for a face (angry pixel eyes).
+    Walkers, 1 hit.
+  - **Trolls** (from wave 1): small green fairy-tale trolls (big nose, a tuft of hair, a glowing
+    keyboard under the arm) that **climb out of the rack screens**, pixel-glitching as they come
+    (like Milan's metro entrances). Shouters, 2 hits.
+  - **Security dogs** (from wave 2): four-legged robot dogs, low and fast; they sprint at Luigi
+    like Rome's charging cops. Chargers, 3 hits.
+  - **Like swarms** (from wave 3): flocks of small thumbs-up "like" icons (a made-up shape, no
+    real app's) that chase Luigi in a loose swarm; one pizza pops a few. New behaviour: swarm,
+    1 hit each.
+  - **Surveillance drones** (from wave 4): hovering camera drones with a red lens; they float
+    over the props and fire insults from above, and pizzas reach them only while they dip down.
+    New behaviour: flyer, 2 hits.
+  - The Algorithm's minions: bots, trolls and like swarms.
 - **Twists** (one more each wave, all of them for the last waves):
   1. **Toppling racks** (from wave 2): a rack wobbles and flashes, then falls across the aisle;
      it crushes whoever is under it (Haters and Luigi alike) and lies there as cover until it is

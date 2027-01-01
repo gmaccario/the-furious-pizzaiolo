@@ -13,7 +13,7 @@ import { FACADE_H, PIAZZA_H, PIAZZA_W, type CityArt, type PiazzaPainter } from '
 export const DATACENTER_ART: CityArt = {
   pavement: drawFloor,
   skyline: drawServerHall,
-  inlay: 'ALT+F4!',
+  inlay: 'SUDO HATE',
   inlayStyle: { light: hex('#d8fdff'), mid: hex('#3ee0f5'), dark: hex('#1688a8'), mortar: hex('#06202e') },
   // Floor vents in the manholes' places: the cooling vapour hisses out of them
   manholes: [

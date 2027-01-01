@@ -125,7 +125,7 @@ function drawManhole(set: SetPixel, cx: number, cy: number): void {
 }
 
 /**
- * 5×7 letters for the inlays (SPQR, UÈ FIGA, GODVERDOMME, OH LÀ LÀ, PUTAIN, SCHNAUZE!, HOLY MOLY!, ALT+F4!). A letter with 8 rows has an accent:
+ * 5×7 letters for the inlays (SPQR, UÈ FIGA, GODVERDOMME, OH LÀ LÀ, PUTAIN, SCHNAUZE!, HOLY MOLY!, SUDO HATE). A letter with 8 rows has an accent:
  * its first row is set just above the line.
  */
 const LETTERS: Record<string, string[]> = {
