@@ -258,55 +258,97 @@ export const STAGE_W = 118;
 export const STAGE_H = 60;
 
 /**
- * The rally stage: a platform skirted in dark cloth, steps on the left, a lectern with two
- * microphones, a big screen at the back (static and a red alert bar) and pennants in plain
- * colours. No flags, no slogans, no symbols.
+ * The rally stage, built to read at a glance: a lighting truss across the top with four stage
+ * lamps, a big LED screen showing a giant cartoon shouting mouth (red lips, white teeth, a pink
+ * tongue) with sound waves on both sides, a wooden podium with two gooseneck microphones, a
+ * wooden deck, a dark skirt with bunting in plain colours along its edge, steps on the left.
+ * No flags, no slogans, no symbols.
  */
 export function generateStage(): Uint8ClampedArray {
   const cv = canvas(STAGE_W, STAGE_H);
-  const { set, rect } = cv;
-  // The screen at the back, on two truss legs
-  const truss = hex('#5b5f6b');
-  for (const x of [14, STAGE_W - 17]) {
-    rect(x, 4, 3, 38, truss);
-    for (let y = 6; y < 40; y += 4) line(cv, x, y, x + 2, y + 3, hex('#8a8f9c'));
-  }
-  rect(18, 2, STAGE_W - 36, 30, W.screenFrame);
-  for (let y = 4; y < 30; y++)
-    for (let x = 20; x < STAGE_W - 20; x++) {
-      const n = hash(x, y, 77);
-      set(x, y, n < 0.3 ? hex('#1f3a66') : n < 0.75 ? hex('#2f5ea8') : hex('#6f9be0'));
-    }
-  rect(20, 25, STAGE_W - 40, 5, hex('#e63946'));
-  for (let x = 22; x < STAGE_W - 22; x += 4) set(x, 27, hex('#ffd9d9'));
-  // A giant shouting mouth on the screen (no face: just the mouth)
+  const { set, rect, ellipse } = cv;
   const mx = STAGE_W / 2;
-  cv.ellipse(mx, 14, 14, 7, hex('#3a0f1f'));
-  rect(mx - 11, 9, 22, 2, hex('#fbf7e3'));
-  rect(mx - 9, 18, 18, 1, hex('#fbf7e3'));
-  // Pennants along the top of the screen
-  const pennants = ['#ffbe0b', '#06d6a0', '#ff9f1c', '#8ecae6'].map(hex);
-  for (let i = 0; i < 12; i++) {
-    const x = 20 + i * 7;
-    for (let k = 0; k < 4; k++) rect(x + k, 0 + k, 5 - k * 1.2, 1, pennants[i % pennants.length]);
+  const steel = hex('#6b7080');
+  const steelLight = hex('#a3a9b8');
+
+  // Truss legs either side of the screen, and the truss bar across the top
+  for (const x of [8, STAGE_W - 11]) {
+    rect(x, 4, 3, 36, steel);
+    rect(x, 4, 1, 36, steelLight);
+    for (let y = 6; y < 38; y += 5) line(cv, x, y, x + 2, y + 4, steelLight);
   }
-  // The platform: top deck and the dark cloth skirt
-  const deck = hex('#7d5a3c');
+  rect(8, 3, STAGE_W - 16, 3, steel);
+  rect(8, 3, STAGE_W - 16, 1, steelLight);
+  for (let x = 10; x < STAGE_W - 10; x += 5) line(cv, x, 4, x + 3, 5, steelLight);
+  // Four stage lamps hanging from the truss, lenses lit
+  for (const x of [20, 42, 74, 96]) {
+    rect(x - 2, 6, 5, 4, hex('#2b2d35'));
+    rect(x - 1, 9, 3, 1, hex('#ffe27a'));
+    set(x, 10, hex('#fff6c4'));
+  }
+
+  // The LED screen: a dark frame, deep blue with scanlines
+  const sx0 = 14;
+  const sx1 = STAGE_W - 14;
+  const sy0 = 11;
+  const sy1 = 37;
+  rect(sx0 - 2, sy0 - 2, sx1 - sx0 + 4, sy1 - sy0 + 4, W.screenFrame);
+  for (let y = sy0; y < sy1; y++)
+    for (let x = sx0; x < sx1; x++) set(x, y, y % 2 ? hex('#1d3566') : hex('#24427d'));
+  // A giant shouting mouth: thick red lips, white teeth top and bottom, a dark throat, a tongue
+  const my = 21;
+  ellipse(mx, my, 20, 8.5, hex('#d62839')); // lips
+  ellipse(mx, my - 4, 18, 2, hex('#ef5a6a')); // the lit upper lip
+  ellipse(mx, my + 0.5, 15, 5.5, hex('#3a0c16')); // the open mouth
+  for (let x = mx - 12; x <= mx + 12; x += 4) rect(x, my - 5, 3, 3, hex('#fbf7e3')); // top teeth
+  for (let x = mx - 9; x <= mx + 9; x += 4) rect(x, my + 4, 3, 2, hex('#fbf7e3')); // bottom teeth
+  ellipse(mx + 2, my + 3, 6, 1.8, hex('#ff8fa3')); // the tongue
+  // Sound waves on both sides of the mouth
+  const wave = hex('#ffd166');
+  for (const side of [-1, 1])
+    for (let k = 0; k < 3; k++) {
+      const r = 4 + k * 3;
+      for (let a = -0.9; a <= 0.9; a += 0.12) set(mx + side * (24 + Math.cos(a) * r - 4), my + Math.sin(a) * r * 1.3, wave);
+    }
+
+  // The deck: warm wood planks with a bright edge
+  const deck = hex('#8a6240');
   rect(0, 38, STAGE_W, 5, deck);
-  rect(0, 38, STAGE_W, 1, shade(deck, 1.25));
-  const cloth = hex('#2a2f45');
+  rect(0, 38, STAGE_W, 1, shade(deck, 1.35));
+  for (let x = 6; x < STAGE_W; x += 12) rect(x, 39, 1, 4, shade(deck, 0.8));
+  // The skirt: dark cloth with folds, bunting along its top edge
+  const cloth = hex('#252a40');
   rect(0, 43, STAGE_W, STAGE_H - 43, cloth);
-  for (let x = 2; x < STAGE_W; x += 6) rect(x, 44, 1, STAGE_H - 45, shade(cloth, 0.75)); // folds
-  rect(0, 43, STAGE_W, 1, shade(cloth, 1.4));
-  // Steps on the left
-  for (let s = 0; s < 3; s++) rect(-2 + s * 3, 48 + s * 4, 10, 4, s % 2 ? shade(deck, 0.9) : deck);
-  // The lectern with two microphones
-  rect(mx - 7, 28, 14, 12, hex('#3d2b1e'));
-  rect(mx - 7, 28, 14, 2, hex('#6b4a33'));
-  for (const dx of [-4, 3]) {
-    line(cv, mx + dx, 28, mx + dx + (dx < 0 ? -2 : 2), 23, hex('#1b1b1f'));
-    rect(mx + dx + (dx < 0 ? -3 : 2), 21, 2, 3, hex('#3a3a40'));
+  for (let x = 3; x < STAGE_W; x += 6) rect(x, 48, 1, STAGE_H - 49, shade(cloth, 0.7));
+  const bunting = ['#ffd166', '#2a9d8f', '#ff9f1c', '#8ecae6'].map(hex);
+  rect(0, 43, STAGE_W, 1, hex('#d9d2bd'));
+  for (let i = 0; i < 20; i++) {
+    const x = 1 + i * 6;
+    const c = bunting[i % bunting.length];
+    rect(x, 44, 5, 1, c);
+    rect(x + 1, 45, 3, 1, c);
+    set(x + 2, 46, c);
   }
+  // Steps on the left
+  for (let st = 0; st < 3; st++) {
+    rect(-1 + st * 4, 47 + st * 4, 11, 4, st % 2 ? shade(deck, 0.85) : deck);
+    rect(-1 + st * 4, 47 + st * 4, 11, 1, shade(deck, 1.3));
+  }
+
+  // The podium: a wooden lectern wider at the top, a lit top slab, a blank plaque
+  for (let y = 31; y < 39; y++) {
+    const half = 7 - Math.round((y - 31) / 4);
+    for (let x = mx - half; x <= mx + half; x++) set(x, y, x < mx - half + 2 ? hex('#8a5a3a') : x > mx + half - 2 ? hex('#4a2e1c') : hex('#6b4329'));
+  }
+  rect(mx - 8, 30, 17, 2, hex('#a8754d'));
+  rect(mx - 3, 33, 7, 3, hex('#d9b77a')); // the plaque (blank)
+  // Two gooseneck microphones bending towards the speaker's spot
+  for (const side of [-1, 1]) {
+    line(cv, mx + side * 3, 30, mx + side * 5, 28, hex('#2b2b30'));
+    line(cv, mx + side * 5, 28, mx + side * 4, 26, hex('#2b2b30'));
+    ellipse(mx + side * 4, 25.5, 1.4, 1.4, hex('#15151a'));
+  }
+
   cv.outline();
   return cv.px;
 }

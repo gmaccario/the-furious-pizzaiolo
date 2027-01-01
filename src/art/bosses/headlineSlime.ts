@@ -1,16 +1,29 @@
 import { line } from '../fatbike.ts';
-import { canvas, hex, mix, rng, shade, type Canvas, type RGB } from '../pixels.ts';
+import {
+  canvas,
+  hex,
+  mix,
+  rng,
+  shade,
+  type Canvas,
+  type RGB,
+} from '../pixels.ts';
 import type { BossMood } from './common.ts';
 
 /**
  * Washington's boss: The Headline Slime.
- * A floating blob of acid-green goo with melted headlines,
- * angry googly eyes, a huge shouting mouth and an oversized
- * ridiculous blond wig.
+ *
+ * A floating blob of acid-green goo with an exaggerated blond comb-over,
+ * mismatched googly eyes and a huge shouting mouth.
+ *
+ * Its body contains scraps of melted newsprint and dripping ink.
+ * Phones stuck in the goo form its armour.
+ * Its right arm throws tiny fallen ballerina ragdolls.
  */
 
 export const SLIME_W = 76;
 export const SLIME_H = 80;
+
 const CX = 38;
 const CY = 32;
 
@@ -23,20 +36,25 @@ const S = {
   gooShine: hex('#f4ffc9'),
   gooDark: hex('#6f9a22'),
   gooDeep: hex('#476b16'),
+
   ink: hex('#2b2340'),
   inkLight: hex('#4d3f6e'),
+
   paper: hex('#ebe6d6'),
   paperDark: hex('#c9c2ab'),
   print: hex('#55525a'),
   headline: hex('#222026'),
+
   eye: hex('#ffffff'),
   eyeShade: hex('#d7dfe8'),
   pupil: hex('#18161c'),
   vein: hex('#e0485b'),
+
   mouth: hex('#3a0f1f'),
   gum: hex('#c8456a'),
   tooth: hex('#fbf7e3'),
   toothShade: hex('#d9d2b5'),
+
   red: hex('#e63946'),
 };
 
@@ -60,16 +78,74 @@ function gooAt(
   return S.goo;
 }
 
+/**
+ * Exaggerated blond comb-over.
+ */
+function drawBlondWig(cv: Canvas, frame: number): void {
+  const { set, rect, ellipse } = cv;
+  const wob = frame ? 1 : 0;
+
+  const hairDark = hex('#9b570d');
+  const hairShadow = hex('#c77a16');
+  const hairBase = hex('#e9a52d');
+  const hairLight = hex('#ffd45a');
+  const hairShine = hex('#fff0a0');
+
+  // Main high bouffant.
+  ellipse(CX - 2, 8 + wob, 17, 7, hairShadow);
+  ellipse(CX - 3, 7 + wob, 15, 6, hairBase);
+  ellipse(CX - 7, 5 + wob, 9, 4, hairLight);
+
+  // Rear section.
+  ellipse(CX - 13, 10 + wob, 7, 6, hairBase);
+  ellipse(CX - 14, 8 + wob, 5, 3, hairLight);
+
+  // Swept fringe.
+  ellipse(CX + 8, 11 + wob, 14, 5, hairShadow);
+  ellipse(CX + 10, 9 + wob, 13, 4, hairBase);
+  ellipse(CX + 13, 8 + wob, 9, 3, hairLight);
+
+  for (let k = 0; k < 12; k++) {
+    const x = CX + 1 + k;
+    const y = 12 + Math.sin(k / 11 * Math.PI) * 3 + wob;
+
+    set(x, y, k < 5 ? hairLight : hairBase);
+    set(x, y + 1, hairShadow);
+  }
+
+  line(cv, CX - 15, 7 + wob, CX - 5, 5 + wob, hairShine);
+  line(cv, CX - 10, 10 + wob, CX + 1, 7 + wob, hairLight);
+  line(cv, CX - 3, 11 + wob, CX + 9, 8 + wob, hairShine);
+  line(cv, CX + 4, 13 + wob, CX + 17, 10 + wob, hairLight);
+
+  // Side curls.
+  ellipse(CX - 20, 15 + wob, 4, 5, hairBase);
+  ellipse(CX - 20, 14 + wob, 2, 3, hairLight);
+
+  ellipse(CX + 21, 15 + wob, 4, 5, hairShadow);
+  ellipse(CX + 21, 13 + wob, 3, 3, hairBase);
+
+  rect(CX - 18, 12 + wob, 2, 1, hairShine);
+  rect(CX + 14, 12 + wob, 3, 1, hairShine);
+  set(CX + 19, 17 + wob, hairLight);
+
+  line(cv, CX - 18, 18 + wob, CX - 9, 17 + wob, hairDark);
+  line(cv, CX - 9, 17 + wob, CX + 3, 18 + wob, hairDark);
+  line(cv, CX + 3, 18 + wob, CX + 17, 16 + wob, hairDark);
+}
+
 export function generateSlime(
     mood: BossMood,
     frame: number,
 ): Uint8ClampedArray {
   const cv = canvas(SLIME_W, SLIME_H);
   const { set, rect, ellipse } = cv;
+
   const wob = frame ? 1 : 0;
   const rand = rng(11);
 
-  // ---------- The ghostly tail ----------
+  // ---------- Ghostly tail ----------
+
   for (let y = CY + 18; y < SLIME_H - 2; y++) {
     const t = (y - CY - 18) / (SLIME_H - 2 - CY - 18);
     const half = (1 - t) ** 1.3 * 20 + 1;
@@ -89,19 +165,25 @@ export function generateSlime(
     }
   }
 
-  // ---------- The blob ----------
+  // ---------- Main blob ----------
+
   const RX = 29;
   const RY = 25 + wob;
 
-  ellipse(CX, CY, RX, RY, (x, y) => gooAt(x, y, CX, CY, RX, RY));
+  ellipse(CX, CY, RX, RY, (x, y) =>
+      gooAt(x, y, CX, CY, RX, RY),
+  );
 
-  ellipse(CX - 13, CY - 19, 10, 7,
-      (x, y) => gooAt(x, y, CX, CY - 4, RX, RY));
+  ellipse(CX - 13, CY - 19, 10, 7, (x, y) =>
+      gooAt(x, y, CX, CY - 4, RX, RY),
+  );
 
-  ellipse(CX + 12, CY - 21 + wob, 9, 6,
-      (x, y) => gooAt(x, y, CX, CY - 4, RX, RY));
+  ellipse(CX + 12, CY - 21 + wob, 9, 6, (x, y) =>
+      gooAt(x, y, CX, CY - 4, RX, RY),
+  );
 
-  // ---------- Stubby goo arms ----------
+  // ---------- Goo arms ----------
+
   for (const side of [-1, 1]) {
     const up = side > 0 ? 10 + wob * 2 : 4 - wob;
 
@@ -128,63 +210,14 @@ export function generateSlime(
     );
   }
 
-  // ---------- Blond pixel-art wig ----------
-  const hair = {
-    shadow: hex('#99601f'),
-    dark: hex('#c18432'),
-    gold: hex('#e8b94f'),
-    light: hex('#ffdc78'),
-    shine: hex('#fff0ad'),
-  };
+  // ---------- Goo highlights and bubbles ----------
 
-  // Rounded hair cap
-  const wigRows: [number, number, RGB][] = [
-    [24, 52, hair.dark],
-    [19, 57, hair.gold],
-    [16, 60, hair.gold],
-    [14, 62, hair.light],
-    [13, 63, hair.gold],
-    [12, 64, hair.gold],
-    [13, 63, hair.dark],
-  ];
-
-  for (let y = 0; y < wigRows.length; y++) {
-    const [left, right, color] = wigRows[y];
-    rect(left, 5 + y * 2, right - left, 2, color);
-  }
-
-  // Golden highlights
-  rect(23, 8, 12, 2, hair.shine);
-  rect(19, 12, 8, 2, hair.light);
-  rect(36, 10, 10, 2, hair.light);
-
-  // Swept fringe
-  rect(17, 17, 12, 3, hair.gold);
-  rect(27, 18, 12, 3, hair.light);
-  rect(37, 17, 11, 3, hair.gold);
-  rect(46, 15, 9, 3, hair.dark);
-
-  // Side curls
-  rect(12, 14, 5, 10, hair.gold);
-  rect(13, 22, 4, 5, hair.light);
-  rect(59, 13, 5, 11, hair.gold);
-  rect(60, 22, 4, 5, hair.light);
-
-  // Dark outlines and individual hair strands
-  rect(15, 11, 3, 10, hair.shadow);
-  rect(58, 10, 3, 10, hair.shadow);
-  rect(20, 6, 4, 2, hair.light);
-  rect(34, 5, 5, 2, hair.shine);
-  rect(49, 7, 5, 2, hair.light);
-
-  // ---------- Shine ----------
   for (let k = 0; k < 10; k++) {
     set(CX - 20 + k * 0.6, CY - 14 - k, S.gooShine);
   }
 
   ellipse(CX - 14, CY - 20, 2.2, 1.4, S.gooShine);
 
-  // ---------- Bubbles ----------
   for (let i = 0; i < 9; i++) {
     const x = CX - 22 + rand() * 44;
     const y = CY - 10 + rand() * 28;
@@ -193,7 +226,8 @@ export function generateSlime(
     set(x + 1, y - 1, S.gooShine);
   }
 
-  // ---------- Newspaper scraps ----------
+  // ---------- Embedded newsprint ----------
+
   const scraps: [number, number, number, number, number][] = [
     [CX - 25, CY + 4, 11, 8, 0.25],
     [CX + 15, CY + 8, 12, 8, -0.2],
@@ -205,7 +239,12 @@ export function generateSlime(
     newsScrap(cv, sx, sy, w, h, tilt);
   }
 
-  // ---------- Ink dripping ----------
+  // ---------- Blond comb-over ----------
+
+  drawBlondWig(cv, frame);
+
+  // ---------- Ink dripping down ----------
+
   for (const [dx, len] of [
     [-22, 7],
     [-9, 11],
@@ -237,6 +276,7 @@ export function generateSlime(
   }
 
   // ---------- Eyes ----------
+
   const angry = mood !== 'hurt';
 
   const eyes: [number, number, number][] = [
@@ -245,23 +285,18 @@ export function generateSlime(
   ];
 
   eyes.forEach(([ex, ey, r], i) => {
-    ellipse(
-        ex,
-        ey,
-        r,
-        r,
-        (_x, y) => (y > ey + r * 0.5 ? S.eyeShade : S.eye),
+    ellipse(ex, ey, r, r, (_x, y) =>
+        y > ey + r * 0.5 ? S.eyeShade : S.eye,
     );
 
     if (mood === 'hurt') {
-      // Dizzy eyes
       for (let k = -3; k <= 3; k++) {
         set(ex + k, ey + k, S.pupil);
         set(ex + k, ey - k, S.pupil);
       }
     } else {
-      const px = ex + (i === 0 ? 2 : -1) +
-          (frame ? 1 : -1) * (i ? 1 : 0);
+      const px =
+          ex + (i === 0 ? 2 : -1) + (frame ? 1 : -1) * (i ? 1 : 0);
 
       const py = ey + (i === 0 ? 1 : -1);
 
@@ -272,7 +307,6 @@ export function generateSlime(
       line(cv, ex + r - 1, ey + 2, ex + r - 3, ey + 1, S.vein);
     }
 
-    // Goo eyebrows
     for (let k = -r - 1; k <= r + 1; k++) {
       const inward = i === 0 ? k : -k;
       const slope = angry ? inward * 0.35 : -inward * 0.25;
@@ -284,6 +318,7 @@ export function generateSlime(
   });
 
   // ---------- Mouth ----------
+
   const open = mood === 'shout' ? 11 : mood === 'hurt' ? 7 : 4 + wob;
   const mw = mood === 'shout' ? 17 : 14;
   const my = SLIME_MOUTH.y - 2;
@@ -298,7 +333,7 @@ export function generateSlime(
       (_x, y) => (y < my + 2 ? S.gum : S.mouth),
   );
 
-  // Teeth
+  // Top teeth.
   for (let x = CX - mw + 3; x <= CX + mw - 3; x += 3) {
     const tall = (x * 7) % 5 === 0 ? 3 : 2;
 
@@ -306,6 +341,7 @@ export function generateSlime(
     set(x + 1, my + tall, S.toothShade);
   }
 
+  // Bottom teeth.
   if (open > 5) {
     for (let x = CX - mw + 5; x <= CX + mw - 5; x += 4) {
       rect(x, my + open - 1, 2, 2, S.tooth);
@@ -313,7 +349,7 @@ export function generateSlime(
     }
   }
 
-  // Rolled-up newspaper tongue
+  // Newspaper tongue.
   if (mood === 'shout') {
     for (let k = 0; k < 14; k++) {
       const x = CX - 4 + k * 0.9;
@@ -337,7 +373,6 @@ export function generateSlime(
     ellipse(CX + 9, my + open + 5, 2.4, 2.6, S.paperDark);
     set(CX + 9, my + open + 5, S.print);
 
-    // Spit
     for (const [x, y] of [
       [CX - mw - 3, my + 2],
       [CX + mw + 3, my],
@@ -349,7 +384,6 @@ export function generateSlime(
   }
 
   if (mood === 'hurt') {
-    // Wobbly grimace
     for (let x = CX - mw + 2; x <= CX + mw - 2; x++) {
       set(
           x,
@@ -365,7 +399,7 @@ export function generateSlime(
 }
 
 /**
- * Newspaper scrap stuck in the goo.
+ * A scrap of newsprint embedded in the slime.
  */
 function newsScrap(
     cv: Canvas,
@@ -381,7 +415,10 @@ function newsScrap(
       const y = y0 + j - i * tilt * 0.4;
 
       const edge =
-          i === 0 || j === 0 || i === w - 1 || j === h - 1;
+          i === 0 ||
+          j === 0 ||
+          i === w - 1 ||
+          j === h - 1;
 
       if (edge && (i * 3 + j * 5) % 4 === 0) continue;
 
@@ -424,24 +461,27 @@ export const PHONE_VARIANTS = PHONE_ACCENTS.length;
 export function generatePhoneArmor(v: number): Uint8ClampedArray {
   const cv = canvas(PHONE_W, PHONE_H);
   const accent = PHONE_ACCENTS[v % PHONE_VARIANTS];
+
   const frame = hex('#1e1d24');
 
   cv.rect(0, 0, PHONE_W, PHONE_H, frame);
 
-  // Screen
   for (let y = 2; y < PHONE_H - 2; y++) {
     for (let x = 1; x < PHONE_W - 1; x++) {
       cv.set(
           x,
           y,
-          mix(hex('#ffffff'), accent, y < 4 ? 0.9 : 0.08),
+          mix(
+              hex('#ffffff'),
+              accent,
+              y < 4 ? 0.9 : 0.08,
+          ),
       );
     }
   }
 
   cv.rect(3, 0, 4, 1, hex('#3a3942'));
 
-  // Social media post
   cv.rect(2, 5, 2, 2, hex('#8a8794'));
   cv.rect(5, 5, 3, 1, hex('#3b3945'));
   cv.rect(2, 8, 6, 1, hex('#6c6975'));
@@ -458,48 +498,164 @@ export function generatePhoneArmor(v: number): Uint8ClampedArray {
   return cv.px;
 }
 
-// ---------- Angry social media posts ----------
+// ---------- Ballerina projectiles ----------
 
-export const POST_W = 15;
-export const POST_H = 11;
+/**
+ * Increased dimensions to make the ballerina silhouette readable.
+ *
+ * The projectile now has:
+ * - A visible head and blonde ballet bun.
+ * - Pink ballet leotard.
+ * - A flared tutu.
+ * - Extended arms.
+ * - Two separate legs and ballet slippers.
+ * - A red blood streak trailing behind her.
+ *
+ * The function name remains generatePost() for compatibility.
+ */
+export const POST_W = 20;
+export const POST_H = 16;
 
 export function generatePost(): Uint8ClampedArray {
   const cv = canvas(POST_W, POST_H);
-  const white = hex('#ffffff');
-  const shadeC = hex('#d9dde6');
 
-  // Rounded card
-  for (let y = 0; y < POST_H - 2; y++) {
-    for (let x = 0; x < POST_W; x++) {
-      const corner =
-          (x === 0 || x === POST_W - 1) &&
-          (y === 0 || y === POST_H - 3);
+  const outline = hex('#241522');
 
-      if (!corner) {
-        cv.set(x, y, y === POST_H - 3 ? shadeC : white);
-      }
-    }
-  }
+  const skin = hex('#e7c2a8');
+  const skinLight = hex('#f5d9c4');
+  const skinDark = hex('#b77e70');
 
-  cv.rect(2, POST_H - 2, 2, 1, white);
-  cv.set(1, POST_H - 1, white);
+  const hair = hex('#70402c');
+  const hairLight = hex('#a56a42');
 
-  // Avatar and name
-  cv.ellipse(2.5, 2.5, 1.6, 1.6, hex('#8a8794'));
-  cv.rect(5, 1, 6, 1, hex('#1e1d24'));
-  cv.rect(5, 3, 4, 1, hex('#a4a1ad'));
+  const pinkDark = hex('#b93675');
+  const pink = hex('#ed75ae');
+  const pinkLight = hex('#ffb5d4');
+  const tutu = hex('#ffd0e5');
 
-  // Shouting text
-  cv.rect(1, 5, 10, 1, hex('#3b3945'));
-  cv.rect(1, 7, 8, 1, hex('#3b3945'));
+  const shoe = hex('#7d315a');
 
-  // Exclamation marks
-  for (const x of [11, 13]) {
-    cv.rect(x, 4, 1, 3, S.red);
-    cv.set(x, 8, S.red);
-  }
+  const bloodDark = hex('#570e20');
+  const blood = hex('#a91532');
+  const bloodLight = hex('#dc3048');
 
-  cv.outline(hex('#1b1b22'));
+  // ---------- Blood streak trailing behind ----------
+
+  // A short, tapered streak extending behind the flying body.
+  // This is part of the sprite, so it travels with the projectile.
+  cv.set(0, 7, bloodDark);
+  cv.rect(1, 7, 2, 1, blood);
+  cv.rect(3, 7, 2, 1, bloodLight);
+  cv.rect(5, 7, 1, 1, blood);
+
+  cv.set(1, 9, bloodDark);
+  cv.rect(2, 9, 2, 1, blood);
+
+  cv.set(3, 5, blood);
+  cv.set(4, 5, bloodLight);
+
+  cv.set(2, 11, bloodDark);
+  cv.set(3, 11, blood);
+
+  // ---------- Head and ballet bun ----------
+
+  // Hair bun.
+  cv.ellipse(8, 1, 2, 2, hair);
+  cv.set(8, 0, hairLight);
+
+  // Head.
+  cv.ellipse(9, 3, 2, 2, skin);
+  cv.set(9, 2, skinLight);
+  cv.set(10, 3, skinLight);
+  cv.set(8, 4, skinDark);
+
+  // Hairline.
+  cv.set(7, 2, hair);
+  cv.set(8, 2, hair);
+
+  // ---------- Neck ----------
+
+  cv.rect(9, 5, 1, 1, skin);
+
+  // ---------- Arms extended in a limp ballet pose ----------
+
+  // Left arm.
+  cv.rect(6, 6, 2, 1, skin);
+  cv.set(5, 5, skin);
+  cv.set(4, 5, skin);
+  cv.set(3, 4, skinLight);
+  cv.set(2, 4, skin);
+
+  // Right arm.
+  cv.rect(11, 6, 2, 1, skin);
+  cv.set(13, 5, skin);
+  cv.set(14, 4, skin);
+  cv.set(15, 4, skinLight);
+
+  // ---------- Ballet leotard ----------
+
+  cv.rect(8, 6, 4, 3, pinkDark);
+  cv.rect(9, 6, 2, 2, pink);
+  cv.set(9, 6, pinkLight);
+  cv.set(10, 7, pinkLight);
+
+  // ---------- Clearly flared tutu ----------
+
+  // Wide skirt shape.
+  cv.set(7, 8, tutu);
+  cv.rect(8, 8, 5, 1, pinkLight);
+  cv.rect(6, 9, 9, 1, tutu);
+  cv.rect(7, 10, 7, 1, pink);
+
+  // Individual pleats.
+  cv.set(7, 9, pinkLight);
+  cv.set(9, 9, hex('#fff0f6'));
+  cv.set(11, 9, pinkLight);
+  cv.set(13, 9, hex('#fff0f6'));
+
+  cv.set(8, 10, pinkDark);
+  cv.set(11, 10, pinkDark);
+  cv.set(13, 10, pinkDark);
+
+  // ---------- Legs in a limp, separated pose ----------
+
+  // Left leg, extended diagonally.
+  cv.set(8, 11, skin);
+  cv.set(7, 12, skin);
+  cv.set(6, 13, skin);
+  cv.set(5, 14, skinLight);
+
+  // Right leg.
+  cv.set(13, 11, skin);
+  cv.set(14, 12, skin);
+  cv.set(15, 13, skin);
+  cv.set(16, 14, skinLight);
+
+  // Ballet slippers.
+  cv.set(4, 14, shoe);
+  cv.set(5, 15, shoe);
+  cv.set(16, 14, shoe);
+  cv.set(17, 15, shoe);
+
+  // Slipper ribbons.
+  cv.set(6, 12, pinkDark);
+  cv.set(14, 12, pinkDark);
+
+  // ---------- Blood stains on costume ----------
+
+  cv.set(10, 7, blood);
+  cv.set(11, 8, bloodLight);
+  cv.set(9, 9, bloodDark);
+
+  // A few small droplets around the body.
+  cv.set(5, 6, blood);
+  cv.set(15, 7, bloodLight);
+  cv.set(17, 9, blood);
+  cv.set(12, 13, bloodDark);
+
+  // ---------- Dark silhouette outline ----------
+
+  cv.outline(outline);
 
   return cv.px;
 }
