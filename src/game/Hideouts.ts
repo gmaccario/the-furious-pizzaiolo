@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { sfx } from '../audio';
 import { DEPTH, GAME_HEIGHT, GAME_WIDTH, HIDEOUT } from '../config';
 import { popText, spray } from '../fx';
+import { t } from '../i18n';
 import type { HideoutDef } from '../levels';
 import type { Prop } from './City';
 import { STREET_TOP } from './City';
@@ -23,7 +24,7 @@ interface Hideout {
 }
 
 /**
- * Places to hide (Amsterdam's krul urinals, Paris's sanisettes): walk into the way in and Luigi disappears inside for
+ * Places to hide (Amsterdam's krul urinals, Paris's sanisettes, the datacenter's Incognito pods): walk into the way in and Luigi disappears inside for
  * HIDEOUT.hideMs at most. Nobody can see or hurt him; the racists lose him and search the square.
  * He comes out by himself, or earlier by throwing. Then that urinal is busy for a while.
  */
@@ -45,9 +46,14 @@ export class Hideouts {
     this.timer = game.scene.add.graphics().setDepth(DEPTH.hud - 3);
   }
 
-  /** Screen rects of the urinals (vehicles don't park on them). */
+  /** Screen rects of the hideouts and the way in beside each (vehicles don't park there, racks don't fall there). */
   bounds(): Phaser.Geom.Rectangle[] {
-    return this.spots.map((s) => s.prop.grey.getBounds());
+    return this.spots.map((s) => {
+      const r = s.prop.grey.getBounds();
+      const reach = DOOR.dx + HIDEOUT.enterRange + 20; // the way in, with room to walk up to it
+      const door = new Phaser.Geom.Rectangle(s.def.doorLeft ? s.def.x - reach : s.def.x, s.door.y - 40, reach, 60);
+      return Phaser.Geom.Rectangle.Union(r, door);
+    });
   }
 
   update(time: number): void {
@@ -76,6 +82,8 @@ export class Hideouts {
     sfx.hideIn();
     sfx.whistle();
     spray(scene, spot.door.x, spot.door.y, ['fx-dust'], { count: 5, speed: 20 });
+    const say = this.game.level.hideoutSay?.enter;
+    if (say) popText(scene, Phaser.Math.Clamp(spot.def.x, 100, GAME_WIDTH - 100), spot.def.y - spot.prop.grey.displayHeight - 30, t(say), '#ff4fb0', 16);
     // The racists look around: where did he go?
     for (const e of enemies.active()) popText(scene, e.x, e.y - 36, '?', '#ffd166', 20);
     // The iron screen rattles a bit while he's in
@@ -125,7 +133,8 @@ export class Hideouts {
       spray(scene, spot.def.x, spot.def.y - 30, ['fx-spark'], { count: 5, speed: 25 }); // ready again
     });
     sfx.hideOut();
-    popText(scene, spot.door.x, spot.door.y - 56, 'AAAH!', '#a8dadc', 18);
+    const say = this.game.level.hideoutSay?.exit;
+    popText(scene, spot.door.x, spot.door.y - 56, say ? t(say) : 'AAAH!', '#a8dadc', 18);
     spray(scene, spot.door.x, spot.door.y, ['fx-dust'], { count: 6, speed: 30 });
   }
 

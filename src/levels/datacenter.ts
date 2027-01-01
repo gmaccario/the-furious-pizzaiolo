@@ -53,6 +53,14 @@ export const DATACENTER: LevelDef = {
     { frames: frames('dc-ring-', dc.RING_FRAMES), ...at(dc.RING_BOX.x, dc.RING_BOX.y), frameMs: 260 },
   ],
   props: [], // the racks belong to ServerRacks (they fall over)
+  // Two Incognito pods by the side walls, their doors facing the middle: nobody can find Luigi in
+  // there, not even The Algorithm
+  hideouts: [
+    { x: 56, y: 300 },
+    { x: 904, y: 300, doorLeft: true },
+  ],
+  hideoutLook: 'incognito-pod',
+  hideoutSay: { enter: 'pod.enter', exit: 'pod.exit' },
   boss: {
     create: (scene, target, cb) => new Algorithm(scene, target, cb),
     name: 'algo.name',

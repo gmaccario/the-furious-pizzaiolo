@@ -26,7 +26,7 @@ The game is 960×540 with Scale FIT, and `vite.config.ts` uses `base: './'` so t
   - A new system needs a field in `GameContext`, construction in `Game` (order matters: e.g. Hideouts before Vehicles, since parking avoids hideouts), and a call in `Game`'s update if it ticks.
   - `GameScene` is thin: it binds the keys (M moka, N Nonna, V mute) and the touch controls, then starts the `Game`.
 - **Levels are data.**
-  - Each city is a `LevelDef` (`src/levels/types.ts`) in `src/levels/<city>.ts`. It gives the background, props, enemy mix, boss factory, story cards and optional features: `canal`, `wind`, `fog`, `crossing`, `hideouts` (with `hideoutLook`), `boats`, `rain`, `casseurs`, `techno`, `risingWalls`, `spotlights`, `rally`, `serverRacks`, `powerCuts`, `vapour`, `waves` (more waves than usual), `enemyFrom` (kinds that come in later), `mapLabel`, and `backdrop` (animated pieces of the skyline, such as Notre-Dame's flames).
+  - Each city is a `LevelDef` (`src/levels/types.ts`) in `src/levels/<city>.ts`. It gives the background, props, enemy mix, boss factory, story cards and optional features: `canal`, `wind`, `fog`, `crossing`, `hideouts` (with `hideoutLook` and `hideoutSay`), `boats`, `rain`, `casseurs`, `techno`, `risingWalls`, `spotlights`, `rally`, `serverRacks`, `powerCuts`, `vapour`, `waves` (more waves than usual), `enemyFrom` (kinds that come in later), `mapLabel`, and `backdrop` (animated pieces of the skyline, such as Notre-Dame's flames).
   - Systems switch themselves on from those fields; game code has no per-city branches.
   - The play order follows each level's `next`. The ending plays after the last level.
 - **Adding a level touches several places:**

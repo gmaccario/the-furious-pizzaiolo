@@ -114,7 +114,7 @@ export class ServerRacks {
       for (const dir of Phaser.Utils.Array.Shuffle([-1, 1])) {
         const zone = this.fallZone(rack, dir);
         if (zone.x < 10 || zone.right > GAME_WIDTH - 10) continue;
-        const others = [...city.propBounds.filter((b) => b !== rack.bounds), ...this.game.vehicles.bounds()];
+        const others = [...city.propBounds.filter((b) => b !== rack.bounds), ...this.game.vehicles.bounds(), ...this.game.hideouts.bounds()];
         if (others.some((b) => Phaser.Geom.Rectangle.Overlaps(b, zone))) continue;
         this.wobble(rack, dir, zone);
         return;

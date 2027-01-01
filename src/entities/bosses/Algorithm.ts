@@ -94,6 +94,8 @@ export class Algorithm extends FinalBoss {
   private readonly reticle: Phaser.GameObjects.Image;
   private nextLearnedText = 0;
   private lastTime = 0;
+  /** Luigi is in an Incognito pod: it has lost him, and fires blind around here. */
+  private lostAt?: Point;
 
   constructor(scene: Phaser.Scene, target: Phaser.GameObjects.Components.Transform, cb: BossCallbacks) {
     super(scene, target, cb, SPEC);
@@ -118,6 +120,22 @@ export class Algorithm extends FinalBoss {
   private learn(dt: number, time: number): void {
     const body = (this.target as unknown as { body?: Phaser.Physics.Arcade.Body }).body;
     if (!body) return;
+    // In an Incognito pod (hidden: his sprite is invisible), Luigi is gone: it forgets him
+    const hidden = !(this.target as unknown as Phaser.GameObjects.Components.Visible).visible;
+    if (hidden) {
+      if (!this.lostAt) {
+        this.lostAt = { x: this.target.x, y: this.target.y };
+        this.habit.set(0, 0);
+        this.speedAvg = 0;
+        this.confidence = 0;
+        this.reticle.setAlpha(0);
+        const e = this.eyeAt();
+        popText(this.scene, e.x, e.y + 110, t('algo.lost'), '#ff4fb0', 16); // under it, clear of its shouts
+        sfx.glitch();
+      }
+      return;
+    }
+    this.lostAt = undefined;
     const v = body.velocity;
     const k = 1 - Math.exp(-ALGORITHM.learnRate * dt);
     this.habit.lerp(v, k);
@@ -133,8 +151,9 @@ export class Algorithm extends FinalBoss {
     }
   }
 
-  /** Where Luigi will be, if he keeps doing what he does. */
+  /** Where Luigi will be, if he keeps doing what he does (lost: anywhere around where he vanished). */
   protected aimPoint(): Point {
+    if (this.lostAt) return { x: this.lostAt.x + Phaser.Math.Between(-220, 220), y: this.lostAt.y + Phaser.Math.Between(-120, 120) };
     const lead = (ALGORITHM.leadMs / 1000) * this.confidence;
     return { x: this.target.x + this.habit.x * lead, y: this.target.y + this.habit.y * lead };
   }

@@ -175,6 +175,8 @@ export interface LevelDef {
   hideouts?: HideoutDef[];
   /** Texture of the hideouts (default 'urinal'); `<key>-busy` while Luigi is inside. */
   hideoutLook?: string;
+  /** What pops up as Luigi goes in (default none) and comes out of a hideout (default "AAAH!"). */
+  hideoutSay?: { enter?: TextKey; exit?: TextKey };
   /** Who the racists are in this city, and how many of each. */
   enemyMix: EnemyMix;
   /** Traffic crossing the square along the bottom lane (see CROSSING_LANE). */

@@ -608,3 +608,67 @@ export function generateFallenRack(): Uint8ClampedArray {
   cv.outline();
   return cv.px;
 }
+
+// ---------- The Incognito pods: Luigi hides in them ----------
+
+export const POD_W = 30;
+export const POD_H = 40;
+
+/**
+ * An Incognito pod: a small privacy booth of dark steel and frosted glass, seen from the front,
+ * its sliding door on the right side (flip the image for the left), on top a sign with a crossed-out
+ * eye (no real browser's icon). Free: the door open, the sign cyan. Busy (Luigi inside): the door
+ * shut, the glass fogged up with his red cap a blur behind it, the sign magenta, his shoes under the door.
+ */
+export function generateIncognitoPod(occupied: boolean): Uint8ClampedArray {
+  const cv = canvas(POD_W, POD_H);
+  const steel = hex('#3a4458');
+  const steelLight = hex('#5b6a86');
+  const steelDark = hex('#232a38');
+  const side = hex('#2c3444');
+  const glass = occupied ? hex('#b9c7e0') : hex('#5fa9c4');
+  const glow = occupied ? hex('#ff4fb0') : hex('#3ef0ff');
+  const base = POD_H - 1;
+  const front = { x0: 2, x1: 21 };
+  // A glowing base plate on the floor
+  cv.ellipse(15, base - 1, 14, 2.2, steelDark);
+  cv.rect(3, base - 1, 24, 1, mix(steelDark, glow, 0.5));
+  // Front: steel frame, a tall frosted glass panel
+  for (let y = 9; y < base - 2; y++)
+    for (let x = front.x0; x <= front.x1; x++) {
+      const k = (x - front.x0) / (front.x1 - front.x0);
+      cv.set(x, y, k < 0.12 ? steelLight : k > 0.88 ? steelDark : steel);
+    }
+  for (let y = 12; y < base - 5; y++)
+    for (let x = front.x0 + 3; x <= front.x1 - 3; x++) {
+      const streak = (x + y) % 7 === 0; // a glint across the glass
+      cv.set(x, y, streak ? mix(glass, hex('#ffffff'), 0.5) : mix(glass, steelDark, (y - 12) / 60));
+    }
+  if (occupied) {
+    // Fogged glass: his cap and shoulders, blurred
+    cv.ellipse(11.5, 17, 4, 2.5, mix(glass, hex('#e63946'), 0.55));
+    cv.ellipse(11.5, 23, 5, 3, mix(glass, hex('#f1f1f1'), 0.6));
+  }
+  // Side face with the sliding door (the way in, on the right)
+  for (let y = 10; y < base - 2; y++) for (let x = front.x1 + 1; x <= 28; x++) cv.set(x, y, side);
+  if (occupied) {
+    cv.rect(23, 13, 5, base - 15, hex('#4a5670')); // door shut
+    cv.rect(23, 13, 1, base - 15, steelDark);
+    cv.rect(24, base - 2, 2, 1, hex('#3b2a20')); // his shoes under the door
+    cv.rect(26, base - 2, 2, 1, hex('#3b2a20'));
+  } else {
+    cv.rect(23, 13, 5, base - 15, hex('#0e1522')); // open: dark inside, a cyan strip light
+    cv.rect(23, 13, 5, 1, glow);
+    cv.rect(24, base - 9, 3, 1, steelLight); // a little seat
+  }
+  cv.rect(22, 11, 1, 2, glow); // the light by the door
+  // Rounded roof, and the sign on top: an eye, crossed out
+  cv.ellipse(15, 9, 14, 4, (x, y) => (y < 7 ? steelLight : x > 22 ? steelDark : steel));
+  cv.rect(8, 0, 14, 7, hex('#0b0f1a'));
+  cv.ellipse(15, 3.5, 4.5, 2, glow);
+  cv.ellipse(15, 3.5, 2.5, 1.2, hex('#0b0f1a'));
+  cv.set(15, 3, glow);
+  for (let i = 0; i < 9; i++) cv.set(10 + i, 6 - Math.round(i * 0.6), hex('#ffffff')); // the slash
+  cv.outline();
+  return cv.px;
+}

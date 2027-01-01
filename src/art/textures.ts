@@ -582,7 +582,8 @@ function registerIlBuffone(scene: Phaser.Scene): void {
 
 /**
  * The datacenter: its crew (bot, troll, robodog, drone, like: 3 facings × 3 frames + walks; the
- * drone also 'drone-high-<f>' / 'drone-low-<f>'), the server racks standing and fallen, and the
+ * drone also 'drone-high-<f>' / 'drone-low-<f>'), the server racks standing and fallen, the
+ * Incognito pods ('incognito-pod', '-busy'), and the
  * moving parts of the back wall (fans, monitors, LEDs, the ring).
  */
 function registerDatacenter(scene: Phaser.Scene): void {
@@ -596,6 +597,8 @@ function registerDatacenter(scene: Phaser.Scene): void {
 
   colourAndGrey(scene, 'server-rack', dc.generateServerRack(), dc.RACK_W, dc.RACK_H);
   colourAndGrey(scene, 'server-rack-fallen', dc.generateFallenRack(), dc.FALLEN_W, dc.FALLEN_H);
+  colourAndGrey(scene, 'incognito-pod', dc.generateIncognitoPod(false), dc.POD_W, dc.POD_H);
+  colourAndGrey(scene, 'incognito-pod-busy', dc.generateIncognitoPod(true), dc.POD_W, dc.POD_H);
   for (let f = 0; f < dc.FAN_FRAMES; f++) colourAndGrey(scene, `dc-fan-${f}`, dc.generateFan(f), dc.FAN_SIZE, dc.FAN_SIZE);
   dc.SCREENS.forEach((_, i) => {
     for (let f = 0; f < dc.MONITOR_FRAMES; f++) colourAndGrey(scene, `dc-monitor-${i}-${f}`, dc.generateMonitorFlicker(f, i % 2 === 0), dc.SCREEN_W, dc.SCREEN_H);

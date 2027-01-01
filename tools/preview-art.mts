@@ -98,6 +98,8 @@ const propPics: Picture[] = [
   pic('morris', paris.generateMorrisColumn(), paris.MORRIS_W, paris.MORRIS_H),
   pic('sanisette', paris.generateSanisette(false), paris.SANISETTE_W, paris.SANISETTE_H),
   pic('sanisette-busy', paris.generateSanisette(true), paris.SANISETTE_W, paris.SANISETTE_H),
+  pic('incognito-pod', datacenter.generateIncognitoPod(false), datacenter.POD_W, datacenter.POD_H),
+  pic('incognito-pod-busy', datacenter.generateIncognitoPod(true), datacenter.POD_W, datacenter.POD_H),
   pic('barricade-0', paris.generateBarricade(0), paris.BARRICADE_W, paris.BARRICADE_H),
   pic('barricade-1', paris.generateBarricade(1), paris.BARRICADE_W, paris.BARRICADE_H),
   grid('gas-can', paris.GAS_CAN, sprites.PALETTE),

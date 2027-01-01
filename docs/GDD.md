@@ -626,7 +626,14 @@ Systems: `ServerRacks`, `PowerCuts`, `Vapour`; tuning in `config.ts` (`SERVER_RA
   4. **Overheating servers** (from wave 5): a rack turns red and smokes, a countdown beeps, then
      it bursts (a ring of sparks hurts everyone near it). A pizza on it in time cools it down
      (+25, "Cooled!"). All four twists stop when the boss comes.
-- **Crossing / hideouts:** none (no street); the racks do the job of cover.
+- **Crossing:** none (no street); the racks do the job of cover.
+- **Hideouts: two Incognito pods** by the side walls, their doors facing the middle (the
+  Amsterdam urinal rules: up to 5 s inside, then busy for a while). A privacy booth of dark
+  steel and frosted glass, a crossed-out eye lit on top (cyan free, magenta busy; no real
+  browser's icon). "INCOGNITO" pops up as Luigi goes in, "Back online!" as he comes out. In the
+  boss fight **The Algorithm loses him too**: "USER NOT FOUND", it forgets what it learnt about
+  his moves and fires blind around where he vanished. Vehicles don't park in front of a pod's
+  door and racks never fall on one.
 
 ### Boss: The Algorithm ✅
 
