@@ -20,8 +20,8 @@ export const WASHINGTON: LevelDef = {
   id: 'washington',
   name: 'level.washington',
   background: 'piazza-washington',
-  // Washington's Haters: "militia cosplay" and cap-wearing megaphone shouters, a few riot cops
-  enemyMix: { cop: 0.12, capshouter: 0.28, blackshirt: 0.15, militia: 0.45 },
+  // Washington's Haters: "militia cosplay", cap-wearing megaphone shouters, a few heavies and riot cops
+  enemyMix: { cop: 0.1, capshouter: 0.25, blackshirt: 0.12, heavy: 0.13, militia: 0.4 },
   spotlights: { fromWave: 2 },
   rally: { fromWave: 3, speakers: RALLY_SPEAKERS },
   props: [
@@ -44,7 +44,7 @@ export const WASHINGTON: LevelDef = {
     hint: 'slime.hint',
     rearm: 'slime.rearm',
     exposed: 'slime.exposed',
-    minions: { militia: 0.6, capshouter: 0.4 }, // its followers
+    minions: { militia: 0.5, capshouter: 0.35, heavy: 0.15 }, // its followers
     shouts: numberedKeys('slime.shout.', 10),
   },
   story: [

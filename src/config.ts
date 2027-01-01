@@ -90,6 +90,8 @@ export const ENEMY_KINDS = {
   militia: { hp: 2, score: 15, speedMul: 1, behavior: 'walker', looks: ['militia-navy', 'militia-black'] },
   // Washington's shouters: plain caps of mixed colours, a megaphone
   capshouter: { hp: 2, score: 20, speedMul: 0.9, behavior: 'shouter', looks: ['capshouter-blue', 'capshouter-green'] },
+  // Washington's heavies: big (drawn ×1.15) and slow, they soak up pizzas
+  heavy: { hp: 4, score: 30, speedMul: 0.6, behavior: 'walker', looks: ['heavy'] },
 } as const;
 export type EnemyKind = keyof typeof ENEMY_KINDS;
 export type EnemyBehavior = (typeof ENEMY_KINDS)[EnemyKind]['behavior'];
@@ -414,7 +416,7 @@ export const JESTER_DECOYS = {
  * racist around. Chili / garlic: for a few seconds Luigi throws them instead of pizzas, much faster.
  */
 export const POWERUPS = {
-  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08, fatbike: 0.12, imp: 0.04, beret: 0.06, shieldcop: 0.2, skinhead: 0.08, megaphone: 0.12, militia: 0.08, capshouter: 0.12 } satisfies Record<EnemyKind, number>,
+  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08, fatbike: 0.12, imp: 0.04, beret: 0.06, shieldcop: 0.2, skinhead: 0.08, megaphone: 0.12, militia: 0.08, capshouter: 0.12, heavy: 0.15 } satisfies Record<EnemyKind, number>,
   weights: { moka: 0.3, chili: 0.35, garlic: 0.35 },
   lifetimeMs: 8000, // on the ground
   blinkMs: 3000,

@@ -232,6 +232,7 @@ import {
   MILITIA_BLACK,
   CAPSHOUTER_BLUE,
   CAPSHOUTER_GREEN,
+  HEAVY,
   BUBBLE,
   characterFrame,
   COP_BLACK,
@@ -348,6 +349,7 @@ function registerCharacters(scene: Phaser.Scene): void {
     ['militia-black', MILITIA_BLACK],
     ['capshouter-blue', CAPSHOUTER_BLUE],
     ['capshouter-green', CAPSHOUTER_GREEN],
+    ['heavy', HEAVY],
     ['cop-blue', COP_BLUE],
     ['cop-black', COP_BLACK],
   ] as const;

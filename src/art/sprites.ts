@@ -899,6 +899,39 @@ const militia = (polo: string, shadow: string) =>
 export const MILITIA_NAVY = militia('1', '2');
 export const MILITIA_BLACK = militia('3', '4');
 
+/** A big, heavy build: a wide round body in a plain polo, a tactical belt, coyote trousers. */
+const HEAVY_TORSO: Record<Facing, string[]> = {
+  down: [
+    '..KKKnNNNNnKKK..',
+    '.KPNNNNNNNNNNPK.',
+    'KPNNNNNNNNNNNNPK',
+    'KPNNNNNnnNNNNNPK',
+    '.KKK6K6666K6KKK.',
+    '...K55555555K...',
+    '...K5556K555K...',
+  ],
+  up: [
+    '..KKKNNNNNNKKK..',
+    '.KPNNNNNNNNNNPK.',
+    'KPNNNNNNNNNNNNPK',
+    'KPNNNNNNNNNNNNPK',
+    '.KKK6K6666K6KKK.',
+    '...K55555555K...',
+    '...K5556K555K...',
+  ],
+  side: [
+    '....KnNNNNK.....',
+    '...KNNNNNNNK....',
+    '...KNNNNNNNNK...',
+    '...KNNNNNNNNPK..', // a clenched fist
+    '...K6K66K666K...',
+    '....K55655K.....',
+    '....K55555K.....',
+  ],
+};
+/** Washington's heavies: big and slow, a plain black cap and a plain grey polo. No insignia. */
+export const HEAVY = recolor(outfit(HEAVY_TORSO, capHead('7', 'e'), enemyLegs('5', 'O')), { N: '0', n: 'o' });
+
 /** Their shouters: a plain grey sweatshirt, a plain cap (blue or green), a red megaphone. */
 const capShouter = (crown: string, brim: string) =>
   recolor(outfit(MEGAPHONE_TORSO, capHead(crown, brim)), { J: '0', j: 'o', y: 'o' });

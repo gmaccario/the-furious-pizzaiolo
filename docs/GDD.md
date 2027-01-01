@@ -507,12 +507,14 @@ slogans); **Rosa's taco truck** (teal and white, a striped awning, chilli lights
 **TV news vans** (satellite dish, a coloured stripe, no logo); two **cherry trees** on the bricks.
 No crossing lane.
 
-- **Enemies** (mix: militia 45%, cap shouters 28%, black shirts 15%, cops 12%):
+- **Enemies** (mix: militia 40%, cap shouters 25%, heavies 13%, black shirts 12%, cops 10%):
   - **Militia cosplay**: a plain black cap, a plain navy or black polo, coyote-brown tactical
     trousers with a belt of pouches, boots; no insignia, no agency names, no flags, no weapons.
     Walkers that take 2 hits (15 pts).
   - **Cap shouters**: a plain cap (blue or green, never red), a grey sweatshirt and a red
     megaphone; shouters, 2 hits, 20 pts.
+  - **Heavies**: big, wide builds (drawn ×1.15) in a plain grey polo, black cap and coyote
+    trousers; slow walkers (×0.6) that take 4 hits, 30 pts.
 - **TV spotlights** from wave 2 to the end of the level (boss included): the square dims a
   little at dusk and two beams sweep back and forth across it. A Hater whose feet are in a beam is
   **on air** (a red tally light blinks over his head): pizzas **bounce off** him ("ON AIR!"), he
@@ -542,7 +544,7 @@ whose tongue is a **rolled-up newspaper**. Two stubby goo arms, raised in a rant
   - **Static burst**: a ring of static fills in where Luigi stands; caught inside when it bursts,
     his aim is scrambled for 2.6 s (throws veer up to 35°, he flickers blue). No damage
     (`STATIC_BURST`).
-- Minions: militia and cap shouters (its followers).
+- Minions: militia, cap shouters and a few heavies (its followers).
 - Shouts: "BREAKING: I'M ALWAYS RIGHT!", "Pizza? Unverified!", "Facts? Never heard of them!",
   "Like! Share! SHOUT!", "Tacos are a conspiracy!", "Read all about ME!", "The comments agree
   with me!", "Stop the presses: MORE OOZE!", "Calm down? Never! Outrage!", "Scroll! Scroll! Don't

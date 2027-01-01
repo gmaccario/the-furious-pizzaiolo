@@ -99,7 +99,7 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
   pizzas knock one out for a while.
 - **Enemies:** "militia cosplay" (plain black cap, plain navy or black polo, coyote-brown
   tactical trousers) and megaphone shouters in plain caps (blue or green). No insignia, no agency
-  names, no flags, no red caps, no body-size jokes.
+  names, no flags, no red caps. A few big, slow heavies (4 hits).
 - **Boss: The Headline Slime** (IT: *La Melma dei Titoli*). An original character, nobody's
   lookalike: a floating blob of acid-green goo made of melted headlines, ink dripping, two
   googly eyes, a huge shouting mouth with a rolled-up newspaper for a tongue. No hair, no tan, no
