@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { ART_SCALE } from '../config';
 import { generateMap, MAP_H, MAP_W } from './map';
+import * as algo from './bosses/algorithm';
+import * as dc from './city/datacenter';
+import { CREW_LOOKS, CREW_PALETTE, crewLook, droneFrame } from './crew';
 import {
   AMSTERDAM_ART,
   CYCLIST_H,
@@ -261,14 +264,14 @@ import {
   TATTOO,
   type Facing,
 } from './sprites';
-import { generateCalabria, generatePizzeria, generatePosterBoard, SNAP_H, SNAP_W } from './story';
+import { generateCalabria, generateFreePin, generateMonitorRoom, generatePizzeria, generatePosterBoard, PIN_H, PIN_W, SNAP_H, SNAP_W } from './story';
 
 /**
  * Turns all the art data of src/art into Phaser textures and animations. Called once, by BootScene.
  *
  * Texture names used by the game:
  *   characters  luigi-down-0, hoodie-side-2, ...   (+ animations luigi-walk-down, ...)
- *   cities      piazza-rome, piazza-milan, piazza-amsterdam, piazza-paris, piazza-berlin, piazza-washington   (+ "-grey" versions)
+ *   cities      piazza-rome, piazza-milan, piazza-amsterdam, piazza-paris, piazza-berlin, piazza-washington, piazza-datacenter   (+ "-grey" versions)
  *   props       fountain-0/1, monument, vedovella-0/1, metro, tram, cafe-table, scooter-<colour>, car-<colour>[-ride]
  *               (+ "-grey" versions: colour fades in as the city is freed)
  *   items       pizza, heart, bubble, pigeon, nonna-0/1, nonna-slipper, pu-moka, pu-chili, pu-garlic
@@ -289,6 +292,8 @@ export function registerArt(scene: Phaser.Scene): void {
   registerDerMaler(scene);
   registerWashington(scene);
   registerHeadlineSlime(scene);
+  registerDatacenter(scene);
+  registerAlgorithm(scene);
   registerLadyBufala(scene);
   registerIlBuffone(scene);
   bufferTexture(scene, 'core', generateCore(), CORE_SIZE, CORE_SIZE);
@@ -409,6 +414,7 @@ export const CITY_BACKGROUNDS: Record<string, CityArt> = {
   'piazza-paris': PARIS_ART,
   'piazza-berlin': BERLIN_ART,
   'piazza-washington': WASHINGTON_ART,
+  'piazza-datacenter': dc.DATACENTER_ART,
 };
 
 function registerCities(scene: Phaser.Scene): void {
@@ -572,4 +578,58 @@ function registerIlBuffone(scene: Phaser.Scene): void {
   }
   for (let v = 0; v < BALLOON_COLOURS.length; v++) bufferTexture(scene, `balloon-${v}`, generateBalloon(v), BALLOON_W, BALLOON_H);
   paletteTexture(scene, 'pie', PIE, PIE_PALETTE);
+}
+
+/**
+ * The datacenter: its crew (bot, troll, robodog, drone, like: 3 facings × 3 frames + walks; the
+ * drone also 'drone-high-<f>' / 'drone-low-<f>'), the server racks standing and fallen, and the
+ * moving parts of the back wall (fans, monitors, LEDs, the ring).
+ */
+function registerDatacenter(scene: Phaser.Scene): void {
+  for (const name of CREW_LOOKS) {
+    for (const facing of FACINGS) {
+      for (const frame of [0, 1, 2] as const) paletteTexture(scene, `${name}-${facing}-${frame}`, crewLook(name, facing, frame), CREW_PALETTE);
+      loopAnim(scene, `${name}-walk-${facing}`, [1, 0, 2, 0].map((f) => `${name}-${facing}-${f}`), 8);
+    }
+  }
+  for (const low of [false, true]) for (const f of [0, 1]) paletteTexture(scene, `drone-${low ? 'low' : 'high'}-${f}`, droneFrame(low, f), CREW_PALETTE);
+
+  colourAndGrey(scene, 'server-rack', dc.generateServerRack(), dc.RACK_W, dc.RACK_H);
+  colourAndGrey(scene, 'server-rack-fallen', dc.generateFallenRack(), dc.FALLEN_W, dc.FALLEN_H);
+  for (let f = 0; f < dc.FAN_FRAMES; f++) colourAndGrey(scene, `dc-fan-${f}`, dc.generateFan(f), dc.FAN_SIZE, dc.FAN_SIZE);
+  dc.SCREENS.forEach((_, i) => {
+    for (let f = 0; f < dc.MONITOR_FRAMES; f++) colourAndGrey(scene, `dc-monitor-${i}-${f}`, dc.generateMonitorFlicker(f, i % 2 === 0), dc.SCREEN_W, dc.SCREEN_H);
+  });
+  for (let f = 0; f < dc.LED_FRAMES; f++) colourAndGrey(scene, `dc-leds-${f}`, dc.generateLedBlink(f), dc.LEDS_AREA.w, dc.LEDS_AREA.h);
+  for (let f = 0; f < dc.RING_FRAMES; f++) colourAndGrey(scene, `dc-ring-${f}`, dc.generateRingPulse(f), dc.RING_BOX.w, dc.RING_BOX.h);
+
+  // The ending: the dark monitor, the green pins of the freed places
+  bufferTexture(scene, 'story-monitor', generateMonitorRoom(), SNAP_W, SNAP_H);
+  bufferTexture(scene, 'pin-free', generateFreePin(), PIN_W, PIN_H);
+}
+
+/**
+ * The datacenter's boss: every expression × frame ('algorithm-shout-1'), rebooting
+ * ('algorithm-reboot-<f>'), its firewall shards, the strings of code ('code-<letter>-<f>') and the
+ * letters they pop ('code-letter-<letter>'), the reticle, and the earlier bosses as holograms.
+ */
+function registerAlgorithm(scene: Phaser.Scene): void {
+  for (const mood of BOSS_MOODS)
+    for (const frame of [0, 1]) bufferTexture(scene, `algorithm-${mood}-${frame}`, algo.generateAlgorithm(mood, frame), algo.ALGO_W, algo.ALGO_H);
+  for (const frame of [0, 1]) bufferTexture(scene, `algorithm-reboot-${frame}`, algo.generateAlgorithm('idle', frame, 'rebooting'), algo.ALGO_W, algo.ALGO_H);
+  for (let v = 0; v < algo.SHARD_VARIANTS; v++) bufferTexture(scene, `firewall-${v}`, algo.generateFirewallShard(v), algo.SHARD_W, algo.SHARD_H);
+  for (const ch of algo.CODE_LETTERS) {
+    for (const f of [0, 1]) bufferTexture(scene, `code-${ch}-${f}`, algo.generateCodeString(ch, f), algo.CODE_W, algo.CODE_H);
+    bufferTexture(scene, `code-letter-${ch}`, algo.generateCodeLetter(ch), algo.LETTER_W, algo.LETTER_H);
+  }
+  bufferTexture(scene, 'reticle', algo.generateReticle(), algo.RETICLE_SIZE, algo.RETICLE_SIZE);
+  const holograms: [string, Uint8ClampedArray, number, number][] = [
+    ['holo-bufala', generateBufalaHead('shout', 0), HEAD_W, HEAD_H],
+    ['holo-buffone', generateBuffone('shout', 0), BUFFONE_W, BUFFONE_H],
+    ['holo-devil', generateDevil('shout', 0), DEVIL_W, DEVIL_H],
+    ['holo-rancid', generateRancid('shout', 0, 'full'), RANCID_W, RANCID_H],
+    ['holo-maler', generateMaler('shout', 0, 'loaded'), MALER_W, MALER_H],
+    ['holo-slime', generateSlime('shout', 0), SLIME_W, SLIME_H],
+  ];
+  holograms.forEach(([key, px, w, h], i) => bufferTexture(scene, key, algo.hologram(px, w, h, i + 3), w, h));
 }

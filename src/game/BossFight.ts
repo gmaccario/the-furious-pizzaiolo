@@ -167,6 +167,7 @@ export class BossFight {
       if (!(pizza as Body).active || !(shot as Projectile).active) return;
       recycle(pizza as Body);
       style.shotHitSfx();
+      boss.swatShot(shot as Projectile);
       splat(shot as Projectile, 5, 25);
     });
     physics.overlap(player.sprite, boss.shots, (_luigi, shot) => {

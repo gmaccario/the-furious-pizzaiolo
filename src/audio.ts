@@ -547,6 +547,50 @@ export const sfx = {
     noise({ dur: 1.8, vol: 0.2, freq: 160, q: 0.7 });
     tone({ type: 'sine', freq: 50, to: 40, dur: 1.8, vol: 0.25 });
   },
+  // ---------- The datacenter ----------
+  /** The Algorithm speaks: a quick run of digital chirps. */
+  algoVoice(loud = false): void {
+    for (let i = 0; i < (loud ? 8 : 4); i++)
+      tone({ type: 'square', freq: 400 + Math.random() * 900, dur: 0.04, vol: loud ? 0.1 : 0.07, at: i * 0.045, filter: 3000 });
+  },
+  /** A hologram flickers up: a buzz of static and a wobbling tone. */
+  glitch(): void {
+    noise({ dur: 0.25, vol: 0.14, type: 'bandpass', freq: 2400, q: 4 });
+    tone({ type: 'sawtooth', freq: 220, to: 330, dur: 0.25, vol: 0.06, vibrato: { rate: 30, depth: 40 } });
+  },
+  /** The lights go out: everything winds down. */
+  powerDown(): void {
+    tone({ type: 'sawtooth', freq: 440, to: 40, dur: 0.9, vol: 0.12, filter: 1200 });
+    noise({ dur: 0.3, vol: 0.12, freq: 600, at: 0.1 });
+  },
+  /** The lights come back: a rising hum and a click. */
+  powerOn(): void {
+    tone({ type: 'sawtooth', freq: 60, to: 240, dur: 0.6, vol: 0.08, filter: 900 });
+    tone({ type: 'square', freq: 1200, dur: 0.03, vol: 0.08, at: 0.6 });
+  },
+  /** Cold vapour hissing out of a floor vent. */
+  hiss(): void {
+    noise({ dur: 0.9, vol: 0.14, type: 'highpass', freq: 3000, to: 5000 });
+  },
+  /** An overheating server's warning beep. */
+  beep(): void {
+    tone({ type: 'square', freq: 1760, dur: 0.07, vol: 0.08 });
+  },
+  /** A rack creaking as it starts to tip. */
+  creak(): void {
+    tone({ type: 'sawtooth', freq: 90, to: 140, dur: 0.5, vol: 0.08, vibrato: { rate: 12, depth: 10 }, filter: 700 });
+  },
+  /** A pizza cools an overheating server: a sizzle and a happy chirp. */
+  cooled(): void {
+    noise({ dur: 0.3, vol: 0.14, type: 'highpass', freq: 2500 });
+    arp([84, 88], 0.06, 'square', 0.08, 0.08);
+  },
+  /** A server bursts: a crackling bang. */
+  burst(): void {
+    noise({ dur: 0.5, vol: 0.32, freq: 1800, to: 120 });
+    tone({ type: 'sine', freq: 140, to: 40, dur: 0.4, vol: 0.3 });
+    for (let i = 0; i < 5; i++) noise({ dur: 0.04, vol: 0.1, type: 'bandpass', freq: 4000, q: 3, at: 0.08 + i * 0.06 });
+  },
   waveStart(): void {
     arp([69, 72, 76], 0.08);
   },

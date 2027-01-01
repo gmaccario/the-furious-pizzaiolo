@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { music, sfx } from '../audio';
-import { GAME_HEIGHT, GAME_WIDTH } from '../config';
+import { MONITOR_SCREEN } from '../art/story';
+import { ART_SCALE, GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { t, type TextKey } from '../i18n';
 import { currentLevel, type StorySnap } from '../levels';
 import { endingSnaps } from '../levels/ending';
@@ -141,6 +142,7 @@ export class StoryScene extends Phaser.Scene {
       const img = this.add.image(px + s.x, py + s.y, s.key).setOrigin(0.5, 1);
       parts.push(img.setScale(s.scale ?? 1).setFlipX(s.flip ?? false));
     }
+    if (snap.screen) parts.push(...this.screenText(snap.screen, px, py));
     if (snap.fog) parts.push(this.fog(px, py));
     parts.push(this.add.rectangle(px, py, PHOTO.w, PHOTO.h).setOrigin(0).setStrokeStyle(2, 0x3a3630)); // photo edge
 
@@ -173,6 +175,31 @@ export class StoryScene extends Phaser.Scene {
       out.push(g);
     });
     return out;
+  }
+
+  /** Words glowing green on the monitor in the photo (the ending's last shot), typed out, a cursor blinking. */
+  private screenText(text: string, px: number, py: number): Phaser.GameObjects.GameObject[] {
+    const { x, y, w, h } = MONITOR_SCREEN;
+    const cx = px + (x + w / 2) * ART_SCALE;
+    const cy = py + (y + h / 2) * ART_SCALE;
+    const words = addText(this, cx, cy, '', 20, '#3dff7a').setOrigin(0.5);
+    const cursor = this.add.rectangle(0, cy, 12, 22, 0x3dff7a);
+    const place = () => cursor.setX(words.x + words.width / 2 + 8);
+    place();
+    this.tweens.add({ targets: cursor, alpha: 0, duration: 380, yoyo: true, repeat: -1, ease: 'Stepped' });
+    // The screen wakes up first, then the words are typed out
+    this.time.delayedCall(900, () =>
+      this.time.addEvent({
+        delay: 160,
+        repeat: text.length - 1,
+        callback: () => {
+          words.setText(text.slice(0, words.text.length + 1));
+          place();
+          sfx.select();
+        },
+      }),
+    );
+    return [words, cursor];
   }
 
   /** Milan's nebbia over the photo: soft banks of grey-white. */

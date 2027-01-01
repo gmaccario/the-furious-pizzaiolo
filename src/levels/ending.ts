@@ -14,7 +14,7 @@ function route(): LevelId[] {
   return ids;
 }
 
-/** A pizza on each city of the map, Luigi back home in Calabria. */
+/** A pizza and a green pin on each place of the map, Luigi back home in Calabria. */
 function mapMarks(): StorySprite[] {
   const at = (place: LevelId | 'home') => {
     const p = mapPoint(...MAP_PLACES[place]);
@@ -22,31 +22,44 @@ function mapMarks(): StorySprite[] {
   };
   const home = at('home');
   return [
-    ...route().map((id) => {
+    ...route().flatMap((id) => {
       const p = at(id);
-      return { key: 'pizza', x: p.x, y: p.y + 9, scale: 1.2 }; // sprites stand on y: centre the pizza on the city
+      return [
+        { key: 'pizza', x: p.x, y: p.y + 9, scale: 1.2 }, // sprites stand on y: centre the pizza on the city
+        { key: 'pin-free', x: p.x + 10, y: Math.max(30, p.y - 4) }, // the datacenter's is at the map's top edge
+      ];
     }),
     { key: 'luigi-down-0', x: home.x, y: home.y + 4, scale: 0.8 },
   ];
 }
 
+/** Small pictures of places freed, side by side across the photo, in colour (the montage). */
+function montage(ids: LevelId[]): StorySprite[] {
+  return ids.map((id, i) => ({ key: LEVELS[id].background, x: 100 + i * 200, y: 214 + (i % 2) * 24, scale: 0.19 }));
+}
+
 /**
- * The end of the adventure, after the last city's boss: snapshots home like the stories, but
- * looking back over the whole trip (so they still fit when new cities are added).
+ * The end of the adventure, after the last boss (The Algorithm): the datacenter shut down, a
+ * look back over every place freed, home, the pizzeria, and a last surprise on a dark monitor.
+ * Built from the route, so it still fits when places are added.
  */
 export function endingSnaps(): StorySnap[] {
-  const last = LEVELS[route()[route().length - 1]];
+  const places = route();
+  const last = LEVELS[places[places.length - 1]];
+  const cities = places.slice(0, -1);
+  const half = Math.ceil(cities.length / 2);
   return [
     {
-      photo: last.background,
+      photo: `${last.background}-grey`,
       cropY: 40,
       caption: 'ending.1',
       sprites: [
+        { key: 'algorithm-reboot-0', x: 300, y: 196 },
         { key: 'luigi-down-0', x: 300, y: 292, scale: 1.5 },
-        { key: 'pigeon', x: 200, y: 230, scale: 1.5 },
-        { key: 'pigeon', x: 410, y: 200, scale: 1.5 },
       ],
     },
+    { photo: last.background, cropY: 40, caption: 'ending.montage.1', sprites: montage(cities.slice(0, half)) },
+    { photo: last.background, cropY: 40, caption: 'ending.montage.2', sprites: montage(cities.slice(half)) },
     { photo: 'title-map', fit: true, caption: 'ending.2', sprites: mapMarks() },
     {
       photo: 'story-calabria',
@@ -67,5 +80,6 @@ export function endingSnaps(): StorySnap[] {
         { key: 'pizza', x: 300, y: 210, scale: 1.5 },
       ],
     },
+    { photo: 'story-monitor', caption: 'ending.5', screen: 'HELLO, LUIGI.' },
   ];
 }

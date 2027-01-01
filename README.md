@@ -31,6 +31,7 @@ Now Luigi is angry. Very angry. And he has a lot of pizzas.
 4. **Paris**: a square on the Seine with a carousel. Riot police hide behind shields and throw tear gas, the métro rattles along the bottom lane, the rain makes the cobbles slippery, and the casseurs run through brawling and leaving burning barricades; hide in a sanisette. Then *Mister Rancid*, who holds a press conference behind a solid-gold lectern covered in microphones, throws glowing uranium, sets off radioactive clouds and rolls giant gold coins at you.
 5. **Berlin**: a wide grey square under the TV tower, the Brandenburg Gate in the middle (walk through its passages), leftover segments of the Wall covered in murals. Skinheads in bomber jackets and megaphone shouters come up the U-Bahn stairs, the yellow U-Bahn train rattles along the bottom lane; the techno counts in and on the drop they rush; concrete walls rise out of the ground and split the square for a while. Then *Der Maler* (The Painter), a furious pig with a toothbrush moustache in a toy war tank, who fires brushes from his cannon, drops buckets of grey paint and floods the square with grey: he can only paint the world in grey.
 6. **Washington**: a grand avenue at dusk under skyscrapers covered in giant screens, the white obelisk in the middle. Militia cosplayers and cap-wearing megaphone shouters; TV spotlights sweep the square (Haters in the light are *on air* and pizzas bounce off them: lure them into the shadows), and the rally's speaker stacks blast volleys of insults until you knock them out. Then *The Headline Slime*, a floating blob of melted headlines with phones stuck in its goo, who flings angry posts, sends FAKE NEWS banners sweeping across the square and sets off static that scrambles your aim.
+7. **The secret datacenter** (the finale): a server hall somewhere in the north, a video wall showing the six cities, SUDO HATE glowing in the floor. Its crew arrives bit by bit over six waves: bots, fairy-tale trolls with glowing keyboards, robot dogs, flocks of like icons and surveillance drones that hover out of reach and dip down to fire. Server racks topple over (they crush whoever is under them), the power goes out (only a circle of light around you, and their red eyes), cold vapour billows out of the vents, and overheating servers burst unless you cool them with a pizza. Then *The Algorithm*, a giant eye in a hexagon: firewall shards orbit it, it fires strings of binary code that spell real words in 7-bit ASCII, learns which way you keep running and aims there, and replays every earlier boss's attack as a hologram. Smash the shards and hit its core while it reboots.
 
 All art and audio are generated in code: there are no image or sound files. The only bundled
 asset is the pixel font, *Press Start 2P* by CodeMan38, licensed under the
@@ -89,11 +90,13 @@ Add these to the address (e.g. `http://localhost:5173/?boss=milan`), handy for t
 | `?boss=berlin` | Skip the waves: straight to the Berlin boss (Der Maler) |
 | `?level=washington` | Start in Washington, from wave 1 |
 | `?boss=washington` | Skip the waves: straight to the Washington boss (The Headline Slime) |
+| `?level=datacenter` | Start in the secret datacenter, from wave 1 |
+| `?boss=datacenter` | Skip the waves: straight to the final boss (The Algorithm) |
 | `?lang=it` | Start in Italian (`?lang=en` for English) |
 | `?ending` | Watch the ending (snapshots home, then THE END) |
 | `?phone` | Touch controls on a desktop (the mouse acts as one finger); try it in the browser's phone preview |
 
-Cities go by their English name (`rome`, `milan`, `amsterdam`, `paris`, `berlin`, `washington`). Every new game from the menu starts where the
+Cities go by their English name (`rome`, `milan`, `amsterdam`, `paris`, `berlin`, `washington`, `datacenter`). Every new game from the menu starts where the
 address says; after that boss, the game goes on to the next level normally.
 With `?level` or `?boss` the saved game is neither offered nor changed.
 
@@ -166,9 +169,9 @@ The code is split by job, and each part only talks to the others through small, 
 `game.player.hurt()` or `game.waves.checkCleared()`. `GameScene` is tiny: it starts a `Game`,
 binds the keys, and moves to the game over screen at the end.
 
-**Levels are data.** `src/levels/rome.ts`, `milan.ts`, `amsterdam.ts`, `paris.ts`, `berlin.ts` and `washington.ts`
+**Levels are data.** `src/levels/rome.ts`, `milan.ts`, `amsterdam.ts`, `paris.ts`, `berlin.ts`, `washington.ts` and `datacenter.ts`
 say which background, props and boss a city has, and switch on its twists (a canal, wind, fog,
-rain, the casseurs, techno, rising walls, TV spotlights, the rally, a crossing lane, hideouts, an animated skyline). The rules (waves, colour coming back,
+rain, the casseurs, techno, rising walls, TV spotlights, the rally, server racks, power cuts, vapour, a crossing lane, hideouts, an animated skyline). The rules (waves, colour coming back,
 boss fight) are the same for every level, so a new city is a new art file plus a new level file;
 a new twist is a new system that turns itself on from a field of the level.
 
@@ -207,6 +210,8 @@ src/
     paris.ts            Level 4: carousel, Morris columns, café tables, sanisettes, the métro, riot police, rain, casseurs, Mister Rancid
     berlin.ts           Level 5: Brandenburg Gate, Wall segments, U-Bahn entrance and train, döner stand, sound systems, skinheads, megaphones, techno, rising walls, Der Maler
     washington.ts       Level 6: obelisk, rally stage and speakers, taco truck, news vans, cherry trees, militia, cap shouters, TV spotlights, the rally, The Headline Slime
+    datacenter.ts       Level 7 (the finale): server racks, vents, the crew (bots, trolls, robodogs, likes, drones) arriving wave by wave, six waves, The Algorithm
+    ending.ts           The ending: the datacenter shut down, the montage, the map turning green, home, the pizzeria, HELLO, LUIGI.
     index.ts            The level list and the run's progress (current level, carried score)
   game/
     Game.ts             One play of a level: builds and runs the systems, scoring, game over
@@ -228,10 +233,13 @@ src/
     RisingWalls.ts      Berlin's concrete walls: rise out of the square (never on anyone), stand a while, sink
     Spotlights.ts       Washington's TV spotlights: Haters in a beam are on air (pizzas bounce off, faster, louder)
     Rally.ts            Washington's rally: speaker stacks blast fans of insults; pizzas knock them out for a while
+    ServerRacks.ts      The datacenter's racks: cover that topples over (crushing whoever is under it) and overheats (a pizza cools it)
+    PowerCuts.ts        The datacenter's power cuts: lights out but a circle round Luigi, the Haters' eyes glowing
+    Vapour.ts           The datacenter's cooling vapour: clouds out of the floor vents
     Fireworks.ts        The fatbike thugs' rockets and bangers
     enemies/
       Enemies.ts        Spawning, hits, insults, the pigeon poof
-      behaviors.ts      How each kind moves: walker, charging cop, shouting hoodie, fatbike rider, shielded riot cop
+      behaviors.ts      How each kind moves: walker, charging cop, shouting hoodie, fatbike rider, shielded riot cop, robodog sprinter, like swarm, drone flyer
       steering.ts       Walking around props
       EnemyState.ts     Typed per-enemy state
     Waves.ts            Wave flow, wave mix, then the boss
@@ -251,6 +259,7 @@ src/
     MisterRancid.ts     Paris's boss: press microphones on his gold lectern, boasting mouth, uranium in hand, radioactive clouds, gold coins
     DerMaler.ts         Berlin's boss: concrete slabs on his tank, the crack, brushes from the cannon, grey flood, paint buckets
     HeadlineSlime.ts    Washington's boss: phones in its goo, the mouth, angry posts, fake-news banners, static burst
+    Algorithm.ts        The finale's boss: orbiting firewall shards, the reboot core, binary code spelling words, it learns Luigi's moves, hologram replays
     IlBuffone.ts        Milan's boss: balloons, red nose, cream pies, pie rain, decoys
     attacks.ts          Ground attacks bosses can use: tentacle slam, pie rain, fire line, mic blast, radioactive clouds, gold coins, grey flood, paint buckets, fake-news banners, static burst
   art/
@@ -266,6 +275,9 @@ src/
     city/paris.ts       Haussmann buildings, Eiffel Tower, Notre-Dame on fire, the Seine, fan cobbles, carousel, café table, Morris column, sanisette, barricade, the métro and its track
     city/berlin.ts      Prefab blocks, the TV tower, the Victory Column, stucco buildings, granite slabs and mosaic cobbles, Brandenburg Gate, Wall segments, U-Bahn entrance, the yellow U-Bahn train and its track, döner stand, sound system
     city/washington.ts  Glass towers with giant screens, the domed building, stone buildings, granite slabs with diamonds, brick sidewalks, obelisk, rally stage and speakers, taco truck, news van, cherry tree
+    city/datacenter.ts  Server hall: racks, coolers and their fans, the video wall of the six cities, the floor with its ring and vents, standing and fallen racks
+    crew.ts               The datacenter's crew: bot, troll, robodog, drone, like
+    bosses/algorithm.ts   The Algorithm, its firewall shards, the strings of binary code and their letters, the reticle, holograms
     fatbike.ts            Fatbike thugs, rockets, bangers
     bosses/polderDevil.ts The Polder Devil, his wings, fireballs
     bosses/misterRancid.ts Mister Rancid, his gold lectern, press microphones, uranium, gold coin
@@ -293,7 +305,7 @@ tools/
   png.mts               Tiny PNG writer it uses
 docs/
   GDD.md                Game design document
-  ROADMAP.md            Next level: the datacenter (The Algorithm); Paris, Berlin and Washington are built
+  ROADMAP.md            The road to The Algorithm: all seven levels are built
   PLAN-step5.md         Polish roadmap
 ```
 
@@ -305,8 +317,10 @@ docs/
   Amsterdam has `FATBIKE`, `HIDEOUT`, `BOATS`; Paris has `SHIELD_COP`,
   `TEAR_GAS`, `RAIN`, `CASSEURS`, and its boss's `RANCID`, `FALLOUT_CLOUD` and `GOLD_COIN`; Berlin
   has `TECHNO`, `RISING_WALLS`, and its boss's `MALER`, `GREY_FLOOD` and `PAINT_BUCKET`; Washington
-  has `SPOTLIGHTS`, `RALLY`, and its boss's `FAKE_BANNER` and `STATIC_BURST`.
-- **Who comes in each city**: `enemyMix` in the level file (`src/levels/rome.ts`, `milan.ts`, `amsterdam.ts`, `paris.ts`, `berlin.ts`, `washington.ts`).
+  has `SPOTLIGHTS`, `RALLY`, and its boss's `FAKE_BANNER` and `STATIC_BURST`; the datacenter has
+  `LIKE_SWARM`, `DRONE`, `SERVER_RACKS`, `POWER_CUTS`, `VAPOUR` and its boss's `ALGORITHM`. A level
+  can have more waves than `WAVES.beforeBoss` (`waves`) and bring kinds in later (`enemyFrom`).
+- **Who comes in each city**: `enemyMix` in the level file (`src/levels/rome.ts`, `milan.ts`, `amsterdam.ts`, `paris.ts`, `berlin.ts`, `washington.ts`, `datacenter.ts`).
 - **A new city**: draw its pavement and skyline in `src/art/city/`, register the background in
   `src/art/textures.ts`, write a level file in `src/levels/` and link it with `next`.
 - **A new boss**: extend `FinalBoss` (see `LadyBufala.ts` or `IlBuffone.ts`), draw it in

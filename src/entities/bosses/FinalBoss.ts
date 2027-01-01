@@ -189,7 +189,18 @@ export abstract class FinalBoss {
   protected shotSpin(): number {
     return 400;
   }
-  /** The weak spot was hit. */
+  /** How many projectiles the next volley has (default BOSS.volley for the phase). */
+  protected volleySize(): number {
+    return BOSS.volley[this.phase];
+  }
+  /** Where the next volley aims (default: at Luigi). */
+  protected aimPoint(): Point {
+    return { x: this.target.x, y: this.target.y };
+  }
+  /** Projectile `i` of a volley of `count` just left (e.g. give each its own look). */
+  protected onShotFired(_shot: Image, _i: number, _count: number): void {}
+  /** A pizza swatted one of its projectiles (just before it splats). */
+  protected onShotSwatted(_shot: Image): void {}
   /** It has just thrown a volley. */
   protected onThrow(): void {}
 
@@ -273,6 +284,11 @@ export abstract class FinalBoss {
     } else {
       this.expose();
     }
+  }
+
+  /** A pizza hit one of its projectiles (BossFight splats it right after). */
+  swatShot(shot: Image): void {
+    if (shot.active) this.onShotSwatted(shot);
   }
 
   /** A pizza hit one of the decoys. */
@@ -418,12 +434,13 @@ export abstract class FinalBoss {
   // ---------- Attacks ----------
 
   private throwVolley(): void {
-    const count = BOSS.volley[this.phase];
+    const count = this.volleySize();
     const speed = BOSS.shotSpeed[this.phase];
     const from = this.spec.throwFrom ?? this.spec.mouth;
     const mx = this.sprite.x + from.x;
     const my = this.sprite.y + from.y;
-    const aim = Phaser.Math.Angle.Between(mx, my, this.target.x, this.target.y);
+    const at = this.aimPoint();
+    const aim = Phaser.Math.Angle.Between(mx, my, at.x, at.y);
     const spread = Phaser.Math.DegToRad(BOSS.spreadDeg);
     this.shoutUntil = this.scene.time.now + 450;
     this.voice();
@@ -436,6 +453,7 @@ export abstract class FinalBoss {
       shot.setDepth(DEPTH.fx - 500); // above characters, below the HUD
       this.scene.physics.velocityFromRotation(aim + (i - (count - 1) / 2) * spread, speed, shot.body.velocity);
       shot.setAngularVelocity(this.shotSpin());
+      this.onShotFired(shot, i, count);
     }
     // Little wind-up squash so the player can read the attack
     this.scene.tweens.add({ targets: this.sprite, scaleY: 0.9, duration: 80, yoyo: true });

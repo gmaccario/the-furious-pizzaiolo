@@ -21,6 +21,7 @@ import { gridToBuffer, toGrey } from '../src/art/pixels.ts';
 import { CHILI, GARLIC, MOKA, POWERUP_PALETTE } from '../src/art/powerups.ts';
 import * as props from '../src/art/props.ts';
 import * as sprites from '../src/art/sprites.ts';
+import * as crew from '../src/art/crew.ts';
 import { writeSheet, type Picture } from './png.mts';
 
 const OUT = 'art-preview';
@@ -66,6 +67,11 @@ characters.push(
   grid('chili', CHILI, POWERUP_PALETTE),
   grid('garlic', GARLIC, POWERUP_PALETTE),
 );
+// The datacenter's crew: every look × facing × frame, the drone high and low
+for (const name of crew.CREW_LOOKS)
+  for (const facing of ['down', 'up', 'side'] as const)
+    for (const frame of [0, 1, 2] as const) characters.push(grid(`${name}-${facing}-${frame}`, crew.crewLook(name, facing, frame), crew.CREW_PALETTE));
+for (const low of [false, true]) for (const f of [0, 1]) characters.push(grid(`drone-${low ? 'low' : 'high'}-${f}`, crew.droneFrame(low, f), crew.CREW_PALETTE));
 writeSheet(`${OUT}/characters.png`, characters, { scale: 4, maxWidth: 320 });
 
 // Cities: colour and grey

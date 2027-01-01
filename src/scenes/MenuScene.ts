@@ -120,7 +120,7 @@ export class MenuScene extends Phaser.Scene {
     pin(at('home'), t('map.home'), 0x2a9d8f, false);
     for (const id of route) {
       const done = route.indexOf(id) < route.indexOf(startId); // freed already
-      pin(at(id), t(LEVELS[id].name), done ? 0x2d6a4f : id === startId ? 0xffd166 : 0xc1121f, id === startId, done);
+      pin(at(id), t(done ? LEVELS[id].name : (LEVELS[id].mapLabel ?? LEVELS[id].name)), done ? 0x2d6a4f : id === startId ? 0xffd166 : 0xc1121f, id === startId, done);
     }
   }
 }

@@ -1,4 +1,4 @@
-import { hex, mix, rng, shade, type RGB, type SetPixel } from '../pixels.ts';
+import { canvas, hex, mix, rng, shade, type RGB, type SetPixel } from '../pixels.ts';
 import { FACADE_H, PIAZZA_H, PIAZZA_W, type CityArt, type PiazzaPainter } from './piazza.ts';
 
 /**
@@ -82,7 +82,9 @@ const LEDS: [RGB, number][] = [
 const CABLES = [hex('#2f6bff'), hex('#ffc93c'), hex('#ff4d5e'), hex('#3ddc84'), hex('#c04dff'), hex('#ff8a3d')];
 
 /** The video wall in the middle of the back wall (art px). */
-const WALL = { x: 166, y: 11, w: 148, h: 50 };
+const WALL_X = 166;
+const WALL_W = 148;
+const WALL = { x: WALL_X, y: 11, w: WALL_W, h: 50 };
 /** Ceiling strip lights (their centres). */
 const LIGHTS = [60, 160, 320, 420];
 /** Where the circuit traces meet: the ring under The Algorithm. */
@@ -106,8 +108,7 @@ function drawServerHall(p: PiazzaPainter): void {
   for (let y = 0; y < FACADE_H; y++) rect(0, y, PIAZZA_W, 1, mix(D.ceiling, D.wallLow, y / FACADE_H));
 
   // Racks, left and right of the video wall (the coolers take the ends)
-  for (let x0 = 40; x0 + 28 <= WALL.x - 2; x0 += 31) drawRack(p, x0, r);
-  for (let x0 = WALL.x + WALL.w + 4; x0 + 28 <= 440; x0 += 31) drawRack(p, x0, r);
+  for (const x0 of RACK_XS) drawRack(p, x0);
   drawCooler(p, 2, false);
   drawCooler(p, 442, true);
   drawVideoWall(p, r);
@@ -164,35 +165,60 @@ function drawServerHall(p: PiazzaPainter): void {
     }
 }
 
+/** Where the racks stand on the back wall (their left edges, art px). */
+export const RACK_XS: number[] = [];
+for (let x0 = 40; x0 + 28 <= WALL_X - 2; x0 += 31) RACK_XS.push(x0);
+for (let x0 = WALL_X + WALL_W + 4; x0 + 28 <= 440; x0 += 31) RACK_XS.push(x0);
+const RACK_TOP = 13;
+const RACK_BOTTOM = 60;
+
+interface RackUnit {
+  y: number;
+  /** A patch panel (coloured cables plugged in) instead of a server. */
+  patch?: RGB[];
+  leds: { x: number; c: RGB }[];
+}
+
+/** A rack's units, the same every time (its own seed): the background and the blinking LEDs agree. */
+function rackUnits(x0: number): { status: RGB; units: RackUnit[] } {
+  const r = rng(x0 * 31 + 5);
+  const status = r() < 0.75 ? hex('#3ea8ff') : D.magenta;
+  const units: RackUnit[] = [];
+  for (let u = RACK_TOP + 5; u < RACK_BOTTOM - 3; u += 4) {
+    if (r() < 0.14) {
+      units.push({ y: u, patch: Array.from({ length: 11 }, () => CABLES[Math.floor(r() * CABLES.length)]), leds: [] });
+      continue;
+    }
+    const n = 1 + Math.floor(r() * 3);
+    units.push({ y: u, leds: Array.from({ length: n }, (_, i) => ({ x: x0 + 23 - i * 2, c: pickLed(r) })) });
+  }
+  return { status, units };
+}
+
 /** A server rack: frame, glass mesh door, 1U units with LEDs, now and then a colourful patch panel. */
-function drawRack(p: PiazzaPainter, x0: number, r: () => number): void {
+function drawRack(p: PiazzaPainter, x0: number): void {
   const { rect, set, blend } = p;
-  const top = 13;
-  const bottom = 60;
+  const top = RACK_TOP;
+  const bottom = RACK_BOTTOM;
+  const { status, units } = rackUnits(x0);
   rect(x0, top, 28, bottom - top, D.rackFrame);
   rect(x0 + 1, top + 1, 26, bottom - top - 2, D.rackBody);
   rect(x0, top, 28, 1, D.rackEdge);
-  // Status bar on top
-  const status = r() < 0.75 ? hex('#3ea8ff') : D.magenta;
-  rect(x0 + 3, top + 2, 22, 1, status);
-  for (let u = top + 5; u < bottom - 3; u += 4) {
+  rect(x0 + 3, top + 2, 22, 1, status); // status bar on top
+  for (const { y: u, patch, leds } of units) {
     rect(x0 + 2, u, 24, 1, D.slot);
-    if (r() < 0.14) {
-      // Patch panel: a row of coloured cables plugged in
-      for (let i = 0; i < 22; i += 2) set(x0 + 3 + i, u + 2, CABLES[Math.floor(r() * CABLES.length)]);
+    if (patch) {
+      patch.forEach((c, i) => set(x0 + 3 + i * 2, u + 2, c));
       rect(x0 + 2, u + 1, 24, 1, D.unit);
       continue;
     }
     rect(x0 + 2, u + 1, 24, 3, D.unit);
     // Drive bays on the left, LEDs on the right
     for (let i = 0; i < 4; i++) rect(x0 + 3 + i * 3, u + 2, 2, 1, D.rackMesh);
-    const leds = 1 + Math.floor(r() * 3);
-    for (let i = 0; i < leds; i++) {
-      const c = pickLed(r);
-      const lx = x0 + 23 - i * 2;
-      set(lx, u + 2, c);
-      blend(lx, u + 1, c, 70);
-      blend(lx, u + 3, c, 70);
+    for (const { x, c } of leds) {
+      set(x, u + 2, c);
+      blend(x, u + 1, c, 70);
+      blend(x, u + 3, c, 70);
     }
   }
   // The glass mesh door over it all: a faint dotted sheen, and a handle
@@ -212,21 +238,7 @@ function drawCooler(p: PiazzaPainter, x0: number, flip: boolean): void {
   rect(flip ? x0 + w - 1 : x0, top, 1, bottom - top, D.coolerLight);
   rect(flip ? x0 : x0 + w - 1, top, 1, bottom - top, D.coolerDark);
   // The fan
-  const cx = x0 + w / 2;
-  const cy = top + 17;
-  for (let y = cy - 14; y <= cy + 14; y++)
-    for (let x = cx - 14; x <= cx + 14; x++) {
-      const d = Math.hypot(x - cx, y - cy);
-      if (d > 13.5) continue;
-      let c: RGB = D.fanDark;
-      const a = Math.atan2(y - cy, x - cx);
-      const blade = ((a + d / 9 + Math.PI * 2) % (Math.PI * 2 / 5)) < 0.55;
-      if (d > 12) c = D.coolerLight;
-      else if (d < 3) c = D.coolerLight;
-      else if (blade) c = mix(D.coolerDark, D.coolerLight, 0.4);
-      if (d <= 12 && (Math.round(d) % 3 === 0)) c = mix(c, D.coolerLight, 0.5); // the grille
-      set(x, y, c);
-    }
+  drawFan(set, x0 + w / 2, top + 17, 0);
   // A small display: a blue temperature readout
   rect(x0 + 8, top + 35, 20, 7, D.fanDark);
   for (let i = 0; i < 4; i++) rect(x0 + 10 + i * 4, top + 37, 3, 3, hex('#3ea8ff'));
@@ -236,7 +248,7 @@ function drawCooler(p: PiazzaPainter, x0: number, flip: boolean): void {
   const r = rng(x0 + 3);
   for (let x = x0; x < x0 + w; x++) if (r() < 0.6) set(x, top + (r() < 0.5 ? 0 : 1), D.frost);
   for (let y = top; y < bottom; y++) if (r() < 0.3) set(flip ? x0 + w - 1 : x0, y, D.frost);
-  for (let i = 0; i < 40; i++) blend(cx + (r() - 0.5) * 30, top - 1 - r() * 4, D.frost, 40);
+  for (let i = 0; i < 40; i++) blend(x0 + w / 2 + (r() - 0.5) * 30, top - 1 - r() * 4, D.frost, 40);
 }
 
 /** The wall of surveillance monitors: six screens, each watching a city Luigi freed. */
@@ -456,4 +468,143 @@ function drawVent(set: SetPixel, cx: number, cy: number): void {
       const slat = y % 3 === 0;
       set(cx - w / 2 + x, cy - h / 2 + y, edge ? (y === 0 ? steel : steelDark) : slat ? steel : mix(cold, steelDark, Math.abs(x - w / 2) / (w / 2)));
     }
+}
+
+/** A cooler's big round fan, its blades turned by `rot` (radians): a grille over dark blades. */
+function drawFan(set: SetPixel, cx: number, cy: number, rot: number): void {
+  for (let y = cy - 14; y <= cy + 14; y++)
+    for (let x = cx - 14; x <= cx + 14; x++) {
+      const d = Math.hypot(x - cx, y - cy);
+      if (d > 13.5) continue;
+      let c: RGB = D.fanDark;
+      const a = Math.atan2(y - cy, x - cx) + rot;
+      const blade = (((a + d / 9) % ((Math.PI * 2) / 5)) + (Math.PI * 2) / 5) % ((Math.PI * 2) / 5) < 0.55;
+      if (d > 12) c = D.coolerLight;
+      else if (d < 3) c = D.coolerLight;
+      else if (blade) c = mix(D.coolerDark, D.coolerLight, 0.4);
+      if (d <= 12 && Math.round(d) % 3 === 0) c = mix(c, D.coolerLight, 0.5); // the grille
+      set(x, y, c);
+    }
+}
+
+// ---------- Moving parts of the back wall (the level's backdrop) ----------
+
+export const FAN_SIZE = 29;
+export const FAN_FRAMES = 3;
+/** Top-left of each cooler's fan (art px). */
+export const FANS = [2, 442].map((x0) => ({ x: x0 + 18 - 14, y: 12 + 17 - 14 }));
+
+/** The fan, turning: frame f of FAN_FRAMES (one blade's turn). */
+export function generateFan(f: number): Uint8ClampedArray {
+  const cv = canvas(FAN_SIZE, FAN_SIZE);
+  drawFan(cv.set, 14, 14, (f / FAN_FRAMES) * ((Math.PI * 2) / 5));
+  return cv.px;
+}
+
+export const SCREEN_W = 46;
+export const SCREEN_H = 21;
+export const MONITOR_FRAMES = 4;
+/** Top-left of each monitor of the video wall (art px). */
+export const SCREENS = [0, 1].flatMap((j) => [0, 1, 2].map((i) => ({ x: WALL.x + 3 + i * 48, y: WALL.y + 3 + j * 24 })));
+
+/** Over one monitor: a bright band of static rolling down, the REC light blinking (every other frame). */
+export function generateMonitorFlicker(f: number, rec: boolean): Uint8ClampedArray {
+  const cv = canvas(SCREEN_W, SCREEN_H);
+  const band = Math.round((f / MONITOR_FRAMES) * SCREEN_H);
+  const r = rng(f * 13 + 3);
+  for (let y = band; y < band + 3 && y < SCREEN_H; y++)
+    for (let x = 0; x < SCREEN_W; x++) cv.set(x, y, r() < 0.5 ? D.vision : D.visionDim, y === band + 1 ? 90 : 45);
+  for (let i = 0; i < 6; i++) cv.set(Math.floor(r() * SCREEN_W), Math.floor(r() * SCREEN_H), hex('#d8ffe4'), 160); // specks
+  if (rec && f % 2 === 1) {
+    // REC off this frame
+    cv.set(SCREEN_W - 4, 2, D.screen);
+    cv.set(SCREEN_W - 3, 2, D.screen);
+  }
+  return cv.px;
+}
+
+export const LEDS_AREA = { x: 40, y: RACK_TOP, w: 400, h: RACK_BOTTOM - RACK_TOP };
+export const LED_FRAMES = 3;
+
+/** Over the racks: some LEDs off, a few flashing bright, different ones each frame. */
+export function generateLedBlink(f: number): Uint8ClampedArray {
+  const cv = canvas(LEDS_AREA.w, LEDS_AREA.h);
+  for (const x0 of RACK_XS)
+    for (const { y, leds } of rackUnits(x0).units)
+      for (const { x, c } of leds) {
+        const h = ((x * 73856093) ^ (y * 19349663) ^ (f * 83492791)) >>> 0;
+        const roll = (h % 100) / 100;
+        const px = x - LEDS_AREA.x;
+        const py = y + 2 - LEDS_AREA.y;
+        if (roll < 0.3) cv.set(px, py, D.unit);
+        else if (roll < 0.42) cv.set(px, py, mix(c, hex('#ffffff'), 0.6));
+      }
+  return cv.px;
+}
+
+export const RING_FRAMES = 4;
+export const RING_BOX = { x: RING.x - RING.rx - 3, y: RING.y - RING.ry - 3, w: RING.rx * 2 + 6, h: RING.ry * 2 + 6 };
+
+/** The ring under The Algorithm, pulsing: a bright glow on its rims, stronger then weaker. */
+export function generateRingPulse(f: number): Uint8ClampedArray {
+  const cv = canvas(RING_BOX.w, RING_BOX.h);
+  const a = [0, 70, 130, 70][f % RING_FRAMES];
+  if (!a) return cv.px;
+  for (let y = 0; y < RING_BOX.h; y++)
+    for (let x = 0; x < RING_BOX.w; x++) {
+      const d = Math.hypot((x + RING_BOX.x - RING.x) / RING.rx, (y + RING_BOX.y - RING.y) / RING.ry);
+      if ((d > 0.95 && d < 1.05) || (d > 0.55 && d < 0.6)) cv.set(x, y, D.traceHot, a);
+    }
+  return cv.px;
+}
+
+// ---------- Props: the server racks standing in the room ----------
+
+export const RACK_W = 26;
+export const RACK_H = 50;
+
+/** A free-standing server rack in ¾ view: its top, its front full of blinking units, a dark side. */
+export function generateServerRack(): Uint8ClampedArray {
+  const cv = canvas(RACK_W, RACK_H);
+  const r = rng(404);
+  const fw = 21;
+  // Top face
+  for (let y = 0; y < 4; y++) for (let x = y; x < fw + y; x++) cv.set(x, y, y === 0 ? D.rackEdge : D.tray);
+  // Side face (the right), darker
+  for (let y = 1; y < RACK_H - 1; y++) for (let x = fw; x < Math.min(RACK_W, fw + 4); x++) if (y > x - fw) cv.set(x, y, D.rackBody);
+  // Front
+  cv.rect(0, 4, fw, RACK_H - 4, D.rackFrame);
+  cv.rect(1, 5, fw - 2, RACK_H - 7, D.rackBody);
+  for (let u = 7; u < RACK_H - 4; u += 4) {
+    cv.rect(2, u, fw - 4, 1, D.slot);
+    cv.rect(2, u + 1, fw - 4, 2, D.unit);
+    for (let i = 0; i < 3; i++) cv.rect(3 + i * 3, u + 2, 2, 1, D.rackMesh);
+    for (let i = 0; i < 2; i++) if (r() < 0.8) cv.set(fw - 4 - i * 2, u + 1, pickLed(r));
+  }
+  cv.rect(fw - 2, 20, 1, 8, D.rackEdge); // the handle
+  cv.rect(0, RACK_H - 2, fw, 2, D.floorFrontDark); // its feet
+  cv.outline();
+  return cv.px;
+}
+
+export const FALLEN_W = 54;
+export const FALLEN_H = 22;
+
+/** The rack fallen on its side across the floor: a long box, its units now running across, LEDs still blinking. */
+export function generateFallenRack(): Uint8ClampedArray {
+  const cv = canvas(FALLEN_W, FALLEN_H);
+  const r = rng(405);
+  const top = 6;
+  // The side it now shows on top
+  for (let y = 0; y < top; y++) for (let x = top - y; x < FALLEN_W - 1 - y; x++) cv.set(x, y, y === 0 ? D.rackEdge : D.tray);
+  // Its front, lying along the floor: the units run across
+  cv.rect(0, top, FALLEN_W - top, FALLEN_H - top, D.rackFrame);
+  cv.rect(1, top + 1, FALLEN_W - top - 2, FALLEN_H - top - 3, D.rackBody);
+  for (let u = 3; u < FALLEN_W - top - 3; u += 4) {
+    cv.rect(u, top + 2, 1, FALLEN_H - top - 5, D.slot);
+    cv.rect(u + 1, top + 2, 2, FALLEN_H - top - 5, D.unit);
+    if (r() < 0.7) cv.set(u + 2, top + 3, pickLed(r));
+  }
+  cv.outline();
+  return cv.px;
 }

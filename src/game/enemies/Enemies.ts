@@ -1,13 +1,13 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio';
-import { DEPTH, ENEMY_HIT, ENEMY_KINDS, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, type EnemyKind, type EnemyLook } from '../../config';
+import { DEPTH, ENEMY_HIT, ENEMY_KINDS, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, LIKE_SWARM, type EnemyKind, type EnemyLook } from '../../config';
 import { popText, spray, type Bit } from '../../fx';
 import { t } from '../../i18n';
 import { animateCharacter, depthByY, flash } from '../animation';
 import { STREET_TOP } from '../City';
 import type { Body, GameContext, Projectile } from '../GameContext';
 import { activeMembers, isOffscreen, recycle, recycleAll, takeFrom } from '../pool';
-import { BEHAVIORS, crashIntoProp, dismount, fallIntoCanal, shieldBlocks } from './behaviors';
+import { BEHAVIORS, crashIntoProp, dismount, fallIntoCanal, hoversHigh, shieldBlocks } from './behaviors';
 import { setState, stateOf } from './EnemyState';
 
 /** Speed range of newly spawned enemies (from the current wave). */
@@ -41,7 +41,13 @@ export class Enemies {
 
     physics.overlap(player.pizzas, this.group, (pizza, enemy) => this.onPizzaHit(pizza as Body, enemy as Body));
     physics.overlap(player.sprite, this.group, (_luigi, enemy) => this.onTouchLuigi(enemy as Body));
-    physics.collider(this.group, city.obstacles, (enemy) => crashIntoProp(game, enemy as Body, stateOf(enemy as Body)));
+    // Props are solid, except for drones hovering high over them
+    physics.collider(
+      this.group,
+      city.obstacles,
+      (enemy) => crashIntoProp(game, enemy as Body, stateOf(enemy as Body)),
+      (enemy) => !hoversHigh(stateOf(enemy as Body)),
+    );
     physics.collider(this.group, city.water, (enemy) => fallIntoCanal(game, enemy as Body, stateOf(enemy as Body)));
 
     // Insults: blocked by props, hurt Luigi, popped by pizzas
@@ -81,9 +87,12 @@ export class Enemies {
     return stateOf(enemy).kind;
   }
 
-  /** Spawns one enemy just outside a random edge, at one of the level's entrances, or at `at`. */
-  spawn(kind: EnemyKind, at?: { x: number; y: number }): void {
-    const { x, y, emerge } = at ? { ...at, emerge: true } : this.entryPoint();
+  /**
+   * Spawns one enemy just outside a random edge, at one of the level's entrances, or at `at`.
+   * Like icons come in a flock: the others of the flock appear next to the first (`flockmate`).
+   */
+  spawn(kind: EnemyKind, at?: { x: number; y: number }, flockmate = false): void {
+    const { x, y, emerge } = at ? { ...at, emerge: !flockmate } : this.entryPoint();
     const enemy = takeFrom<Body>(this.group, x, y);
     if (!enemy) return;
     const now = this.game.scene.time.now;
@@ -114,6 +123,16 @@ export class Enemies {
       enemy.body.setSize(50, 30).setOffset(11, 28);
     }
     if (kind === 'imp') enemy.setScale(0.75); // the Devil's little helpers
+    if (def.behavior === 'swarm') {
+      // A flock of likes: each one weaves on its own phase; the rest of the flock comes along
+      stateOf(enemy).angle = Math.random() * Math.PI * 2;
+      enemy.setScale(LIKE_SWARM.scale);
+      if (!flockmate)
+        for (let i = 1; i < LIKE_SWARM.groupSize; i++) {
+          const a = (i / LIKE_SWARM.groupSize) * Math.PI * 2;
+          this.spawn(kind, { x: x + Math.cos(a) * LIKE_SWARM.spreadPx, y: y + Math.sin(a) * LIKE_SWARM.spreadPx }, true);
+        }
+    }
     if (kind === 'heavy') {
       // Washington's heavies: a 24-px-wide grid drawn ×1.2, with a wider body round the belly
       enemy.setScale(1.2);
@@ -160,6 +179,10 @@ export class Enemies {
       }
       if (s.mode === 'ride') {
         animateRider(e, s.angle, time);
+        continue;
+      }
+      if (ENEMY_KINDS[s.kind].behavior === 'flyer') {
+        animateDrone(e, s.mode === 'dip', time);
         continue;
       }
       const v = e.body.velocity;
@@ -238,6 +261,7 @@ export class Enemies {
     if (!pizza.active || !enemy.active) return;
     const { scene } = this.game;
     const s = stateOf(enemy);
+    if (hoversHigh(s)) return; // a drone up high: the pizza flies under it
     if (ENEMY_KINDS[s.kind].behavior === 'shield' && shieldBlocks(s, pizza.body.velocity.x, pizza.body.velocity.y)) {
       // Bounced off the shield
       spray(scene, pizza.x, pizza.y, ['fx-tomato', 'fx-cheese'], { count: 5, speed: 25, duration: 300 });
@@ -273,14 +297,24 @@ export class Enemies {
       sfx.hit();
       return;
     }
+    const { x, y } = enemy;
     this.game.killEnemy(enemy, 'pizza');
     if (ENEMY_KINDS[s.kind].hp > 1) this.game.hitStop(40); // tough ones go down with a thump
+    if (ENEMY_KINDS[s.kind].behavior === 'swarm') this.popFlock(x, y);
     this.game.waves.checkCleared();
+  }
+
+  /** A like popped: the likes right next to it pop too (one pizza, a few likes). */
+  private popFlock(x: number, y: number): void {
+    for (const other of this.active()) {
+      if (ENEMY_KINDS[stateOf(other).kind].behavior !== 'swarm') continue;
+      if (Phaser.Math.Distance.Between(x, y, other.x, other.y) < LIKE_SWARM.popRadius) this.game.killEnemy(other, 'pizza');
+    }
   }
 
   /** Touching Luigi hurts him; that racist is gone (no double hits). */
   private onTouchLuigi(enemy: Body): void {
-    if (!enemy.active || !this.game.player.hurt(enemy)) return;
+    if (!enemy.active || hoversHigh(stateOf(enemy)) || !this.game.player.hurt(enemy)) return;
     this.defeat(enemy);
     this.game.waves.checkCleared();
   }
@@ -299,6 +333,14 @@ function animateRider(e: Body, angle: number, time: number): void {
   const key = `fatbike-${Math.floor(time / 90) % 2}`;
   if (e.texture.key !== key) e.setTexture(key);
   e.setFlipX(Math.cos(angle) < 0);
+  depthByY(e);
+}
+
+/** A drone: rotors spinning, hovering high (out of reach) or dipped low (in reach). */
+function animateDrone(e: Body, low: boolean, time: number): void {
+  if (e.anims.isPlaying) e.anims.stop();
+  const key = `drone-${low ? 'low' : 'high'}-${Math.floor(time / 70) % 2}`;
+  if (e.texture.key !== key) e.setTexture(key);
   depthByY(e);
 }
 

@@ -19,14 +19,17 @@ import { Hud } from './Hud';
 import { Nonna } from './Nonna';
 import { TouchControls } from './TouchControls';
 import { Player } from './Player';
+import { PowerCuts } from './PowerCuts';
 import { PowerUps } from './PowerUps';
 import { Rain } from './Rain';
 import { RisingWalls } from './RisingWalls';
+import { ServerRacks } from './ServerRacks';
 import { Rally } from './Rally';
 import { Spotlights } from './Spotlights';
 import { Techno } from './Techno';
 import { Shadows } from './Shadows';
 import { TearGas } from './TearGas';
+import { Vapour } from './Vapour';
 import { Vehicles } from './Vehicles';
 import { Waves } from './Waves';
 import { Wind } from './Wind';
@@ -53,6 +56,9 @@ export class Game implements GameContext {
   readonly risingWalls: RisingWalls;
   readonly spotlights: Spotlights;
   readonly rally: Rally;
+  readonly serverRacks: ServerRacks;
+  readonly powerCuts: PowerCuts;
+  readonly vapour: Vapour;
   readonly tearGas: TearGas;
   readonly casseurs: Casseurs;
   readonly fireworks: Fireworks;
@@ -88,6 +94,7 @@ export class Game implements GameContext {
     this.touch = new TouchControls(scene);
     this.rain = new Rain(this); // before Luigi moves: the wet cobbles
     this.player = new Player(this);
+    this.serverRacks = new ServerRacks(this); // after Luigi (pizzas hit the racks), before the vehicles park
     this.hideouts = new Hideouts(this); // before the vehicles: they don't park on it
     this.vehicles = new Vehicles(this);
     this.powerUps = new PowerUps(this);
@@ -106,6 +113,8 @@ export class Game implements GameContext {
     this.boats = new Boats(this);
     this.shadows = new Shadows(this);
     this.fog = new Fog(this);
+    this.powerCuts = new PowerCuts(this); // over everything but the HUD, like the fog
+    this.vapour = new Vapour(this);
     this.wind = new Wind(this);
     this.fireworks = new Fireworks(this);
     this.hud.setScore(this.score);
@@ -147,6 +156,7 @@ export class Game implements GameContext {
     this.bossFight.update(time);
     this.shadows.draw();
     this.fog.update();
+    this.powerCuts.update();
     this.wind.update(time, this.scene.game.loop.delta);
     this.rain.update(time, this.scene.game.loop.delta);
   }

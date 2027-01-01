@@ -92,6 +92,16 @@ export const ENEMY_KINDS = {
   capshouter: { hp: 2, score: 20, speedMul: 0.9, behavior: 'shouter', looks: ['capshouter-blue', 'capshouter-green'] },
   // Washington's heavies: big round bellies (drawn ×1.3), 30% slower than the rest, they soak up pizzas
   heavy: { hp: 4, score: 30, speedMul: 0.7, behavior: 'walker', looks: ['heavy', 'heavy-camo'] },
+  // The datacenter: boxy bots with a screen for a face, the basic crowd
+  bot: { hp: 1, score: 10, speedMul: 1.05, behavior: 'walker', looks: ['bot'] },
+  // Fairy-tale trolls with a glowing keyboard: they climb out of the racks and shout insults
+  troll: { hp: 2, score: 20, speedMul: 0.9, behavior: 'shouter', looks: ['troll'] },
+  // Robot security dogs: they sprint at Luigi like charging cops (no pepper spray)
+  robodog: { hp: 3, score: 30, speedMul: 1.15, behavior: 'sprinter', looks: ['robodog'] },
+  // Swarms of "like" icons: fast, weak, come in flocks (LIKE_SWARM); one pizza pops a few
+  like: { hp: 1, score: 5, speedMul: 1.5, behavior: 'swarm', looks: ['like'] },
+  // Surveillance drones: hover out of reach, dip down to fire insults (DRONE)
+  drone: { hp: 2, score: 25, speedMul: 0.9, behavior: 'flyer', looks: ['drone'] },
 } as const;
 export type EnemyKind = keyof typeof ENEMY_KINDS;
 export type EnemyBehavior = (typeof ENEMY_KINDS)[EnemyKind]['behavior'];
@@ -243,6 +253,89 @@ export const STATIC_BURST = {
   radius: 150,
   scrambleMs: 2600,
   wobbleDeg: 35, // how far each throw can veer
+};
+
+/**
+ * The datacenter's "like" icons: they come in flocks and weave at Luigi. A pizza that pops one
+ * pops the others within popRadius too.
+ */
+export const LIKE_SWARM = {
+  groupSize: 3, // icons per spawn
+  spreadPx: 26, // how far apart they start
+  wobble: 0.7, // radians they weave either side of the straight line
+  wobbleMs: 260,
+  popRadius: 46,
+  scale: 0.8,
+};
+
+/**
+ * The datacenter's surveillance drones: they hover high (pizzas fly under them, they fly over the
+ * props) circling Luigi, and every few seconds dip down to fire insults: only then can a pizza hit them.
+ */
+export const DRONE = {
+  keepDistance: 250,
+  dipEveryMs: [2600, 4200] as [number, number],
+  dipMs: 1700, // low, in reach
+  fireAtMs: 700, // into the dip: the insults fly
+  shots: 2,
+  spreadDeg: 16,
+};
+
+/**
+ * The datacenter's server racks: standing cover (the level's `serverRacks`). From `toppleFrom`
+ * now and then one wobbles (a red zone on the floor shows where it will land) and falls over:
+ * whoever is under it is crushed, Haters and Luigi alike; it lies there as cover, then is hauled
+ * back up. From `overheatFrom` one overheats now and then: it glows red and beeps, a pizza on it
+ * cools it (+coolScore); too late, and it bursts in a ring of sparks that hurts everyone near.
+ */
+export const SERVER_RACKS = {
+  toppleEveryMs: [7000, 11000] as [number, number],
+  wobbleMs: 1300,
+  downMs: [6000, 8000] as [number, number],
+  overheatEveryMs: [9000, 13000] as [number, number],
+  fuseMs: 3600, // glowing and beeping: time to cool it
+  burstRadius: 110,
+  coolScore: 25,
+  crushScore: 10, // per Hater crushed
+};
+
+/**
+ * The datacenter's power cuts: from the level's wave on, now and then the lights flicker and go
+ * out. Only a circle of emergency light around Luigi, the LEDs and the Haters' eyes show.
+ */
+export const POWER_CUTS = {
+  everyMs: [13000, 18000] as [number, number],
+  flickerMs: 900,
+  darkMs: [4500, 6500] as [number, number],
+  radius: 150, // the light around Luigi
+  density: 0.88,
+};
+
+/** The datacenter's cooling vapour: jets of cold vapour hiss out of the floor vents and hide the floor around them. */
+export const VAPOUR = {
+  everyMs: [4000, 6500] as [number, number],
+  warnMs: 700, // the vent hisses and frosts first
+  riseMs: 700,
+  holdMs: [2600, 3800] as [number, number],
+  fadeMs: 1200,
+  width: 230, // the cloud (px)
+  height: 150,
+};
+
+/**
+ * The Algorithm (the datacenter's boss). Its shards orbit the eye; its volleys spell words
+ * (CODE_WORDS in art/bosses/algorithm.ts), sometimes LUIGI. It learns how Luigi moves: the longer
+ * he keeps going one way, the more it aims where he'll be (a red reticle shows its guess).
+ */
+export const ALGORITHM = {
+  orbitMs: 5200, // one turn of the firewall shards
+  orbitRx: 80, // the shards' ring (px)
+  orbitRy: 64,
+  learnRate: 1.6, // per second: how fast it picks up a habit (and forgets it when Luigi changes)
+  leadMs: 650, // how far ahead it aims, at full confidence
+  easterEggChance: 0.18, // a 5-string volley spells LUIGI instead
+  letterMs: 900, // a swatted string's letter floats up this long
+  hologramMs: 2600, // the old boss's face flickers beside it this long
 };
 
 /** A non-lethal pizza hit pushes the enemy back. */
@@ -419,7 +512,7 @@ export const JESTER_DECOYS = {
  * racist around. Chili / garlic: for a few seconds Luigi throws them instead of pizzas, much faster.
  */
 export const POWERUPS = {
-  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08, fatbike: 0.12, imp: 0.04, beret: 0.06, shieldcop: 0.2, skinhead: 0.08, megaphone: 0.12, militia: 0.08, capshouter: 0.12, heavy: 0.15 } satisfies Record<EnemyKind, number>,
+  dropChance: { cop: 0.2, hoodie: 0.12, blackshirt: 0.06, tattoo: 0.06, greenshirt: 0.08, fatbike: 0.12, imp: 0.04, beret: 0.06, shieldcop: 0.2, skinhead: 0.08, megaphone: 0.12, militia: 0.08, capshouter: 0.12, heavy: 0.15, bot: 0.06, troll: 0.12, robodog: 0.2, like: 0.02, drone: 0.15 } satisfies Record<EnemyKind, number>,
   weights: { moka: 0.3, chili: 0.35, garlic: 0.35 },
   lifetimeMs: 8000, // on the ground
   blinkMs: 3000,

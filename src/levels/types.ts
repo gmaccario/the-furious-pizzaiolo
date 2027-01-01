@@ -1,9 +1,15 @@
 import type Phaser from 'phaser';
 import type { BossCallbacks, FinalBoss } from '../entities/bosses/FinalBoss';
 import type { EnemyKind } from '../config';
+
+/** A point on the screen (px). */
+export interface ScreenPoint {
+  x: number;
+  y: number;
+}
 import type { TextKey } from '../i18n';
 
-export type LevelId = 'rome' | 'milan' | 'amsterdam' | 'paris' | 'berlin' | 'washington';
+export type LevelId = 'rome' | 'milan' | 'amsterdam' | 'paris' | 'berlin' | 'washington' | 'datacenter';
 
 /** A solid box at the base of a prop: nothing walks or flies through it. */
 export interface SolidBox {
@@ -149,6 +155,8 @@ export interface StorySnap {
   sprites?: StorySprite[];
   /** Text painted on the shop sign (the pizzeria). */
   sign?: string;
+  /** Text glowing on a monitor in the photo (the ending's last shot), with a blinking cursor. */
+  screen?: string;
   /** Slogans for the election boards, repeated along them. */
   posters?: TextKey[];
   fog?: boolean;
@@ -195,6 +203,19 @@ export interface LevelDef {
    * of insults until pizzas knock them out. See RALLY.
    */
   rally?: { fromWave: number; speakers: { x: number; y: number }[] };
+  /** Server racks standing in the room (the datacenter), their base in screen px: cover that topples over
+   * from `toppleFrom`, and overheats (a pizza cools it) from `overheatFrom`. See SERVER_RACKS. */
+  serverRacks?: { spots: ScreenPoint[]; toppleFrom: number; overheatFrom: number };
+  /** Power cuts from this wave on (the datacenter): now and then the lights go out. See POWER_CUTS. */
+  powerCuts?: { fromWave: number };
+  /** Cooling vapour hisses out of the floor vents (screen px) from this wave on. See VAPOUR. */
+  vapour?: { fromWave: number; vents: ScreenPoint[] };
+  /** Waves before the boss (default WAVES.beforeBoss): the datacenter, the finale, has more. */
+  waves?: number;
+  /** First wave each kind of the mix comes in (default 1): the datacenter's crew arrives bit by bit. */
+  enemyFrom?: Partial<Record<EnemyKind, number>>;
+  /** Label of the level's pin on the title map (default: its name). The datacenter is a secret: "?". */
+  mapLabel?: TextKey;
   /** Extra places racists come into the square from, besides the screen edges (Milan's metro). */
   entrances?: Entrances;
   boss: BossDef;

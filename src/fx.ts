@@ -23,6 +23,8 @@ const BITS: Record<string, { color: string; w: number; h: number }> = {
   'fx-shimmer': { color: '#e6f7ff', w: 2, h: 2 },
   'fx-grey': { color: '#8a8a88', w: 4, h: 4 }, // Der Maler's grey paint
   'fx-concrete': { color: '#9a9a94', w: 5, h: 4 },
+  'fx-code': { color: '#3dff7a', w: 3, h: 3 }, // the datacenter: binary code, data
+  'fx-cyan': { color: '#3ef0ff', w: 3, h: 3 },
 };
 
 export type Bit = keyof typeof BITS;

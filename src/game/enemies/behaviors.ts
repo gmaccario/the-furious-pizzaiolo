@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { sfx } from '../../audio';
-import { COP_CHARGE, COP_SPRAY, FATBIKE, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, SHIELD_COP, SPOTLIGHTS, type EnemyBehavior } from '../../config';
+import { COP_CHARGE, COP_SPRAY, DRONE, ENEMY_KINDS, FATBIKE, GAME_HEIGHT, GAME_WIDTH, HOODIE_SHOUT, LIKE_SWARM, SHIELD_COP, SPOTLIGHTS, type EnemyBehavior } from '../../config';
 import { popText, spray } from '../../fx';
 import { t, type TextKey } from '../../i18n';
 import { STREET_TOP } from '../City';
@@ -14,10 +14,13 @@ export type Behavior = (game: GameContext, e: Body, s: EnemyState, time: number)
 /** Each enemy kind's behaviour (see ENEMY_KINDS in config). */
 export const BEHAVIORS: Record<EnemyBehavior, Behavior> = {
   walker: (game, e, s) => walkToward(e, game.city, game.player.seen.x, game.player.seen.y, s.speed),
-  charger: updateCharger,
+  charger: (game, e, s, time) => updateCharger(game, e, s, time, true),
+  sprinter: (game, e, s, time) => updateCharger(game, e, s, time, false),
   shouter: updateShouter,
   rider: updateRider,
   shield: updateShieldCop,
+  swarm: updateSwarm,
+  flyer: updateFlyer,
 };
 
 // ---------- Cop ----------
@@ -26,8 +29,9 @@ export const BEHAVIORS: Record<EnemyBehavior, Behavior> = {
  * Cop: walk → close up: shake the can, pepper-spray a cone → walk.
  *            farther: "!" wind-up → charge in a straight line → dazed → walk.
  * Both are aimed where Luigi WAS at the end of the wind-up: sidestep them.
+ * Without `sprays` (the datacenter's robot dogs) it only charges.
  */
-function updateCharger(game: GameContext, e: Body, s: EnemyState, time: number): void {
+function updateCharger(game: GameContext, e: Body, s: EnemyState, time: number, sprays: boolean): void {
   const { scene } = game;
   const player = game.player.seen; // where they think Luigi is (he may be hiding)
   const dist = Phaser.Math.Distance.Between(e.x, e.y, player.x, player.y);
@@ -37,7 +41,7 @@ function updateCharger(game: GameContext, e: Body, s: EnemyState, time: number):
   switch (s.mode) {
     case 'walk':
       walkToward(e, game.city, player.x, player.y, s.speed);
-      if (onStreet && dist < COP_SPRAY.range && time >= s.nextSpray) {
+      if (sprays && onStreet && dist < COP_SPRAY.range && time >= s.nextSpray) {
         enter(s, 'sprayWindup', time + COP_SPRAY.windupMs);
         e.body.stop();
         sfx.sprayShake();
@@ -178,6 +182,53 @@ function circleLuigi(game: GameContext, e: Body, s: EnemyState, keep: number): {
   dir = avoidObstacles(e, game.city.obstacles, dir);
   e.body.velocity.set(dir.x * s.speed, dir.y * s.speed);
   return { dist, onScreen };
+}
+
+// ---------- The datacenter's like swarms and drones ----------
+
+/** A "like" icon: weaves at Luigi, each one on its own phase, so a flock moves like a loose swarm. */
+function updateSwarm(game: GameContext, e: Body, s: EnemyState, time: number): void {
+  const player = game.player.seen;
+  const to = game.city.route(e.x, e.y, player.x, player.y);
+  const a = Phaser.Math.Angle.Between(e.x, e.y, to.x, to.y) + Math.sin(time / LIKE_SWARM.wobbleMs + s.angle) * LIKE_SWARM.wobble;
+  const dir = avoidObstacles(e, game.city.obstacles, new Phaser.Math.Vector2(Math.cos(a), Math.sin(a)));
+  e.body.velocity.set(dir.x * s.speed, dir.y * s.speed);
+}
+
+/** Is this enemy a drone hovering high (out of reach of pizzas, over the props)? */
+export function hoversHigh(s: EnemyState): boolean {
+  return s.mode === 'walk' && ENEMY_KINDS[s.kind].behavior === 'flyer';
+}
+
+/**
+ * A surveillance drone: hovers high circling Luigi like a shouter (pizzas fly under it), and every
+ * few seconds dips down low, stops and fires a couple of insults at him: only then is it in reach.
+ */
+function updateFlyer(game: GameContext, e: Body, s: EnemyState, time: number): void {
+  const { scene } = game;
+  if (s.mode === 'dip') {
+    e.body.velocity.scale(0.85);
+    const player = game.player.seen;
+    if (s.nextSpray && time >= s.nextSpray) {
+      s.nextSpray = 0; // fired
+      const aim = Phaser.Math.Angle.Between(e.x, e.y - 10, player.x, player.y);
+      const spread = Phaser.Math.DegToRad(DRONE.spreadDeg);
+      for (let i = 0; i < DRONE.shots; i++) game.enemies.shoutFrom(e.x, e.y - 10, aim + (i - (DRONE.shots - 1) / 2) * spread);
+      sfx.shout();
+    }
+    if (time >= s.modeUntil) {
+      enter(s, 'walk', 0);
+      s.nextAction = time + Phaser.Math.Between(...DRONE.dipEveryMs);
+    }
+    return;
+  }
+  const { dist, onScreen } = circleLuigi(game, e, s, DRONE.keepDistance);
+  if (onScreen && dist < HOODIE_SHOUT.range && time >= s.nextAction && !game.player.hidden) {
+    enter(s, 'dip', time + DRONE.dipMs);
+    s.nextSpray = time + DRONE.fireAtMs;
+    popText(scene, e.x, e.y - 40, '!', '#ff3f5a', 20);
+    sfx.chargeWarn();
+  }
 }
 
 // ---------- Fatbike thug ----------

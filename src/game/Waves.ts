@@ -1,5 +1,6 @@
 import { sfx } from '../audio';
 import { BOSS, WAVE_CURVE, WAVES, type EnemyKind } from '../config';
+import type { LevelDef } from '../levels/types';
 import { reachedBoss, type EnemyMix } from '../levels';
 import { t } from '../i18n';
 import type { GameContext } from './GameContext';
@@ -22,7 +23,8 @@ export function waveSpec(n: number): WaveSpec {
 }
 
 /**
- * Level flow: wave 1 … WAVES.beforeBoss, each cleared wave brings back some colour, then the boss.
+ * Level flow: wave 1 … the level's last wave (WAVES.beforeBoss unless it says otherwise), each
+ * cleared wave brings back some colour, then the boss.
  */
 export class Waves {
   /** Current wave number (0 before the first). */
@@ -31,6 +33,11 @@ export class Waves {
   private toSpawn = 0;
 
   constructor(private readonly game: GameContext) {}
+
+  /** Waves before the boss in this level. */
+  get last(): number {
+    return this.game.level.waves ?? WAVES.beforeBoss;
+  }
 
   start(n: number): void {
     const { scene, hud, enemies } = this.game;
@@ -46,7 +53,10 @@ export class Waves {
     this.game.risingWalls.onWaveStart(n);
     this.game.spotlights.onWaveStart(n);
     this.game.rally.onWaveStart(n);
-    const mix = this.game.level.enemyMix;
+    this.game.serverRacks.onWaveStart(n);
+    this.game.powerCuts.onWaveStart(n);
+    this.game.vapour.onWaveStart(n);
+    const mix = mixForWave(this.game.level, n);
     const queue = waveComposition(spec.count, mix);
     hud.setWave(n);
     hud.banner(t('hud.wave', { n }), WAVES.bannerMs, '#ffd166');
@@ -68,8 +78,8 @@ export class Waves {
 
   /** Straight to the boss (?boss in the address): the city already looks almost free. */
   skipToBoss(): void {
-    this.wave = WAVES.beforeBoss;
-    this.game.city.setColourNow(this.wave / (WAVES.beforeBoss + 1));
+    this.wave = this.last;
+    this.game.city.setColourNow(this.wave / (this.last + 1));
     this.game.rain.onWaveStart(this.wave); // already pouring, if it would be by now
     this.game.techno.onWaveStart(this.wave); // and the bass already pumping
     this.game.spotlights.onWaveStart(this.wave); // and the cameras already rolling
@@ -84,8 +94,9 @@ export class Waves {
     this.toSpawn = -1; // don't clear the same wave twice
     game.fog.lift();
     game.wind.lift();
+    game.powerCuts.lift();
     const bonus = WAVES.clearBonus * this.wave;
-    game.city.setColour(this.wave / (WAVES.beforeBoss + 1));
+    game.city.setColour(this.wave / (this.last + 1));
     game.addScore(bonus);
     game.hud.banner(t('wave.cleared', { bonus }), WAVES.breakMs - 200, '#80ed99');
     sfx.waveClear();
@@ -94,7 +105,7 @@ export class Waves {
 
     game.scene.time.delayedCall(WAVES.breakMs, () => {
       if (game.isOver) return;
-      if (this.wave >= WAVES.beforeBoss) this.startBoss();
+      if (this.wave >= this.last) this.startBoss();
       else this.start(this.wave + 1);
     });
   }
@@ -104,8 +115,23 @@ export class Waves {
     this.game.enemies.setPace(waveSpec(BOSS.minionWave)); // how fast the minions it calls walk
     this.game.risingWalls.stop(); // Berlin: the walls sink for the boss (the techno plays on)
     this.game.rally.stop(); // Washington: the rally is over (the spotlights stay on)
+    this.game.serverRacks.stop(); // the datacenter: the racks stand still, the lights stay on, the vents close
+    this.game.powerCuts.stop();
+    this.game.vapour.stop();
     this.game.bossFight.start();
   }
+}
+
+/**
+ * The level's mix for wave n: kinds that come later (the level's `enemyFrom`) are left out, the
+ * others share their place in proportion.
+ */
+export function mixForWave(level: LevelDef, n: number): EnemyMix {
+  const from = level.enemyFrom ?? {};
+  const kinds = (Object.keys(level.enemyMix) as EnemyKind[]).filter((k) => (from[k] ?? 1) <= n);
+  const total = kinds.reduce((sum, k) => sum + (level.enemyMix[k] ?? 0), 0);
+  if (!kinds.length || total <= 0) return level.enemyMix;
+  return Object.fromEntries(kinds.map((k) => [k, (level.enemyMix[k] ?? 0) / total]));
 }
 
 /**

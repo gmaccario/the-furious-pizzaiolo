@@ -2,6 +2,7 @@ import { clearSavedGame, loadGame, saveGame } from '../storage';
 import { URL_OPTIONS } from '../urlOptions';
 import { AMSTERDAM } from './amsterdam';
 import { BERLIN } from './berlin';
+import { DATACENTER } from './datacenter';
 import { MILAN } from './milan';
 import { PARIS } from './paris';
 import { ROME } from './rome';
@@ -18,6 +19,7 @@ export const LEVELS: Record<LevelId, LevelDef> = {
   paris: PARIS,
   berlin: BERLIN,
   washington: WASHINGTON,
+  datacenter: DATACENTER,
 };
 
 /**

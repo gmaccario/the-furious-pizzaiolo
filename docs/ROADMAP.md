@@ -1,7 +1,7 @@
 # Roadmap: the road to The Algorithm
 
-> Rome, Milan, Amsterdam, Paris, Berlin and Washington are built and playable to the end. Next:
-> the secret final level. Same rules as always: every step ends playable, all art and sound
+> All seven levels are built and playable to the end: Rome, Milan, Amsterdam, Paris, Berlin,
+> Washington and the secret datacenter, then the ending. Same rules as always: every step ends playable, all art and sound
 > drawn in code, English + Italian, and the content pillars hold (see `docs/GDD.md` §2 and
 > `CONTRIBUTING.md`).
 
@@ -12,7 +12,7 @@
 | 4 | **Paris** | **Mister Rancid** | ✅ |
 | 5 | **Berlin** | **Der Maler** (The Painter) | ✅ |
 | 6 | **Washington** | **The Headline Slime** | ✅ (boss look pending approval) |
-| 7 | **The secret datacenter** (final) | **The Algorithm** | 🔜 next (planned in GDD §6g; boss mockup pending approval) |
+| 7 | **The secret datacenter** (final) | **The Algorithm** | ✅ (GDD §6g) |
 
 Why this order: the tone climbs (prejudice → walls → the media machine → the source), and The
 Algorithm replays every earlier boss's signature attack, so it's built last.

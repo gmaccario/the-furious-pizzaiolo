@@ -126,4 +126,5 @@ export const WASHINGTON: LevelDef = {
     },
   ],
   winSubtitle: 'win.subtitle.washington',
+  next: 'datacenter',
 };

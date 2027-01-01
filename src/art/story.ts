@@ -137,3 +137,58 @@ export function generatePosterBoard(): Uint8ClampedArray {
   cv.outline();
   return cv.px;
 }
+
+/** Where the screen is on the monitor room's photo (art px): the ending's last words glow there. */
+export const MONITOR_SCREEN = { x: 104, y: 28, w: 92, h: 60 };
+
+/**
+ * The ending's last shot: a dark room somewhere, a few server lights far off, an old monitor on a
+ * desk, its screen black but for a faint green glow at the edges (StoryScene writes on it).
+ */
+export function generateMonitorRoom(): Uint8ClampedArray {
+  const cv = canvas(SNAP_W, SNAP_H);
+  const { rect, set } = cv;
+  const rand = rng(23);
+  for (let y = 0; y < SNAP_H; y++) rect(0, y, SNAP_W, 1, mix(hex('#04060c'), hex('#0c1120'), y / SNAP_H));
+  // Racks far off in the dark, a few LEDs still on
+  for (let i = 0; i < 70; i++) {
+    const x = Math.floor(rand() * SNAP_W);
+    const y = 10 + Math.floor(rand() * 90);
+    if (x > 90 && x < 210 && y < 100) continue;
+    set(x, y, [hex('#1e6b3c'), hex('#1a4f6b'), hex('#6b1e2a')][i % 3]);
+  }
+  // The desk
+  rect(0, 112, SNAP_W, 38, hex('#1a1410'));
+  rect(0, 112, SNAP_W, 2, hex('#3a2c20'));
+  // The monitor: a deep old casing, its stand, the screen
+  const { x: sx, y: sy, w: sw, h: sh } = MONITOR_SCREEN;
+  rect(sx - 10, sy - 9, sw + 20, sh + 20, hex('#262a33'));
+  rect(sx - 10, sy - 9, sw + 20, 2, hex('#3b414e'));
+  rect(sx - 10, sy - 9, 2, sh + 20, hex('#3b414e'));
+  rect(sx - 6, sy - 5, sw + 12, sh + 10, hex('#15181f'));
+  for (let y = 0; y < sh; y++)
+    for (let x = 0; x < sw; x++) {
+      const edge = Math.min(x, y, sw - 1 - x, sh - 1 - y);
+      set(sx + x, sy + y, mix(hex('#0b2a17'), hex('#020503'), Math.min(1, edge / 10)));
+    }
+  rect(sx + sw / 2 - 12, sy + sh + 11, 24, 6, hex('#262a33')); // the stand
+  rect(sx + sw / 2 - 20, sy + sh + 17, 40, 3, hex('#1f232b'));
+  set(sx + sw + 4, sy + sh + 6, hex('#3dff7a')); // its power light, on
+  // The keyboard in front
+  rect(96, 124, 108, 12, hex('#2a2e37'));
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 17; k++) rect(99 + k * 6, 126 + r * 3, 5, 2, hex('#3a3f4a'));
+  return cv.px;
+}
+
+export const PIN_W = 11;
+export const PIN_H = 14;
+
+/** A map pin, green with a white tick: a place set free (the ending's map). */
+export function generateFreePin(): Uint8ClampedArray {
+  const cv = canvas(PIN_W, PIN_H);
+  cv.ellipse(5, 5, 4, 4, hex('#2d6a4f'));
+  for (let y = 9; y < 12; y++) for (let x = 5 - (11 - y); x <= 5 + (11 - y); x++) cv.set(x, y, hex('#2d6a4f'));
+  for (const [x, y] of [[3, 5], [4, 6], [5, 5], [6, 4], [7, 3]]) cv.set(x, y, hex('#ffffff'));
+  cv.outline(hex('#ffffff'));
+  return cv.px;
+}
