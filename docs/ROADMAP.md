@@ -12,7 +12,7 @@
 | 4 | **Paris** | **Mister Rancid** | ✅ |
 | 5 | **Berlin** | **Der Maler** (The Painter) | ✅ |
 | 6 | **Washington** | **The Headline Slime** | ✅ (boss look pending approval) |
-| 7 | **The secret datacenter** (final) | **The Algorithm** | 🔜 next |
+| 7 | **The secret datacenter** (final) | **The Algorithm** | 🔜 next (planned in GDD §6g; boss mockup pending approval) |
 
 Why this order: the tone climbs (prejudice → walls → the media machine → the source), and The
 Algorithm replays every earlier boss's signature attack, so it's built last.
@@ -116,24 +116,15 @@ Each city is about the size of Amsterdam (≈ a day). The datacenter is bigger b
 
 ## 7. Final level: the secret datacenter
 
-- **How Luigi gets there:** after Washington, the cugino traces where all the hate comes from: a
-  server address. A story card: Luigi takes a night train north, to a hidden datacenter.
-- **Look:** cold aisles between rows of blinking server racks, cable trays overhead, blue light,
-  a cooling fog on the floor. The only level with no city to free: freeing it turns the whole
-  map green.
-- **Enemies:** *bots* and *trolls* that spawn out of the screens on the racks, and swarms of
-  "like" icons that chase you.
-- **Twists:** racks that topple (cover that moves), power cuts that dim the lights (Milan's fog,
-  in the dark).
-- **Boss: The Algorithm.** A giant geometric eye at the centre of a glowing neural net.
-  - It **learns from you**: if you keep strafing one way, it starts aiming where you'll be.
-  - It **replays every earlier boss's signature attack** as a glitchy hologram: Lady Bufala's
-    microphone blast, the Court Jester's juggling, the Polder Devil's fire line, Mister
-    Rancid's gold coins, the Painter's grey flood, the Headline Slime's fake-news banners. A boss rush and a
-    finale in one.
-  - *Armour:* firewall shards orbiting the eye.
-  - *Weak spot:* the core, exposed while it "reboots".
-- **Then:** the ending, rewritten for the full trip (all seven pins on the map).
+- **How Luigi gets there:** After Washington, the cugino traces the source of all the hate to a single server address. A story card shows Luigi taking a night train north to a hidden datacenter.
+- **Look:** Endless aisles of blinking server racks, overhead cables, cold blue lighting and cooling fog across the floor. No city to liberate: shutting down the network turns all seven pins on the map green.
+- **Enemies:** Bots, trolls emerging from server screens, swarms of chasing like icons, robotic security dogs and surveillance drones.
+- **Twists:** Server racks that topple, creating moving cover or crushing enemies; power cuts that plunge the room into darkness (Milan's fog, but technological); cooling vapour that reduces visibility; overheating servers that eventually explode.
+- **Boss: The Algorithm.** A giant geometric eye floating at the centre of a glowing neural network.
+  - *Armour:* Rotating firewall shards that protect the eye and must be destroyed.
+  - *Weak spot:* The central core, exposed during periodic reboots.
+  - *Special ability:* Learns Luigi's behaviour, predicting his movements if he repeatedly uses the same tactics. Replays every previous boss's signature attack as glitchy holograms: Lady Bufala's microphone blast, the Court Jester's juggling, the Polder Devil's fire line, Mister Rancid's gold coins, the Painter's grey flood and the Headline Slime's fake-news banners.
+- **Then:** The datacenter shuts down. A cinematic montage revisits all seven locations, showing their liberation. The world map appears, and all seven pins turn green. Final shot: a dark monitor flickers back to life with one message: "HELLO, LUIGI."
 
 ---
 

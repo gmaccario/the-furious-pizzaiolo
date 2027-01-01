@@ -10,6 +10,7 @@ import * as berlin from '../src/art/city/berlin.ts';
 import * as washington from '../src/art/city/washington.ts';
 import * as slime from '../src/art/bosses/headlineSlime.ts';
 import * as maler from '../src/art/bosses/derMaler.ts';
+import * as algo from '../src/art/bosses/algorithm.ts';
 import * as paris from '../src/art/city/paris.ts';
 import * as rancid from '../src/art/bosses/misterRancid.ts';
 import { generatePiazza, PIAZZA_H, PIAZZA_W } from '../src/art/city/piazza.ts';
@@ -173,6 +174,18 @@ for (let v = 0; v < slime.PHONE_VARIANTS; v++) slimePics.push(pic(`phone-${v}`, 
 slimePics.push(pic('post', slime.generatePost(), slime.POST_W, slime.POST_H));
 writeSheet(`${OUT}/slime.png`, slimePics, { scale: 4, maxWidth: 2 * 80 + 8 });
 
+// The Algorithm (the datacenter, mockup): every expression × frame, then rebooting (the core
+// exposed); its firewall shards, the data packet, the predicting reticle
+const algoPics: Picture[] = [];
+for (const mood of BOSS_MOODS) for (const frame of [0, 1]) algoPics.push(pic(`algorithm-${mood}-${frame}`, algo.generateAlgorithm(mood, frame), algo.ALGO_W, algo.ALGO_H));
+for (const frame of [0, 1]) algoPics.push(pic(`algorithm-reboot-${frame}`, algo.generateAlgorithm('idle', frame, 'rebooting'), algo.ALGO_W, algo.ALGO_H));
+for (let v = 0; v < algo.SHARD_VARIANTS; v++) algoPics.push(pic(`firewall-${v}`, algo.generateFirewallShard(v), algo.SHARD_W, algo.SHARD_H));
+algoPics.push(
+  pic('packet', algo.generatePacket(), algo.PACKET_SIZE, algo.PACKET_SIZE),
+  pic('reticle', algo.generateReticle(), algo.RETICLE_SIZE, algo.RETICLE_SIZE),
+);
+writeSheet(`${OUT}/algorithm.png`, algoPics, { scale: 4, maxWidth: 2 * 96 + 12, background: [0x10, 0x16, 0x2a] });
+
 console.log(problems ? `${problems} grid problems` : 'all grids valid');
-console.log(`wrote ${OUT}/characters.png, cities.png, props.png, bosses.png, rancid.png, maler.png, slime.png`);
+console.log(`wrote ${OUT}/characters.png, cities.png, props.png, bosses.png, rancid.png, maler.png, slime.png, algorithm.png`);
 process.exitCode = problems ? 1 : 0;

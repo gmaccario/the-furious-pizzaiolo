@@ -48,9 +48,9 @@ source is online: the Algorithm that amplifies hate.
 | 4 | **Paris** | "Only real French food" | **Top-down shooter**: shielded riot police, the métro, rain, the casseurs | — | **Mister Rancid** | ✅ |
 | 5 | **Berlin** | A grey world, walls | **Top-down shooter**: the U-Bahn, techno drops, rising walls | — | **Der Maler** (EN: The Painter, IT: Il Pittore) | ✅ |
 | 6 | **Washington** | The media machine | **Top-down shooter**: TV spotlights, the rally | — | **The Headline Slime** (IT: La Melma dei Titoli) | ✅ (boss look pending approval) |
-| 7 | **The secret datacenter** | The source | **Top-down shooter**, the finale | — | **The Algorithm** (replays every boss's attack) | 🔜 |
+| 7 | **The secret datacenter** | The source | **Top-down shooter**, the finale: toppling racks, power cuts, vapour, overheating servers | — | **The Algorithm** (IT: L'Algoritmo; replays every boss's attack) | 🔜 (planned, boss mockup pending approval) |
 
-The plan for level 7 is in `docs/ROADMAP.md`.
+The plan for level 7 is below (§6g) and in `docs/ROADMAP.md`.
 
 ## 6. Rome (built)
 
@@ -568,6 +568,90 @@ cherry trees, giant screens → Rosa's taco truck and Luigi's oven: pizza-tacos 
 a rally, caps, megaphones, khaki: "No tacos on our avenue!" → the Headline Slime oozes out of the
 screens; the oven is hot. Washington is the last city for now. The title map has a panel for the US
 east coast on its western side, past a break in the ocean, with Washington's pin on it.
+
+## 6g. The secret datacenter (planned: boss mockup pending approval)
+
+The finale, and the only level with no city to free. Bigger than a city (more waves), but it
+reuses a lot: Milan's fog system for the power cuts and the vapour, Berlin's rising walls for
+the racks, the boss template and every earlier boss's ground attack.
+
+- **Look:** endless cold aisles between rows of **server racks** with blinking LEDs (cyan, green,
+  a few red), cable trays and bundles of cables overhead, cold blue light pooling under the
+  ceiling lamps, **cooling fog** drifting low over a floor of raised grey-blue tiles. The grey
+  version is the racks dead and the light off; freeing it lights the room warm. No logos, no real
+  company's name or kit. Pavement word (stencilled on the floor): **ALT+F4!**
+- **Enemies** (all original, no symbols):
+  - **Bots:** little boxy robots with a screen for a face (angry pixel eyes), walkers, 1 hit.
+  - **Trolls:** small green fairy-tale trolls (big nose, a tuft of hair, a glowing keyboard
+    under the arm) that **climb out of the rack screens**, pixel-glitching as they come
+    (like Milan's metro entrances). Shouters.
+  - **Like swarms:** flocks of small thumbs-up "like" icons (a made-up shape, no real app's)
+    that chase Luigi in a loose swarm; one pizza pops a few.
+  - **Security dogs:** four-legged robot dogs, fast and low, 3 hits; no real product's look.
+  - **Surveillance drones:** they hover over the props and fire insults from above; pizzas reach
+    them only while they dip down.
+- **Twists** (one more each wave, all of them for the last waves):
+  1. **Toppling racks** (from wave 2): a rack wobbles and flashes, then falls across the aisle;
+     it crushes whoever is under it (Haters and Luigi alike) and lies there as cover until it is
+     hauled back up.
+  2. **Power cuts** (from wave 3): the lights go out, only the LEDs and a circle of emergency
+     light around Luigi are left (Milan's fog, technological); the Haters' eyes glow.
+  3. **Cooling vapour** (from wave 4): jets of cold vapour hiss out of floor vents and hide
+     patches of the floor for a few seconds.
+  4. **Overheating servers** (from wave 5): a rack turns red and smokes, a countdown beeps, then
+     it bursts (a ring of sparks hurts everyone near it). A pizza on it in time cools it down
+     (+25, "Cooled!").
+- **Crossing / hideouts:** none (no street); the racks do the job of cover.
+
+### Boss: The Algorithm (look pending approval)
+
+*The Algorithm* (IT: **L'Algoritmo**): a giant **geometric eye** floating at the centre of a
+glowing **neural network**. A gunmetal hexagon with a cyan-lit rim, circuit traces and bolts; an
+almond eye whose iris is a **dial of data rings** around a square camera-aperture pupil; around
+it the network's nodes and links, signals travelling along them to the eye; under it a bundle of
+unplugged cables sways like a tail. No real logo, no real AI's face, no triangle.
+
+- **Looks:** idle (the iris scans left and right, the network pulses cyan); shout (the network
+  turns red, the iris locks on: red dial, slit pupil, scanlines); hurt (glitched: rows torn
+  sideways, the pupil an X, links flickering out).
+- **Armour: six firewall shards** (broken chunks of brick wall, burning on top) **orbiting** the
+  eye; pizzas smash them.
+- **Weak spot: the core**, exposed while it **reboots**: once the shards are gone the eye goes
+  dark, a loading ring turns and the white-hot core glows in the socket.
+- **Volleys of data packets** (small glowing diamonds).
+- **It learns:** it keeps track of how Luigi moves. If he keeps strafing the same way, its
+  packets aim **where he will be** (a red reticle on the floor shows its guess); change
+  direction and it has to learn again.
+- **Ground attacks: it replays every earlier boss's signature attack as a glitchy cyan hologram**
+  (the old boss's face flickers up beside it as it does): Lady Bufala's microphone blast, the
+  Court Jester's pie juggling, the Polder Devil's fire line, Mister Rancid's gold coins, Der
+  Maler's grey flood, the Headline Slime's fake-news banners. One per attack, in order, then
+  shuffled; faster in later phases.
+- Minions: bots, trolls and like swarms.
+- Mockups: `art-preview/algorithm.png` (`npm run art:preview`; every look × frame, rebooting,
+  the shards, the packet and the reticle) and `art-preview/algorithm-scene.png` (armoured, in a
+  rough datacenter, with Luigi and two holograms for scale).
+
+### Story (draft, EN / IT, ≤ ~105 characters)
+1. Washington is free. But the cugino traced the hate to one single server address. / Washington è
+   libera. Ma il cugino ha trovato da dove parte l'odio: un solo server.
+2. Luigi takes the night train north, the oven on the luggage rack. / Luigi prende il treno di notte
+   verso nord, il forno sulla cappelliera.
+3. In the forest, a datacenter with no name. The fans hum. The screens watch. / Nel bosco, un
+   datacenter senza nome. Le ventole ronzano. Gli schermi guardano.
+4. Bots, trolls and likes crawl out of the screens. They never sleep. / Bot, troll e like escono
+   dagli schermi. Non dormono mai.
+5. At the centre: The Algorithm. It has been studying you, Luigi. / Al centro: l'Algoritmo. Ti sta
+   studiando, Luigi.
+
+### The map and the ending
+- **Map pin:** at the map's **northern edge**, above Jutland, drawn as a **"?"** until the
+  datacenter is freed, with a dotted train line running north off the map. The map art doesn't
+  change.
+- **Ending** (rewritten for the whole trip, `levels/ending.ts`): the datacenter shuts down → a
+  **montage** of all seven places freed, in colour → the map, **all seven pins turning green** →
+  home in Calabria with Nonna → the pizzeria *Da Luigi* → the last shot: a dark monitor
+  flickers back to life: **"HELLO, LUIGI."** Then THE END as now.
 
 ## 7. Weapons & abilities (planned 🔜)
 **Luigi:** pizza peel (melee spin),
